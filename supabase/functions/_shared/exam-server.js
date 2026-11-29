@@ -227,11 +227,11 @@
 
   // ---------- The teacher's Exam Mode page (decisions 8 and 16) ----------
   const studentsOf = async (sb, classId) => data(await sb.from("students").select("id, nickname").eq("class_id", classId).order("nickname"), "students");
-  // The steps rung 4's question has, so its score counts every step (as the student's own page does).
-  const stepsTotalOf = (d, packId, questionId) => {
-    const p = d.packs.find((x) => x.id === packId);
-    return p && p.rungQuestions && p.rungQuestions.steps === questionId ? p.rungs.steps.steps.length : null;
-  };
+  // The steps a combination pack's rung 4 question has, so its score counts every step (as the student's own page does).
+  // EM4: exam.js stepsTotalOf, which knows every variant (and that a block pack's Fix has no steps).
+  // Without deps.data (student-api's exam_leaderboard passed none before EM4, which made this throw once a classmate had
+  // a row), every record counts on its own; the board only uses first tries, so it doesn't need the step count.
+  const stepsTotalOf = (deps, questionId) => (deps.data ? deps.ExamMode.stepsTotalOf(deps.data.packs, questionId) : null);
 
   // Everything the page shows for one class, worked out here from exam_attempts:
   //   switch: { stage, setting, on };
@@ -254,9 +254,9 @@
       const probe = await sb.from("exam_attempts").select("id").in("student_id", ids).range(0, 0);
       if (!(probe.error && noExam(probe.error))) rows = await all(() => sb.from("exam_attempts").select(OVERVIEW_COLUMNS).in("student_id", ids).order("id"), "exam attempts");
     }
-    const X = deps.ExamMode, d = deps.data;
+    const X = deps.ExamMode;
     return students.map((s) => ({ id: s.id, nickname: s.nickname,
-      recs: rows.filter((r) => r.student_id === s.id).map((r) => X.fromServerRow(r, stepsTotalOf(d, r.pack_id, r.question_id))) }));
+      recs: rows.filter((r) => r.student_id === s.id).map((r) => X.fromServerRow(r, stepsTotalOf(deps, r.question_id))) }));
   }
 
   // Everything the teacher's Exam Mode page shows for one class: the switch, then exam.js classOverview (students'
@@ -267,9 +267,11 @@
     const cls = await deps.Sharing.requireClass(sb, tid, classId, false);
     const sw = switchState(deps, await classSetting(sb, cls.id));
     const students = await classRecords(sb, deps, cls.id);
-    const o = deps.ExamMode.classOverview(deps.data.packs, students.map((s) => ({ nickname: s.nickname, recs: s.recs })));
+    // EM4 (decision 32): live packs only. A draft pack is for the teacher's Preview, which saves nothing.
+    const packs = deps.ExamMode.livePacks(deps.data.packs);
+    const o = deps.ExamMode.classOverview(packs, students.map((s) => ({ nickname: s.nickname, recs: s.recs })));
     const leaderboard = deps.ExamMode.examBoards(students.map((s) => ({ nickname: s.nickname, recs: s.recs })), now);
-    return Object.assign({ class_name: cls.name, switch: sw, packs: deps.data.packs.map((p) => ({ id: p.id })) }, o, { leaderboard });
+    return Object.assign({ class_name: cls.name, switch: sw, packs: packs.map((p) => ({ id: p.id })) }, o, { leaderboard });
   }
 
   // The student's own class's Exam leaderboard (student-api exam_leaderboard): nicknames, places and scores, their own

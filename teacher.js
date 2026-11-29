@@ -718,6 +718,9 @@
     return exData;
   }
   const exPacks = () => (exData && exData.packs) || [];
+  // EM4 (decision 32): the class's numbers count live packs only (a draft pack is in the Preview list, which saves nothing).
+  const exLivePacks = () => EX.livePacks(exPacks());
+  const exRungName = (packId, n) => EX.rungNameOf(exPacks(), packId, n); // each pack's own rung names (block packs differ)
   const exQuestion = (id) => { for (const p of exPacks()) { const q = p.questions.find((x) => x.id === id); if (q) return q; } return null; };
   const exPackName = (id) => { const p = exPacks().find((x) => x.id === id); return "Pack " + id + (p ? ": " + ((p.display && p.display.title) || p.title) : ""); };
   const exQuestionName = (id) => { const q = exQuestion(id); return q ? q.title : id; };
@@ -751,11 +754,44 @@
     if (exOverview) { exOverview.switch = r; }
   });
 
+  // ---------- Preview (EM4, decision 32) ----------
+  // Every pack, live or draft, opened in the students' own Exam Mode page (exam.html?preview=<pack>, in a frame, as the
+  // Task browser opens practice.html?preview=), where nothing is saved: no attempt, no "model answer seen", nothing in
+  // this browser or on the server. A draft pack is only here; students see live packs. Works in local mode too.
+  let exPreviewing = null;
+  async function renderExamPreview() {
+    await loadExamData();
+    const list = exPacks();
+    $("ex-preview-list").innerHTML = !list.length ? '<li class="small">Exam Mode\'s questions couldn\'t be loaded.</li>' : list.map((p) =>
+      "<li><strong>" + esc(exPackName(p.id)) + "</strong> " + (EX.isLive(p) ? '<span class="small">Live: your students see it.</span>'
+        : '<span class="flag">Draft</span> <span class="small">Your students can\'t see it yet.</span>') +
+      ' <button type="button" class="secondary" data-ex-preview="' + esc(p.id) + '"' + (exPreviewing === p.id ? ' aria-pressed="true"' : "") + ">Preview</button></li>").join("");
+  }
+  function openExamPreview(id) {
+    exPreviewing = id;
+    $("ex-preview").innerHTML = '<div class="teacher-controls tb-practice-bar"><strong>' + esc(exPackName(id)) + '</strong><button type="button" class="secondary" id="ex-preview-close">Close preview</button></div>' +
+      '<p class="small">As your students see it. Nothing you do here is saved, here or on the server.</p>' +
+      '<iframe class="practice-frame exam-frame" title="Preview ' + esc(exPackName(id)) + ' as a student" src="exam.html?preview=' + encodeURIComponent(id) + '"></iframe>';
+    const frame = $("ex-preview").querySelector("iframe");
+    frame.addEventListener("load", () => { try { fitFrame(frame); } catch (err) { /* keeps the starting height */ } });
+    $("ex-preview-close").addEventListener("click", () => {
+      exPreviewing = null;
+      $("ex-preview").innerHTML = "";
+      renderExamPreview().then(() => { const b = $("ex-preview-list").querySelector('button[data-ex-preview="' + CSS.escape(id) + '"]'); if (b) b.focus(); });
+    });
+    renderExamPreview();
+  }
+  $("ex-preview-list").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-ex-preview]");
+    if (b) openExamPreview(b.dataset.exPreview);
+  });
+
   function renderExam() {
     drawExamSwitches();
     const on = page() === "exam";
     const fresh = on && !exOnPage;
     exOnPage = on;
+    if (fresh) renderExamPreview();
     $("ex-local").hidden = !!tb;
     $("ex-main").hidden = !tb;
     if (!tb || !on) return;
@@ -779,8 +815,8 @@
   }
 
   // One pack's cell: the rung reached and the full-question scores, as on the student's landing card.
-  const exCell = (c) => (!c || !c.started ? '<span class="small">Not started</span>'
-    : "Rung " + c.reached + " of 5" + (c.reached ? ' <span class="small">(' + esc(EX.RUNG_NAMES[c.reached]) + ")</span>" : "") + "<br>" +
+  const exCell = (c, packId) => (!c || !c.started ? '<span class="small">Not started</span>'
+    : "Rung " + c.reached + " of 5" + (c.reached ? ' <span class="small">(' + esc(exRungName(packId, c.reached)) + ")</span>" : "") + "<br>" +
       (c.first_pct == null ? '<span class="small">No full question yet</span>' : "First " + c.first_pct + "% · Best " + c.best_pct + "%"));
   const exAverageCell = (a) => (!a || a.reached == null ? "–" : "Rung " + a.reached + " of 5<br>" +
     (a.first_pct == null ? '<span class="small">No full question yet</span>' : "First " + a.first_pct + "% · Best " + a.best_pct + "%"));
@@ -826,7 +862,7 @@
     $("ex-packs").innerHTML = !rows.length ? '<p class="small">No students in this class yet.</p>' :
       '<div class="table-wrap"><table class="ex-table"><thead><tr>' + head + "</tr></thead><tbody>" + rows.map((s) =>
         '<tr><th scope="row"><button type="button" class="ex-name" data-ex-student="' + esc(s.nickname) + '">' + esc(s.nickname) + "</button></th>" +
-        packs.map((id) => '<td data-label="' + esc(exPackName(id)) + '">' + exCell(s.packs[id]) + "</td>").join("") + "</tr>").join("") + "</tbody>" +
+        packs.map((id) => '<td data-label="' + esc(exPackName(id)) + '">' + exCell(s.packs[id], id) + "</td>").join("") + "</tr>").join("") + "</tbody>" +
       '<tfoot><tr><th scope="row">Class average</th>' + packs.map((id) => '<td data-label="' + esc(exPackName(id)) + '">' + exAverageCell(r.average[id]) + "</td>").join("") + "</tr></tfoot></table></div>";
 
     // The Exam leaderboard (EM3): what the class's students see in Exam Mode.
@@ -839,7 +875,7 @@
     $("ex-help").innerHTML = !r.help.length ? '<p class="small">No attempts yet.</p>' :
       '<div class="table-wrap"><table class="ex-table"><thead><tr><th scope="col">Question</th><th scope="col">Rung</th><th scope="col" class="num">Attempts</th>' +
       '<th scope="col" class="num">Mark points checked by the student</th><th scope="col" class="num">"Say it simply" used</th></tr></thead><tbody>' +
-      r.help.map((h) => '<tr><th scope="row">' + esc(exQuestionName(h.question_id)) + '</th><td data-label="Rung">' + h.rungs.map((n) => n + " " + esc(EX.RUNG_NAMES[n])).join(", ") +
+      r.help.map((h) => '<tr><th scope="row">' + esc(exQuestionName(h.question_id)) + '</th><td data-label="Rung">' + h.rungs.map((n) => n + " " + esc(exRungName(h.pack_id, n))).join(", ") +
         '</td><td class="num" data-label="Attempts">' + h.attempts + '</td><td class="num" data-label="Checked by the student">' + h.self_pct + '%</td><td class="num" data-label="Say it simply">' + h.help_pct + "%</td></tr>").join("") +
       "</tbody></table></div>";
   }
@@ -878,7 +914,7 @@
     $("ex-detail").innerHTML = !r.attempts.length ? '<p class="small">No Exam Mode attempts yet.</p>' : '<ol class="ex-attempts">' + r.attempts.map((a) => {
       const q = exQuestion(a.question_id);
       const label = (pid) => { const mp = a.rung === 5 && q && q.markPoints.find((x) => x.id === pid); return mp ? pid + ": " + mp.text : pid; };
-      return '<li class="ex-attempt"><p><strong>' + esc(exQuestionName(a.question_id)) + "</strong> · Rung " + a.rung + ": " + esc(EX.RUNG_NAMES[a.rung]) +
+      return '<li class="ex-attempt"><p><strong>' + esc(exQuestionName(a.question_id)) + "</strong> · Rung " + a.rung + ": " + esc(exRungName(a.pack_id, a.rung)) +
         (a.step != null ? " (" + (a.rung === 1 ? "part " : "step ") + a.step + ")" : "") + " · " + (a.first ? "First attempt" : "Try " + a.attempt_number) +
         " · <strong>" + a.total + "/" + a.max + '</strong> · <span class="small">' + esc(when(a.at)) + "</span>" +
         (a.help_used ? ' · <span class="small">used "Say it simply"</span>' : "") + (a.paste_flag ? ' · <span class="flag flag-alert">' + esc(TD.PASTE_FLAGGED) + "</span>" : "") + "</p>" +
@@ -1028,7 +1064,7 @@
   // EM3: Exam Mode's numbers for the class (exam.js classOverview, the same rule as the Exam Mode page's).
   function renderExamReport(data) {
     if (!exData) { $("rp-exam").innerHTML = '<p class="small">Loading…</p>'; loadExamData().then(() => { if (page() === "reports") renderExamReport(collect()); }); return; }
-    const packs = exPacks();
+    const packs = exLivePacks();
     const o = EX.classOverview(packs, TD.examStudents(data));
     if (!o.students.some((s) => packs.some((p) => s.packs[p.id].started))) { $("rp-exam").innerHTML = '<p class="small">No Exam Mode work yet.</p>'; return; }
     const cell = (c) => (!c.started ? '<span class="small">Not started</span>' : "Rung " + c.reached + " of 5<br>" +
@@ -1565,7 +1601,7 @@
     // EM3: Exam Mode (teacher-data.js examExportCsv: the same numbers as the Reports page and the Exam Mode page).
     "export-exam": { title: "Exam Mode (CSV)",
       text: "Three sections, one row each: every student's rung reached and first-attempt and best scores in each pack (pack_score); the mark points the class missed most on its first attempts (mark_point); and each homework with the Exam Mode section, per student (homework). Paste-flagged answers count towards no score. No codes or PINs.",
-      build: () => { const data = collect(); return data && exData ? [{ name: "python-practice-exam-mode-" + today() + ".csv", text: TD.examExportCsv(data, exPacks(), EX, HW) }] : null; } },
+      build: () => { const data = collect(); return data && exData ? [{ name: "python-practice-exam-mode-" + today() + ".csv", text: TD.examExportCsv(data, exLivePacks(), EX, HW) }] : null; } },
   };
 
   // The first rows of a CSV text (a quoted field can hold commas, quotes and new lines).

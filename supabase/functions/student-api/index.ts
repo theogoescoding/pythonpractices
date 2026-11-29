@@ -141,7 +141,7 @@ const actions: Record<string, (sid: string, body: Record<string, unknown>) => Pr
   // The student's own class's Exam leaderboard (EM3, exam.js examBoards through exam-server.js): nicknames, places and
   // scores only, their own row marked me.
   async exam_leaderboard(sid) {
-    return await G.ExamServer.studentBoards(db(), { ExamMode: G.ExamMode }, sid);
+    return await G.ExamServer.studentBoards(db(), { ExamMode: G.ExamMode, data: examData }, sid);
   },
 
   async get_exam_progress(sid) {

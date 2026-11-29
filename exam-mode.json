@@ -1,6 +1,6 @@
 {
- "version": 1,
- "note": "Exam Mode data (prompts EM1, EM1b). Blocks are the backbone (decisions 18-19). Packs hold questions; C1 is the core combination (input + loop + selection + update + output). C1-Q0, C1-Q1 and C1-Q2 approved by Theo 24-25 Nov 2026; the rung 1, 3 and 4 questions (C1-R1, C1-R3, C1-R4) were drafted by Claude in EM1b for Theo to check. testAnswers are the marker's gate: it must agree on at least 95% of mark points per question, and every total must match. EM1c (decision 23): each block has a 'display' object (the student-facing wording from docs/exammode/exam-mode-block-display.json, approved 26 Nov 2026); cue, cuePhrases, name and mistakes stay for the marker, rung 1 and planning.",
+ "version": 2,
+ "note": "Exam Mode data (prompts EM1, EM1b). Blocks are the backbone (decisions 18-19). Packs hold questions; C1 is the core combination (input + loop + selection + update + output). C1-Q0, C1-Q1 and C1-Q2 approved by Theo 24-25 Nov 2026; the rung 1, 3 and 4 questions (C1-R1, C1-R3, C1-R4) were drafted by Claude in EM1b for Theo to check. testAnswers are the marker's gate: it must agree on at least 95% of mark points per question, and every total must match. EM1c (decision 23): each block has a 'display' object (the student-facing wording from docs/exammode/exam-mode-block-display.json, approved 26 Nov 2026); cue, cuePhrases, name and mistakes stay for the marker, rung 1 and planning. EM4 (decision 32): built from exam-packs/ by tools/build-exam-mode.js: base.json (this note, the spec, the teaching order and the blocks) and one file per pack, in packOrder. Don't edit exam-mode.json by hand.",
  "spec": {
   "code": "J277",
   "version": "2.4"
@@ -881,257 +881,6 @@
      ]
     }
    ],
-   "rungQuestions": {
-    "decode": "C1-R1",
-    "skeleton": "C1-Q0",
-    "fill": "C1-R3",
-    "steps": "C1-R4"
-   },
-   "rungs": {
-    "decode": {
-     "bulletToCode": [
-      {
-       "point": "BP1",
-       "options": [
-        {
-         "code": "length = int(input(\"Enter the song length: \"))",
-         "right": true
-        },
-        {
-         "code": "input(\"Enter the song length: \") = length",
-         "why": "This is the wrong way round. The variable goes on the left of the =."
-        },
-        {
-         "code": "print(\"Enter the song length: \")",
-         "why": "This shows the question, but the answer isn't stored anywhere."
-        },
-        {
-         "code": "input = int(input(\"Enter the song length: \"))",
-         "why": "input is the name of Python's own function. Store the answer in a variable such as length."
-        }
-       ]
-      },
-      {
-       "point": "BP2",
-       "options": [
-        {
-         "code": "total = total + length",
-         "right": true
-        },
-        {
-         "code": "print(total + length)",
-         "why": "This shows a sum, but total never changes."
-        },
-        {
-         "code": "total = length",
-         "why": "This replaces the total with the last song instead of adding to it."
-        },
-        {
-         "code": "total + length",
-         "why": "This works out a sum but doesn't store it anywhere."
-        }
-       ]
-      },
-      {
-       "point": "BP3",
-       "options": [
-        {
-         "code": "while length != 0:",
-         "right": true
-        },
-        {
-         "code": "while length > 0:",
-         "why": "This stops on a negative number too. The question says until 0 is entered, so test != 0."
-        },
-        {
-         "code": "for i in range(10):",
-         "why": "This repeats 10 times. The question says repeat until 0 is entered."
-        },
-        {
-         "code": "if length != 0:",
-         "why": "An if checks once. It doesn't repeat."
-        }
-       ]
-      },
-      {
-       "point": "BP4",
-       "options": [
-        {
-         "code": "print(\"Playlist length:\", total)",
-         "right": true
-        },
-        {
-         "code": "print(\"Playlist length: total\")",
-         "why": "total is inside the quotes, so the word total is shown, not its value."
-        },
-        {
-         "code": "print(\"Playlist length:\", length)",
-         "why": "This shows the last song's length, not the total."
-        }
-       ]
-      }
-     ],
-     "examiner": [
-      {
-       "point": "BP3",
-       "a": "P1",
-       "b": "G1",
-       "right": "b",
-       "reasons": [
-        {
-         "text": "B asks for a new length inside the loop, so typing 0 can stop it. A never asks again, so it loops forever.",
-         "right": true
-        },
-        {
-         "text": "A is shorter, and a shorter answer always gets more marks."
-        },
-        {
-         "text": "A should use a for loop to repeat."
-        }
-       ]
-      },
-      {
-       "point": "BP2",
-       "a": "P2",
-       "b": "G2",
-       "right": "b",
-       "reasons": [
-        {
-         "text": "A sets total back to 0 every time round the loop, so it only keeps the last song.",
-         "right": true
-        },
-        {
-         "text": "A loses the mark only because total = 0 isn't on the first line."
-        },
-        {
-         "text": "Neither: they both have total = total + song, so both earn it."
-        }
-       ]
-      },
-      {
-       "point": "BP4",
-       "a": "P3",
-       "b": "G3",
-       "right": "b",
-       "reasons": [
-        {
-         "text": "A shows a running total after every song. The question wants the total once, after the loop.",
-         "right": true
-        },
-        {
-         "text": "A's message says \"so far\", and the exam wants the exact words \"total length\"."
-        },
-        {
-         "text": "B needs str() round total to get the mark."
-        }
-       ]
-      }
-     ]
-    },
-    "skeleton": {
-     "type": "parsons",
-     "lines": [
-      "total = 0",
-      "minutes = int(input(\"Enter minutes: \"))",
-      "while minutes != 0:",
-      "    total = total + minutes",
-      "    minutes = int(input(\"Enter minutes: \"))",
-      "print(total)"
-     ],
-     "distractors": [
-      {
-       "line": "while minutes > 0:",
-       "why": "stops on negatives too; the question says until 0"
-      },
-      {
-       "line": "print(total + minutes)",
-       "why": "shows a sum but never changes total"
-      }
-     ]
-    },
-    "fill": {
-     "type": "fill",
-     "code": "total = ____\nprice = int(input(\"Enter the price in pence (0 to stop): \"))\nwhile price ____ 0:\n    total = ____\n    price = ____\nprint(\"Total cost in pence:\", ____)",
-     "gaps": [
-      {
-       "accept": [
-        "0"
-       ]
-      },
-      {
-       "accept": [
-        "!="
-       ]
-      },
-      {
-       "accept": [
-        "total + price",
-        "price + total"
-       ]
-      },
-      {
-       "acceptPattern": "^(int\\()?input\\(.*\\)\\)?$"
-      },
-      {
-       "accept": [
-        "total"
-       ]
-      }
-     ],
-     "tests": [
-      "t1",
-      "t2"
-     ]
-    },
-    "steps": {
-     "runAllowed": true,
-     "steps": [
-      {
-       "n": 1,
-       "task": "Ask for the goals and store them",
-       "check": {
-        "kind": "code",
-        "rule": "input_stored",
-        "min": 1
-       },
-       "code": "goals = int(input(\"Enter the goals scored (-1 to stop): \"))"
-      },
-      {
-       "n": 2,
-       "task": "Add the goals to total",
-       "check": {
-        "kind": "code",
-        "rule": "accumulates"
-       },
-       "code": "total = 0\ngoals = int(input(\"Enter the goals scored (-1 to stop): \"))\ntotal = total + goals"
-      },
-      {
-       "n": 3,
-       "task": "Make steps 1–2 repeat until -1 is entered",
-       "check": {
-        "kind": "test",
-        "tests": [
-         "t1"
-        ],
-        "rule": "finishes_on_stop"
-       },
-       "code": "total = 0\ngoals = int(input(\"Enter the goals scored (-1 to stop): \"))\nwhile goals != -1:\n    total = total + goals\n    goals = int(input(\"Enter the goals scored (-1 to stop): \"))"
-      },
-      {
-       "n": 4,
-       "task": "Show the total after the loop",
-       "check": {
-        "kind": "test",
-        "tests": [
-         "t1"
-        ],
-        "rule": "prints_expected_once_after_loop"
-       },
-       "code": "total = 0\ngoals = int(input(\"Enter the goals scored (-1 to stop): \"))\nwhile goals != -1:\n    total = total + goals\n    goals = int(input(\"Enter the goals scored (-1 to stop): \"))\nprint(\"Total goals:\", total)"
-      }
-     ]
-    }
-   },
    "questions": [
     {
      "id": "C1-R1",
@@ -1351,7 +1100,882 @@
        "what": "Rung 1 pair 3: prints the total inside the loop"
       }
      ],
-     "extraChecks": []
+     "extraChecks": [],
+     "rung": 1,
+     "variant": "A",
+     "activity": {
+      "bulletToCode": [
+       {
+        "point": "BP1",
+        "options": [
+         {
+          "code": "length = int(input(\"Enter the song length: \"))",
+          "right": true
+         },
+         {
+          "code": "input(\"Enter the song length: \") = length",
+          "why": "This is the wrong way round. The variable goes on the left of the =."
+         },
+         {
+          "code": "print(\"Enter the song length: \")",
+          "why": "This shows the question, but the answer isn't stored anywhere."
+         },
+         {
+          "code": "input = int(input(\"Enter the song length: \"))",
+          "why": "input is the name of Python's own function. Store the answer in a variable such as length."
+         }
+        ]
+       },
+       {
+        "point": "BP2",
+        "options": [
+         {
+          "code": "total = total + length",
+          "right": true
+         },
+         {
+          "code": "print(total + length)",
+          "why": "This shows a sum, but total never changes."
+         },
+         {
+          "code": "total = length",
+          "why": "This replaces the total with the last song instead of adding to it."
+         },
+         {
+          "code": "total + length",
+          "why": "This works out a sum but doesn't store it anywhere."
+         }
+        ]
+       },
+       {
+        "point": "BP3",
+        "options": [
+         {
+          "code": "while length != 0:",
+          "right": true
+         },
+         {
+          "code": "while length > 0:",
+          "why": "This stops on a negative number too. The question says until 0 is entered, so test != 0."
+         },
+         {
+          "code": "for i in range(10):",
+          "why": "This repeats 10 times. The question says repeat until 0 is entered."
+         },
+         {
+          "code": "if length != 0:",
+          "why": "An if checks once. It doesn't repeat."
+         }
+        ]
+       },
+       {
+        "point": "BP4",
+        "options": [
+         {
+          "code": "print(\"Playlist length:\", total)",
+          "right": true
+         },
+         {
+          "code": "print(\"Playlist length: total\")",
+          "why": "total is inside the quotes, so the word total is shown, not its value."
+         },
+         {
+          "code": "print(\"Playlist length:\", length)",
+          "why": "This shows the last song's length, not the total."
+         }
+        ]
+       }
+      ],
+      "examiner": [
+       {
+        "point": "BP3",
+        "a": "P1",
+        "b": "G1",
+        "right": "b",
+        "reasons": [
+         {
+          "text": "B asks for a new length inside the loop, so typing 0 can stop it. A never asks again, so it loops forever.",
+          "right": true
+         },
+         {
+          "text": "A is shorter, and a shorter answer always gets more marks."
+         },
+         {
+          "text": "A should use a for loop to repeat."
+         }
+        ]
+       },
+       {
+        "point": "BP2",
+        "a": "P2",
+        "b": "G2",
+        "right": "b",
+        "reasons": [
+         {
+          "text": "A sets total back to 0 every time round the loop, so it only keeps the last song.",
+          "right": true
+         },
+         {
+          "text": "A loses the mark only because total = 0 isn't on the first line."
+         },
+         {
+          "text": "Neither: they both have total = total + song, so both earn it."
+         }
+        ]
+       },
+       {
+        "point": "BP4",
+        "a": "P3",
+        "b": "G3",
+        "right": "b",
+        "reasons": [
+         {
+          "text": "A shows a running total after every song. The question wants the total once, after the loop.",
+          "right": true
+         },
+         {
+          "text": "A's message says \"so far\", and the exam wants the exact words \"total length\"."
+         },
+         {
+          "text": "B needs str() round total to get the mark."
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-R1B",
+     "title": "Car park",
+     "marks": 4,
+     "context": "familiar",
+     "rider": null,
+     "opening": "Write an algorithm that:",
+     "stem": "A car park adds up how many hours cars have been parked in a day.",
+     "bullets": [
+      "asks the user to enter the number of hours a car was parked",
+      "adds the hours to a running total",
+      "repeats until 0 is entered",
+      "outputs the total number of hours."
+     ],
+     "sayItSimply": "Ask how many hours a car was parked. Add it to a total. Keep asking until they type 0. Then show the total.",
+     "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+     "blocks": [
+      "B1",
+      "B8",
+      "B6",
+      "B11"
+     ],
+     "modelPython": "total = 0\nhours = int(input(\"Enter the hours parked (0 to stop): \"))\nwhile hours != 0:\n    total = total + hours\n    hours = int(input(\"Enter the hours parked (0 to stop): \"))\nprint(\"Total hours parked:\", total)\n",
+     "modelERL": "total = 0\nhours = input(\"Enter the hours parked (0 to stop): \")\nwhile hours != 0\n    total = total + hours\n    hours = input(\"Enter the hours parked (0 to stop): \")\nendwhile\nprint(\"Total hours parked: \" + str(total))",
+     "tests": [
+      {
+       "id": "t1",
+       "inputs": [
+        "3",
+        "1",
+        "5",
+        "0"
+       ],
+       "spare": [
+        "2"
+       ],
+       "expectNumbers": [
+        9
+       ]
+      },
+      {
+       "id": "t2",
+       "inputs": [
+        "0"
+       ],
+       "spare": [
+        "2"
+       ],
+       "expectNumbers": [
+        0
+       ]
+      },
+      {
+       "id": "t3",
+       "inputs": [
+        "-2",
+        "4",
+        "0"
+       ],
+       "spare": [
+        "2"
+       ],
+       "expectNumbers": [
+        2
+       ],
+       "note": "-2 must not stop the loop"
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "BP1",
+       "block": "B1",
+       "text": "Inputs the hours and stores them",
+       "feedback": "You did not ask for the hours. Write hours = int(input(\"Hours parked: \")).",
+       "check": {
+        "kind": "code",
+        "rule": "input_stored",
+        "min": 1
+       }
+      },
+      {
+       "id": "BP2",
+       "block": "B6",
+       "text": "Adds the hours to the total (total = total + hours)",
+       "feedback": "Your total never changes. Inside the loop, write total = total + hours.",
+       "check": {
+        "kind": "code",
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      },
+      {
+       "id": "BP3",
+       "block": "B8",
+       "text": "Repeats the input and the adding until 0 is entered",
+       "feedback": "Your program does not keep asking until 0. Put the input and the adding inside while hours != 0:, and ask for the hours again at the end of the loop.",
+       "check": {
+        "kind": "test",
+        "tests": [
+         "t1",
+         "t3"
+        ],
+        "rule": "finishes_on_stop",
+        "spareUnused": true
+       },
+       "misconceptions": {
+        "always-true-or": "Your loop never stops. A test like hours != 0 or hours != -1 is always true, because hours can't be both at once. Write while hours != 0:."
+       }
+      },
+      {
+       "id": "BP4",
+       "block": "B11",
+       "text": "Outputs the total once, after the loop",
+       "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+       "check": {
+        "kind": "test+code",
+        "tests": [
+         "t1"
+        ],
+        "rule": "prints_expected_once_after_loop"
+       },
+       "followThroughOn": [
+        "BP2",
+        "BP3"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "BP2",
+     "guidance": [
+      "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+      "Ignore a missing int()."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "total = 0\nhours = int(input(\"Enter the hours parked (0 to stop): \"))\nwhile hours != 0:\n    total = total + hours\n    hours = int(input(\"Enter the hours parked (0 to stop): \"))\nprint(\"Total hours parked:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "Model answer"
+      },
+      {
+       "id": "G1",
+       "code": "total = 0\nhours = int(input(\"Hours: \"))\nwhile hours != 0:\n    total = total + hours\n    hours = int(input(\"Hours: \"))\nprint(total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "Rung 1 pair 1, the answer that earns BP3"
+      },
+      {
+       "id": "P1",
+       "code": "total = 0\nhours = int(input(\"Hours: \"))\nwhile hours > 0:\n    total = total + hours\n    hours = int(input(\"Hours: \"))\nprint(total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 0,
+        "BP4": 1
+       },
+       "total": 3,
+       "what": "Rung 1 pair 1: while hours > 0 also stops on a negative number (as the bowling guidance: not accepted)"
+      },
+      {
+       "id": "G2",
+       "code": "total = 0\nh = int(input(\"Hours parked: \"))\nwhile h != 0:\n    total = total + h\n    h = int(input(\"Hours parked: \"))\nprint(\"Total:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "Rung 1 pair 2, the answer that earns BP2"
+      },
+      {
+       "id": "P2",
+       "code": "total = 0\nh = int(input(\"Hours parked: \"))\nwhile h != 0:\n    total = h\n    h = int(input(\"Hours parked: \"))\nprint(\"Total:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 0,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 3,
+       "what": "Rung 1 pair 2: total = h replaces the total instead of adding"
+      },
+      {
+       "id": "G3",
+       "code": "total = 0\nhours = int(input(\"Enter hours: \"))\nwhile hours != 0:\n    total = total + hours\n    hours = int(input(\"Enter hours: \"))\nprint(\"Total hours:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "Rung 1 pair 3, the answer that earns BP4"
+      },
+      {
+       "id": "P3",
+       "code": "total = 0\nhours = int(input(\"Enter hours: \"))\nwhile hours != 0:\n    total = total + hours\n    print(\"Total hours:\", total)\n    hours = int(input(\"Enter hours: \"))\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 0
+       },
+       "total": 3,
+       "what": "Rung 1 pair 3: shows the total inside the loop, after every car"
+      }
+     ],
+     "extraChecks": [],
+     "rung": 1,
+     "variant": "B",
+     "activity": {
+      "bulletToCode": [
+       {
+        "point": "BP1",
+        "options": [
+         {
+          "code": "hours = int(input(\"Enter the hours parked: \"))",
+          "right": true
+         },
+         {
+          "code": "int(input(\"Enter the hours parked: \"))",
+          "why": "This reads the hours but doesn't store them in a variable, so they can't be added up."
+         },
+         {
+          "code": "hours = \"Enter the hours parked: \"",
+          "why": "This stores the question's text, not what the user types. Use input()."
+         },
+         {
+          "code": "print(hours)",
+          "why": "This shows a value. The bullet asks the user to enter the hours, so use input()."
+         }
+        ]
+       },
+       {
+        "point": "BP2",
+        "options": [
+         {
+          "code": "total = total + hours",
+          "right": true
+         },
+         {
+          "code": "total = hours",
+          "why": "This replaces the total with the last car's hours instead of adding to it."
+         },
+         {
+          "code": "hours = hours + 1",
+          "why": "This adds 1 to the hours. The bullet asks you to add the hours to the total."
+         },
+         {
+          "code": "print(total + hours)",
+          "why": "This shows a sum, but total never changes."
+         }
+        ]
+       },
+       {
+        "point": "BP3",
+        "options": [
+         {
+          "code": "while hours != 0:",
+          "right": true
+         },
+         {
+          "code": "while hours > 0:",
+          "why": "This stops on a negative number too. The question says until 0 is entered, so test != 0."
+         },
+         {
+          "code": "while hours == 0:",
+          "why": "This is the wrong way round: the loop would only run while 0 is entered."
+         },
+         {
+          "code": "for i in range(0):",
+          "why": "A for loop repeats a set number of times. The question says repeat until 0 is entered."
+         }
+        ]
+       },
+       {
+        "point": "BP4",
+        "options": [
+         {
+          "code": "print(\"Total hours parked:\", total)",
+          "right": true
+         },
+         {
+          "code": "print(\"Total hours parked:\", hours)",
+          "why": "This shows the last value entered (0), not the total."
+         },
+         {
+          "code": "print(\"Total hours parked: total\")",
+          "why": "total is inside the quotes, so the word total is shown, not its value."
+         }
+        ]
+       }
+      ],
+      "examiner": [
+       {
+        "point": "BP3",
+        "a": "G1",
+        "b": "P1",
+        "right": "a",
+        "reasons": [
+         {
+          "text": "A stops only when 0 is entered. B also stops on a negative number, but the question says repeat until 0 is entered.",
+          "right": true
+         },
+         {
+          "text": "B is better, because a car can't be parked for a negative number of hours."
+         },
+         {
+          "text": "Both earn it: they both stop when 0 is entered."
+         }
+        ]
+       },
+       {
+        "point": "BP2",
+        "a": "P2",
+        "b": "G2",
+        "right": "b",
+        "reasons": [
+         {
+          "text": "B adds each car's hours to the total. A's total = h replaces the total, so it only keeps the last car.",
+          "right": true
+         },
+         {
+          "text": "A, because total = h is shorter and does the same job."
+         },
+         {
+          "text": "Neither: you need total += h to get the mark."
+         }
+        ]
+       },
+       {
+        "point": "BP4",
+        "a": "P3",
+        "b": "G3",
+        "right": "b",
+        "reasons": [
+         {
+          "text": "B shows the total once, after the loop. A shows a running total after every car.",
+          "right": true
+         },
+         {
+          "text": "A, because showing the total more often is more helpful."
+         },
+         {
+          "text": "B needs str() round total to get the mark."
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-R1C",
+     "title": "Charity collection",
+     "marks": 4,
+     "context": "familiar",
+     "rider": null,
+     "opening": "Write an algorithm that:",
+     "stem": "A charity adds up the money collected in its buckets.",
+     "bullets": [
+      "asks the user to enter the amount of money in a bucket, in pounds",
+      "adds the amount to a running total",
+      "repeats until end is entered",
+      "outputs the total amount collected."
+     ],
+     "sayItSimply": "Ask how much money is in a bucket. Add it to a total. Keep asking until they type end. Then show the total.",
+     "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+     "blocks": [
+      "B1",
+      "B8",
+      "B6",
+      "B11"
+     ],
+     "modelPython": "total = 0\namount = input(\"Enter the amount in the bucket in pounds (end to stop): \")\nwhile amount != \"end\":\n    total = total + float(amount)\n    amount = input(\"Enter the amount in the bucket in pounds (end to stop): \")\nprint(\"Total collected in pounds:\", total)\n",
+     "modelERL": "total = 0\namount = input(\"Enter the amount in the bucket in pounds (end to stop): \")\nwhile amount != \"end\"\n    total = total + float(amount)\n    amount = input(\"Enter the amount in the bucket in pounds (end to stop): \")\nendwhile\nprint(\"Total collected in pounds: \" + str(total))",
+     "expectedWords": [
+      "end"
+     ],
+     "tests": [
+      {
+       "id": "t1",
+       "inputs": [
+        "12.50",
+        "8",
+        "12",
+        "end"
+       ],
+       "spare": [
+        "5"
+       ],
+       "expectNumbers": [
+        32.5
+       ]
+      },
+      {
+       "id": "t2",
+       "inputs": [
+        "end"
+       ],
+       "spare": [
+        "5"
+       ],
+       "expectNumbers": [
+        0
+       ]
+      },
+      {
+       "id": "t3",
+       "inputs": [
+        "0",
+        "5",
+        "end"
+       ],
+       "spare": [
+        "5"
+       ],
+       "expectNumbers": [
+        5
+       ],
+       "note": "0 must not stop the loop: an empty bucket is a real amount"
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "BP1",
+       "block": "B1",
+       "text": "Inputs the amount and stores it",
+       "feedback": "You did not ask for the amount. Write amount = input(\"Amount in pounds: \").",
+       "check": {
+        "kind": "code",
+        "rule": "input_stored",
+        "min": 1
+       }
+      },
+      {
+       "id": "BP2",
+       "block": "B6",
+       "text": "Adds the amount to the total (total = total + amount)",
+       "feedback": "Your total never changes. Inside the loop, write total = total + float(amount).",
+       "check": {
+        "kind": "code",
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      },
+      {
+       "id": "BP3",
+       "block": "B8",
+       "text": "Repeats the input and the adding until end is entered",
+       "feedback": "Your program does not keep asking until end. Put the input and the adding inside while amount != \"end\":, and ask for the amount again at the end of the loop.",
+       "check": {
+        "kind": "test",
+        "tests": [
+         "t1",
+         "t3"
+        ],
+        "rule": "finishes_on_stop",
+        "spareUnused": true
+       },
+       "misconceptions": {
+        "always-true-or": "Your loop never stops. A test like amount != \"end\" or amount != \"\" is always true, because amount can't be both at once. Write while amount != \"end\":."
+       }
+      },
+      {
+       "id": "BP4",
+       "block": "B11",
+       "text": "Outputs the total once, after the loop",
+       "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+       "check": {
+        "kind": "test+code",
+        "tests": [
+         "t1"
+        ],
+        "rule": "prints_expected_once_after_loop"
+       },
+       "followThroughOn": [
+        "BP2",
+        "BP3"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "BP2",
+     "guidance": [
+      "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+      "Ignore a missing int()."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "total = 0\namount = input(\"Enter the amount in the bucket in pounds (end to stop): \")\nwhile amount != \"end\":\n    total = total + float(amount)\n    amount = input(\"Enter the amount in the bucket in pounds (end to stop): \")\nprint(\"Total collected in pounds:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "Model answer"
+      },
+      {
+       "id": "G1",
+       "code": "total = 0\namount = input(\"Amount: \")\nwhile amount != \"end\":\n    total = total + float(amount)\n    amount = input(\"Amount: \")\nprint(total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "Rung 1 pair 1, the answer that earns BP3"
+      },
+      {
+       "id": "P1",
+       "code": "total = 0\namount = input(\"Amount: \")\nwhile amount != \"end\" or amount != \"\":\n    total = total + float(amount)\n    amount = input(\"Amount: \")\nprint(total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 0,
+        "BP4": 1
+       },
+       "total": 3,
+       "what": "Rung 1 pair 1: while amount != \"end\" or amount != \"\" is always true, so the loop never stops (BP4 follows through)",
+       "misconception": {
+        "BP3": "always-true-or"
+       }
+      },
+      {
+       "id": "G2",
+       "code": "total = 0\nmoney = input(\"Enter the amount: \")\nwhile money != \"end\":\n    total = total + float(money)\n    money = input(\"Enter the amount: \")\nprint(\"Collected:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "Rung 1 pair 2, the answer that earns BP2"
+      },
+      {
+       "id": "P2",
+       "code": "total = 0\nmoney = input(\"Enter the amount: \")\nwhile money != \"end\":\n    total + float(money)\n    money = input(\"Enter the amount: \")\nprint(\"Collected:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 0,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 3,
+       "what": "Rung 1 pair 2: total + float(money) works out a sum but never stores it"
+      },
+      {
+       "id": "G3",
+       "code": "total = 0\namount = input(\"Amount in pounds: \")\nwhile amount != \"end\":\n    total = total + float(amount)\n    amount = input(\"Amount in pounds: \")\nprint(\"Total collected:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "Rung 1 pair 3, the answer that earns BP4"
+      },
+      {
+       "id": "P3",
+       "code": "total = 0\namount = input(\"Amount in pounds: \")\nwhile amount != \"end\":\n    total = total + float(amount)\n    amount = input(\"Amount in pounds: \")\nprint(\"Total collected:\", amount)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 0
+       },
+       "total": 3,
+       "what": "Rung 1 pair 3: shows the last amount entered (end), not the total"
+      }
+     ],
+     "extraChecks": [
+      {
+       "what": "charity no float()",
+       "code": "total = 0\namount = input(\"Amount: \")\nwhile amount != \"end\":\n    total = total + amount\n    amount = input(\"Amount: \")\nprint(total)\n",
+       "total": 4,
+       "note": "Claude's sanity check: without float() Python can't add text to a number; the marker reruns with numbers and adds the int note (decision 3)."
+      }
+     ],
+     "rung": 1,
+     "variant": "C",
+     "activity": {
+      "bulletToCode": [
+       {
+        "point": "BP1",
+        "options": [
+         {
+          "code": "amount = input(\"Enter the amount in pounds: \")",
+          "right": true
+         },
+         {
+          "code": "input(\"Enter the amount in pounds: \") = amount",
+          "why": "This is the wrong way round. The variable goes on the left of the =."
+         },
+         {
+          "code": "amount = int(\"Enter the amount in pounds: \")",
+          "why": "This tries to turn the question's text into a number. Use input() to ask the user."
+         }
+        ]
+       },
+       {
+        "point": "BP2",
+        "options": [
+         {
+          "code": "total = total + float(amount)",
+          "right": true
+         },
+         {
+          "code": "total + float(amount)",
+          "why": "This works out a sum but doesn't store it anywhere, so total never changes."
+         },
+         {
+          "code": "total = float(amount)",
+          "why": "This replaces the total with the last bucket instead of adding to it."
+         },
+         {
+          "code": "amount = amount + total",
+          "why": "This changes amount, not total. The bullet asks you to add the amount to the total."
+         }
+        ]
+       },
+       {
+        "point": "BP3",
+        "options": [
+         {
+          "code": "while amount != \"end\":",
+          "right": true
+         },
+         {
+          "code": "while amount != end:",
+          "why": "Without quote marks, Python looks for a variable called end. Text needs quotes: \"end\"."
+         },
+         {
+          "code": "while amount == \"end\":",
+          "why": "This is the wrong way round: the loop would only run while end is typed."
+         },
+         {
+          "code": "while amount != \"end\" or amount != \"\":",
+          "why": "This is always true, because amount can't be \"end\" and \"\" at once. The loop never stops."
+         }
+        ]
+       },
+       {
+        "point": "BP4",
+        "options": [
+         {
+          "code": "print(\"Total collected in pounds:\", total)",
+          "right": true
+         },
+         {
+          "code": "print(\"Total collected in pounds:\", amount)",
+          "why": "This shows the last thing typed (end), not the total."
+         },
+         {
+          "code": "print(total + amount)",
+          "why": "amount is \"end\" by now, so this adds text to a number. Show total on its own."
+         }
+        ]
+       }
+      ],
+      "examiner": [
+       {
+        "point": "BP3",
+        "a": "P1",
+        "b": "G1",
+        "right": "b",
+        "reasons": [
+         {
+          "text": "B stops when end is typed. A's test amount != \"end\" or amount != \"\" is always true, so its loop never stops.",
+          "right": true
+         },
+         {
+          "text": "A, because it also stops when nothing is typed."
+         },
+         {
+          "text": "Both earn it: they both test for \"end\"."
+         }
+        ]
+       },
+       {
+        "point": "BP2",
+        "a": "G2",
+        "b": "P2",
+        "right": "a",
+        "reasons": [
+         {
+          "text": "A stores the new total. B works out total + float(money) but never stores it, so the total stays 0.",
+          "right": true
+         },
+         {
+          "text": "B, because it doesn't need total = written twice."
+         },
+         {
+          "text": "Neither: float() isn't allowed in the exam."
+         }
+        ]
+       },
+       {
+        "point": "BP4",
+        "a": "G3",
+        "b": "P3",
+        "right": "a",
+        "reasons": [
+         {
+          "text": "A shows the total. B shows amount, which holds the last thing typed (end), not the money collected.",
+          "right": true
+         },
+         {
+          "text": "B, because the question asks for the amount."
+         },
+         {
+          "text": "Both earn it: they both print after the loop."
+         }
+        ]
+       }
+      ]
+     }
     },
     {
      "id": "C1-Q0",
@@ -1551,7 +2175,343 @@
        },
        "note": "Claude's sanity check (not one of Theo's approved test answers): a different valid style or a small slip."
       }
-     ]
+     ],
+     "rung": 2,
+     "variant": "A",
+     "activity": {
+      "type": "parsons",
+      "lines": [
+       "total = 0",
+       "minutes = int(input(\"Enter minutes: \"))",
+       "while minutes != 0:",
+       "    total = total + minutes",
+       "    minutes = int(input(\"Enter minutes: \"))",
+       "print(total)"
+      ],
+      "distractors": [
+       {
+        "line": "while minutes > 0:",
+        "why": "stops on negatives too; the question says until 0"
+       },
+       {
+        "line": "print(total + minutes)",
+        "why": "shows a sum but never changes total"
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-R2B",
+     "title": "Sponsored swim",
+     "marks": 4,
+     "context": "familiar",
+     "rider": null,
+     "opening": "Write an algorithm that:",
+     "stem": "A sponsored swim adds up the lengths each swimmer swims.",
+     "bullets": [
+      "asks the user to enter the number of lengths a swimmer swam",
+      "adds the lengths to a running total",
+      "repeats until 0 is entered",
+      "outputs the total number of lengths."
+     ],
+     "sayItSimply": "Ask how many lengths someone swam. Add it to a total. Keep asking until they type 0. Then show the total.",
+     "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+     "blocks": [
+      "B1",
+      "B8",
+      "B6",
+      "B11"
+     ],
+     "modelPython": "total = 0\nlengths = int(input(\"Enter the lengths swum (0 to stop): \"))\nwhile lengths != 0:\n    total = total + lengths\n    lengths = int(input(\"Enter the lengths swum (0 to stop): \"))\nprint(\"Total lengths:\", total)\n",
+     "modelERL": "total = 0\nlengths = input(\"Enter the lengths swum (0 to stop): \")\nwhile lengths != 0\n    total = total + lengths\n    lengths = input(\"Enter the lengths swum (0 to stop): \")\nendwhile\nprint(\"Total lengths: \" + str(total))",
+     "tests": [
+      {
+       "id": "t1",
+       "inputs": [
+        "20",
+        "16",
+        "24",
+        "0"
+       ],
+       "spare": [
+        "10"
+       ],
+       "expectNumbers": [
+        60
+       ]
+      },
+      {
+       "id": "t2",
+       "inputs": [
+        "0"
+       ],
+       "spare": [
+        "10"
+       ],
+       "expectNumbers": [
+        0
+       ]
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "BP1",
+       "block": "B1",
+       "text": "Inputs the lengths and stores it",
+       "feedback": "You did not ask for the lengths. Write lengths = int(input(\"Lengths: \")).",
+       "check": {
+        "kind": "code",
+        "rule": "input_stored",
+        "min": 1
+       }
+      },
+      {
+       "id": "BP2",
+       "block": "B6",
+       "text": "Adds the lengths to the total (total = total + lengths)",
+       "feedback": "Your total never changes. Inside the loop, write total = total + lengths.",
+       "check": {
+        "kind": "code",
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      },
+      {
+       "id": "BP3",
+       "block": "B8",
+       "text": "Repeats the input and the adding until 0 is entered",
+       "feedback": "Your program does not keep asking until 0. Put the input and the adding inside while lengths != 0:, and ask for the lengths again at the end of the loop.",
+       "check": {
+        "kind": "test",
+        "tests": [
+         "t1"
+        ],
+        "rule": "finishes_on_stop",
+        "spareUnused": true
+       },
+       "misconceptions": {
+        "always-true-or": "Your loop never stops. A test like lengths != 0 or lengths != -1 is always true, because lengths can't be both at once. Write while lengths != 0:."
+       }
+      },
+      {
+       "id": "BP4",
+       "block": "B11",
+       "text": "Outputs the total once, after the loop",
+       "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+       "check": {
+        "kind": "test+code",
+        "tests": [
+         "t1"
+        ],
+        "rule": "prints_expected_once_after_loop"
+       },
+       "followThroughOn": [
+        "BP2",
+        "BP3"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "BP2",
+     "guidance": [
+      "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+      "Ignore a missing int()."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "total = 0\nlengths = int(input(\"Enter the lengths swum (0 to stop): \"))\nwhile lengths != 0:\n    total = total + lengths\n    lengths = int(input(\"Enter the lengths swum (0 to stop): \"))\nprint(\"Total lengths:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "Model answer"
+      }
+     ],
+     "extraChecks": [],
+     "rung": 2,
+     "variant": "B",
+     "activity": {
+      "type": "parsons",
+      "lines": [
+       "total = 0",
+       "lengths = int(input(\"Enter the lengths swum (0 to stop): \"))",
+       "while lengths != 0:",
+       "    total = total + lengths",
+       "    lengths = int(input(\"Enter the lengths swum (0 to stop): \"))",
+       "print(\"Total lengths:\", total)"
+      ],
+      "distractors": [
+       {
+        "line": "while lengths < 0:",
+        "why": "this only runs while a negative number is entered; the question says repeat until 0"
+       },
+       {
+        "line": "total = lengths",
+        "why": "this replaces the total with the last swimmer instead of adding to it"
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-R2C",
+     "title": "Bake sale",
+     "marks": 4,
+     "context": "familiar",
+     "rider": null,
+     "opening": "Write an algorithm that:",
+     "stem": "A bake sale adds up the money taken for the cakes it sells.",
+     "bullets": [
+      "asks the user to enter the price of a cake sold",
+      "adds the price to a running total",
+      "repeats until stop is entered",
+      "outputs the total money taken."
+     ],
+     "sayItSimply": "Ask for the price of a cake that was sold. Add it to a total. Keep asking until they type stop. Then show the total.",
+     "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+     "blocks": [
+      "B1",
+      "B8",
+      "B6",
+      "B11"
+     ],
+     "modelPython": "total = 0\nprice = input(\"Enter the price of the cake (stop to finish): \")\nwhile price != \"stop\":\n    total = total + float(price)\n    price = input(\"Enter the price of the cake (stop to finish): \")\nprint(\"Money taken:\", total)\n",
+     "modelERL": "total = 0\nprice = input(\"Enter the price of the cake (stop to finish): \")\nwhile price != \"stop\"\n    total = total + float(price)\n    price = input(\"Enter the price of the cake (stop to finish): \")\nendwhile\nprint(\"Money taken: \" + str(total))",
+     "expectedWords": [
+      "stop"
+     ],
+     "tests": [
+      {
+       "id": "t1",
+       "inputs": [
+        "1.50",
+        "2",
+        "0.50",
+        "stop"
+       ],
+       "spare": [
+        "3"
+       ],
+       "expectNumbers": [
+        4
+       ]
+      },
+      {
+       "id": "t2",
+       "inputs": [
+        "stop"
+       ],
+       "spare": [
+        "3"
+       ],
+       "expectNumbers": [
+        0
+       ]
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "BP1",
+       "block": "B1",
+       "text": "Inputs the price and stores it",
+       "feedback": "You did not ask for the price. Write price = input(\"Price: \").",
+       "check": {
+        "kind": "code",
+        "rule": "input_stored",
+        "min": 1
+       }
+      },
+      {
+       "id": "BP2",
+       "block": "B6",
+       "text": "Adds the price to the total (total = total + price)",
+       "feedback": "Your total never changes. Inside the loop, write total = total + float(price).",
+       "check": {
+        "kind": "code",
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      },
+      {
+       "id": "BP3",
+       "block": "B8",
+       "text": "Repeats the input and the adding until stop is entered",
+       "feedback": "Your program does not keep asking until stop. Put the input and the adding inside while price != \"stop\":, and ask for the price again at the end of the loop.",
+       "check": {
+        "kind": "test",
+        "tests": [
+         "t1"
+        ],
+        "rule": "finishes_on_stop",
+        "spareUnused": true
+       },
+       "misconceptions": {
+        "always-true-or": "Your loop never stops. A test like price != \"stop\" or price != \"\" is always true, because price can't be both at once. Write while price != \"stop\":."
+       }
+      },
+      {
+       "id": "BP4",
+       "block": "B11",
+       "text": "Outputs the total once, after the loop",
+       "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+       "check": {
+        "kind": "test+code",
+        "tests": [
+         "t1"
+        ],
+        "rule": "prints_expected_once_after_loop"
+       },
+       "followThroughOn": [
+        "BP2",
+        "BP3"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "BP2",
+     "guidance": [
+      "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+      "Ignore a missing int()."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "total = 0\nprice = input(\"Enter the price of the cake (stop to finish): \")\nwhile price != \"stop\":\n    total = total + float(price)\n    price = input(\"Enter the price of the cake (stop to finish): \")\nprint(\"Money taken:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "Model answer"
+      }
+     ],
+     "extraChecks": [],
+     "rung": 2,
+     "variant": "C",
+     "activity": {
+      "type": "parsons",
+      "lines": [
+       "total = 0",
+       "price = input(\"Enter the price of the cake (stop to finish): \")",
+       "while price != \"stop\":",
+       "    total = total + float(price)",
+       "    price = input(\"Enter the price of the cake (stop to finish): \")",
+       "print(\"Money taken:\", total)"
+      ],
+      "distractors": [
+       {
+        "line": "while price == \"stop\":",
+        "why": "this is the wrong way round: the loop would only run while stop is typed"
+       },
+       {
+        "line": "print(total + float(price))",
+        "why": "this shows a sum but never changes total"
+       }
+      ]
+     }
     },
     {
      "id": "C1-R3",
@@ -1723,7 +2683,380 @@
        "what": "while price > 0 (as the bowling guidance: not accepted)"
       }
      ],
-     "extraChecks": []
+     "extraChecks": [],
+     "rung": 3,
+     "variant": "A",
+     "activity": {
+      "type": "fill",
+      "code": "total = ____\nprice = int(input(\"Enter the price in pence (0 to stop): \"))\nwhile price ____ 0:\n    total = ____\n    price = ____\nprint(\"Total cost in pence:\", ____)",
+      "gaps": [
+       {
+        "accept": [
+         "0"
+        ]
+       },
+       {
+        "accept": [
+         "!="
+        ]
+       },
+       {
+        "accept": [
+         "total + price",
+         "price + total"
+        ]
+       },
+       {
+        "acceptPattern": "^(int\\()?input\\(.*\\)\\)?$"
+       },
+       {
+        "accept": [
+         "total"
+        ]
+       }
+      ],
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     }
+    },
+    {
+     "id": "C1-R3B",
+     "title": "Paper round",
+     "marks": 4,
+     "context": "familiar",
+     "rider": null,
+     "opening": "Write an algorithm that:",
+     "stem": "A paper round pays a different amount each week. A program adds up what has been earned.",
+     "bullets": [
+      "asks the user to enter a week's pay in pounds",
+      "adds the pay to a running total",
+      "repeats until 0 is entered",
+      "outputs the total earned."
+     ],
+     "sayItSimply": "Ask how much was paid for a week. Add it to a total. Keep asking until they type 0. Then show the total.",
+     "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+     "blocks": [
+      "B1",
+      "B8",
+      "B6",
+      "B11"
+     ],
+     "modelPython": "total = 0\npay = float(input(\"Enter this week's pay in pounds (0 to stop): \"))\nwhile pay != 0:\n    total = total + pay\n    pay = float(input(\"Enter this week's pay in pounds (0 to stop): \"))\nprint(\"Total earned in pounds:\", total)\n",
+     "modelERL": "total = 0\npay = input(\"Enter this week's pay in pounds (0 to stop): \")\nwhile pay != 0\n    total = total + pay\n    pay = input(\"Enter this week's pay in pounds (0 to stop): \")\nendwhile\nprint(\"Total earned in pounds: \" + str(total))",
+     "tests": [
+      {
+       "id": "t1",
+       "inputs": [
+        "12.50",
+        "15",
+        "10",
+        "0"
+       ],
+       "spare": [
+        "8"
+       ],
+       "expectNumbers": [
+        37.5
+       ]
+      },
+      {
+       "id": "t2",
+       "inputs": [
+        "0"
+       ],
+       "spare": [
+        "8"
+       ],
+       "expectNumbers": [
+        0
+       ]
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "BP1",
+       "block": "B1",
+       "text": "Inputs the pay and stores it",
+       "feedback": "You did not ask for the pay. Write pay = float(input(\"Pay: \")).",
+       "check": {
+        "kind": "code",
+        "rule": "input_stored",
+        "min": 1
+       }
+      },
+      {
+       "id": "BP2",
+       "block": "B6",
+       "text": "Adds the pay to the total (total = total + pay)",
+       "feedback": "Your total never changes. Inside the loop, write total = total + pay.",
+       "check": {
+        "kind": "code",
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      },
+      {
+       "id": "BP3",
+       "block": "B8",
+       "text": "Repeats the input and the adding until 0 is entered",
+       "feedback": "Your program does not keep asking until 0. Put the input and the adding inside while pay != 0:, and ask for the pay again at the end of the loop.",
+       "check": {
+        "kind": "test",
+        "tests": [
+         "t1"
+        ],
+        "rule": "finishes_on_stop",
+        "spareUnused": true
+       },
+       "misconceptions": {
+        "always-true-or": "Your loop never stops. A test like pay != 0 or pay != -1 is always true, because pay can't be both at once. Write while pay != 0:."
+       }
+      },
+      {
+       "id": "BP4",
+       "block": "B11",
+       "text": "Outputs the total once, after the loop",
+       "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+       "check": {
+        "kind": "test+code",
+        "tests": [
+         "t1"
+        ],
+        "rule": "prints_expected_once_after_loop"
+       },
+       "followThroughOn": [
+        "BP2",
+        "BP3"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "BP2",
+     "guidance": [
+      "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+      "Ignore a missing int()."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "total = 0\npay = float(input(\"Enter this week's pay in pounds (0 to stop): \"))\nwhile pay != 0:\n    total = total + pay\n    pay = float(input(\"Enter this week's pay in pounds (0 to stop): \"))\nprint(\"Total earned in pounds:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "Model answer"
+      }
+     ],
+     "extraChecks": [],
+     "rung": 3,
+     "variant": "B",
+     "activity": {
+      "type": "fill",
+      "code": "total = ____\npay = float(input(\"Enter this week's pay in pounds (0 to stop): \"))\nwhile pay ____ 0:\n    total = ____\n    pay = ____\nprint(\"Total earned in pounds:\", ____)",
+      "gaps": [
+       {
+        "accept": [
+         "0"
+        ]
+       },
+       {
+        "accept": [
+         "!="
+        ]
+       },
+       {
+        "accept": [
+         "total + pay",
+         "pay + total"
+        ]
+       },
+       {
+        "acceptPattern": "^((int|float)\\()?input\\(.*\\)\\)?$"
+       },
+       {
+        "accept": [
+         "total"
+        ]
+       }
+      ],
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     }
+    },
+    {
+     "id": "C1-R3C",
+     "title": "Recycling drive",
+     "marks": 4,
+     "context": "familiar",
+     "rider": null,
+     "opening": "Write an algorithm that:",
+     "stem": "A school recycling drive weighs the cans each class collects. A class that collects nothing still enters 0.",
+     "bullets": [
+      "asks the user to enter the kg of cans a class collected",
+      "adds the kg to a running total",
+      "repeats until -1 is entered",
+      "outputs the total kg collected."
+     ],
+     "sayItSimply": "Ask how many kg of cans a class collected. Add it to a total. Keep asking until they type -1 (0 is a real amount here). Then show the total.",
+     "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+     "blocks": [
+      "B1",
+      "B8",
+      "B6",
+      "B11"
+     ],
+     "modelPython": "total = 0\nkg = int(input(\"Enter the kg of cans collected (-1 to stop): \"))\nwhile kg != -1:\n    total = total + kg\n    kg = int(input(\"Enter the kg of cans collected (-1 to stop): \"))\nprint(\"Total kg collected:\", total)\n",
+     "modelERL": "total = 0\nkg = input(\"Enter the kg of cans collected (-1 to stop): \")\nwhile kg != -1\n    total = total + kg\n    kg = input(\"Enter the kg of cans collected (-1 to stop): \")\nendwhile\nprint(\"Total kg collected: \" + str(total))",
+     "tests": [
+      {
+       "id": "t1",
+       "inputs": [
+        "4",
+        "0",
+        "6",
+        "-1"
+       ],
+       "spare": [
+        "3"
+       ],
+       "expectNumbers": [
+        10
+       ],
+       "note": "0 must not stop the loop"
+      },
+      {
+       "id": "t2",
+       "inputs": [
+        "-1"
+       ],
+       "spare": [
+        "3"
+       ],
+       "expectNumbers": [
+        0
+       ]
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "BP1",
+       "block": "B1",
+       "text": "Inputs the kg and stores it",
+       "feedback": "You did not ask for the kg. Write kg = int(input(\"Kg of cans: \")).",
+       "check": {
+        "kind": "code",
+        "rule": "input_stored",
+        "min": 1
+       }
+      },
+      {
+       "id": "BP2",
+       "block": "B6",
+       "text": "Adds the kg to the total (total = total + kg)",
+       "feedback": "Your total never changes. Inside the loop, write total = total + kg.",
+       "check": {
+        "kind": "code",
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      },
+      {
+       "id": "BP3",
+       "block": "B8",
+       "text": "Repeats the input and the adding until -1 is entered",
+       "feedback": "Your program does not keep asking until -1. Put the input and the adding inside while kg != -1:, and ask for the kg again at the end of the loop.",
+       "check": {
+        "kind": "test",
+        "tests": [
+         "t1"
+        ],
+        "rule": "finishes_on_stop",
+        "spareUnused": true
+       },
+       "misconceptions": {
+        "always-true-or": "Your loop never stops. A test like kg != -1 or kg != 0 is always true, because kg can't be both at once. Write while kg != -1:."
+       }
+      },
+      {
+       "id": "BP4",
+       "block": "B11",
+       "text": "Outputs the total once, after the loop",
+       "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+       "check": {
+        "kind": "test+code",
+        "tests": [
+         "t1"
+        ],
+        "rule": "prints_expected_once_after_loop"
+       },
+       "followThroughOn": [
+        "BP2",
+        "BP3"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "BP2",
+     "guidance": [
+      "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+      "Ignore a missing int()."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "total = 0\nkg = int(input(\"Enter the kg of cans collected (-1 to stop): \"))\nwhile kg != -1:\n    total = total + kg\n    kg = int(input(\"Enter the kg of cans collected (-1 to stop): \"))\nprint(\"Total kg collected:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "Model answer"
+      }
+     ],
+     "extraChecks": [],
+     "rung": 3,
+     "variant": "C",
+     "activity": {
+      "type": "fill",
+      "code": "total = 0\nkg = int(input(\"Enter the kg of cans collected (-1 to stop): \"))\nwhile kg ____ ____:\n    total = ____\n    kg = ____\nprint(\"Total kg collected:\", ____)",
+      "gaps": [
+       {
+        "accept": [
+         "!="
+        ]
+       },
+       {
+        "accept": [
+         "-1"
+        ]
+       },
+       {
+        "accept": [
+         "total + kg",
+         "kg + total"
+        ]
+       },
+       {
+        "acceptPattern": "^((int|float)\\()?input\\(.*\\)\\)?$"
+       },
+       {
+        "accept": [
+         "total"
+        ]
+       }
+      ],
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     }
     },
     {
      "id": "C1-R4",
@@ -1868,7 +3201,450 @@
        "what": "while goals != 0: stops on a 0-0 match, not on -1"
       }
      ],
-     "extraChecks": []
+     "extraChecks": [],
+     "rung": 4,
+     "variant": "A",
+     "activity": {
+      "runAllowed": true,
+      "steps": [
+       {
+        "n": 1,
+        "task": "Ask for the goals and store them",
+        "check": {
+         "kind": "code",
+         "rule": "input_stored",
+         "min": 1
+        },
+        "code": "goals = int(input(\"Enter the goals scored (-1 to stop): \"))"
+       },
+       {
+        "n": 2,
+        "task": "Add the goals to total",
+        "check": {
+         "kind": "code",
+         "rule": "accumulates"
+        },
+        "code": "total = 0\ngoals = int(input(\"Enter the goals scored (-1 to stop): \"))\ntotal = total + goals"
+       },
+       {
+        "n": 3,
+        "task": "Make steps 1–2 repeat until -1 is entered",
+        "check": {
+         "kind": "test",
+         "tests": [
+          "t1"
+         ],
+         "rule": "finishes_on_stop"
+        },
+        "code": "total = 0\ngoals = int(input(\"Enter the goals scored (-1 to stop): \"))\nwhile goals != -1:\n    total = total + goals\n    goals = int(input(\"Enter the goals scored (-1 to stop): \"))"
+       },
+       {
+        "n": 4,
+        "task": "Show the total after the loop",
+        "check": {
+         "kind": "test",
+         "tests": [
+          "t1"
+         ],
+         "rule": "prints_expected_once_after_loop"
+        },
+        "code": "total = 0\ngoals = int(input(\"Enter the goals scored (-1 to stop): \"))\nwhile goals != -1:\n    total = total + goals\n    goals = int(input(\"Enter the goals scored (-1 to stop): \"))\nprint(\"Total goals:\", total)"
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-R4B",
+     "title": "Running club",
+     "marks": 4,
+     "context": "familiar",
+     "rider": null,
+     "opening": "Write an algorithm that:",
+     "stem": "A running club adds up the distance its members run in a week.",
+     "bullets": [
+      "asks the user to enter the distance a member ran, in km",
+      "adds the distance to a running total",
+      "repeats until 0 is entered",
+      "outputs the total distance."
+     ],
+     "sayItSimply": "Ask how far someone ran, in km. Add it to a total. Keep asking until they type 0. Then show the total.",
+     "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+     "blocks": [
+      "B1",
+      "B8",
+      "B6",
+      "B11"
+     ],
+     "modelPython": "total = 0\nkm = float(input(\"Enter the distance run in km (0 to stop): \"))\nwhile km != 0:\n    total = total + km\n    km = float(input(\"Enter the distance run in km (0 to stop): \"))\nprint(\"Total distance in km:\", total)\n",
+     "modelERL": "total = 0\nkm = input(\"Enter the distance run in km (0 to stop): \")\nwhile km != 0\n    total = total + km\n    km = input(\"Enter the distance run in km (0 to stop): \")\nendwhile\nprint(\"Total distance in km: \" + str(total))",
+     "tests": [
+      {
+       "id": "t1",
+       "inputs": [
+        "5",
+        "3.5",
+        "8",
+        "0"
+       ],
+       "spare": [
+        "2"
+       ],
+       "expectNumbers": [
+        16.5
+       ]
+      },
+      {
+       "id": "t2",
+       "inputs": [
+        "0"
+       ],
+       "spare": [
+        "2"
+       ],
+       "expectNumbers": [
+        0
+       ]
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "BP1",
+       "block": "B1",
+       "text": "Inputs the distance and stores it",
+       "feedback": "You did not ask for the distance. Write km = float(input(\"Distance in km: \")).",
+       "check": {
+        "kind": "code",
+        "rule": "input_stored",
+        "min": 1
+       }
+      },
+      {
+       "id": "BP2",
+       "block": "B6",
+       "text": "Adds the distance to the total (total = total + km)",
+       "feedback": "Your total never changes. Inside the loop, write total = total + km.",
+       "check": {
+        "kind": "code",
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      },
+      {
+       "id": "BP3",
+       "block": "B8",
+       "text": "Repeats the input and the adding until 0 is entered",
+       "feedback": "Your program does not keep asking until 0. Put the input and the adding inside while km != 0:, and ask for the distance again at the end of the loop.",
+       "check": {
+        "kind": "test",
+        "tests": [
+         "t1"
+        ],
+        "rule": "finishes_on_stop",
+        "spareUnused": true
+       },
+       "misconceptions": {
+        "always-true-or": "Your loop never stops. A test like km != 0 or km != -1 is always true, because km can't be both at once. Write while km != 0:."
+       }
+      },
+      {
+       "id": "BP4",
+       "block": "B11",
+       "text": "Outputs the total once, after the loop",
+       "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+       "check": {
+        "kind": "test+code",
+        "tests": [
+         "t1"
+        ],
+        "rule": "prints_expected_once_after_loop"
+       },
+       "followThroughOn": [
+        "BP2",
+        "BP3"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "BP2",
+     "guidance": [
+      "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+      "Ignore a missing int()."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "total = 0\nkm = float(input(\"Enter the distance run in km (0 to stop): \"))\nwhile km != 0:\n    total = total + km\n    km = float(input(\"Enter the distance run in km (0 to stop): \"))\nprint(\"Total distance in km:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "Model answer"
+      },
+      {
+       "id": "F1",
+       "code": "km = float(input(\"Km: \"))\nwhile km != 0:\n    total = 0\n    total = total + km\n    km = float(input(\"Km: \"))\nprint(total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 0,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 3,
+       "what": "total = 0 inside the loop: only the last distance is kept"
+      }
+     ],
+     "extraChecks": [],
+     "rung": 4,
+     "variant": "B",
+     "activity": {
+      "runAllowed": true,
+      "steps": [
+       {
+        "n": 1,
+        "task": "Ask for the distance and store it",
+        "check": {
+         "kind": "code",
+         "rule": "input_stored",
+         "min": 1
+        },
+        "code": "km = float(input(\"Enter the distance run in km (0 to stop): \"))"
+       },
+       {
+        "n": 2,
+        "task": "Add the distance to total",
+        "check": {
+         "kind": "code",
+         "rule": "accumulates"
+        },
+        "code": "total = 0\nkm = float(input(\"Enter the distance run in km (0 to stop): \"))\ntotal = total + km"
+       },
+       {
+        "n": 3,
+        "task": "Make steps 1–2 repeat until 0 is entered",
+        "check": {
+         "kind": "test",
+         "tests": [
+          "t1"
+         ],
+         "rule": "finishes_on_stop"
+        },
+        "code": "total = 0\nkm = float(input(\"Enter the distance run in km (0 to stop): \"))\nwhile km != 0:\n    total = total + km\n    km = float(input(\"Enter the distance run in km (0 to stop): \"))"
+       },
+       {
+        "n": 4,
+        "task": "Show the total after the loop",
+        "check": {
+         "kind": "test",
+         "tests": [
+          "t1"
+         ],
+         "rule": "prints_expected_once_after_loop"
+        },
+        "code": "total = 0\nkm = float(input(\"Enter the distance run in km (0 to stop): \"))\nwhile km != 0:\n    total = total + km\n    km = float(input(\"Enter the distance run in km (0 to stop): \"))\nprint(\"Total distance in km:\", total)"
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-R4C",
+     "title": "School library",
+     "marks": 4,
+     "context": "familiar",
+     "rider": null,
+     "opening": "Write an algorithm that:",
+     "stem": "A school library counts the books returned by each class.",
+     "bullets": [
+      "asks the user to enter the number of books a class returned",
+      "adds the number to a running total",
+      "repeats until done is entered",
+      "outputs the total number of books returned."
+     ],
+     "sayItSimply": "Ask how many books a class gave back. Add it to a total. Keep asking until they type done. Then show the total.",
+     "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+     "blocks": [
+      "B1",
+      "B8",
+      "B6",
+      "B11"
+     ],
+     "modelPython": "total = 0\nbooks = input(\"Enter the books returned (done to stop): \")\nwhile books != \"done\":\n    total = total + int(books)\n    books = input(\"Enter the books returned (done to stop): \")\nprint(\"Books returned:\", total)\n",
+     "modelERL": "total = 0\nbooks = input(\"Enter the books returned (done to stop): \")\nwhile books != \"done\"\n    total = total + int(books)\n    books = input(\"Enter the books returned (done to stop): \")\nendwhile\nprint(\"Books returned: \" + str(total))",
+     "expectedWords": [
+      "done"
+     ],
+     "tests": [
+      {
+       "id": "t1",
+       "inputs": [
+        "3",
+        "0",
+        "7",
+        "done"
+       ],
+       "spare": [
+        "2"
+       ],
+       "expectNumbers": [
+        10
+       ],
+       "note": "0 must not stop the loop"
+      },
+      {
+       "id": "t2",
+       "inputs": [
+        "done"
+       ],
+       "spare": [
+        "2"
+       ],
+       "expectNumbers": [
+        0
+       ]
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "BP1",
+       "block": "B1",
+       "text": "Inputs the books returned and stores it",
+       "feedback": "You did not ask for the books returned. Write books = input(\"Books returned: \").",
+       "check": {
+        "kind": "code",
+        "rule": "input_stored",
+        "min": 1
+       }
+      },
+      {
+       "id": "BP2",
+       "block": "B6",
+       "text": "Adds the books returned to the total (total = total + books)",
+       "feedback": "Your total never changes. Inside the loop, write total = total + int(books).",
+       "check": {
+        "kind": "code",
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      },
+      {
+       "id": "BP3",
+       "block": "B8",
+       "text": "Repeats the input and the adding until done is entered",
+       "feedback": "Your program does not keep asking until done. Put the input and the adding inside while books != \"done\":, and ask for the books returned again at the end of the loop.",
+       "check": {
+        "kind": "test",
+        "tests": [
+         "t1"
+        ],
+        "rule": "finishes_on_stop",
+        "spareUnused": true
+       },
+       "misconceptions": {
+        "always-true-or": "Your loop never stops. A test like books != \"done\" or books != \"\" is always true, because books can't be both at once. Write while books != \"done\":."
+       }
+      },
+      {
+       "id": "BP4",
+       "block": "B11",
+       "text": "Outputs the total once, after the loop",
+       "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+       "check": {
+        "kind": "test+code",
+        "tests": [
+         "t1"
+        ],
+        "rule": "prints_expected_once_after_loop"
+       },
+       "followThroughOn": [
+        "BP2",
+        "BP3"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "BP2",
+     "guidance": [
+      "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+      "Ignore a missing int()."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "total = 0\nbooks = input(\"Enter the books returned (done to stop): \")\nwhile books != \"done\":\n    total = total + int(books)\n    books = input(\"Enter the books returned (done to stop): \")\nprint(\"Books returned:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "Model answer"
+      },
+      {
+       "id": "F1",
+       "code": "total = 0\nbooks = input(\"Books: \")\nwhile books != done:\n    total = total + int(books)\n    books = input(\"Books: \")\nprint(total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 0,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 3,
+       "what": "while books != done: done without quote marks (penalised once, on BP2)",
+       "note": "quotes-fixed"
+      }
+     ],
+     "extraChecks": [],
+     "rung": 4,
+     "variant": "C",
+     "activity": {
+      "runAllowed": true,
+      "steps": [
+       {
+        "n": 1,
+        "task": "Ask for the books returned and store them",
+        "check": {
+         "kind": "code",
+         "rule": "input_stored",
+         "min": 1
+        },
+        "code": "books = input(\"Enter the books returned (done to stop): \")"
+       },
+       {
+        "n": 2,
+        "task": "Add the books returned to total",
+        "check": {
+         "kind": "code",
+         "rule": "accumulates"
+        },
+        "code": "total = 0\nbooks = input(\"Enter the books returned (done to stop): \")\ntotal = total + int(books)"
+       },
+       {
+        "n": 3,
+        "task": "Make steps 1–2 repeat until done is entered",
+        "check": {
+         "kind": "test",
+         "tests": [
+          "t1"
+         ],
+         "rule": "finishes_on_stop"
+        },
+        "code": "total = 0\nbooks = input(\"Enter the books returned (done to stop): \")\nwhile books != \"done\":\n    total = total + int(books)\n    books = input(\"Enter the books returned (done to stop): \")"
+       },
+       {
+        "n": 4,
+        "task": "Show the total after the loop",
+        "check": {
+         "kind": "test",
+         "tests": [
+          "t1"
+         ],
+         "rule": "prints_expected_once_after_loop"
+        },
+        "code": "total = 0\nbooks = input(\"Enter the books returned (done to stop): \")\nwhile books != \"done\":\n    total = total + int(books)\n    books = input(\"Enter the books returned (done to stop): \")\nprint(\"Books returned:\", total)"
+       }
+      ]
+     }
     },
     {
      "id": "C1-Q1",
@@ -2188,7 +3964,8 @@
        },
        "note": "Claude's sanity check (not one of Theo's approved test answers): a different valid style or a small slip."
       }
-     ]
+     ],
+     "rung": 5
     },
     {
      "id": "C1-Q2",
@@ -2460,7 +4237,3740 @@
        },
        "note": "Claude's sanity check (not one of Theo's approved test answers): a different valid style or a small slip."
       }
+     ],
+     "rung": 5
+    },
+    {
+     "id": "C1-Q3",
+     "title": "Concert tickets",
+     "marks": 6,
+     "context": "exam",
+     "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+     "opening": "Write a program that:",
+     "stem": "A concert has 300 tickets. A program sells them to customers.",
+     "bullets": [
+      "repeatedly takes as input how many tickets a customer wants",
+      "if there are enough tickets left, takes that number away from the tickets left and outputs the number of tickets left",
+      "otherwise outputs Not enough tickets",
+      "repeats until there are no tickets left."
+     ],
+     "sayItSimply": "Start with 300 tickets. Keep asking how many tickets a customer wants. If there are enough, take them away and show how many are left. If not, show Not enough tickets. Stop when there are none left.",
+     "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+     "blocks": [
+      "B8",
+      "B1",
+      "B2",
+      "B6",
+      "B11"
+     ],
+     "modelPython": "tickets = 300\nwhile tickets > 0:\n    wanted = int(input(\"How many tickets do you want? \"))\n    if wanted <= tickets:\n        tickets = tickets - wanted\n        print(\"Tickets left:\", tickets)\n    else:\n        print(\"Not enough tickets\")\n",
+     "modelERL": "tickets = 300\nwhile tickets > 0\n    wanted = input(\"How many tickets do you want? \")\n    if wanted <= tickets then\n        tickets = tickets - wanted\n        print(\"Tickets left: \" + str(tickets))\n    else\n        print(\"Not enough tickets\")\n    endif\nendwhile",
+     "tests": [
+      {
+       "id": "t1",
+       "inputs": [
+        "100",
+        "150",
+        "60",
+        "50"
+       ],
+       "spare": [
+        "1"
+       ],
+       "expectNumbers": [
+        200,
+        50,
+        0
+       ],
+       "expectText": [
+        "Not enough tickets"
+       ],
+       "note": "60 is more than the 50 left"
+      },
+      {
+       "id": "t2",
+       "inputs": [
+        "300"
+       ],
+       "spare": [
+        "1"
+       ],
+       "expectNumbers": [
+        0
+       ]
+      },
+      {
+       "id": "exact",
+       "inputs": [
+        "250",
+        "50"
+       ],
+       "spare": [
+        "1"
+       ],
+       "expectNumbers": [
+        50,
+        0
+       ],
+       "expectNotText": [
+        "Not enough"
+       ],
+       "note": "wanting exactly the tickets left must be allowed"
+      },
+      {
+       "id": "over",
+       "inputs": [
+        "301",
+        "300"
+       ],
+       "spare": [
+        "1"
+       ],
+       "expectNumbers": [
+        0
+       ],
+       "expectText": [
+        "Not enough tickets"
+       ],
+       "note": "301 is refused, then all 300 are sold"
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "MP1",
+       "block": "B1",
+       "text": "Takes as input how many tickets the customer wants, inside the loop",
+       "feedback": "Ask for the number of tickets inside the loop, so each customer is asked: wanted = int(input(\"How many tickets? \")).",
+       "check": {
+        "kind": "code",
+        "rule": "loop_contains_input_and_work"
+       }
+      },
+      {
+       "id": "MP2",
+       "block": "B2",
+       "text": "Checks there are enough tickets left (wanted <= tickets)",
+       "feedback": "Check there are enough tickets before selling them: if wanted <= tickets:. A customer who wants exactly the tickets left must get them.",
+       "check": {
+        "kind": "test+code",
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "if_tests_input_var"
+         },
+         {
+          "rule": "prints_text",
+          "tests": [
+           "exact"
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "id": "MP3",
+       "block": "B6",
+       "text": "Takes the number wanted away from the tickets left, only when there are enough",
+       "feedback": "Inside the if, write tickets = tickets - wanted, and set tickets = 300 once, before the loop (not inside it).",
+       "check": {
+        "kind": "code",
+        "rule": "update_in_if",
+        "noResetInLoop": true
+       }
+      },
+      {
+       "id": "MP4",
+       "block": "B11",
+       "text": "Outputs the number of tickets left after each sale",
+       "feedback": "After taking the tickets away, show how many are left: print(\"Tickets left:\", tickets).",
+       "check": {
+        "kind": "test+code",
+        "rule": "prints_expected",
+        "tests": [
+         "t1"
+        ]
+       },
+       "followThroughOn": [
+        "MP2",
+        "MP3"
+       ]
+      },
+      {
+       "id": "MP5",
+       "block": "B2",
+       "text": "Outputs Not enough tickets when there aren't enough",
+       "feedback": "When there aren't enough tickets, show the message: add else: print(\"Not enough tickets\").",
+       "check": {
+        "kind": "test",
+        "rule": "prints_text",
+        "tests": [
+         "over"
+        ]
+       }
+      },
+      {
+       "id": "MP6",
+       "block": "B8",
+       "text": "Repeats until there are no tickets left",
+       "feedback": "Keep selling until the tickets run out: while tickets > 0:, with the input inside the loop.",
+       "check": {
+        "kind": "test",
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2"
+        ],
+        "spareUnused": true,
+        "structure": {
+         "rule": "loop_test_compares",
+         "value": 0
+        }
+       },
+       "followThroughOn": [
+        "MP2",
+        "MP3"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "MP2",
+     "guidance": [
+      "Accept wanted <= tickets or tickets >= wanted.",
+      "tickets = 300 inside the loop (2025 6(e)) loses MP3 only: MP4 and MP6 follow through.",
+      "A wrong check (< for <=) loses MP2 only: MP4 and MP6 follow through.",
+      "while tickets != 0 is fine.",
+      "Missing int(): no marks lost; add the note."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "tickets = 300\nwhile tickets > 0:\n    wanted = int(input(\"How many tickets do you want? \"))\n    if wanted <= tickets:\n        tickets = tickets - wanted\n        print(\"Tickets left:\", tickets)\n    else:\n        print(\"Not enough tickets\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1,
+        "MP4": 1,
+        "MP5": 1,
+        "MP6": 1
+       },
+       "total": 6,
+       "what": "Model answer"
+      },
+      {
+       "id": "E",
+       "code": "tickets = 300\n",
+       "expected": {
+        "MP1": 0,
+        "MP2": 0,
+        "MP3": 0,
+        "MP4": 0,
+        "MP5": 0,
+        "MP6": 0
+       },
+       "total": 0,
+       "what": "Blank, apart from the starting number"
+      },
+      {
+       "id": "R",
+       "code": "tickets = 300\nwhile tickets > 0:\n    tickets = 300\n    wanted = int(input(\"How many tickets? \"))\n    if wanted <= tickets:\n        tickets = tickets - wanted\n        print(\"Tickets left:\", tickets)\n    else:\n        print(\"Not enough tickets\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 0,
+        "MP4": 1,
+        "MP5": 1,
+        "MP6": 1
+       },
+       "total": 5,
+       "what": "tickets = 300 inside the loop (2025 6(e)): the tickets never go down for long",
+       "mistake": "reset-in-loop"
+      },
+      {
+       "id": "L",
+       "code": "tickets = 300\nwhile tickets > 0:\n    wanted = int(input(\"How many tickets? \"))\n    if wanted < tickets:\n        tickets = tickets - wanted\n        print(\"Tickets left:\", tickets)\n    else:\n        print(\"Not enough tickets\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1,
+        "MP4": 1,
+        "MP5": 1,
+        "MP6": 1
+       },
+       "total": 5,
+       "what": "wanted < tickets: a customer who wants exactly the tickets left is refused"
+      },
+      {
+       "id": "N",
+       "code": "tickets = 300\nwhile tickets > 0:\n    wanted = int(input(\"How many tickets? \"))\n    if wanted <= tickets:\n        tickets = tickets - wanted\n        print(\"Tickets left:\", tickets)\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1,
+        "MP4": 1,
+        "MP5": 0,
+        "MP6": 1
+       },
+       "total": 5,
+       "what": "No message when there aren't enough tickets"
+      },
+      {
+       "id": "A",
+       "code": "tickets = 300\nwhile tickets > 0:\n    wanted = int(input(\"How many tickets? \"))\n    if wanted <= tickets:\n        tickets = tickets - wanted\n    else:\n        print(\"Not enough tickets\")\nprint(\"Tickets left:\", tickets)\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1,
+        "MP4": 0,
+        "MP5": 1,
+        "MP6": 1
+       },
+       "total": 5,
+       "what": "Shows the tickets left once, after the loop, not after each sale"
+      },
+      {
+       "id": "U",
+       "code": "tickets = 300\nwhile tickets > 0:\n    wanted = int(input(\"How many tickets? \"))\n    if wanted > tickets:\n        print(\"Not enough tickets\")\n    tickets = tickets - wanted\n    print(\"Tickets left:\", tickets)\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 0,
+        "MP4": 1,
+        "MP5": 1,
+        "MP6": 1
+       },
+       "total": 5,
+       "what": "Takes the tickets away every time, even when there aren't enough"
+      }
+     ],
+     "extraChecks": [
+      {
+       "what": "concert while != 0 and tickets >= wanted",
+       "code": "tickets = 300\nwhile tickets != 0:\n    wanted = int(input())\n    if tickets >= wanted:\n        tickets -= wanted\n        print(tickets, \"left\")\n    else:\n        print(\"Not enough tickets\")\n",
+       "total": 6,
+       "note": "Claude's sanity check: another valid style."
+      },
+      {
+       "what": "concert no int()",
+       "code": "tickets = 300\nwhile tickets > 0:\n    wanted = input(\"How many? \")\n    if wanted <= tickets:\n        tickets = tickets - wanted\n        print(\"Tickets left:\", tickets)\n    else:\n        print(\"Not enough tickets\")\n",
+       "total": 6,
+       "note": "Claude's sanity check: missing int() gets the marks, with the note."
+      }
+     ],
+     "rung": 5
+    }
+   ],
+   "status": "live",
+   "judgementCalls": [
+    {
+     "scope": "variants",
+     "text": "Variants B and C use eight new contexts (one per rung and variant), not only the car park and charity collection named in the plan, so each rung is still set somewhere different from the rung before (decision 21)."
+    },
+    {
+     "scope": "variants",
+     "text": "Stop values vary across the variants: 0 (car park, sponsored swim, paper round, running club), -1 (recycling drive, where 0 kg is a real amount) and a word (end, stop, done). The text stop values need float() or int() inside the loop; a missing cast gets the marks with the int note (decision 3)."
+    },
+    {
+     "scope": "variants",
+     "text": "Car park pair 1: while hours > 0 loses BP3 (it also stops on a negative number), as the approved bowling guidance says for > 0."
+    },
+    {
+     "scope": "variants",
+     "text": "Concert tickets: tickets = 300 inside the loop (2025 6(e)) loses MP3 only. The output (MP4) and the loop (MP6) follow through, so one mistake costs one mark (decision 21)."
+    },
+    {
+     "scope": "variants",
+     "text": "Concert tickets: wanted < tickets (refusing a customer who wants exactly the tickets left) loses MP2 only, with MP4 and MP6 following through."
+    },
+    {
+     "scope": "variants",
+     "text": "Concert tickets: taking the tickets away every time (outside the if) loses MP3 only; it still checks (MP2) and still shows the message (MP5)."
+    },
+    {
+     "scope": "variants",
+     "text": "Concert tickets MP2 needs both an if that tests the number input and a program that lets a customer buy exactly the tickets left (250, then 50)."
+    }
+   ]
+  },
+  {
+   "id": "B3",
+   "kind": "block",
+   "status": "draft",
+   "title": "Check two things at once",
+   "display": {
+    "title": "Check two things at once"
+   },
+   "blocks": [
+    "B3",
+    "B1",
+    "B2"
+   ],
+   "pnl": [
+    {
+     "unit": "selection",
+     "levels": [
+      9,
+      10
      ]
+    },
+    {
+     "unit": "validation-range",
+     "levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    }
+   ],
+   "mistakes": [
+    {
+     "id": "missing-variable",
+     "text": "age >= 13 and <= 19: the variable not repeated (ER 2024, ER 2025)"
+    },
+    {
+     "id": "or-constant",
+     "text": "day == \"Sat\" or \"Sun\": the variable not compared the second time (ER 2025)"
+    },
+    {
+     "id": "boundary-shut",
+     "text": "> or < shutting out the boundaries (ER 2025)"
+    },
+    {
+     "id": "wrong-symbol",
+     "text": "=> for >= (ER 2024)"
+    },
+    {
+     "id": "swapped-outputs",
+     "text": "outputs swapped when testing for invalid with or"
+    }
+   ],
+   "questions": [
+    {
+     "id": "B3-R1A",
+     "title": "Youth club",
+     "marks": 3,
+     "context": "familiar",
+     "rider": null,
+     "opening": "Write a program that:",
+     "stem": "A youth club is open to young people aged from 13 to 19 inclusive.",
+     "bullets": [
+      "takes a person's age as input",
+      "checks whether the age is from 13 to 19 inclusive",
+      "outputs Welcome if it is, or Sorry if it is not."
+     ],
+     "sayItSimply": "Ask for an age. If it is 13, 19 or any age in between, show Welcome. Otherwise show Sorry.",
+     "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+     "blocks": [
+      "B1",
+      "B3",
+      "B2"
+     ],
+     "modelPython": "age = int(input(\"Enter your age: \"))\nif age >= 13 and age <= 19:\n    print(\"Welcome\")\nelse:\n    print(\"Sorry\")\n",
+     "modelERL": "age = input(\"Enter your age: \")\nif age >= 13 AND age <= 19 then\n    print(\"Welcome\")\nelse\n    print(\"Sorry\")\nendif",
+     "tests": [
+      {
+       "id": "a12",
+       "inputs": [
+        "12"
+       ],
+       "spare": [
+        "16"
+       ],
+       "expectText": [
+        "Sorry"
+       ],
+       "expectNotText": [
+        "Welcome"
+       ]
+      },
+      {
+       "id": "a13",
+       "inputs": [
+        "13"
+       ],
+       "spare": [
+        "16"
+       ],
+       "expectText": [
+        "Welcome"
+       ],
+       "expectNotText": [
+        "Sorry"
+       ]
+      },
+      {
+       "id": "a16",
+       "inputs": [
+        "16"
+       ],
+       "spare": [
+        "16"
+       ],
+       "expectText": [
+        "Welcome"
+       ],
+       "expectNotText": [
+        "Sorry"
+       ]
+      },
+      {
+       "id": "a19",
+       "inputs": [
+        "19"
+       ],
+       "spare": [
+        "16"
+       ],
+       "expectText": [
+        "Welcome"
+       ],
+       "expectNotText": [
+        "Sorry"
+       ]
+      },
+      {
+       "id": "a20",
+       "inputs": [
+        "20"
+       ],
+       "spare": [
+        "16"
+       ],
+       "expectText": [
+        "Sorry"
+       ],
+       "expectNotText": [
+        "Welcome"
+       ]
+      },
+      {
+       "id": "a30",
+       "inputs": [
+        "30"
+       ],
+       "spare": [
+        "16"
+       ],
+       "expectText": [
+        "Sorry"
+       ],
+       "expectNotText": [
+        "Welcome"
+       ]
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "MP1",
+       "block": "B1",
+       "text": "Inputs the age and stores it",
+       "feedback": "You didn't store the age. Write age = int(input(\"Enter your age: \")).",
+       "check": {
+        "kind": "code",
+        "rule": "input_stored",
+        "min": 1
+       }
+      },
+      {
+       "id": "MP2",
+       "block": "B3",
+       "text": "Checks the age is from 13 to 19, with 13 and 19 allowed (age >= 13 and age <= 19)",
+       "feedback": "Your check doesn't let in exactly the ages 13 to 19. Write if age >= 13 and age <= 19: so that 13 and 19 are allowed too.",
+       "check": {
+        "kind": "test",
+        "rule": "groups",
+        "groups": [
+         [
+          "a13",
+          "a16",
+          "a19"
+         ],
+         [
+          "a12",
+          "a20",
+          "a30"
+         ]
+        ],
+        "failIf": [
+         "missing-variable"
+        ]
+       },
+       "misconceptions": {
+        "missing-variable": "Write the variable in both comparisons: age >= 13 and age <= 19. Python can't read age >= 13 and <= 19, and the exam doesn't give the mark for it."
+       }
+      },
+      {
+       "id": "MP3",
+       "block": "B2",
+       "text": "Outputs Welcome or Sorry correctly",
+       "feedback": "Show Welcome when the age is allowed and Sorry when it isn't: print(\"Welcome\") under the if, and print(\"Sorry\") under else.",
+       "check": {
+        "kind": "test",
+        "rule": "prints_text",
+        "tests": [
+         "a16",
+         "a30"
+        ]
+       },
+       "followThroughOn": [
+        "MP2"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "MP2",
+     "guidance": [
+      "Accept 13 <= age <= 19 (Python's chained comparison).",
+      "=> or =< for >= or <=: penalised once, on MP2.",
+      "Ignore a missing int()."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "age = int(input(\"Enter your age: \"))\nif age >= 13 and age <= 19:\n    print(\"Welcome\")\nelse:\n    print(\"Sorry\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1
+       },
+       "total": 3,
+       "what": "Model answer"
+      },
+      {
+       "id": "E",
+       "code": "\n",
+       "expected": {
+        "MP1": 0,
+        "MP2": 0,
+        "MP3": 0
+       },
+       "total": 0,
+       "what": "Blank"
+      },
+      {
+       "id": "G1",
+       "code": "age = int(input(\"Age: \"))\nif age >= 13 and age <= 19:\n    print(\"Welcome\")\nelse:\n    print(\"Sorry\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1
+       },
+       "total": 3,
+       "what": "Spot it pair 1, the answer that earns MP2"
+      },
+      {
+       "id": "P1",
+       "code": "age = int(input(\"Age: \"))\nif age >= 13 and <= 19:\n    print(\"Welcome\")\nelse:\n    print(\"Sorry\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1
+       },
+       "total": 2,
+       "what": "Spot it pair 1: age >= 13 and <= 19 (the variable not repeated)",
+       "mistake": "missing-variable",
+       "misconception": {
+        "MP2": "missing-variable"
+       }
+      },
+      {
+       "id": "G2",
+       "code": "age = int(input(\"How old are you? \"))\nif age >= 13 and age <= 19:\n    print(\"Welcome\")\nelse:\n    print(\"Sorry\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1
+       },
+       "total": 3,
+       "what": "Spot it pair 2, the answer that earns MP3"
+      },
+      {
+       "id": "P2",
+       "code": "age = int(input(\"How old are you? \"))\nif age >= 13 and age <= 19:\n    print(\"Welcome\")\nprint(\"Sorry\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 0
+       },
+       "total": 2,
+       "what": "Spot it pair 2: no else, so Sorry is shown for every age"
+      },
+      {
+       "id": "B",
+       "code": "age = int(input(\"Age: \"))\nif age > 13 and age < 19:\n    print(\"Welcome\")\nelse:\n    print(\"Sorry\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1
+       },
+       "total": 2,
+       "what": "> and < shut out 13 and 19",
+       "mistake": "boundary-shut"
+      },
+      {
+       "id": "W",
+       "code": "age = int(input(\"Age: \"))\nif age => 13 and age =< 19:\n    print(\"Welcome\")\nelse:\n    print(\"Sorry\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1
+       },
+       "total": 2,
+       "what": "=> and =< for >= and <= (penalised once, on MP2)",
+       "mistake": "wrong-symbol",
+       "note": "syntax-fixed"
+      }
+     ],
+     "extraChecks": [
+      {
+       "what": "youth chained comparison",
+       "code": "age = int(input())\nif 13 <= age <= 19:\n    print(\"Welcome\")\nelse:\n    print(\"Sorry\")\n",
+       "total": 3,
+       "note": "Claude's sanity check: Python's chained comparison is a correct answer."
+      }
+     ],
+     "rung": 1,
+     "variant": "A",
+     "activity": {
+      "bulletToCode": [
+       {
+        "point": "MP1",
+        "options": [
+         {
+          "code": "age = int(input(\"Enter your age: \"))",
+          "right": true
+         },
+         {
+          "code": "input(\"Enter your age: \") = age",
+          "why": "This is the wrong way round. The variable goes on the left of the =."
+         },
+         {
+          "code": "print(\"Enter your age: \")",
+          "why": "This shows the question, but the answer isn't stored anywhere."
+         }
+        ]
+       },
+       {
+        "point": "MP2",
+        "options": [
+         {
+          "code": "if age >= 13 and age <= 19:",
+          "right": true
+         },
+         {
+          "code": "if age >= 13 and <= 19:",
+          "mistake": "missing-variable",
+          "why": "The variable must be written in both comparisons: age >= 13 and age <= 19. Python can't read this line, and it doesn't get the mark."
+         },
+         {
+          "code": "if age > 13 and age < 19:",
+          "mistake": "boundary-shut",
+          "why": "This shuts out 13 and 19. Inclusive means 13 and 19 are allowed, so use >= and <=."
+         },
+         {
+          "code": "if age => 13 and age =< 19:",
+          "mistake": "wrong-symbol",
+          "why": "Python writes these as >= and <=, with the = second."
+         }
+        ]
+       },
+       {
+        "point": "MP3",
+        "options": [
+         {
+          "code": "    print(\"Welcome\")\nelse:\n    print(\"Sorry\")",
+          "erl": "    print(\"Welcome\")\nelse\n    print(\"Sorry\")\nendif",
+          "right": true
+         },
+         {
+          "code": "    print(\"Welcome\")\nprint(\"Sorry\")",
+          "erl": "    print(\"Welcome\")\nendif\nprint(\"Sorry\")",
+          "why": "print(\"Sorry\") isn't in an else, so it is shown every time, even for a 16-year-old."
+         },
+         {
+          "code": "    print(\"Sorry\")\nelse:\n    print(\"Welcome\")",
+          "erl": "    print(\"Sorry\")\nelse\n    print(\"Welcome\")\nendif",
+          "why": "The outputs are the wrong way round: this says Sorry to the ages the club is open to."
+         }
+        ]
+       }
+      ],
+      "examiner": [
+       {
+        "point": "MP2",
+        "a": "P1",
+        "b": "G1",
+        "right": "b",
+        "mistake": "missing-variable",
+        "reasons": [
+         {
+          "text": "B writes age in both comparisons. Python can't read A's age >= 13 and <= 19, and the exam doesn't accept it.",
+          "right": true
+         },
+         {
+          "text": "A, because it is shorter and easier to read."
+         },
+         {
+          "text": "Both earn it: they test the same two numbers, 13 and 19."
+         }
+        ]
+       },
+       {
+        "point": "MP3",
+        "a": "G2",
+        "b": "P2",
+        "right": "a",
+        "reasons": [
+         {
+          "text": "A shows Sorry only when the age isn't allowed. B has no else, so it shows Sorry for every age, even 16.",
+          "right": true
+         },
+         {
+          "text": "B, because it shows both words, Welcome and Sorry."
+         },
+         {
+          "text": "Neither: you need elif instead of else to get the mark."
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "B3-R1B",
+     "title": "Weekend cinema tickets",
+     "marks": 3,
+     "context": "familiar",
+     "rider": null,
+     "opening": "Write a program that:",
+     "stem": "A cinema sells cheaper tickets at the weekend. A ticket costs £4 on Saturday or Sunday and £7 on any other day.",
+     "bullets": [
+      "takes the day as input",
+      "checks whether the day is Saturday or Sunday",
+      "outputs £4 if it is, otherwise £7."
+     ],
+     "sayItSimply": "Ask what day it is. If it is Saturday or Sunday, show £4. On any other day, show £7.",
+     "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+     "blocks": [
+      "B1",
+      "B3",
+      "B2"
+     ],
+     "modelPython": "day = input(\"Enter the day: \")\nif day == \"Saturday\" or day == \"Sunday\":\n    print(\"£4\")\nelse:\n    print(\"£7\")\n",
+     "modelERL": "day = input(\"Enter the day: \")\nif day == \"Saturday\" OR day == \"Sunday\" then\n    print(\"£4\")\nelse\n    print(\"£7\")\nendif",
+     "expectedWords": [
+      "Saturday",
+      "Sunday"
+     ],
+     "tests": [
+      {
+       "id": "sat",
+       "inputs": [
+        "Saturday"
+       ],
+       "spare": [
+        "Monday"
+       ],
+       "expectText": [
+        "£4"
+       ],
+       "expectNotText": [
+        "£7"
+       ]
+      },
+      {
+       "id": "sun",
+       "inputs": [
+        "Sunday"
+       ],
+       "spare": [
+        "Monday"
+       ],
+       "expectText": [
+        "£4"
+       ],
+       "expectNotText": [
+        "£7"
+       ]
+      },
+      {
+       "id": "mon",
+       "inputs": [
+        "Monday"
+       ],
+       "spare": [
+        "Monday"
+       ],
+       "expectText": [
+        "£7"
+       ],
+       "expectNotText": [
+        "£4"
+       ]
+      },
+      {
+       "id": "fri",
+       "inputs": [
+        "Friday"
+       ],
+       "spare": [
+        "Monday"
+       ],
+       "expectText": [
+        "£7"
+       ],
+       "expectNotText": [
+        "£4"
+       ]
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "MP1",
+       "block": "B1",
+       "text": "Inputs the day and stores it",
+       "feedback": "You didn't store the day. Write day = input(\"Enter the day: \").",
+       "check": {
+        "kind": "code",
+        "rule": "input_stored",
+        "min": 1
+       }
+      },
+      {
+       "id": "MP2",
+       "block": "B3",
+       "text": "Checks for Saturday or Sunday, comparing day each time (day == \"Saturday\" or day == \"Sunday\")",
+       "feedback": "Your check doesn't pick out exactly Saturday and Sunday. Write if day == \"Saturday\" or day == \"Sunday\":.",
+       "check": {
+        "kind": "test",
+        "rule": "groups",
+        "groups": [
+         [
+          "sat",
+          "sun"
+         ],
+         [
+          "mon",
+          "fri"
+         ]
+        ],
+        "failIf": [
+         "missing-variable"
+        ]
+       },
+       "misconceptions": {
+        "or-constant": "\"Sunday\" on its own counts as true, so every day gets £4. Compare day each time: day == \"Saturday\" or day == \"Sunday\".",
+        "missing-variable": "Write day in both comparisons: day == \"Saturday\" or day == \"Sunday\". Python can't read or == \"Sunday\"."
+       }
+      },
+      {
+       "id": "MP3",
+       "block": "B2",
+       "text": "Outputs £4 or £7 correctly",
+       "feedback": "Show £4 for Saturday and Sunday, and £7 for every other day: print(\"£4\") under the if, print(\"£7\") under else.",
+       "check": {
+        "kind": "test",
+        "rule": "prints_text",
+        "tests": [
+         "sat",
+         "mon"
+        ]
+       },
+       "followThroughOn": [
+        "MP2"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "MP2",
+     "guidance": [
+      "Missing quotes round Saturday or Sunday: penalised once, on MP2.",
+      "Accept day in [\"Saturday\", \"Sunday\"]."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "day = input(\"Enter the day: \")\nif day == \"Saturday\" or day == \"Sunday\":\n    print(\"£4\")\nelse:\n    print(\"£7\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1
+       },
+       "total": 3,
+       "what": "Model answer"
+      },
+      {
+       "id": "E",
+       "code": "\n",
+       "expected": {
+        "MP1": 0,
+        "MP2": 0,
+        "MP3": 0
+       },
+       "total": 0,
+       "what": "Blank"
+      },
+      {
+       "id": "G1",
+       "code": "day = input(\"Day: \")\nif day == \"Saturday\" or day == \"Sunday\":\n    print(\"£4\")\nelse:\n    print(\"£7\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1
+       },
+       "total": 3,
+       "what": "Spot it pair 1, the answer that earns MP2"
+      },
+      {
+       "id": "P1",
+       "code": "day = input(\"Day: \")\nif day == \"Saturday\" or \"Sunday\":\n    print(\"£4\")\nelse:\n    print(\"£7\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1
+       },
+       "total": 2,
+       "what": "Spot it pair 1: day == \"Saturday\" or \"Sunday\" is always true, so every day gets £4 (MP3 follows through)",
+       "mistake": "or-constant",
+       "misconception": {
+        "MP2": "or-constant"
+       }
+      },
+      {
+       "id": "G2",
+       "code": "day = input(\"Which day? \")\nif day == \"Saturday\" or day == \"Sunday\":\n    print(\"£4\")\nelse:\n    print(\"£7\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1
+       },
+       "total": 3,
+       "what": "Spot it pair 2, the answer that earns MP3"
+      },
+      {
+       "id": "P2",
+       "code": "day = input(\"Which day? \")\nif day == \"Saturday\" or day == \"Sunday\":\n    print(\"£7\")\nelse:\n    print(\"£4\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 0
+       },
+       "total": 2,
+       "what": "Spot it pair 2: the prices the wrong way round",
+       "mistake": "swapped-outputs"
+      },
+      {
+       "id": "V",
+       "code": "day = input(\"Day: \")\nif day == \"Saturday\" or == \"Sunday\":\n    print(\"£4\")\nelse:\n    print(\"£7\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1
+       },
+       "total": 2,
+       "what": "day == \"Saturday\" or == \"Sunday\" (the variable not repeated)",
+       "mistake": "missing-variable",
+       "misconception": {
+        "MP2": "missing-variable"
+       }
+      }
+     ],
+     "extraChecks": [],
+     "rung": 1,
+     "variant": "B",
+     "activity": {
+      "bulletToCode": [
+       {
+        "point": "MP1",
+        "options": [
+         {
+          "code": "day = input(\"Enter the day: \")",
+          "right": true
+         },
+         {
+          "code": "day = int(input(\"Enter the day: \"))",
+          "why": "A day is text, not a whole number, so don't use int(). Python would stop with an error."
+         },
+         {
+          "code": "day == input(\"Enter the day: \")",
+          "why": "== compares. Use one = to store the answer in day."
+         }
+        ]
+       },
+       {
+        "point": "MP2",
+        "options": [
+         {
+          "code": "if day == \"Saturday\" or day == \"Sunday\":",
+          "right": true
+         },
+         {
+          "code": "if day == \"Saturday\" or \"Sunday\":",
+          "mistake": "or-constant",
+          "why": "\"Sunday\" on its own counts as true, so every day gets £4. Compare day each time: day == \"Saturday\" or day == \"Sunday\"."
+         },
+         {
+          "code": "if day == \"Saturday\" and day == \"Sunday\":",
+          "why": "The day can't be Saturday and Sunday at once, so this is never true. Use or."
+         },
+         {
+          "code": "if day == Saturday or day == Sunday:",
+          "why": "Without quote marks, Python looks for variables called Saturday and Sunday. Put the days in quotes."
+         }
+        ]
+       },
+       {
+        "point": "MP3",
+        "options": [
+         {
+          "code": "    print(\"£4\")\nelse:\n    print(\"£7\")",
+          "erl": "    print(\"£4\")\nelse\n    print(\"£7\")\nendif",
+          "right": true
+         },
+         {
+          "code": "    print(\"£7\")\nelse:\n    print(\"£4\")",
+          "erl": "    print(\"£7\")\nelse\n    print(\"£4\")\nendif",
+          "mistake": "swapped-outputs",
+          "why": "The prices are the wrong way round: this charges £7 at the weekend."
+         },
+         {
+          "code": "    print(\"£4\")\nprint(\"£7\")",
+          "erl": "    print(\"£4\")\nendif\nprint(\"£7\")",
+          "why": "print(\"£7\") isn't in an else, so it runs every time: weekend customers see both prices."
+         }
+        ]
+       }
+      ],
+      "examiner": [
+       {
+        "point": "MP2",
+        "a": "G1",
+        "b": "P1",
+        "right": "a",
+        "mistake": "or-constant",
+        "reasons": [
+         {
+          "text": "A compares day with each value. In B, \"Sunday\" on its own counts as true, so every day gets £4.",
+          "right": true
+         },
+         {
+          "text": "B, because it doesn't need to repeat day."
+         },
+         {
+          "text": "Neither: you need a separate if for each day."
+         }
+        ]
+       },
+       {
+        "point": "MP3",
+        "a": "P2",
+        "b": "G2",
+        "right": "b",
+        "mistake": "swapped-outputs",
+        "reasons": [
+         {
+          "text": "B charges £4 on Saturday and Sunday. A has the prices the wrong way round, so weekend tickets cost £7.",
+          "right": true
+         },
+         {
+          "text": "A, because it puts the higher price first."
+         },
+         {
+          "text": "Both earn it: they both show £4 and £7."
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "B3-R1C",
+     "title": "Fridge check",
+     "marks": 3,
+     "context": "familiar",
+     "rider": null,
+     "opening": "Write a program that:",
+     "stem": "A school kitchen checks its fridge every morning. The fridge is safe from 1 to 5 degrees inclusive.",
+     "bullets": [
+      "takes the temperature as input",
+      "checks whether the temperature is below 1 or above 5",
+      "outputs Check fridge if it is, otherwise Safe."
+     ],
+     "sayItSimply": "Ask for the temperature. If it is less than 1 or more than 5, show Check fridge. Otherwise (1, 5 or anything in between) show Safe.",
+     "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+     "blocks": [
+      "B1",
+      "B3",
+      "B2"
+     ],
+     "modelPython": "temp = float(input(\"Enter the temperature: \"))\nif temp < 1 or temp > 5:\n    print(\"Check fridge\")\nelse:\n    print(\"Safe\")\n",
+     "modelERL": "temp = input(\"Enter the temperature: \")\nif temp < 1 OR temp > 5 then\n    print(\"Check fridge\")\nelse\n    print(\"Safe\")\nendif",
+     "tests": [
+      {
+       "id": "t0",
+       "inputs": [
+        "0"
+       ],
+       "spare": [
+        "3"
+       ],
+       "expectText": [
+        "Check fridge"
+       ],
+       "expectNotText": [
+        "Safe"
+       ]
+      },
+      {
+       "id": "t1",
+       "inputs": [
+        "1"
+       ],
+       "spare": [
+        "3"
+       ],
+       "expectText": [
+        "Safe"
+       ],
+       "expectNotText": [
+        "Check"
+       ]
+      },
+      {
+       "id": "t3",
+       "inputs": [
+        "3"
+       ],
+       "spare": [
+        "3"
+       ],
+       "expectText": [
+        "Safe"
+       ],
+       "expectNotText": [
+        "Check"
+       ]
+      },
+      {
+       "id": "t5",
+       "inputs": [
+        "5"
+       ],
+       "spare": [
+        "3"
+       ],
+       "expectText": [
+        "Safe"
+       ],
+       "expectNotText": [
+        "Check"
+       ]
+      },
+      {
+       "id": "t6",
+       "inputs": [
+        "6"
+       ],
+       "spare": [
+        "3"
+       ],
+       "expectText": [
+        "Check fridge"
+       ],
+       "expectNotText": [
+        "Safe"
+       ]
+      },
+      {
+       "id": "tneg",
+       "inputs": [
+        "-2"
+       ],
+       "spare": [
+        "3"
+       ],
+       "expectText": [
+        "Check fridge"
+       ],
+       "expectNotText": [
+        "Safe"
+       ]
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "MP1",
+       "block": "B1",
+       "text": "Inputs the temperature and stores it",
+       "feedback": "You didn't store the temperature. Write temp = float(input(\"Temperature: \")).",
+       "check": {
+        "kind": "code",
+        "rule": "input_stored",
+        "min": 1
+       }
+      },
+      {
+       "id": "MP2",
+       "block": "B3",
+       "text": "Checks for below 1 or above 5, with 1 and 5 counted as safe (temp < 1 or temp > 5)",
+       "feedback": "Your check doesn't pick out exactly the unsafe temperatures. Write if temp < 1 or temp > 5:, so 1 and 5 count as safe.",
+       "check": {
+        "kind": "test",
+        "rule": "groups",
+        "groups": [
+         [
+          "t0",
+          "t6",
+          "tneg"
+         ],
+         [
+          "t1",
+          "t3",
+          "t5"
+         ]
+        ],
+        "failIf": [
+         "missing-variable"
+        ]
+       },
+       "misconceptions": {
+        "missing-variable": "Write temp in both comparisons: temp < 1 or temp > 5. Python can't read temp < 1 or > 5."
+       }
+      },
+      {
+       "id": "MP3",
+       "block": "B2",
+       "text": "Outputs Check fridge or Safe correctly",
+       "feedback": "The if tests for a problem, so print(\"Check fridge\") goes under the if and print(\"Safe\") under else.",
+       "check": {
+        "kind": "test",
+        "rule": "prints_text",
+        "tests": [
+         "t6",
+         "t3"
+        ]
+       },
+       "followThroughOn": [
+        "MP2"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "MP2",
+     "guidance": [
+      "Accept not (1 <= temp <= 5) and other correct forms.",
+      "Ignore a missing float() or int()."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "temp = float(input(\"Enter the temperature: \"))\nif temp < 1 or temp > 5:\n    print(\"Check fridge\")\nelse:\n    print(\"Safe\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1
+       },
+       "total": 3,
+       "what": "Model answer"
+      },
+      {
+       "id": "E",
+       "code": "\n",
+       "expected": {
+        "MP1": 0,
+        "MP2": 0,
+        "MP3": 0
+       },
+       "total": 0,
+       "what": "Blank"
+      },
+      {
+       "id": "P1",
+       "code": "temp = float(input(\"Temperature: \"))\nif temp < 1 or temp > 5:\n    print(\"Safe\")\nelse:\n    print(\"Check fridge\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 0
+       },
+       "total": 2,
+       "what": "Spot it pair 1: the outputs swapped when testing for a problem with or",
+       "mistake": "swapped-outputs"
+      },
+      {
+       "id": "G1",
+       "code": "temp = float(input(\"Temperature: \"))\nif temp < 1 or temp > 5:\n    print(\"Check fridge\")\nelse:\n    print(\"Safe\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1
+       },
+       "total": 3,
+       "what": "Spot it pair 1, the answer that earns MP3"
+      },
+      {
+       "id": "G2",
+       "code": "t = float(input(\"Fridge temperature: \"))\nif t < 1 or t > 5:\n    print(\"Check fridge\")\nelse:\n    print(\"Safe\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1
+       },
+       "total": 3,
+       "what": "Spot it pair 2, the answer that earns MP2"
+      },
+      {
+       "id": "P2",
+       "code": "t = float(input(\"Fridge temperature: \"))\nif t <= 1 or t >= 5:\n    print(\"Check fridge\")\nelse:\n    print(\"Safe\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1
+       },
+       "total": 2,
+       "what": "Spot it pair 2: <= 1 or >= 5 flags 1 and 5, which are safe",
+       "mistake": "boundary-shut"
+      },
+      {
+       "id": "V",
+       "code": "temp = float(input(\"Temperature: \"))\nif temp < 1 or > 5:\n    print(\"Check fridge\")\nelse:\n    print(\"Safe\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1
+       },
+       "total": 2,
+       "what": "temp < 1 or > 5 (the variable not repeated)",
+       "mistake": "missing-variable",
+       "misconception": {
+        "MP2": "missing-variable"
+       }
+      }
+     ],
+     "extraChecks": [],
+     "rung": 1,
+     "variant": "C",
+     "activity": {
+      "bulletToCode": [
+       {
+        "point": "MP1",
+        "options": [
+         {
+          "code": "temp = float(input(\"Enter the temperature: \"))",
+          "right": true
+         },
+         {
+          "code": "float(input(\"Enter the temperature: \"))",
+          "why": "This reads the temperature but doesn't store it in a variable."
+         },
+         {
+          "code": "temp = \"Enter the temperature: \"",
+          "why": "This stores the question's text, not what the user types. Use input()."
+         }
+        ]
+       },
+       {
+        "point": "MP2",
+        "options": [
+         {
+          "code": "if temp < 1 or temp > 5:",
+          "right": true
+         },
+         {
+          "code": "if temp < 1 or > 5:",
+          "mistake": "missing-variable",
+          "why": "The variable must be written in both comparisons: temp < 1 or temp > 5. Python can't read this line."
+         },
+         {
+          "code": "if temp <= 1 or temp >= 5:",
+          "mistake": "boundary-shut",
+          "why": "This flags 1 and 5 as a problem, but they are safe (inclusive). Use < 1 and > 5."
+         },
+         {
+          "code": "if temp < 1 and temp > 5:",
+          "why": "A temperature can't be below 1 and above 5 at once, so this is never true. Use or."
+         }
+        ]
+       },
+       {
+        "point": "MP3",
+        "options": [
+         {
+          "code": "    print(\"Check fridge\")\nelse:\n    print(\"Safe\")",
+          "erl": "    print(\"Check fridge\")\nelse\n    print(\"Safe\")\nendif",
+          "right": true
+         },
+         {
+          "code": "    print(\"Safe\")\nelse:\n    print(\"Check fridge\")",
+          "erl": "    print(\"Safe\")\nelse\n    print(\"Check fridge\")\nendif",
+          "mistake": "swapped-outputs",
+          "why": "The outputs are swapped. The if tests for a problem (below 1 or above 5), so Check fridge goes under the if."
+         },
+         {
+          "code": "    print(\"Check fridge\")\nprint(\"Safe\")",
+          "erl": "    print(\"Check fridge\")\nendif\nprint(\"Safe\")",
+          "why": "print(\"Safe\") isn't in an else, so it is shown every time, even when the fridge is too warm."
+         }
+        ]
+       }
+      ],
+      "examiner": [
+       {
+        "point": "MP3",
+        "a": "P1",
+        "b": "G1",
+        "right": "b",
+        "mistake": "swapped-outputs",
+        "reasons": [
+         {
+          "text": "B shows Check fridge when the temperature is below 1 or above 5. A tests for a problem but shows Safe for it: its outputs are swapped.",
+          "right": true
+         },
+         {
+          "text": "A, because Safe should always come first."
+         },
+         {
+          "text": "Both earn it: they show the same two messages."
+         }
+        ]
+       },
+       {
+        "point": "MP2",
+        "a": "G2",
+        "b": "P2",
+        "right": "a",
+        "mistake": "boundary-shut",
+        "reasons": [
+         {
+          "text": "A counts 1 and 5 as safe, as the question says (inclusive). B flags them as a problem.",
+          "right": true
+         },
+         {
+          "text": "B, because <= and >= are needed whenever a question says inclusive."
+         },
+         {
+          "text": "Neither: the check needs and, not or."
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "B3-R2A",
+     "title": "Phone battery",
+     "marks": 3,
+     "context": "familiar",
+     "stem": "A phone app reminds you to look after your battery. It says OK when the charge is from 20 to 80 inclusive.",
+     "blocks": [
+      "B3"
+     ],
+     "rung": 2,
+     "variant": "A",
+     "modelPython": "charge = int(input(\"Enter the battery charge: \"))\nif charge >= 20 and charge <= 80:\n    print(\"OK\")\nelse:\n    print(\"Charge or unplug\")\n",
+     "tests": [],
+     "activity": {
+      "code": "charge = int(input(\"Enter the battery charge: \"))\nif charge >= 20 and charge <= 80:\n    print(\"OK\")\nelse:\n    print(\"Charge or unplug\")\n",
+      "items": [
+       {
+        "type": "choice",
+        "prompt": "Which of these inputs makes the program output OK?",
+        "verify": {
+         "optionsAreInputs": true,
+         "output": "OK"
+        },
+        "options": [
+         {
+          "text": "19",
+          "why": "19 is less than 20, so charge >= 20 is false and the else part runs."
+         },
+         {
+          "text": "20",
+          "right": true
+         },
+         {
+          "text": "81",
+          "mistake": "boundary-shut",
+          "why": "81 is more than 80, so charge <= 80 is false. 80 itself would give OK, because <= includes 80."
+         },
+         {
+          "text": "100",
+          "why": "100 is more than 80, so charge <= 80 is false and the else part runs."
+         }
+        ]
+       },
+       {
+        "type": "choice",
+        "prompt": "What does line 2 do?",
+        "options": [
+         {
+          "text": "Checks the charge is from 20 to 80, including 20 and 80",
+          "right": true
+         },
+         {
+          "text": "Checks the charge is between 20 and 80, but not 20 or 80",
+          "mistake": "boundary-shut",
+          "why": ">= and <= include 20 and 80. Only > and < would leave them out."
+         },
+         {
+          "text": "Checks the charge is less than 20 or more than 80",
+          "why": "That would be charge < 20 OR charge > 80. AND means both comparisons must be true."
+         },
+         {
+          "text": "Stores 20 and 80 in charge",
+          "why": "Nothing is stored here: >= and <= compare values."
+         }
+        ]
+       },
+       {
+        "type": "typed",
+        "prompt": "The user enters 80. What does the program output?",
+        "inputs": [
+         "80"
+        ],
+        "accept": [
+         "OK"
+        ],
+        "why": "80 <= 80 is true, because <= includes 80. 80 >= 20 is true too. Both comparisons are true, so the program outputs OK."
+       }
+      ]
+     }
+    },
+    {
+     "id": "B3-R2B",
+     "title": "History trip",
+     "marks": 3,
+     "context": "familiar",
+     "stem": "A history trip is for pupils in Year 10 or Year 11.",
+     "blocks": [
+      "B3"
+     ],
+     "rung": 2,
+     "variant": "B",
+     "modelPython": "year = int(input(\"Enter your year group: \"))\nif year == 10 or year == 11:\n    print(\"You can go on the trip\")\nelse:\n    print(\"This trip is for Years 10 and 11\")\n",
+     "tests": [],
+     "activity": {
+      "code": "year = int(input(\"Enter your year group: \"))\nif year == 10 or year == 11:\n    print(\"You can go on the trip\")\nelse:\n    print(\"This trip is for Years 10 and 11\")\n",
+      "items": [
+       {
+        "type": "choice",
+        "prompt": "The user enters 9. What does the program output?",
+        "inputs": [
+         "9"
+        ],
+        "verify": {
+         "output": true
+        },
+        "options": [
+         {
+          "text": "This trip is for Years 10 and 11",
+          "right": true
+         },
+         {
+          "text": "You can go on the trip",
+          "why": "9 is neither 10 nor 11, so both comparisons are false and the else part runs."
+         },
+         {
+          "text": "Nothing",
+          "why": "When the if is false, the else part runs, so its message is shown."
+         },
+         {
+          "text": "Both messages",
+          "why": "Only one part of an if ... else runs."
+         }
+        ]
+       },
+       {
+        "type": "choice",
+        "prompt": "A pupil changes line 2 to:  if year == 10 OR 11 then  What happens in Python?",
+        "options": [
+         {
+          "text": "Every year group can go, because 11 on its own counts as true",
+          "right": true,
+          "mistake": "or-constant"
+         },
+         {
+          "text": "Only Year 10 can go",
+          "why": "11 on its own isn't compared with year: it counts as true, so the test is true for every year."
+         },
+         {
+          "text": "Python stops with an error",
+          "why": "Python can read it. 11 on its own counts as true, so the test is always true."
+         },
+         {
+          "text": "It works the same as before",
+          "why": "It doesn't: year isn't compared with 11, so every year group gets You can go on the trip."
+         }
+        ]
+       },
+       {
+        "type": "typed",
+        "prompt": "The user enters 11. What does the program output?",
+        "inputs": [
+         "11"
+        ],
+        "accept": [
+         "You can go on the trip"
+        ],
+        "why": "year == 11 is true. With OR, one true comparison is enough, so the program outputs You can go on the trip."
+       }
+      ]
+     }
+    },
+    {
+     "id": "B3-R2C",
+     "title": "Reading challenge",
+     "marks": 3,
+     "context": "familiar",
+     "stem": "A reading challenge app checks the number of pages a pupil says they read today.",
+     "blocks": [
+      "B3"
+     ],
+     "rung": 2,
+     "variant": "C",
+     "modelPython": "pages = int(input(\"Enter the pages read today: \"))\nif pages < 0 or pages > 500:\n    print(\"Check that number\")\nelse:\n    print(\"Well done\")\n",
+     "tests": [],
+     "activity": {
+      "code": "pages = int(input(\"Enter the pages read today: \"))\nif pages < 0 or pages > 500:\n    print(\"Check that number\")\nelse:\n    print(\"Well done\")\n",
+      "items": [
+       {
+        "type": "choice",
+        "prompt": "Which of these inputs makes the program output Check that number?",
+        "verify": {
+         "optionsAreInputs": true,
+         "output": "Check that number"
+        },
+        "options": [
+         {
+          "text": "0",
+          "mistake": "boundary-shut",
+          "why": "0 < 0 is false, because < doesn't include 0. 0 > 500 is false too, so the else part runs."
+         },
+         {
+          "text": "250",
+          "why": "250 is from 0 to 500, so both comparisons are false and the else part runs."
+         },
+         {
+          "text": "500",
+          "why": "500 > 500 is false, because > doesn't include 500. So the else part runs."
+         },
+         {
+          "text": "501",
+          "right": true
+         }
+        ]
+       },
+       {
+        "type": "choice",
+        "prompt": "What does OR do in line 2?",
+        "options": [
+         {
+          "text": "Makes the test true if either comparison is true",
+          "right": true
+         },
+         {
+          "text": "Makes the test true only if both comparisons are true",
+          "why": "That's AND. With OR, one true comparison is enough."
+         },
+         {
+          "text": "Joins 0 and 500 into one number",
+          "why": "OR joins two comparisons (true or false), not numbers."
+         },
+         {
+          "text": "Repeats the check until a number is valid",
+          "why": "An if checks once. Repeating needs a loop."
+         }
+        ]
+       },
+       {
+        "type": "typed",
+        "prompt": "The user enters 0. What does the program output?",
+        "inputs": [
+         "0"
+        ],
+        "accept": [
+         "Well done"
+        ],
+        "why": "0 < 0 is false and 0 > 500 is false. Neither comparison is true, so the else part runs: Well done."
+       }
+      ]
+     }
+    },
+    {
+     "id": "B3-R3A",
+     "title": "Climbing wall",
+     "marks": 3,
+     "context": "familiar",
+     "rider": null,
+     "opening": "Complete the algorithm so that it:",
+     "stem": "A climbing wall is open to children aged from 8 to 16 inclusive.",
+     "bullets": [
+      "takes the child's age as input",
+      "outputs You can climb if the age is from 8 to 16 inclusive",
+      "otherwise outputs the sorry message."
+     ],
+     "sayItSimply": "Fill each gap so that ages 8, 16 and everything in between get You can climb, and every other age gets the sorry message.",
+     "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+     "blocks": [
+      "B1",
+      "B3",
+      "B2"
+     ],
+     "modelPython": "age = int(input(\"Enter your age: \"))\nif age >= 8 and age <= 16:\n    print(\"You can climb\")\nelse:\n    print(\"Sorry, the wall is for ages 8 to 16\")\n",
+     "modelERL": "age = input(\"Enter your age: \")\nif age >= 8 AND age <= 16 then\n    print(\"You can climb\")\nelse\n    print(\"Sorry, the wall is for ages 8 to 16\")\nendif",
+     "tests": [
+      {
+       "id": "c7",
+       "inputs": [
+        "7"
+       ],
+       "spare": [
+        "10"
+       ],
+       "expectText": [
+        "Sorry"
+       ],
+       "expectNotText": [
+        "You can climb"
+       ]
+      },
+      {
+       "id": "c8",
+       "inputs": [
+        "8"
+       ],
+       "spare": [
+        "10"
+       ],
+       "expectText": [
+        "You can climb"
+       ],
+       "expectNotText": [
+        "Sorry"
+       ]
+      },
+      {
+       "id": "c16",
+       "inputs": [
+        "16"
+       ],
+       "spare": [
+        "10"
+       ],
+       "expectText": [
+        "You can climb"
+       ],
+       "expectNotText": [
+        "Sorry"
+       ]
+      },
+      {
+       "id": "c17",
+       "inputs": [
+        "17"
+       ],
+       "spare": [
+        "10"
+       ],
+       "expectText": [
+        "Sorry"
+       ],
+       "expectNotText": [
+        "You can climb"
+       ]
+      }
+     ],
+     "rung": 3,
+     "variant": "A",
+     "activity": {
+      "type": "complete",
+      "code": "age = int(input(\"Enter your age: \"))\nif age ____ 8 ____ ____ <= 16:\n    print(\"You can climb\")\nelse:\n    print(\"Sorry, the wall is for ages 8 to 16\")",
+      "gaps": [
+       {
+        "accept": [
+         ">="
+        ],
+        "why": "The age must be 8 or more, and 8 is allowed: write >=.",
+        "wrong": [
+         {
+          "answer": ">",
+          "mistake": "boundary-shut",
+          "why": "> shuts out 8, but 8-year-olds can climb (inclusive). Write >=."
+         },
+         {
+          "answer": "=>",
+          "mistake": "wrong-symbol",
+          "why": "Python writes greater than or equal to as >=, with the = second."
+         }
+        ]
+       },
+       {
+        "accept": [
+         "and"
+        ],
+        "acceptErl": [
+         "AND"
+        ],
+        "why": "Both comparisons must be true, so join them with and.",
+        "wrong": [
+         {
+          "answer": "or",
+          "why": "With or, every age passes, because every age is at least 8 or at most 16. Both must be true: and."
+         }
+        ]
+       },
+       {
+        "accept": [
+         "age"
+        ],
+        "mistake": "missing-variable",
+        "why": "Write the variable again: age <= 16. Each comparison needs the variable."
+       }
+      ],
+      "tests": [
+       "c7",
+       "c8",
+       "c16",
+       "c17"
+      ]
+     }
+    },
+    {
+     "id": "B3-R3B",
+     "title": "Bus fare",
+     "marks": 3,
+     "context": "familiar",
+     "rider": null,
+     "opening": "Complete the algorithm so that it:",
+     "stem": "On a town's buses, children under 5 and adults aged 60 or over travel free. Everyone else pays £2.",
+     "bullets": [
+      "takes the passenger's age as input",
+      "outputs Free if the age is under 5 or 60 or over",
+      "otherwise outputs £2."
+     ],
+     "sayItSimply": "Fill each gap so that children under 5 and people aged 60 or more get Free, and everyone else gets £2.",
+     "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+     "blocks": [
+      "B1",
+      "B3",
+      "B2"
+     ],
+     "modelPython": "age = int(input(\"Enter your age: \"))\nif age < 5 or age >= 60:\n    print(\"Free\")\nelse:\n    print(\"£2\")\n",
+     "modelERL": "age = input(\"Enter your age: \")\nif age < 5 OR age >= 60 then\n    print(\"Free\")\nelse\n    print(\"£2\")\nendif",
+     "tests": [
+      {
+       "id": "a4",
+       "inputs": [
+        "4"
+       ],
+       "spare": [
+        "30"
+       ],
+       "expectText": [
+        "Free"
+       ],
+       "expectNotText": [
+        "£2"
+       ]
+      },
+      {
+       "id": "a5",
+       "inputs": [
+        "5"
+       ],
+       "spare": [
+        "30"
+       ],
+       "expectText": [
+        "£2"
+       ],
+       "expectNotText": [
+        "Free"
+       ]
+      },
+      {
+       "id": "a59",
+       "inputs": [
+        "59"
+       ],
+       "spare": [
+        "30"
+       ],
+       "expectText": [
+        "£2"
+       ],
+       "expectNotText": [
+        "Free"
+       ]
+      },
+      {
+       "id": "a60",
+       "inputs": [
+        "60"
+       ],
+       "spare": [
+        "30"
+       ],
+       "expectText": [
+        "Free"
+       ],
+       "expectNotText": [
+        "£2"
+       ]
+      },
+      {
+       "id": "a75",
+       "inputs": [
+        "75"
+       ],
+       "spare": [
+        "30"
+       ],
+       "expectText": [
+        "Free"
+       ],
+       "expectNotText": [
+        "£2"
+       ]
+      }
+     ],
+     "rung": 3,
+     "variant": "B",
+     "activity": {
+      "type": "complete",
+      "code": "age = int(input(\"Enter your age: \"))\nif age < 5 ____ age ____ 60:\n    print(\"Free\")\nelse:\n    print(____)",
+      "gaps": [
+       {
+        "accept": [
+         "or"
+        ],
+        "acceptErl": [
+         "OR"
+        ],
+        "why": "Either comparison being true is enough, so join them with or.",
+        "wrong": [
+         {
+          "answer": "and",
+          "why": "No one is under 5 and 60 or over at once, so nobody would travel free. Use or."
+         }
+        ]
+       },
+       {
+        "accept": [
+         ">="
+        ],
+        "why": "60-year-olds travel free too, so write >=.",
+        "wrong": [
+         {
+          "answer": ">",
+          "mistake": "boundary-shut",
+          "why": "> shuts out 60, but people aged 60 travel free. Write >=."
+         },
+         {
+          "answer": "=>",
+          "mistake": "wrong-symbol",
+          "why": "Python writes greater than or equal to as >=, with the = second."
+         }
+        ]
+       },
+       {
+        "accept": [
+         "\"£2\"",
+         "'£2'"
+        ],
+        "why": "The fare is text, so it goes in quote marks: \"£2\".",
+        "wrong": [
+         {
+          "answer": "£2",
+          "why": "Text must be in quote marks: \"£2\"."
+         }
+        ]
+       }
+      ],
+      "tests": [
+       "a4",
+       "a5",
+       "a59",
+       "a60",
+       "a75"
+      ]
+     }
+    },
+    {
+     "id": "B3-R3C",
+     "title": "Test marks",
+     "marks": 3,
+     "context": "familiar",
+     "rider": null,
+     "opening": "Complete the algorithm so that it:",
+     "stem": "A teacher types in test marks out of 50. A mark below 0 or above 50 is invalid.",
+     "bullets": [
+      "takes a mark as input",
+      "outputs Invalid mark if the mark is below 0 or above 50",
+      "otherwise outputs Mark saved."
+     ],
+     "sayItSimply": "Fill each gap so that a mark below 0 or above 50 gets Invalid mark, and 0, 50 and everything in between gets Mark saved.",
+     "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+     "blocks": [
+      "B1",
+      "B3",
+      "B2"
+     ],
+     "modelPython": "mark = int(input(\"Enter the mark: \"))\nif mark < 0 or mark > 50:\n    print(\"Invalid mark\")\nelse:\n    print(\"Mark saved\")\n",
+     "modelERL": "mark = input(\"Enter the mark: \")\nif mark < 0 OR mark > 50 then\n    print(\"Invalid mark\")\nelse\n    print(\"Mark saved\")\nendif",
+     "tests": [
+      {
+       "id": "m-1",
+       "inputs": [
+        "-1"
+       ],
+       "spare": [
+        "25"
+       ],
+       "expectText": [
+        "Invalid mark"
+       ],
+       "expectNotText": [
+        "Mark saved"
+       ]
+      },
+      {
+       "id": "m0",
+       "inputs": [
+        "0"
+       ],
+       "spare": [
+        "25"
+       ],
+       "expectText": [
+        "Mark saved"
+       ],
+       "expectNotText": [
+        "Invalid"
+       ]
+      },
+      {
+       "id": "m50",
+       "inputs": [
+        "50"
+       ],
+       "spare": [
+        "25"
+       ],
+       "expectText": [
+        "Mark saved"
+       ],
+       "expectNotText": [
+        "Invalid"
+       ]
+      },
+      {
+       "id": "m51",
+       "inputs": [
+        "51"
+       ],
+       "spare": [
+        "25"
+       ],
+       "expectText": [
+        "Invalid mark"
+       ],
+       "expectNotText": [
+        "Mark saved"
+       ]
+      }
+     ],
+     "rung": 3,
+     "variant": "C",
+     "activity": {
+      "type": "complete",
+      "code": "mark = int(input(\"Enter the mark: \"))\nif mark ____ 0 or mark ____ 50:\n    print(____)\nelse:\n    print(\"Mark saved\")",
+      "gaps": [
+       {
+        "accept": [
+         "<"
+        ],
+        "why": "A mark below 0 is invalid, and 0 itself is valid: write <.",
+        "wrong": [
+         {
+          "answer": "<=",
+          "mistake": "boundary-shut",
+          "why": "0 is a valid mark, so it mustn't be flagged. Write < 0."
+         }
+        ]
+       },
+       {
+        "accept": [
+         ">"
+        ],
+        "why": "A mark above 50 is invalid, and 50 itself is valid: write >.",
+        "wrong": [
+         {
+          "answer": ">=",
+          "mistake": "boundary-shut",
+          "why": "50 is a valid mark (full marks!), so it mustn't be flagged. Write > 50."
+         }
+        ]
+       },
+       {
+        "accept": [
+         "\"Invalid mark\"",
+         "'Invalid mark'"
+        ],
+        "why": "The if tests for an invalid mark, so the message under it is \"Invalid mark\".",
+        "wrong": [
+         {
+          "answer": "\"Mark saved\"",
+          "mistake": "swapped-outputs",
+          "why": "The if tests for an invalid mark, so Mark saved here would swap the outputs. Write \"Invalid mark\"."
+         }
+        ]
+       }
+      ],
+      "tests": [
+       "m-1",
+       "m0",
+       "m50",
+       "m51"
+      ]
+     }
+    },
+    {
+     "id": "B3-R4A",
+     "title": "Hotel rooms",
+     "marks": 2,
+     "context": "exam",
+     "stem": "A hotel's rooms are numbered from 100 to 150 inclusive. This program should output Valid room for any number from 100 to 150, and Not a room for any other number. There is one error in the program.",
+     "blocks": [
+      "B3"
+     ],
+     "rung": 4,
+     "variant": "A",
+     "modelPython": "room = int(input(\"Enter the room number: \"))\nif room >= 100 and room <= 150:\n    print(\"Valid room\")\nelse:\n    print(\"Not a room\")\n",
+     "tests": [
+      {
+       "id": "r99",
+       "inputs": [
+        "99"
+       ],
+       "spare": [
+        "120"
+       ],
+       "expectText": [
+        "Not a room"
+       ],
+       "expectNotText": [
+        "Valid"
+       ]
+      },
+      {
+       "id": "r100",
+       "inputs": [
+        "100"
+       ],
+       "spare": [
+        "120"
+       ],
+       "expectText": [
+        "Valid room"
+       ],
+       "expectNotText": [
+        "Not a room"
+       ]
+      },
+      {
+       "id": "r125",
+       "inputs": [
+        "125"
+       ],
+       "spare": [
+        "120"
+       ],
+       "expectText": [
+        "Valid room"
+       ],
+       "expectNotText": [
+        "Not a room"
+       ]
+      },
+      {
+       "id": "r150",
+       "inputs": [
+        "150"
+       ],
+       "spare": [
+        "120"
+       ],
+       "expectText": [
+        "Valid room"
+       ],
+       "expectNotText": [
+        "Not a room"
+       ]
+      },
+      {
+       "id": "r151",
+       "inputs": [
+        "151"
+       ],
+       "spare": [
+        "120"
+       ],
+       "expectText": [
+        "Not a room"
+       ],
+       "expectNotText": [
+        "Valid"
+       ]
+      }
+     ],
+     "activity": {
+      "code": "room = int(input(\"Enter the room number: \"))\nif room > 100 and room < 150:\n    print(\"Valid room\")\nelse:\n    print(\"Not a room\")",
+      "errors": [
+       {
+        "line": 2,
+        "fix": [
+         "if room >= 100 and room <= 150:"
+        ],
+        "mistake": "boundary-shut",
+        "why": "> and < shut out 100 and 150, but inclusive means they are real rooms. Use >= and <=."
+       }
+      ],
+      "wrongFixes": [
+       {
+        "line": 2,
+        "code": "if room >= 100 and room < 150:",
+        "why": "Only fixes one side: room 150 is still Not a room."
+       },
+       {
+        "line": 2,
+        "code": "if room >= 100 or room <= 150:",
+        "why": "With or, every number is a valid room."
+       }
+      ],
+      "tests": [
+       "r99",
+       "r100",
+       "r125",
+       "r150",
+       "r151"
+      ]
+     }
+    },
+    {
+     "id": "B3-R4B",
+     "title": "Leisure centre",
+     "marks": 2,
+     "context": "exam",
+     "stem": "At a leisure centre, swimming is half price on Monday and Tuesday. This program should output Half price on those days and Full price on any other day. There is one error in the program.",
+     "blocks": [
+      "B3"
+     ],
+     "rung": 4,
+     "variant": "B",
+     "modelPython": "day = input(\"Enter the day: \")\nif day == \"Monday\" or day == \"Tuesday\":\n    print(\"Half price\")\nelse:\n    print(\"Full price\")\n",
+     "tests": [
+      {
+       "id": "mon",
+       "inputs": [
+        "Monday"
+       ],
+       "spare": [
+        "Friday"
+       ],
+       "expectText": [
+        "Half price"
+       ],
+       "expectNotText": [
+        "Full price"
+       ]
+      },
+      {
+       "id": "tue",
+       "inputs": [
+        "Tuesday"
+       ],
+       "spare": [
+        "Friday"
+       ],
+       "expectText": [
+        "Half price"
+       ],
+       "expectNotText": [
+        "Full price"
+       ]
+      },
+      {
+       "id": "wed",
+       "inputs": [
+        "Wednesday"
+       ],
+       "spare": [
+        "Friday"
+       ],
+       "expectText": [
+        "Full price"
+       ],
+       "expectNotText": [
+        "Half price"
+       ]
+      },
+      {
+       "id": "sun",
+       "inputs": [
+        "Sunday"
+       ],
+       "spare": [
+        "Friday"
+       ],
+       "expectText": [
+        "Full price"
+       ],
+       "expectNotText": [
+        "Half price"
+       ]
+      }
+     ],
+     "activity": {
+      "code": "day = input(\"Enter the day: \")\nif day == \"Monday\" or \"Tuesday\":\n    print(\"Half price\")\nelse:\n    print(\"Full price\")",
+      "errors": [
+       {
+        "line": 2,
+        "fix": [
+         "if day == \"Monday\" or day == \"Tuesday\":"
+        ],
+        "mistake": "or-constant",
+        "why": "\"Tuesday\" on its own counts as true, so every day is half price. Compare day each time: day == \"Monday\" or day == \"Tuesday\"."
+       }
+      ],
+      "wrongFixes": [
+       {
+        "line": 2,
+        "code": "if day == \"Monday\" and day == \"Tuesday\":",
+        "why": "The day can't be both, so no day is half price."
+       },
+       {
+        "line": 2,
+        "code": "if day == (\"Monday\" or \"Tuesday\"):",
+        "why": "(\"Monday\" or \"Tuesday\") is just \"Monday\", so Tuesday is full price."
+       }
+      ],
+      "tests": [
+       "mon",
+       "tue",
+       "wed",
+       "sun"
+      ]
+     }
+    },
+    {
+     "id": "B3-R4C",
+     "title": "Parcel delivery",
+     "marks": 4,
+     "context": "exam",
+     "stem": "A delivery company takes parcels that weigh from 1 kg to 20 kg inclusive. This program should output Rejected if the weight is less than 1 or more than 20, otherwise Accepted. For an accepted parcel of 15 kg or more it should also output Heavy parcel. There are two errors in the program.",
+     "blocks": [
+      "B3"
+     ],
+     "rung": 4,
+     "variant": "C",
+     "modelPython": "weight = float(input(\"Enter the weight in kg: \"))\nif weight < 1 or weight > 20:\n    print(\"Rejected\")\nelse:\n    print(\"Accepted\")\n    if weight >= 15:\n        print(\"Heavy parcel\")\n",
+     "tests": [
+      {
+       "id": "w0",
+       "inputs": [
+        "0.5"
+       ],
+       "spare": [
+        "10"
+       ],
+       "expectText": [
+        "Rejected"
+       ],
+       "expectNotText": [
+        "Accepted"
+       ]
+      },
+      {
+       "id": "w1",
+       "inputs": [
+        "1"
+       ],
+       "spare": [
+        "10"
+       ],
+       "expectText": [
+        "Accepted"
+       ],
+       "expectNotText": [
+        "Rejected",
+        "Heavy"
+       ]
+      },
+      {
+       "id": "w14",
+       "inputs": [
+        "14"
+       ],
+       "spare": [
+        "10"
+       ],
+       "expectText": [
+        "Accepted"
+       ],
+       "expectNotText": [
+        "Rejected",
+        "Heavy"
+       ]
+      },
+      {
+       "id": "w15",
+       "inputs": [
+        "15"
+       ],
+       "spare": [
+        "10"
+       ],
+       "expectText": [
+        "Accepted",
+        "Heavy parcel"
+       ],
+       "expectNotText": [
+        "Rejected"
+       ]
+      },
+      {
+       "id": "w20",
+       "inputs": [
+        "20"
+       ],
+       "spare": [
+        "10"
+       ],
+       "expectText": [
+        "Accepted",
+        "Heavy parcel"
+       ],
+       "expectNotText": [
+        "Rejected"
+       ]
+      },
+      {
+       "id": "w21",
+       "inputs": [
+        "21"
+       ],
+       "spare": [
+        "10"
+       ],
+       "expectText": [
+        "Rejected"
+       ],
+       "expectNotText": [
+        "Accepted"
+       ]
+      }
+     ],
+     "activity": {
+      "code": "weight = float(input(\"Enter the weight in kg: \"))\nif weight < 1 or > 20:\n    print(\"Rejected\")\nelse:\n    print(\"Accepted\")\n    if weight => 15:\n        print(\"Heavy parcel\")",
+      "errors": [
+       {
+        "line": 2,
+        "fix": [
+         "if weight < 1 or weight > 20:"
+        ],
+        "mistake": "missing-variable",
+        "why": "The variable must be written in both comparisons: weight < 1 or weight > 20. Python can't read or > 20."
+       },
+       {
+        "line": 6,
+        "fix": [
+         "if weight >= 15:"
+        ],
+        "mistake": "wrong-symbol",
+        "why": "Python writes greater than or equal to as >=, with the = second."
+       }
+      ],
+      "wrongFixes": [
+       {
+        "line": 2,
+        "code": "if weight <= 1 or weight >= 20:",
+        "why": "This rejects 1 kg and 20 kg parcels, which the company takes."
+       },
+       {
+        "line": 6,
+        "code": "if weight > 15:",
+        "why": "A 15 kg parcel must be shown as heavy too: use >=."
+       }
+      ],
+      "tests": [
+       "w0",
+       "w1",
+       "w14",
+       "w15",
+       "w20",
+       "w21"
+      ]
+     }
+    },
+    {
+     "id": "B3-Q1",
+     "title": "Ride height",
+     "marks": 4,
+     "context": "exam",
+     "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+     "opening": "Write a program that:",
+     "stem": "A theme park ride is only open to people from 120 cm to 200 cm tall inclusive.",
+     "bullets": [
+      "takes a height in cm as input",
+      "outputs Ride if the height is allowed",
+      "outputs Sorry if it is not."
+     ],
+     "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+     "blocks": [
+      "B1",
+      "B3",
+      "B2"
+     ],
+     "modelPython": "height = int(input(\"Enter your height in cm: \"))\nif height >= 120 and height <= 200:\n    print(\"Ride\")\nelse:\n    print(\"Sorry\")\n",
+     "modelERL": "height = input(\"Enter your height in cm: \")\nif height >= 120 AND height <= 200 then\n    print(\"Ride\")\nelse\n    print(\"Sorry\")\nendif",
+     "tests": [
+      {
+       "id": "h119",
+       "inputs": [
+        "119"
+       ],
+       "spare": [
+        "150"
+       ],
+       "expectText": [
+        "Sorry"
+       ],
+       "expectNotText": [
+        "Ride"
+       ]
+      },
+      {
+       "id": "h120",
+       "inputs": [
+        "120"
+       ],
+       "spare": [
+        "150"
+       ],
+       "expectText": [
+        "Ride"
+       ],
+       "expectNotText": [
+        "Sorry"
+       ]
+      },
+      {
+       "id": "h150",
+       "inputs": [
+        "150"
+       ],
+       "spare": [
+        "150"
+       ],
+       "expectText": [
+        "Ride"
+       ],
+       "expectNotText": [
+        "Sorry"
+       ]
+      },
+      {
+       "id": "h200",
+       "inputs": [
+        "200"
+       ],
+       "spare": [
+        "150"
+       ],
+       "expectText": [
+        "Ride"
+       ],
+       "expectNotText": [
+        "Sorry"
+       ]
+      },
+      {
+       "id": "h201",
+       "inputs": [
+        "201"
+       ],
+       "spare": [
+        "150"
+       ],
+       "expectText": [
+        "Sorry"
+       ],
+       "expectNotText": [
+        "Ride"
+       ]
+      },
+      {
+       "id": "h50",
+       "inputs": [
+        "50"
+       ],
+       "spare": [
+        "150"
+       ],
+       "expectText": [
+        "Sorry"
+       ],
+       "expectNotText": [
+        "Ride"
+       ]
+      },
+      {
+       "id": "h250",
+       "inputs": [
+        "250"
+       ],
+       "spare": [
+        "150"
+       ],
+       "expectText": [
+        "Sorry"
+       ],
+       "expectNotText": [
+        "Ride"
+       ]
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "MP1",
+       "block": "B1",
+       "text": "Inputs the height and stores it",
+       "feedback": "You didn't store the height. Write height = int(input(\"Height in cm: \")).",
+       "check": {
+        "kind": "code",
+        "rule": "input_stored",
+        "min": 1
+       }
+      },
+      {
+       "id": "MP2",
+       "block": "B3",
+       "text": "Checks the lower bound, with 120 allowed (height >= 120)",
+       "feedback": "120 cm must be allowed and 119 cm must not. Check height >= 120.",
+       "check": {
+        "kind": "test",
+        "rule": "groups",
+        "groups": [
+         [
+          "h120",
+          "h150"
+         ],
+         [
+          "h119"
+         ]
+        ]
+       }
+      },
+      {
+       "id": "MP3",
+       "block": "B3",
+       "text": "Checks the upper bound, with 200 allowed, writing the variable in both comparisons (height <= 200)",
+       "feedback": "200 cm must be allowed and 201 cm must not. Check height <= 200, and write height in both comparisons: height >= 120 and height <= 200.",
+       "check": {
+        "kind": "test",
+        "rule": "groups",
+        "groups": [
+         [
+          "h200",
+          "h150"
+         ],
+         [
+          "h201"
+         ]
+        ],
+        "failIf": [
+         "missing-variable"
+        ]
+       },
+       "misconceptions": {
+        "missing-variable": "Write height in both comparisons: height >= 120 and height <= 200. Python can't read height >= 120 and <= 200, and the exam doesn't give the mark for it."
+       }
+      },
+      {
+       "id": "MP4",
+       "block": "B2",
+       "text": "Outputs Ride or Sorry correctly for both outcomes",
+       "feedback": "Show Ride for an allowed height and Sorry for any other: print(\"Ride\") under the if, print(\"Sorry\") under else.",
+       "check": {
+        "kind": "test",
+        "rule": "prints_text",
+        "tests": [
+         "h150",
+         "h50",
+         "h250"
+        ]
+       },
+       "followThroughOn": [
+        "MP2",
+        "MP3"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "MP2",
+     "guidance": [
+      "Accept 120 <= height <= 200 (Python's chained comparison) and not (height < 120 or height > 200).",
+      "height >= 120 and <= 200 loses MP3 only.",
+      "> and < lose both bound marks (MP2, MP3).",
+      "=> or =< for >= or <=: penalised once, on MP2.",
+      "Missing int(): no marks lost; add the note."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "height = int(input(\"Enter your height in cm: \"))\nif height >= 120 and height <= 200:\n    print(\"Ride\")\nelse:\n    print(\"Sorry\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1,
+        "MP4": 1
+       },
+       "total": 4,
+       "what": "Model answer"
+      },
+      {
+       "id": "E",
+       "code": "\n",
+       "expected": {
+        "MP1": 0,
+        "MP2": 0,
+        "MP3": 0,
+        "MP4": 0
+       },
+       "total": 0,
+       "what": "Blank"
+      },
+      {
+       "id": "V",
+       "code": "height = int(input(\"Height: \"))\nif height >= 120 and <= 200:\n    print(\"Ride\")\nelse:\n    print(\"Sorry\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 0,
+        "MP4": 1
+       },
+       "total": 3,
+       "what": "height >= 120 and <= 200 (the variable not repeated)",
+       "mistake": "missing-variable",
+       "misconception": {
+        "MP3": "missing-variable"
+       }
+      },
+      {
+       "id": "B",
+       "code": "height = int(input(\"Height: \"))\nif height > 120 and height < 200:\n    print(\"Ride\")\nelse:\n    print(\"Sorry\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 0,
+        "MP4": 1
+       },
+       "total": 2,
+       "what": "> and < shut out 120 and 200",
+       "mistake": "boundary-shut"
+      },
+      {
+       "id": "W",
+       "code": "height = int(input(\"Height: \"))\nif height => 120 and height =< 200:\n    print(\"Ride\")\nelse:\n    print(\"Sorry\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1,
+        "MP4": 1
+       },
+       "total": 3,
+       "what": "=> and =< for >= and <= (penalised once, on MP2)",
+       "mistake": "wrong-symbol",
+       "note": "syntax-fixed"
+      },
+      {
+       "id": "S",
+       "code": "height = int(input(\"Height: \"))\nif height < 120 or height > 200:\n    print(\"Ride\")\nelse:\n    print(\"Sorry\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1,
+        "MP4": 0
+       },
+       "total": 3,
+       "what": "Testing for not allowed with or, but the outputs swapped",
+       "mistake": "swapped-outputs"
+      },
+      {
+       "id": "O",
+       "code": "height = int(input(\"Height: \"))\nif height >= 120 or height <= 200:\n    print(\"Ride\")\nelse:\n    print(\"Sorry\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 0,
+        "MP4": 1
+       },
+       "total": 2,
+       "what": "or instead of and: every height gets Ride (MP4 follows through)"
+      }
+     ],
+     "extraChecks": [
+      {
+       "what": "ride chained comparison",
+       "code": "height = int(input())\nif 120 <= height <= 200:\n    print(\"Ride\")\nelse:\n    print(\"Sorry\")\n",
+       "total": 4,
+       "note": "Claude's sanity check: Python's chained comparison is a correct answer."
+      },
+      {
+       "what": "ride not-in-range",
+       "code": "h = int(input(\"Height: \"))\nif not (h < 120 or h > 200):\n    print(\"Ride\")\nelse:\n    print(\"Sorry\")\n",
+       "total": 4,
+       "note": "Claude's sanity check: another correct form."
+      },
+      {
+       "what": "ride no int()",
+       "code": "height = input(\"Height: \")\nif height >= 120 and height <= 200:\n    print(\"Ride\")\nelse:\n    print(\"Sorry\")\n",
+       "total": 4,
+       "note": "Claude's sanity check: missing int() gets the marks, with the note."
+      }
+     ],
+     "rung": 5
+    },
+    {
+     "id": "B3-Q2",
+     "title": "Free weekend",
+     "marks": 3,
+     "context": "exam",
+     "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+     "opening": "Write a program that:",
+     "stem": "A museum is free on Sat or Sun and costs £5 on other days. The day is entered as Mon, Tue, Wed, Thu, Fri, Sat or Sun.",
+     "bullets": [
+      "takes the day as input",
+      "outputs Free or £5."
+     ],
+     "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+     "blocks": [
+      "B1",
+      "B3",
+      "B2"
+     ],
+     "modelPython": "day = input(\"Enter the day: \")\nif day == \"Sat\" or day == \"Sun\":\n    print(\"Free\")\nelse:\n    print(\"£5\")\n",
+     "modelERL": "day = input(\"Enter the day: \")\nif day == \"Sat\" OR day == \"Sun\" then\n    print(\"Free\")\nelse\n    print(\"£5\")\nendif",
+     "expectedWords": [
+      "Sat",
+      "Sun"
+     ],
+     "tests": [
+      {
+       "id": "sat",
+       "inputs": [
+        "Sat"
+       ],
+       "spare": [
+        "Mon"
+       ],
+       "expectText": [
+        "Free"
+       ],
+       "expectNotText": [
+        "£5"
+       ]
+      },
+      {
+       "id": "sun",
+       "inputs": [
+        "Sun"
+       ],
+       "spare": [
+        "Mon"
+       ],
+       "expectText": [
+        "Free"
+       ],
+       "expectNotText": [
+        "£5"
+       ]
+      },
+      {
+       "id": "mon",
+       "inputs": [
+        "Mon"
+       ],
+       "spare": [
+        "Mon"
+       ],
+       "expectText": [
+        "£5"
+       ],
+       "expectNotText": [
+        "Free"
+       ]
+      },
+      {
+       "id": "fri",
+       "inputs": [
+        "Fri"
+       ],
+       "spare": [
+        "Mon"
+       ],
+       "expectText": [
+        "£5"
+       ],
+       "expectNotText": [
+        "Free"
+       ]
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "MP1",
+       "block": "B1",
+       "text": "Inputs the day and stores it",
+       "feedback": "You didn't store the day. Write day = input(\"Day: \").",
+       "check": {
+        "kind": "code",
+        "rule": "input_stored",
+        "min": 1
+       }
+      },
+      {
+       "id": "MP2",
+       "block": "B3",
+       "text": "Checks for both days, comparing the variable each time (day == \"Sat\" or day == \"Sun\")",
+       "feedback": "Your check doesn't pick out exactly Sat and Sun. Write if day == \"Sat\" or day == \"Sun\":.",
+       "check": {
+        "kind": "test",
+        "rule": "groups",
+        "groups": [
+         [
+          "sat",
+          "sun"
+         ],
+         [
+          "mon",
+          "fri"
+         ]
+        ],
+        "failIf": [
+         "missing-variable",
+         "or-constant"
+        ]
+       },
+       "misconceptions": {
+        "or-constant": "\"Sun\" on its own counts as true, so every day is free. Compare day each time: day == \"Sat\" or day == \"Sun\".",
+        "missing-variable": "Write day in both comparisons: day == \"Sat\" or day == \"Sun\". Python can't read or == \"Sun\"."
+       }
+      },
+      {
+       "id": "MP3",
+       "block": "B2",
+       "text": "Outputs Free or £5 correctly",
+       "feedback": "Show Free for Sat and Sun, and £5 for every other day.",
+       "check": {
+        "kind": "test",
+        "rule": "prints_text",
+        "tests": [
+         "sat",
+         "mon"
+        ]
+       },
+       "followThroughOn": [
+        "MP2"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "MP2",
+     "guidance": [
+      "Accept day in [\"Sat\", \"Sun\"] or separate if/elif tests.",
+      "day == \"Sat\" or \"Sun\" loses MP2 only; MP3 follows through.",
+      "Missing quotes round Sat or Sun: penalised once, on MP2."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "day = input(\"Enter the day: \")\nif day == \"Sat\" or day == \"Sun\":\n    print(\"Free\")\nelse:\n    print(\"£5\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1
+       },
+       "total": 3,
+       "what": "Model answer"
+      },
+      {
+       "id": "E",
+       "code": "\n",
+       "expected": {
+        "MP1": 0,
+        "MP2": 0,
+        "MP3": 0
+       },
+       "total": 0,
+       "what": "Blank"
+      },
+      {
+       "id": "C",
+       "code": "day = input(\"Day: \")\nif day == \"Sat\" or \"Sun\":\n    print(\"Free\")\nelse:\n    print(\"£5\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1
+       },
+       "total": 2,
+       "what": "day == \"Sat\" or \"Sun\": always true, so every day is free (MP3 follows through)",
+       "mistake": "or-constant",
+       "misconception": {
+        "MP2": "or-constant"
+       }
+      },
+      {
+       "id": "V",
+       "code": "day = input(\"Day: \")\nif day == \"Sat\" or == \"Sun\":\n    print(\"Free\")\nelse:\n    print(\"£5\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1
+       },
+       "total": 2,
+       "what": "day == \"Sat\" or == \"Sun\" (the variable not repeated)",
+       "mistake": "missing-variable",
+       "misconception": {
+        "MP2": "missing-variable"
+       }
+      },
+      {
+       "id": "S",
+       "code": "day = input(\"Day: \")\nif day != \"Sat\" and day != \"Sun\":\n    print(\"Free\")\nelse:\n    print(\"£5\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 0
+       },
+       "total": 2,
+       "what": "Testing for a weekday, but the outputs swapped",
+       "mistake": "swapped-outputs"
+      },
+      {
+       "id": "Q",
+       "code": "day = input(\"Day: \")\nif day == Sat or day == Sun:\n    print(\"Free\")\nelse:\n    print(\"£5\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1
+       },
+       "total": 2,
+       "what": "Sat and Sun without quote marks (penalised once, on MP2)",
+       "note": "quotes-fixed"
+      },
+      {
+       "id": "A",
+       "code": "day = input(\"Day: \")\nif day == \"Sat\" and day == \"Sun\":\n    print(\"Free\")\nelse:\n    print(\"£5\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1
+       },
+       "total": 2,
+       "what": "and instead of or: no day is free (MP3 follows through)"
+      }
+     ],
+     "extraChecks": [
+      {
+       "what": "museum in a list",
+       "code": "day = input()\nif day in [\"Sat\", \"Sun\"]:\n    print(\"Free\")\nelse:\n    print(\"£5\")\n",
+       "total": 3,
+       "note": "Claude's sanity check: another correct form."
+      }
+     ],
+     "rung": 5
+    },
+    {
+     "id": "B3-Q3",
+     "title": "Member discount",
+     "marks": 4,
+     "context": "exam",
+     "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+     "opening": "Write a program that:",
+     "stem": "A clothes shop gives a discount only when the customer is a member and spends more than £50.",
+     "bullets": [
+      "takes as input whether the customer is a member (yes or no) and how much they spend",
+      "outputs Discount if both are true",
+      "otherwise outputs No discount."
+     ],
+     "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+     "blocks": [
+      "B1",
+      "B3",
+      "B2"
+     ],
+     "modelPython": "member = input(\"Are you a member (yes or no)? \")\nspend = float(input(\"How much did you spend? \"))\nif member == \"yes\" and spend > 50:\n    print(\"Discount\")\nelse:\n    print(\"No discount\")\n",
+     "modelERL": "member = input(\"Are you a member (yes or no)? \")\nspend = input(\"How much did you spend? \")\nif member == \"yes\" AND spend > 50 then\n    print(\"Discount\")\nelse\n    print(\"No discount\")\nendif",
+     "expectedWords": [
+      "yes",
+      "no"
+     ],
+     "tests": [
+      {
+       "id": "y60",
+       "inputs": [
+        "yes",
+        "60"
+       ],
+       "spare": [
+        "yes"
+       ],
+       "expectText": [
+        "Discount"
+       ],
+       "expectNotText": [
+        "No discount"
+       ]
+      },
+      {
+       "id": "y51",
+       "inputs": [
+        "yes",
+        "51"
+       ],
+       "spare": [
+        "yes"
+       ],
+       "expectText": [
+        "Discount"
+       ],
+       "expectNotText": [
+        "No discount"
+       ]
+      },
+      {
+       "id": "y50",
+       "inputs": [
+        "yes",
+        "50"
+       ],
+       "spare": [
+        "yes"
+       ],
+       "expectText": [
+        "No discount"
+       ]
+      },
+      {
+       "id": "n60",
+       "inputs": [
+        "no",
+        "60"
+       ],
+       "spare": [
+        "yes"
+       ],
+       "expectText": [
+        "No discount"
+       ]
+      },
+      {
+       "id": "n40",
+       "inputs": [
+        "no",
+        "40"
+       ],
+       "spare": [
+        "yes"
+       ],
+       "expectText": [
+        "No discount"
+       ]
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "MP1",
+       "block": "B1",
+       "text": "Inputs whether they are a member and the amount spent, stored separately",
+       "feedback": "Store the two answers in two variables: member = input(\"Member? \") and spend = float(input(\"Spend: \")).",
+       "check": {
+        "kind": "code",
+        "rule": "input_stored",
+        "min": 2,
+        "distinctVars": true
+       }
+      },
+      {
+       "id": "MP2",
+       "block": "B3",
+       "text": "Checks whether the customer is a member (member == \"yes\")",
+       "feedback": "Check the member answer: member == \"yes\".",
+       "check": {
+        "kind": "code",
+        "rule": "compares",
+        "name": "member",
+        "values": [
+         "yes",
+         "no"
+        ]
+       }
+      },
+      {
+       "id": "MP3",
+       "block": "B3",
+       "text": "Checks the spend is more than 50 (50 gets no discount), joined to the member check with and",
+       "feedback": "Check spend > 50, and join it to the member check with and: if member == \"yes\" and spend > 50:. £50 exactly gets no discount.",
+       "check": {
+        "kind": "test",
+        "rule": "groups",
+        "groups": [
+         [
+          "y60",
+          "y51"
+         ],
+         [
+          "y50",
+          "n60"
+         ]
+        ]
+       }
+      },
+      {
+       "id": "MP4",
+       "block": "B2",
+       "text": "Outputs Discount or No discount correctly",
+       "feedback": "Show Discount only when both are true, and No discount otherwise.",
+       "check": {
+        "kind": "test",
+        "rule": "prints_text",
+        "tests": [
+         "y60",
+         "n40"
+        ]
+       },
+       "followThroughOn": [
+        "MP2",
+        "MP3"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "MP3",
+     "guidance": [
+      "MP2 needs the member answer compared with yes (or no); a check that uses another name for the variable is fine.",
+      "spend >= 50 loses MP3 (£50 exactly gets no discount).",
+      "or instead of and loses MP3; MP4 follows through.",
+      "Missing quotes round yes: penalised once, on MP3.",
+      "Missing float() or int(): no marks lost; add the note."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "member = input(\"Are you a member (yes or no)? \")\nspend = float(input(\"How much did you spend? \"))\nif member == \"yes\" and spend > 50:\n    print(\"Discount\")\nelse:\n    print(\"No discount\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1,
+        "MP4": 1
+       },
+       "total": 4,
+       "what": "Model answer"
+      },
+      {
+       "id": "E",
+       "code": "\n",
+       "expected": {
+        "MP1": 0,
+        "MP2": 0,
+        "MP3": 0,
+        "MP4": 0
+       },
+       "total": 0,
+       "what": "Blank"
+      },
+      {
+       "id": "B",
+       "code": "member = input(\"Member? \")\nspend = float(input(\"Spend: \"))\nif member == \"yes\" and spend >= 50:\n    print(\"Discount\")\nelse:\n    print(\"No discount\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 0,
+        "MP4": 1
+       },
+       "total": 3,
+       "what": "spend >= 50: £50 exactly gets the discount",
+       "mistake": "boundary-shut"
+      },
+      {
+       "id": "O",
+       "code": "member = input(\"Member? \")\nspend = float(input(\"Spend: \"))\nif member == \"yes\" or spend > 50:\n    print(\"Discount\")\nelse:\n    print(\"No discount\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 0,
+        "MP4": 1
+       },
+       "total": 3,
+       "what": "or instead of and: a member always gets the discount (MP4 follows through)"
+      },
+      {
+       "id": "S",
+       "code": "member = input(\"Member? \")\nspend = float(input(\"Spend: \"))\nif member != \"yes\" or spend <= 50:\n    print(\"Discount\")\nelse:\n    print(\"No discount\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1,
+        "MP4": 0
+       },
+       "total": 3,
+       "what": "Testing for no discount with or, but the outputs swapped",
+       "mistake": "swapped-outputs"
+      },
+      {
+       "id": "Q",
+       "code": "member = input(\"Member? \")\nspend = float(input(\"Spend: \"))\nif member == yes and spend > 50:\n    print(\"Discount\")\nelse:\n    print(\"No discount\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 0,
+        "MP4": 1
+       },
+       "total": 3,
+       "what": "yes without quote marks (penalised once, on MP3)",
+       "note": "quotes-fixed"
+      },
+      {
+       "id": "W",
+       "code": "member = input(\"Member? \")\nspend = int(input(\"Spend: \"))\nif member == \"yes\" and spend => 51:\n    print(\"Discount\")\nelse:\n    print(\"No discount\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 0,
+        "MP4": 1
+       },
+       "total": 3,
+       "what": "spend => 51 for spend >= 51 (a syntax slip, penalised once, on MP3)",
+       "mistake": "wrong-symbol",
+       "note": "syntax-fixed"
+      }
+     ],
+     "extraChecks": [
+      {
+       "what": "shop nested ifs",
+       "code": "member = input()\nspend = float(input())\nif member == \"yes\":\n    if spend > 50:\n        print(\"Discount\")\n    else:\n        print(\"No discount\")\nelse:\n    print(\"No discount\")\n",
+       "total": 4,
+       "note": "Claude's sanity check: nested ifs are a correct answer."
+      },
+      {
+       "what": "shop no float()",
+       "code": "member = input()\nspend = input()\nif member == \"yes\" and spend > 50:\n    print(\"Discount\")\nelse:\n    print(\"No discount\")\n",
+       "total": 4,
+       "note": "Claude's sanity check: missing float() gets the marks, with the note."
+      }
+     ],
+     "rung": 5
+    },
+    {
+     "id": "B3-Q4",
+     "title": "Valid score",
+     "marks": 3,
+     "context": "exam",
+     "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+     "opening": "Write a program that:",
+     "stem": "In a dance competition, a judge's score must be between 1 and 10 inclusive.",
+     "bullets": [
+      "takes a score as input",
+      "outputs Invalid if the score is less than 1 or greater than 10."
+     ],
+     "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+     "blocks": [
+      "B1",
+      "B3"
+     ],
+     "modelPython": "score = int(input(\"Enter the score: \"))\nif score < 1 or score > 10:\n    print(\"Invalid\")\n",
+     "modelERL": "score = input(\"Enter the score: \")\nif score < 1 OR score > 10 then\n    print(\"Invalid\")\nendif",
+     "tests": [
+      {
+       "id": "s0",
+       "inputs": [
+        "0"
+       ],
+       "spare": [
+        "5"
+       ],
+       "expectText": [
+        "Invalid"
+       ]
+      },
+      {
+       "id": "s1",
+       "inputs": [
+        "1"
+       ],
+       "spare": [
+        "5"
+       ],
+       "expectNotText": [
+        "Invalid"
+       ]
+      },
+      {
+       "id": "s5",
+       "inputs": [
+        "5"
+       ],
+       "spare": [
+        "5"
+       ],
+       "expectNotText": [
+        "Invalid"
+       ]
+      },
+      {
+       "id": "s10",
+       "inputs": [
+        "10"
+       ],
+       "spare": [
+        "5"
+       ],
+       "expectNotText": [
+        "Invalid"
+       ]
+      },
+      {
+       "id": "s11",
+       "inputs": [
+        "11"
+       ],
+       "spare": [
+        "5"
+       ],
+       "expectText": [
+        "Invalid"
+       ]
+      },
+      {
+       "id": "sneg",
+       "inputs": [
+        "-3"
+       ],
+       "spare": [
+        "5"
+       ],
+       "expectText": [
+        "Invalid"
+       ]
+      }
+     ],
+     "markPoints": [
+      {
+       "id": "MP1",
+       "block": "B1",
+       "text": "Inputs the score and stores it",
+       "feedback": "You didn't store the score. Write score = int(input(\"Score: \")).",
+       "check": {
+        "kind": "code",
+        "rule": "input_stored",
+        "min": 1
+       }
+      },
+      {
+       "id": "MP2",
+       "block": "B3",
+       "text": "Checks both out-of-range conditions, joined with or (or a not-in-range check)",
+       "feedback": "Check both ways a score can be wrong, joined with or: if score < 1 or score > 10:.",
+       "check": {
+        "kind": "test",
+        "rule": "groups",
+        "groups": [
+         [
+          "s0",
+          "s11",
+          "sneg"
+         ],
+         [
+          "s5"
+         ]
+        ],
+        "failIf": [
+         "missing-variable"
+        ]
+       },
+       "misconceptions": {
+        "missing-variable": "Write score in both comparisons: score < 1 or score > 10. Python can't read score < 1 or > 10."
+       }
+      },
+      {
+       "id": "MP3",
+       "block": "B3",
+       "text": "Outputs Invalid only for those scores (1 and 10 are valid)",
+       "feedback": "1 and 10 are valid scores, so don't show Invalid for them: use < 1 and > 10.",
+       "check": {
+        "kind": "test",
+        "rule": "prints_text",
+        "tests": [
+         "s0",
+         "s11",
+         "s1",
+         "s10"
+        ]
+       },
+       "followThroughOn": [
+        "MP2"
+       ]
+      }
+     ],
+     "penaliseOnceOn": "MP2",
+     "guidance": [
+      "Accept not (1 <= score <= 10) and not (score >= 1 and score <= 10).",
+      "Outputting Valid for a valid score is fine.",
+      "score < 1 or > 10 loses MP2 only.",
+      "<= 1 or >= 10 loses MP3 only.",
+      "Missing int(): no marks lost; add the note."
+     ],
+     "testAnswers": [
+      {
+       "id": "M",
+       "code": "score = int(input(\"Enter the score: \"))\nif score < 1 or score > 10:\n    print(\"Invalid\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1
+       },
+       "total": 3,
+       "what": "Model answer"
+      },
+      {
+       "id": "E",
+       "code": "\n",
+       "expected": {
+        "MP1": 0,
+        "MP2": 0,
+        "MP3": 0
+       },
+       "total": 0,
+       "what": "Blank"
+      },
+      {
+       "id": "V",
+       "code": "score = int(input(\"Score: \"))\nif score < 1 or > 10:\n    print(\"Invalid\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1
+       },
+       "total": 2,
+       "what": "score < 1 or > 10 (the variable not repeated)",
+       "mistake": "missing-variable",
+       "misconception": {
+        "MP2": "missing-variable"
+       }
+      },
+      {
+       "id": "B",
+       "code": "score = int(input(\"Score: \"))\nif score <= 1 or score >= 10:\n    print(\"Invalid\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 0
+       },
+       "total": 2,
+       "what": "<= 1 or >= 10 makes 1 and 10 invalid",
+       "mistake": "boundary-shut"
+      },
+      {
+       "id": "A",
+       "code": "score = int(input(\"Score: \"))\nif score < 1 and score > 10:\n    print(\"Invalid\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1
+       },
+       "total": 2,
+       "what": "and instead of or: no score is ever invalid (MP3 follows through)"
+      },
+      {
+       "id": "W",
+       "code": "score = int(input(\"Score: \"))\nif score < 1 or score => 11:\n    print(\"Invalid\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 0,
+        "MP3": 1
+       },
+       "total": 2,
+       "what": "=> for >= (penalised once, on MP2)",
+       "mistake": "wrong-symbol",
+       "note": "syntax-fixed"
+      },
+      {
+       "id": "S",
+       "code": "score = int(input(\"Score: \"))\nif score < 1 or score > 10:\n    print(\"Valid\")\nelse:\n    print(\"Invalid\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 0
+       },
+       "total": 2,
+       "what": "Testing for invalid with or, but the outputs swapped",
+       "mistake": "swapped-outputs"
+      }
+     ],
+     "extraChecks": [
+      {
+       "what": "score not in range",
+       "code": "score = int(input())\nif not (1 <= score <= 10):\n    print(\"Invalid\")\n",
+       "total": 3,
+       "note": "Claude's sanity check: another correct form."
+      },
+      {
+       "what": "score with Valid too",
+       "code": "score = int(input(\"Score: \"))\nif score < 1 or score > 10:\n    print(\"Invalid\")\nelse:\n    print(\"Valid\")\n",
+       "total": 3,
+       "note": "Claude's sanity check: showing Valid as well is fine."
+      }
+     ],
+     "rung": 5
+    }
+   ],
+   "judgementCalls": [
+    {
+     "text": "Inclusive bounds are marked by behaviour, not by the symbols: a bound mark is given when the boundary value and a value well inside give the same output, and the value just outside gives a different one. So Python's chained comparison (120 <= height <= 200) and not (...) forms get the marks, and outputs swapped lose only the output mark."
+    },
+    {
+     "text": "height >= 120 and <= 200 (the variable missing): the marker puts the variable back so the rest can be marked, and the answer loses the one mark that needs both comparisons (Ride MP3, Free weekend MP2, Valid score MP2), with its own feedback line. It is not also penalised as a syntax slip."
+    },
+    {
+     "text": "=> or =< for >= or <=: treated as a syntax slip (like = for ==), so it is penalised once, on the question's chosen mark point (the first bound check), and the rest is marked as if it were >= or <=."
+    },
+    {
+     "text": "> and < instead of >= and <= in Ride height lose both bound marks (MP2 and MP3), because both boundaries are wrong. MP4 is still given."
+    },
+    {
+     "text": "or instead of and (Ride height) loses both bound marks; the output mark follows through. In Member discount it loses MP3 only, because MP2 (checks member) is judged on the code: an if that compares member with yes."
+    },
+    {
+     "text": "day == \"Sat\" or \"Sun\" loses the check mark only; the output mark follows through (decision 21: one mistake, one mark)."
+    },
+    {
+     "text": "Valid score: outputting Valid as well as Invalid is accepted. MP2 checks 0, 11 and -3 give one output and 5 another; MP3 checks the boundaries 1 and 10."
+    },
+    {
+     "text": "Member discount: spend => 51 is a syntax slip (penalised once on MP3, the spend check). The question's £50 boundary means > 50, so >= 51 with whole pounds would be right; the test answer uses int() for that reason."
+    },
+    {
+     "text": "Read the ERL has no \"Show in Python\" and no \"Say it simply\": the rung is practice in reading ERL, so switching to Python would give the answers away. Decision 3's button stays on Spot it and Complete."
+    },
+    {
+     "text": "Read the ERL: a typed answer is compared after trimming spaces at the ends, ignoring case and treating any run of spaces as one."
+    },
+    {
+     "text": "Complete: a gap typed in ERL (AND, OR) is accepted as well as Python (and, or). Spaces and the case of keywords are ignored, but not text in quotes. The rung has a mark per gap and no separate \"it runs\" mark: with every gap right, the program works (the gate checks it)."
+    },
+    {
+     "text": "Fix: the line number is picked from the lines as shown (ERL numbering includes the endif lines). The corrected line is typed in Python and goes in at the original line's indent. The correction mark follows through: a right correction typed against the wrong line number still gets the correction mark if it fixes one of the errors."
+    },
+    {
+     "text": "Fix variant C has two errors (four marks). Each correction is tested with the other error put right, so a student who fixes one error gets that one's marks."
+    },
+    {
+     "text": "Spot it, bullet 3 in each variant: the options are the lines under the if (several lines), so the outputs-swapped and no-else mistakes can be shown."
     }
    ]
   }

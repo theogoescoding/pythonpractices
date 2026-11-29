@@ -2,10 +2,27 @@
 # _runs_with_int_fallback split out of mark_answer unchanged, check_step for rung 4 and run_tests for the gate added).
 # EM1b (decision 21): spare_unused can be judged on structure (follow-through when the loop's stop test is wrong), and a
 # mark point can name mistakes ("misconceptions") that get their own feedback line.
+# EM4 (decision 32): general rules for the block packs, not one-off fixes:
+#   - given code: a question (or one test) can have `given` Python that runs before the answer (arrays, variables, a
+#     function), and a test can replace it, so a hard-coded answer fails;
+#   - function tests: a test can `call` a named function with arguments and check what it returns (expectReturn), with
+#     no input; only the answer's definitions and imports run first. Rules for the header, the parameter not overwritten
+#     by input(), return (not print) and a given function called, not redefined;
+#   - text outputs: expectText (contains, ignoring case), expectNotText, expectOutput (the whole output); a value printed
+#     outside the quotes; a variable's value after the run (expectVars);
+#   - a named identifier used (renaming it loses the mark);
+#   - two conditions (B3): `x >= 1 and <= 10` (the variable missing on one side: repaired so the rest can be marked, and
+#     named, never a generic penalty) and `x == "a" or "b"` (a constant on its own in a condition: always true); `=>` and
+#     `=<` are repaired as syntax slips (penalised once, as before);
+#   - files (B15): a test can create files before the run (files) and check them after (expectFiles); each run starts in
+#     its own empty folder (harness.py), so every test starts with clean files;
+#   - random (B17): a test can give random.randint / choice / random a fixed sequence (random), and a rule checks the
+#     call is inside a loop; an off-by-one range can be accepted (randint_range with a tolerance);
+#   - loop count tolerance (repeat_count), a check of several rules at once (all), groups of tests that must give the same
+#     output as each other and a different one from the other group (groups: inclusive boundaries, which branch runs),
+#     and any check can name mistakes that lose it (failIf) or a rule to judge it on when following through (structure).
 # Marks a student's Python answer against one question from exam-mode.json, one mark point at a time.
-# Runs in local Python next to harness.py (import harness) and is meant to run in Pyodide too (worker.js loads it
-# after harness.py). It already agrees with all 17 approved test answers in exam-mode.json; prompt EM1 asks
-# Claude Code to integrate it, keep the rules generic and keep that agreement.
+# Runs in local Python next to harness.py (import harness) and in Pyodide too (worker.js loads it after harness.py).
 #
 # mark_answer_json(code, question_json) -> JSON string:
 #   {"points":[{"id","awarded":1|0|None,"status":"auto"|"unsure","reason","feedback"}],"total","max","notes":[...]}
@@ -22,6 +39,7 @@ except ImportError:  # pragma: no cover
 
 MAX_LINES = 2000
 _NUM = re.compile(r"-?\d+(?:\.\d+)?")
+_DUMP = "\x1eEXAM "  # the start of a line the marker's own code prints (a return value, a variable, a file): never shown
 
 # Prepended in "int mode": input() hands back a number for numeric text, as if the student had cast it.
 _INT_PRELUDE = (
@@ -37,6 +55,18 @@ _INT_PRELUDE = (
     "            return v\n"
 )
 
+# Before the answer: the marker's own print (so an answer that changes print can't hide a result) and the dump helper.
+_DUMP_PRELUDE = (
+    "import json as __exam_json\n"
+    "__exam_print = print\n"
+    "def __exam_dump(tag, value):\n"
+    "    try:\n"
+    "        text = __exam_json.dumps(value)\n"
+    "    except Exception:\n"
+    "        text = __exam_json.dumps(repr(value))\n"
+    "    __exam_print('\\x1eEXAM ' + tag + ' ' + text)\n"
+)
+
 
 # ---------- Repairs for small slips (penalised once) ----------
 
@@ -44,7 +74,8 @@ _BLOCK_START = re.compile(r"^(\s*)(if|elif|else|while|for|def)\b(.*?)\s*$")
 
 
 def _repair_syntax(src):
-    """Add a missing ':' and turn '=' into '==' in if/elif/while conditions. Returns (new_src, changed)."""
+    """Add a missing ':', turn => and =< into >= and <=, and '=' into '==' in if/elif/while conditions.
+    Returns (new_src, changed)."""
     out, changed = [], False
     for line in src.split("\n"):
         m = _BLOCK_START.match(line)
@@ -54,9 +85,36 @@ def _repair_syntax(src):
         m2 = re.match(r"^(\s*)(if|elif|while)\b(.*):\s*$", line)
         if m2:
             cond = m2.group(3)
-            fixed = re.sub(r"(?<![=!<>])=(?!=)", "==", cond)
+            fixed = cond.replace("=>", ">=").replace("=<", "<=")
+            fixed = re.sub(r"(?<![=!<>])=(?!=)", "==", fixed)
             if fixed != cond:
                 line = m2.group(1) + m2.group(2) + fixed + ":"
+                changed = True
+        out.append(line)
+    return "\n".join(out), changed
+
+
+# `x >= 1 and <= 10`: the variable is missing after and/or (B3, ER 2024 and 2025). Python can't read it, so the
+# variable of the comparison before is put back in; the mark point that needs it names the mistake (failIf
+# "missing-variable"), so it loses that one mark and nothing else.
+_CMP = r"(?:==|!=|<=|>=|=>|=<|<|>)"
+_LEFT = re.compile(r"([A-Za-z_]\w*(?:\[[^\]]*\])*)\s*" + _CMP)
+_MISSING = re.compile(r"\b(and|or)(\s+)(" + _CMP + r")")
+
+
+def _repair_missing_variable(src):
+    out, changed = [], False
+    for line in src.split("\n"):
+        m = re.match(r"^(\s*(?:if|elif|while)\s+)(.*)$", line)
+        if m:
+            cond = m.group(2)
+
+            def put_back(mm, cond=cond):
+                lefts = _LEFT.findall(cond[:mm.start()])
+                return mm.group(1) + mm.group(2) + (lefts[-1] + " " if lefts else "") + mm.group(3)
+            fixed = _MISSING.sub(put_back, cond)
+            if fixed != cond:
+                line = m.group(1) + fixed
                 changed = True
         out.append(line)
     return "\n".join(out), changed
@@ -203,8 +261,14 @@ def _is_constant(node):
     return isinstance(node, ast.Constant)
 
 
-def _always_true_or(tree):
+def _tests_of_conditions(tree):
+    """The tests of every if, elif and while (and conditional expression)."""
+    return [n.test for n in ast.walk(tree) if isinstance(n, (ast.If, ast.While, ast.IfExp))]
+
+
+def _always_true_or(ctx):
     """A loop or if test such as x != "" or x != "stop": always true, since x can't equal both (EM1b, decision 21)."""
+    tree = ctx["tree"]
     for n in ast.walk(tree):
         if not (isinstance(n, (ast.While, ast.If)) and isinstance(n.test, ast.BoolOp) and isinstance(n.test.op, ast.Or)):
             continue
@@ -221,9 +285,109 @@ def _always_true_or(tree):
     return False
 
 
+def _or_constant(ctx):
+    """day == "Sat" or "Sun" (EM4, B3): a value on its own in an and/or counts as true, so the test is always true (or,
+    with and, the same as its other part). Python can read it, so it is found in the code, not by a repair."""
+    for test in _tests_of_conditions(ctx["tree"]):
+        for b in (x for x in ast.walk(test) if isinstance(x, ast.BoolOp)):
+            if any(isinstance(v, ast.Constant) and not isinstance(v.value, bool) and v.value is not None for v in b.values) and \
+                    any(isinstance(v, ast.Compare) for v in b.values):
+                return True
+    return False
+
+
+def _missing_variable(ctx):
+    """x >= 1 and <= 10 (EM4, B3): found while repairing the answer (its note), since Python can't read it."""
+    return "missing-variable" in ctx.get("notes", [])
+
+
 # Mistakes the marker can name. A mark point lists the ones it has a feedback line for, in "misconceptions"
 # ({id: feedback}); when that point is missed and the mistake is in the answer, its line replaces the point's feedback.
-_MISCONCEPTIONS = {"always-true-or": _always_true_or}
+# A check can also list mistakes that lose it on their own (failIf), for a mistake the tests can't see.
+_MISCONCEPTIONS = {"always-true-or": _always_true_or, "or-constant": _or_constant, "missing-variable": _missing_variable}
+
+
+# ---------- Running (given code, function calls, files, random, the marker's own results) ----------
+
+def _defs_only(tree):
+    """The answer's definitions, imports and plain assignments (no input, no calls): what a function test runs before it
+    calls the function, so code outside the function (asking for input, say) doesn't stop the call."""
+    keep = []
+    for s in tree.body:
+        if isinstance(s, (ast.FunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom)):
+            keep.append(s)
+        elif isinstance(s, ast.Assign) and not any(isinstance(x, ast.Call) for x in ast.walk(s.value)):
+            keep.append(s)
+    return ast.unparse(ast.Module(body=keep, type_ignores=[]))
+
+
+def _program(src, question, test, tree):
+    """The program one test runs: the marker's helpers, the test's files and random numbers, the given code (the test's
+    own, if it has one), the answer (or only its definitions, for a function call), then what the test reads back."""
+    parts = [_DUMP_PRELUDE]
+    if test.get("files"):
+        parts.append("for __exam_n, __exam_c in " + repr(dict(test["files"])) + ".items():\n"
+                     "    with open(__exam_n, 'w') as __exam_f:\n"
+                     "        __exam_f.write(__exam_c)\n")
+    if test.get("random"):
+        seqs = {k: list(v) for k, v in test["random"].items()}
+        parts.append("import random as __exam_random\n__exam_seq = " + repr(seqs) + "\n"
+                     "def __exam_take(name):\n"
+                     "    if not __exam_seq[name]:\n"
+                     "        raise RuntimeError('the test ran out of random numbers')\n"
+                     "    return __exam_seq[name].pop(0)\n")
+        for name in seqs:
+            parts.append("__exam_random." + name + " = lambda *a, **k: __exam_take(" + repr(name) + ")\n")
+    given = test["given"] if "given" in test else question.get("given")
+    if given:
+        parts.append(given.rstrip("\n") + "\n")
+    call = test.get("call")
+    parts.append((_defs_only(tree) if call and tree is not None else src).rstrip("\n") + "\n")
+    if call:
+        args = ", ".join(repr(a) for a in call.get("args", []))
+        parts.append("__exam_dump('ret', " + call["name"] + "(" + args + "))\n")
+    for name in (test.get("expectVars") or {}):
+        parts.append("if " + repr(name) + " in globals():\n    __exam_dump(" + repr("var:" + name) + ", globals()[" + repr(name) + "])\n")
+    for fname in (test.get("expectFiles") or {}):
+        parts.append("try:\n    with open(" + repr(fname) + ") as __exam_f:\n        __exam_dump(" + repr("file:" + fname) +
+                     ", __exam_f.read())\nexcept OSError:\n    pass\n")
+    return "".join(parts)
+
+
+def _split_dump(output):
+    """The program's own output, and what the marker's lines read back ({tag: value})."""
+    dump, text = {}, output or ""
+    while _DUMP in text:
+        i = text.index(_DUMP)
+        j = text.find("\n", i)
+        line = text[i + len(_DUMP):(j if j >= 0 else len(text))]
+        text = text[:i] + (text[j + 1:] if j >= 0 else "")
+        tag, _, value = line.partition(" ")
+        try:
+            dump[tag] = json.loads(value)
+        except ValueError:
+            dump[tag] = value
+    return text, dump
+
+
+def _run_one(src, question, test, tree, int_mode=False):
+    prog = (_INT_PRELUDE if int_mode else "") + _program(src, question, test, tree)
+    inputs = list(test.get("inputs", [])) + list(test.get("spare", []))
+    r = _run_limited(prog, inputs, MAX_LINES)
+    r["output"], r["dump"] = _split_dump(r.get("output"))
+    return r
+
+
+def _run_all(src, question, tree=None, int_mode=False):
+    if tree is None:
+        try:
+            tree = ast.parse(src)
+        except SyntaxError:
+            tree = None
+    runs = {}
+    for t in question.get("tests", []):
+        runs[t["id"]] = (_run_one(src, question, t, tree, int_mode), len(t.get("spare", [])))
+    return runs
 
 
 # ---------- Rules ----------
@@ -238,12 +402,114 @@ def _numbers(text):
     return out
 
 
+def _norm(s):
+    return re.sub(r"\s+", " ", str(s if s is not None else "")).strip().lower()
+
+
+def _same_value(a, b):
+    num = (int, float)
+    if isinstance(a, num) and isinstance(b, num) and not isinstance(a, bool) and not isinstance(b, bool):
+        return abs(float(a) - float(b)) < 1e-6
+    return a == b
+
+
+def _norm_file(s):
+    lines = [x.rstrip() for x in str(s).replace("\r\n", "\n").split("\n")]
+    while lines and not lines[-1]:
+        lines.pop()
+    return lines
+
+
+_LOOSE_ERRORS = ("NoMoreInput", "Timeout")  # a loop that doesn't stop: what it printed still counts for text checks
+
+
+def _text_ok(test, r):
+    """The test's text expectations: expectText (each contained, ignoring case and spacing), expectNotText (none),
+    expectOutput (the whole output, line by line, ignoring case and spacing). True when it has none."""
+    out = _norm(r["output"])
+    if any(_norm(x) not in out for x in test.get("expectText", [])):
+        return False
+    if any(_norm(x) in out for x in test.get("expectNotText", [])):
+        return False
+    if "expectOutput" in test:
+        want = [_norm(x) for x in str(test["expectOutput"]).split("\n") if x.strip()]
+        got = [_norm(x) for x in (r["output"] or "").split("\n") if x.strip()]
+        if want != got:
+            return False
+    return True
+
+
+def _test_ok(test, r, spare):
+    """Everything a test expects: no error, the spare inputs unused, its numbers, text, return value, variables and files."""
+    if r["error"]:
+        return False
+    if test.get("spare") is not None and r["inputsLeft"] != spare:
+        return False
+    nums = _numbers(r["output"])
+    if any(float(e) not in nums for e in test.get("expectNumbers", [])):
+        return False
+    if not _text_ok(test, r):
+        return False
+    if "expectReturn" in test and ("ret" not in r["dump"] or not _same_value(r["dump"]["ret"], test["expectReturn"])):
+        return False
+    for k, v in (test.get("expectVars") or {}).items():
+        if "var:" + k not in r["dump"] or not _same_value(r["dump"]["var:" + k], v):
+            return False
+    for k, v in (test.get("expectFiles") or {}).items():
+        if "file:" + k not in r["dump"] or _norm_file(r["dump"]["file:" + k]) != _norm_file(v):
+            return False
+    return True
+
+
+def _calls_named(tree, name):
+    return [n for n in ast.walk(tree) if isinstance(n, ast.Call) and
+            ((isinstance(n.func, ast.Name) and n.func.id == name) or (isinstance(n.func, ast.Attribute) and n.func.attr == name))]
+
+
+def _function(tree, name):
+    return next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name), None)
+
+
+def _print_calls(tree):
+    return [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "print"]
+
+
+def _texts_in_prints(tree):
+    return [_norm(c.value) for p in _print_calls(tree) for a in p.args for c in ast.walk(a)
+            if isinstance(c, ast.Constant) and isinstance(c.value, str)]
+
+
+def _inside_loop(tree, node):
+    for loop in _loops(tree):
+        for s in loop.body:
+            if any(x is node for x in ast.walk(s)):
+                return True
+    return False
+
+
+def _is_sub_update(n, name=None):
+    if isinstance(n, ast.AugAssign) and isinstance(n.op, ast.Sub) and isinstance(n.target, ast.Name):
+        return name is None or n.target.id == name
+    if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and \
+            isinstance(n.value, ast.BinOp) and isinstance(n.value.op, ast.Sub) and \
+            isinstance(n.value.left, ast.Name) and n.value.left.id == n.targets[0].id:
+        return name is None or n.targets[0].id == name
+    return False
+
+
 def _rule(rule, chk, ctx):
     tree = ctx["tree"]
     runs = ctx["runs"]
     tests = chk.get("tests", [])
+    # Following through on a missed point: judge this one on the code's structure instead, where the check says how.
+    if ctx.get("structure_only") and chk.get("structure"):
+        return _check(chk["structure"], dict(ctx, structure_only=False))
+    if rule == "all":
+        return all(_check(c, ctx) for c in chk["checks"])
     if rule == "input_stored":
         names = _input_vars(tree)
+        if chk.get("names"):
+            return all(n in names for n in chk["names"])
         n = len(set(names)) if chk.get("distinctVars") else len(names)
         return n >= chk.get("min", 1)
     if rule == "accumulates":
@@ -294,39 +560,190 @@ def _rule(rule, chk, ctx):
                 if nums.count(float(e)) != 1:
                     return False
         return True
+    # ----- EM4 -----
+    if rule == "passes_tests":
+        return all(_test_ok(ctx["test_by_id"][t], runs[t][0], runs[t][1]) for t in tests)
+    if rule == "prints_text":
+        if ctx.get("structure_only"):  # follow-through: each expected text is in a print somewhere
+            shown = _texts_in_prints(tree)
+            return all(any(_norm(x) in s for s in shown) for t in tests for x in ctx["test_by_id"][t].get("expectText", []))
+        for t in tests:
+            r = runs[t][0]
+            if (r["error"] and r["error"]["type"] not in _LOOSE_ERRORS) or not _text_ok(ctx["test_by_id"][t], r):
+                return False
+        return True
+    if rule == "prints_expected":
+        if ctx.get("structure_only"):  # follow-through: a value updated in a loop is printed in that loop
+            for loop in _loops(tree):
+                upd = _accumulated(loop)
+                if any(_names_in(p) & upd for p in _print_calls(loop)):
+                    return True
+            return False
+        for t in tests:
+            r = runs[t][0]
+            if r["error"] and r["error"]["type"] not in _LOOSE_ERRORS:
+                return False
+            nums = _numbers(r["output"])
+            if any(float(e) not in nums for e in ctx["test_by_id"][t].get("expectNumbers", [])):
+                return False
+        return True
+    if rule == "groups":
+        def seen(t):
+            r = runs[t][0]
+            return _norm(r["output"]) + ("|" + r["error"]["type"] if r["error"] else "")
+        outs = [[seen(t) for t in g] for g in chk["groups"]]
+        if any(len(set(g)) != 1 for g in outs):
+            return False
+        firsts = [g[0] for g in outs]
+        return len(set(firsts)) == len(firsts)
+    if rule == "prints_value":
+        name = chk["name"]
+        if not any(name in _names_in(a) for p in _print_calls(tree) for a in p.args):
+            return False
+        return all(_text_ok(ctx["test_by_id"][t], runs[t][0]) for t in tests)
+    if rule == "var_holds":
+        for t in tests:
+            r, want = runs[t][0], ctx["test_by_id"][t].get("expectVars") or {}
+            if any("var:" + k not in r["dump"] or not _same_value(r["dump"]["var:" + k], v) for k, v in want.items()):
+                return False
+        return True
+    if rule == "uses_name":
+        name = chk["name"]
+        return any((isinstance(n, ast.Name) and n.id == name) or (isinstance(n, ast.FunctionDef) and n.name == name) or
+                   (isinstance(n, ast.arg) and n.arg == name) for n in ast.walk(tree))
+    if rule == "compares":
+        wanted = [_norm(v) for v in chk.get("values", [])]
+        for test in _tests_of_conditions(tree):
+            for c in (x for x in ast.walk(test) if isinstance(x, ast.Compare)):
+                sides = [c.left] + list(c.comparators)
+                if not any(isinstance(s, ast.Name) and s.id == chk["name"] for s in sides):
+                    continue
+                if not wanted or any(isinstance(s, ast.Constant) and _norm(s.value) in wanted for s in sides):
+                    return True
+        return False
+    if rule == "defines_function":
+        f = _function(tree, chk["name"])
+        return f is not None and ("params" not in chk or len(f.args.args) == chk["params"])
+    if rule == "param_not_input":
+        f = _function(tree, chk["name"])
+        if f is None:
+            return False
+        params = {a.arg for a in f.args.args}
+        return not any(isinstance(n, ast.Assign) and _contains_input(n.value) and
+                       any(isinstance(t, ast.Name) and t.id in params for t in n.targets) for n in ast.walk(f))
+    if rule == "returns":
+        f = _function(tree, chk["name"])
+        if f is None or not any(isinstance(n, ast.Return) and n.value is not None for n in ast.walk(f)):
+            return False
+        for t in tests:
+            r, test = runs[t][0], ctx["test_by_id"][t]
+            if r["error"] or "ret" not in r["dump"] or not _same_value(r["dump"]["ret"], test.get("expectReturn")):
+                return False
+        return True
+    if rule == "calls_given":
+        return bool(_calls_named(tree, chk["name"])) and _function(tree, chk["name"]) is None
+    if rule == "file_contains":
+        for t in tests:
+            r, want = runs[t][0], ctx["test_by_id"][t].get("expectFiles") or {}
+            if r["error"]:
+                return False
+            if any("file:" + k not in r["dump"] or _norm_file(r["dump"]["file:" + k]) != _norm_file(v) for k, v in want.items()):
+                return False
+        return True
+    if rule == "call_in_loop":
+        return any(_inside_loop(tree, c) for c in _calls_named(tree, chk["name"]))
+    if rule == "randint_range":
+        tol = chk.get("tolerance", 0)
+        for c in _calls_named(tree, "randint"):
+            if len(c.args) == 2 and all(_is_constant(a) for a in c.args):
+                lo, hi = (ast.literal_eval(a) for a in c.args)
+                if abs(lo - chk["lo"]) <= tol and abs(hi - chk["hi"]) <= tol:
+                    return True
+        return False
+    if rule == "repeat_count":
+        tol = chk.get("tolerance", 0)
+        for t in tests:
+            r, test = runs[t][0], ctx["test_by_id"][t]
+            if chk.get("by", "inputs") == "inputs":
+                n = len(test.get("inputs", [])) + len(test.get("spare", [])) - r["inputsLeft"]
+            else:
+                lines = [x for x in (r["output"] or "").split("\n") if x.strip()]
+                if chk.get("matching"):
+                    lines = [x for x in lines if _norm(chk["matching"]) in _norm(x)]
+                n = len(lines)
+            if abs(n - chk["count"]) > tol:
+                return False
+        return True
+    if rule == "loop_test_compares":
+        for loop in (n for n in ast.walk(tree) if isinstance(n, ast.While)):
+            for c in (x for x in ast.walk(loop.test) if isinstance(x, ast.Compare)):
+                if any(_is_constant(s) and ast.literal_eval(s) == chk["value"] for s in [c.left] + list(c.comparators)):
+                    return True
+        return False
+    if rule == "update_in_if":
+        for n in ast.walk(tree):
+            if not isinstance(n, ast.If):
+                continue
+            for s in n.body:
+                for u in ast.walk(s):
+                    if _is_sub_update(u):
+                        name = u.target.id if isinstance(u, ast.AugAssign) else u.targets[0].id
+                        if chk.get("noResetInLoop") and any(_reset_in(loop, name) for loop in _loops(tree)):
+                            continue
+                        return True
+        return False
     raise ValueError("unknown rule " + rule)
 
 
+def _check(chk, ctx):
+    """One check: its rule, and lost on its own when the answer has a mistake the check names (failIf)."""
+    if any(_MISCONCEPTIONS[m](ctx) for m in chk.get("failIf", []) if m in _MISCONCEPTIONS):
+        return False
+    return _rule(chk["rule"], chk, ctx)
+
+
 # ---------- Marking ----------
-
-def _run_all(src, question):
-    runs = {}
-    for t in question["tests"]:
-        r = _run_limited(src, list(t["inputs"]) + list(t.get("spare", [])), MAX_LINES)
-        runs[t["id"]] = (r, len(t.get("spare", [])))
-    return runs
-
 
 def _prepare(code, question):
     """Parse (repairing small syntax slips once) and fix missing quotes. Returns (src, tree, notes); tree None = no parse."""
     notes = []
     src = code
-    # 1. Parse, repairing small syntax slips once.
+    # 1. Parse, repairing small syntax slips once. A variable missing after and/or (x >= 1 and <= 10) is put back
+    #    first and noted as its own mistake (the mark point that needs it says so), not as a syntax slip.
     try:
         tree = ast.parse(src)
     except SyntaxError:
-        repaired, changed = _repair_syntax(src)
-        try:
-            tree = ast.parse(repaired)
-            src = repaired
-            notes.append("syntax-fixed")
-        except SyntaxError:
-            return src, None, ["does-not-parse"]
+        fixed, mv = _repair_missing_variable(src)
+        tree = None
+        if mv:
+            try:
+                tree = ast.parse(fixed)
+                src = fixed
+                notes.append("missing-variable")
+            except SyntaxError:
+                pass
+        if tree is None:
+            repaired, changed = _repair_syntax(fixed)
+            try:
+                tree = ast.parse(repaired)
+                src = repaired
+                if mv:
+                    notes.append("missing-variable")
+                notes.append("syntax-fixed")
+            except SyntaxError:
+                return src, None, ["does-not-parse"]
 
-    # 2. Missing quotes round an expected word (NameError on yes/stop): treat it as text, penalise once.
+    # 2. Missing quotes round an expected word (NameError on yes/stop): treat it as text, penalise once. Names the given
+    #    code sets up count as assigned.
     words = set(question.get("expectedWords", []))
     if words:
-        fixer = _QuoteFixer(words, _assigned_names(tree))
+        assigned = _assigned_names(tree)
+        if question.get("given"):
+            try:
+                assigned |= _assigned_names(ast.parse(question["given"]))
+            except SyntaxError:
+                pass
+        fixer = _QuoteFixer(words, assigned)
         new_tree = fixer.visit(tree)
         if fixer.fixed:
             tree = ast.fix_missing_locations(new_tree)
@@ -335,11 +752,11 @@ def _prepare(code, question):
     return src, tree, notes
 
 
-def _runs_with_int_fallback(src, question, notes):
+def _runs_with_int_fallback(src, question, notes, tree=None):
     # 3. Run every test; if missing int() is what breaks it, rerun as if input() were cast (no penalty).
-    runs = _run_all(src, question)
+    runs = _run_all(src, question, tree)
     if any(r[0]["error"] and r[0]["error"]["type"] in ("TypeError", "Timeout") for r in runs.values()):
-        int_runs = _run_all(_INT_PRELUDE + src, question)
+        int_runs = _run_all(src, question, tree, int_mode=True)
         if sum(1 for r in int_runs.values() if r[0]["error"]) < sum(1 for r in runs.values() if r[0]["error"]):
             runs = int_runs
             notes.append("int")
@@ -353,9 +770,9 @@ def mark_answer(code, question):
                    "feedback": m["feedback"]} for m in question["markPoints"]]
         return {"points": points, "total": 0, "max": question["marks"], "notes": ["does-not-parse"]}
 
-    runs = _runs_with_int_fallback(src, question, notes)
+    runs = _runs_with_int_fallback(src, question, notes, tree)
 
-    ctx = {"tree": tree, "runs": runs, "test_by_id": {t["id"]: t for t in question["tests"]}}
+    ctx = {"tree": tree, "runs": runs, "test_by_id": {t["id"]: t for t in question.get("tests", [])}, "notes": notes, "code": code}
     results = {}
     points = []
     for m in question["markPoints"]:
@@ -366,7 +783,7 @@ def mark_answer(code, question):
         else:
             ft = [p for p in m.get("followThroughOn", []) if results.get(p) == 0]
             ctx["structure_only"] = bool(ft)
-            ok = _rule(chk["rule"], chk, ctx)
+            ok = _check(chk, ctx)
             reason = chk["rule"] + ("-follow-through" if ft else "")
         results[m["id"]] = 1 if ok else 0
         points.append({"id": m["id"], "awarded": results[m["id"]], "status": "auto", "reason": reason,
@@ -383,7 +800,7 @@ def mark_answer(code, question):
     for p, m in zip(points, question["markPoints"]):
         if p["awarded"] == 0 and p["reason"] != "penalised-once":
             for mid, text in (m.get("misconceptions") or {}).items():
-                if mid in _MISCONCEPTIONS and _MISCONCEPTIONS[mid](tree):
+                if mid in _MISCONCEPTIONS and _MISCONCEPTIONS[mid](ctx):
                     p["feedback"] = text
                     p["misconception"] = mid
                     break
@@ -395,18 +812,25 @@ def mark_answer_json(code, question_json):
     return json.dumps(mark_answer(code, json.loads(question_json)))
 
 
-# ---------- Rung 4: one step at a time (added in EM1) ----------
+# ---------- One check at a time: rung 4 steps (EM1) and block packs' Fix rung (EM4) ----------
 # A step has one check (the same rules as the mark points). The same repairs are made (missing int(), quotes, a small
 # syntax slip), but nothing is penalised: rung 4 is practice with Run allowed. Returns {"passed", "reason", "notes"};
 # passed None = the code doesn't parse, so the step can't be checked.
+
+def _needs_tests(chk):
+    if chk.get("tests") or chk.get("groups"):
+        return True
+    return any(_needs_tests(c) for c in chk.get("checks", [])) or (bool(chk.get("structure")) and _needs_tests(chk["structure"]))
+
 
 def check_step(code, question, check):
     src, tree, notes = _prepare(code, question)
     if tree is None:
         return {"passed": None, "reason": "does-not-parse", "notes": notes}
-    runs = _runs_with_int_fallback(src, question, notes) if check.get("tests") else {}
-    ctx = {"tree": tree, "runs": runs, "test_by_id": {t["id"]: t for t in question["tests"]}, "structure_only": False}
-    ok = _rule(check["rule"], check, ctx)
+    runs = _runs_with_int_fallback(src, question, notes, tree) if _needs_tests(check) else {}
+    ctx = {"tree": tree, "runs": runs, "test_by_id": {t["id"]: t for t in question.get("tests", [])}, "structure_only": False,
+           "notes": notes, "code": code}
+    ok = _check(check, ctx)
     return {"passed": bool(ok), "reason": check["rule"], "notes": notes}
 
 
@@ -415,6 +839,16 @@ def check_step_json(code, question_json, check_json):
 
 
 def run_tests(code, question, test_ids):
-    """Each named test run once (inputs then spare inputs), as the marker runs them. For tests/exam-mode.js."""
-    by_id = {t["id"]: t for t in question["tests"]}
-    return {i: _run_limited(code, list(by_id[i]["inputs"]) + list(by_id[i].get("spare", [])), MAX_LINES) for i in test_ids}
+    """Each named test run once, as the marker runs it (given code, files, random numbers, a function call), with ok:
+    whether the run meets everything the test expects. For tests/exam-mode.js and the review docs."""
+    by_id = {t["id"]: t for t in question.get("tests", [])}
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        tree = None
+    out = {}
+    for i in test_ids:
+        r = _run_one(code, question, by_id[i], tree)
+        r["ok"] = _test_ok(by_id[i], r, len(by_id[i].get("spare", [])))
+        out[i] = r
+    return out

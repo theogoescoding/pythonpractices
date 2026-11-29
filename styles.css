@@ -1146,6 +1146,15 @@ a.assignment-task:hover { border-color: var(--text); }
 .em-q .em-q { margin: .5rem 0; }
 .em-why { margin: .2rem 0 0 1.5em; }
 .em-part { margin-top: 1.5rem; }
+/* EM4: a several-line option (the lines under an if), numbered code (Read the ERL, Fix), typed answers, the Preview frame */
+.em-code-option code.em-option-code { display: block; white-space: pre; overflow-x: auto; overflow-wrap: normal; padding: .25rem .5rem; border-radius: 4px; background: var(--code-bg); }
+.em-numbered { white-space: pre; overflow-x: auto; }
+.em-ln { display: inline-block; color: var(--muted); user-select: none; }
+.em-typed input, .em-fix-text input { display: block; width: 100%; max-width: 32rem; box-sizing: border-box; margin-top: .25rem; font-family: Consolas, "Courier New", monospace; }
+.em-preview-note { margin-top: 1rem; }
+.exam-frame { height: 40rem; }
+.ex-preview-list { list-style: none; padding: 0; }
+.ex-preview-list li { padding: .35rem 0; }
 /* The landing page's pack cards and the tutorial (EM1b) */
 .em-packs { list-style: none; padding: 0; }
 .em-pack-card { border: 2px solid var(--border); border-left: 6px solid var(--exam); border-radius: 10px; padding: .6rem 1rem; margin: .75rem 0; background: var(--card); }

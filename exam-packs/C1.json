@@ -1,0 +1,3746 @@
+{
+ "id": "C1",
+ "kind": "combination",
+ "title": "Core combination: …until 0 / stop is entered",
+ "display": {
+  "title": "Core combination: keep asking until a stop value"
+ },
+ "blocks": [
+  "B1",
+  "B8",
+  "B2",
+  "B6",
+  "B11"
+ ],
+ "pnl": [
+  {
+   "unit": "loops-condition",
+   "levels": [
+    4,
+    6,
+    9
+   ]
+  },
+  {
+   "unit": "selection",
+   "levels": [
+    5,
+    6
+   ]
+  },
+  {
+   "unit": "maths",
+   "levels": [
+    4
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "id": "C1-R1",
+   "title": "Playlist builder",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A music app works out how long a playlist lasts.",
+   "bullets": [
+    "asks the user to enter the length of a song in seconds",
+    "adds the length to a running total",
+    "repeats until 0 is entered",
+    "outputs the total length of the playlist."
+   ],
+   "sayItSimply": "Ask how long a song is, in seconds. Add it to a total. Keep asking until they type 0. Then show the total.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "total = 0\nlength = int(input(\"Enter the song length in seconds (0 to stop): \"))\nwhile length != 0:\n    total = total + length\n    length = int(input(\"Enter the song length in seconds (0 to stop): \"))\nprint(\"Playlist length in seconds:\", total)\n",
+   "modelERL": "total = 0\nlength = input(\"Enter the song length in seconds (0 to stop)\")\nwhile length != 0\n    total = total + length\n    length = input(\"Enter the song length in seconds (0 to stop)\")\nendwhile\nprint(\"Playlist length in seconds: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "180",
+      "200",
+      "215",
+      "0"
+     ],
+     "spare": [
+      "60"
+     ],
+     "expectNumbers": [
+      595
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "0"
+     ],
+     "spare": [
+      "60"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "-30",
+      "200",
+      "0"
+     ],
+     "spare": [
+      "60"
+     ],
+     "expectNumbers": [
+      170
+     ],
+     "note": "-30 must not stop the loop"
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "BP1",
+     "block": "B1",
+     "text": "Inputs the song length and stores it",
+     "feedback": "You did not ask for the song length. Write length = int(input(\"Song length: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "BP2",
+     "block": "B6",
+     "text": "Adds the length to the total (total = total + length)",
+     "feedback": "Your total never changes. Inside the loop, write total = total + length.",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "BP3",
+     "block": "B8",
+     "text": "Repeats the input and the adding until 0 is entered",
+     "feedback": "Your program does not keep asking until 0. Put the input and the adding inside while length != 0:, and ask for the length again at the end of the loop.",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t1",
+       "t3"
+      ],
+      "rule": "finishes_on_stop",
+      "spareUnused": true
+     },
+     "misconceptions": {
+      "always-true-or": "Your loop never stops. A test like length != 0 or length != -1 is always true, because length can't be both at once. Write while length != 0:."
+     }
+    },
+    {
+     "id": "BP4",
+     "block": "B11",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "check": {
+      "kind": "test+code",
+      "tests": [
+       "t1"
+      ],
+      "rule": "prints_expected_once_after_loop"
+     },
+     "followThroughOn": [
+      "BP2",
+      "BP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "BP2",
+   "guidance": [
+    "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nlength = int(input(\"Enter the song length in seconds (0 to stop): \"))\nwhile length != 0:\n    total = total + length\n    length = int(input(\"Enter the song length in seconds (0 to stop): \"))\nprint(\"Playlist length in seconds:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "G1",
+     "code": "total = 0\nlength = int(input(\"Song length: \"))\nwhile length != 0:\n    total = total + length\n    length = int(input(\"Song length: \"))\nprint(total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Rung 1 pair 1, the answer that earns BP3"
+    },
+    {
+     "id": "P1",
+     "code": "total = 0\nlength = int(input(\"Song length: \"))\nwhile length != 0:\n    total = total + length\nprint(total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 0,
+      "BP4": 1
+     },
+     "total": 3,
+     "what": "Rung 1 pair 1: no new input inside the loop, so it never stops (BP4 follows through)"
+    },
+    {
+     "id": "G2",
+     "code": "total = 0\nsong = int(input(\"Enter a length: \"))\nwhile song != 0:\n    total = total + song\n    song = int(input(\"Enter a length: \"))\nprint(\"Total:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Rung 1 pair 2, the answer that earns BP2"
+    },
+    {
+     "id": "P2",
+     "code": "song = int(input(\"Enter a length: \"))\nwhile song != 0:\n    total = 0\n    total = total + song\n    song = int(input(\"Enter a length: \"))\nprint(\"Total:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 0,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 3,
+     "what": "Rung 1 pair 2: total = 0 inside the loop"
+    },
+    {
+     "id": "G3",
+     "code": "total = 0\nlength = int(input(\"Length in seconds: \"))\nwhile length != 0:\n    total = total + length\n    length = int(input(\"Length in seconds: \"))\nprint(\"Playlist length:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Rung 1 pair 3, the answer that earns BP4"
+    },
+    {
+     "id": "P3",
+     "code": "total = 0\nlength = int(input(\"Length in seconds: \"))\nwhile length != 0:\n    total = total + length\n    print(\"Playlist so far:\", total)\n    length = int(input(\"Length in seconds: \"))\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 0
+     },
+     "total": 3,
+     "what": "Rung 1 pair 3: prints the total inside the loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "BP1",
+      "options": [
+       {
+        "code": "length = int(input(\"Enter the song length: \"))",
+        "right": true
+       },
+       {
+        "code": "input(\"Enter the song length: \") = length",
+        "why": "This is the wrong way round. The variable goes on the left of the =."
+       },
+       {
+        "code": "print(\"Enter the song length: \")",
+        "why": "This shows the question, but the answer isn't stored anywhere."
+       },
+       {
+        "code": "input = int(input(\"Enter the song length: \"))",
+        "why": "input is the name of Python's own function. Store the answer in a variable such as length."
+       }
+      ]
+     },
+     {
+      "point": "BP2",
+      "options": [
+       {
+        "code": "total = total + length",
+        "right": true
+       },
+       {
+        "code": "print(total + length)",
+        "why": "This shows a sum, but total never changes."
+       },
+       {
+        "code": "total = length",
+        "why": "This replaces the total with the last song instead of adding to it."
+       },
+       {
+        "code": "total + length",
+        "why": "This works out a sum but doesn't store it anywhere."
+       }
+      ]
+     },
+     {
+      "point": "BP3",
+      "options": [
+       {
+        "code": "while length != 0:",
+        "right": true
+       },
+       {
+        "code": "while length > 0:",
+        "why": "This stops on a negative number too. The question says until 0 is entered, so test != 0."
+       },
+       {
+        "code": "for i in range(10):",
+        "why": "This repeats 10 times. The question says repeat until 0 is entered."
+       },
+       {
+        "code": "if length != 0:",
+        "why": "An if checks once. It doesn't repeat."
+       }
+      ]
+     },
+     {
+      "point": "BP4",
+      "options": [
+       {
+        "code": "print(\"Playlist length:\", total)",
+        "right": true
+       },
+       {
+        "code": "print(\"Playlist length: total\")",
+        "why": "total is inside the quotes, so the word total is shown, not its value."
+       },
+       {
+        "code": "print(\"Playlist length:\", length)",
+        "why": "This shows the last song's length, not the total."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "BP3",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "reasons": [
+       {
+        "text": "B asks for a new length inside the loop, so typing 0 can stop it. A never asks again, so it loops forever.",
+        "right": true
+       },
+       {
+        "text": "A is shorter, and a shorter answer always gets more marks."
+       },
+       {
+        "text": "A should use a for loop to repeat."
+       }
+      ]
+     },
+     {
+      "point": "BP2",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "reasons": [
+       {
+        "text": "A sets total back to 0 every time round the loop, so it only keeps the last song.",
+        "right": true
+       },
+       {
+        "text": "A loses the mark only because total = 0 isn't on the first line."
+       },
+       {
+        "text": "Neither: they both have total = total + song, so both earn it."
+       }
+      ]
+     },
+     {
+      "point": "BP4",
+      "a": "P3",
+      "b": "G3",
+      "right": "b",
+      "reasons": [
+       {
+        "text": "A shows a running total after every song. The question wants the total once, after the loop.",
+        "right": true
+       },
+       {
+        "text": "A's message says \"so far\", and the exam wants the exact words \"total length\"."
+       },
+       {
+        "text": "B needs str() round total to get the mark."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C1-R1B",
+   "title": "Car park",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A car park adds up how many hours cars have been parked in a day.",
+   "bullets": [
+    "asks the user to enter the number of hours a car was parked",
+    "adds the hours to a running total",
+    "repeats until 0 is entered",
+    "outputs the total number of hours."
+   ],
+   "sayItSimply": "Ask how many hours a car was parked. Add it to a total. Keep asking until they type 0. Then show the total.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "total = 0\nhours = int(input(\"Enter the hours parked (0 to stop): \"))\nwhile hours != 0:\n    total = total + hours\n    hours = int(input(\"Enter the hours parked (0 to stop): \"))\nprint(\"Total hours parked:\", total)\n",
+   "modelERL": "total = 0\nhours = input(\"Enter the hours parked (0 to stop): \")\nwhile hours != 0\n    total = total + hours\n    hours = input(\"Enter the hours parked (0 to stop): \")\nendwhile\nprint(\"Total hours parked: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "3",
+      "1",
+      "5",
+      "0"
+     ],
+     "spare": [
+      "2"
+     ],
+     "expectNumbers": [
+      9
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "0"
+     ],
+     "spare": [
+      "2"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "-2",
+      "4",
+      "0"
+     ],
+     "spare": [
+      "2"
+     ],
+     "expectNumbers": [
+      2
+     ],
+     "note": "-2 must not stop the loop"
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "BP1",
+     "block": "B1",
+     "text": "Inputs the hours and stores them",
+     "feedback": "You did not ask for the hours. Write hours = int(input(\"Hours parked: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "BP2",
+     "block": "B6",
+     "text": "Adds the hours to the total (total = total + hours)",
+     "feedback": "Your total never changes. Inside the loop, write total = total + hours.",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "BP3",
+     "block": "B8",
+     "text": "Repeats the input and the adding until 0 is entered",
+     "feedback": "Your program does not keep asking until 0. Put the input and the adding inside while hours != 0:, and ask for the hours again at the end of the loop.",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t1",
+       "t3"
+      ],
+      "rule": "finishes_on_stop",
+      "spareUnused": true
+     },
+     "misconceptions": {
+      "always-true-or": "Your loop never stops. A test like hours != 0 or hours != -1 is always true, because hours can't be both at once. Write while hours != 0:."
+     }
+    },
+    {
+     "id": "BP4",
+     "block": "B11",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "check": {
+      "kind": "test+code",
+      "tests": [
+       "t1"
+      ],
+      "rule": "prints_expected_once_after_loop"
+     },
+     "followThroughOn": [
+      "BP2",
+      "BP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "BP2",
+   "guidance": [
+    "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nhours = int(input(\"Enter the hours parked (0 to stop): \"))\nwhile hours != 0:\n    total = total + hours\n    hours = int(input(\"Enter the hours parked (0 to stop): \"))\nprint(\"Total hours parked:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "G1",
+     "code": "total = 0\nhours = int(input(\"Hours: \"))\nwhile hours != 0:\n    total = total + hours\n    hours = int(input(\"Hours: \"))\nprint(total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Rung 1 pair 1, the answer that earns BP3"
+    },
+    {
+     "id": "P1",
+     "code": "total = 0\nhours = int(input(\"Hours: \"))\nwhile hours > 0:\n    total = total + hours\n    hours = int(input(\"Hours: \"))\nprint(total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 0,
+      "BP4": 1
+     },
+     "total": 3,
+     "what": "Rung 1 pair 1: while hours > 0 also stops on a negative number (as the bowling guidance: not accepted)"
+    },
+    {
+     "id": "G2",
+     "code": "total = 0\nh = int(input(\"Hours parked: \"))\nwhile h != 0:\n    total = total + h\n    h = int(input(\"Hours parked: \"))\nprint(\"Total:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Rung 1 pair 2, the answer that earns BP2"
+    },
+    {
+     "id": "P2",
+     "code": "total = 0\nh = int(input(\"Hours parked: \"))\nwhile h != 0:\n    total = h\n    h = int(input(\"Hours parked: \"))\nprint(\"Total:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 0,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 3,
+     "what": "Rung 1 pair 2: total = h replaces the total instead of adding"
+    },
+    {
+     "id": "G3",
+     "code": "total = 0\nhours = int(input(\"Enter hours: \"))\nwhile hours != 0:\n    total = total + hours\n    hours = int(input(\"Enter hours: \"))\nprint(\"Total hours:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Rung 1 pair 3, the answer that earns BP4"
+    },
+    {
+     "id": "P3",
+     "code": "total = 0\nhours = int(input(\"Enter hours: \"))\nwhile hours != 0:\n    total = total + hours\n    print(\"Total hours:\", total)\n    hours = int(input(\"Enter hours: \"))\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 0
+     },
+     "total": 3,
+     "what": "Rung 1 pair 3: shows the total inside the loop, after every car"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "BP1",
+      "options": [
+       {
+        "code": "hours = int(input(\"Enter the hours parked: \"))",
+        "right": true
+       },
+       {
+        "code": "int(input(\"Enter the hours parked: \"))",
+        "why": "This reads the hours but doesn't store them in a variable, so they can't be added up."
+       },
+       {
+        "code": "hours = \"Enter the hours parked: \"",
+        "why": "This stores the question's text, not what the user types. Use input()."
+       },
+       {
+        "code": "print(hours)",
+        "why": "This shows a value. The bullet asks the user to enter the hours, so use input()."
+       }
+      ]
+     },
+     {
+      "point": "BP2",
+      "options": [
+       {
+        "code": "total = total + hours",
+        "right": true
+       },
+       {
+        "code": "total = hours",
+        "why": "This replaces the total with the last car's hours instead of adding to it."
+       },
+       {
+        "code": "hours = hours + 1",
+        "why": "This adds 1 to the hours. The bullet asks you to add the hours to the total."
+       },
+       {
+        "code": "print(total + hours)",
+        "why": "This shows a sum, but total never changes."
+       }
+      ]
+     },
+     {
+      "point": "BP3",
+      "options": [
+       {
+        "code": "while hours != 0:",
+        "right": true
+       },
+       {
+        "code": "while hours > 0:",
+        "why": "This stops on a negative number too. The question says until 0 is entered, so test != 0."
+       },
+       {
+        "code": "while hours == 0:",
+        "why": "This is the wrong way round: the loop would only run while 0 is entered."
+       },
+       {
+        "code": "for i in range(0):",
+        "why": "A for loop repeats a set number of times. The question says repeat until 0 is entered."
+       }
+      ]
+     },
+     {
+      "point": "BP4",
+      "options": [
+       {
+        "code": "print(\"Total hours parked:\", total)",
+        "right": true
+       },
+       {
+        "code": "print(\"Total hours parked:\", hours)",
+        "why": "This shows the last value entered (0), not the total."
+       },
+       {
+        "code": "print(\"Total hours parked: total\")",
+        "why": "total is inside the quotes, so the word total is shown, not its value."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "BP3",
+      "a": "G1",
+      "b": "P1",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A stops only when 0 is entered. B also stops on a negative number, but the question says repeat until 0 is entered.",
+        "right": true
+       },
+       {
+        "text": "B is better, because a car can't be parked for a negative number of hours."
+       },
+       {
+        "text": "Both earn it: they both stop when 0 is entered."
+       }
+      ]
+     },
+     {
+      "point": "BP2",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "reasons": [
+       {
+        "text": "B adds each car's hours to the total. A's total = h replaces the total, so it only keeps the last car.",
+        "right": true
+       },
+       {
+        "text": "A, because total = h is shorter and does the same job."
+       },
+       {
+        "text": "Neither: you need total += h to get the mark."
+       }
+      ]
+     },
+     {
+      "point": "BP4",
+      "a": "P3",
+      "b": "G3",
+      "right": "b",
+      "reasons": [
+       {
+        "text": "B shows the total once, after the loop. A shows a running total after every car.",
+        "right": true
+       },
+       {
+        "text": "A, because showing the total more often is more helpful."
+       },
+       {
+        "text": "B needs str() round total to get the mark."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C1-R1C",
+   "title": "Charity collection",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A charity adds up the money collected in its buckets.",
+   "bullets": [
+    "asks the user to enter the amount of money in a bucket, in pounds",
+    "adds the amount to a running total",
+    "repeats until end is entered",
+    "outputs the total amount collected."
+   ],
+   "sayItSimply": "Ask how much money is in a bucket. Add it to a total. Keep asking until they type end. Then show the total.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "total = 0\namount = input(\"Enter the amount in the bucket in pounds (end to stop): \")\nwhile amount != \"end\":\n    total = total + float(amount)\n    amount = input(\"Enter the amount in the bucket in pounds (end to stop): \")\nprint(\"Total collected in pounds:\", total)\n",
+   "modelERL": "total = 0\namount = input(\"Enter the amount in the bucket in pounds (end to stop): \")\nwhile amount != \"end\"\n    total = total + float(amount)\n    amount = input(\"Enter the amount in the bucket in pounds (end to stop): \")\nendwhile\nprint(\"Total collected in pounds: \" + str(total))",
+   "expectedWords": [
+    "end"
+   ],
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "12.50",
+      "8",
+      "12",
+      "end"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectNumbers": [
+      32.5
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "end"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "0",
+      "5",
+      "end"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectNumbers": [
+      5
+     ],
+     "note": "0 must not stop the loop: an empty bucket is a real amount"
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "BP1",
+     "block": "B1",
+     "text": "Inputs the amount and stores it",
+     "feedback": "You did not ask for the amount. Write amount = input(\"Amount in pounds: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "BP2",
+     "block": "B6",
+     "text": "Adds the amount to the total (total = total + amount)",
+     "feedback": "Your total never changes. Inside the loop, write total = total + float(amount).",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "BP3",
+     "block": "B8",
+     "text": "Repeats the input and the adding until end is entered",
+     "feedback": "Your program does not keep asking until end. Put the input and the adding inside while amount != \"end\":, and ask for the amount again at the end of the loop.",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t1",
+       "t3"
+      ],
+      "rule": "finishes_on_stop",
+      "spareUnused": true
+     },
+     "misconceptions": {
+      "always-true-or": "Your loop never stops. A test like amount != \"end\" or amount != \"\" is always true, because amount can't be both at once. Write while amount != \"end\":."
+     }
+    },
+    {
+     "id": "BP4",
+     "block": "B11",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "check": {
+      "kind": "test+code",
+      "tests": [
+       "t1"
+      ],
+      "rule": "prints_expected_once_after_loop"
+     },
+     "followThroughOn": [
+      "BP2",
+      "BP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "BP2",
+   "guidance": [
+    "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\namount = input(\"Enter the amount in the bucket in pounds (end to stop): \")\nwhile amount != \"end\":\n    total = total + float(amount)\n    amount = input(\"Enter the amount in the bucket in pounds (end to stop): \")\nprint(\"Total collected in pounds:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "G1",
+     "code": "total = 0\namount = input(\"Amount: \")\nwhile amount != \"end\":\n    total = total + float(amount)\n    amount = input(\"Amount: \")\nprint(total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Rung 1 pair 1, the answer that earns BP3"
+    },
+    {
+     "id": "P1",
+     "code": "total = 0\namount = input(\"Amount: \")\nwhile amount != \"end\" or amount != \"\":\n    total = total + float(amount)\n    amount = input(\"Amount: \")\nprint(total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 0,
+      "BP4": 1
+     },
+     "total": 3,
+     "what": "Rung 1 pair 1: while amount != \"end\" or amount != \"\" is always true, so the loop never stops (BP4 follows through)",
+     "misconception": {
+      "BP3": "always-true-or"
+     }
+    },
+    {
+     "id": "G2",
+     "code": "total = 0\nmoney = input(\"Enter the amount: \")\nwhile money != \"end\":\n    total = total + float(money)\n    money = input(\"Enter the amount: \")\nprint(\"Collected:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Rung 1 pair 2, the answer that earns BP2"
+    },
+    {
+     "id": "P2",
+     "code": "total = 0\nmoney = input(\"Enter the amount: \")\nwhile money != \"end\":\n    total + float(money)\n    money = input(\"Enter the amount: \")\nprint(\"Collected:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 0,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 3,
+     "what": "Rung 1 pair 2: total + float(money) works out a sum but never stores it"
+    },
+    {
+     "id": "G3",
+     "code": "total = 0\namount = input(\"Amount in pounds: \")\nwhile amount != \"end\":\n    total = total + float(amount)\n    amount = input(\"Amount in pounds: \")\nprint(\"Total collected:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Rung 1 pair 3, the answer that earns BP4"
+    },
+    {
+     "id": "P3",
+     "code": "total = 0\namount = input(\"Amount in pounds: \")\nwhile amount != \"end\":\n    total = total + float(amount)\n    amount = input(\"Amount in pounds: \")\nprint(\"Total collected:\", amount)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 0
+     },
+     "total": 3,
+     "what": "Rung 1 pair 3: shows the last amount entered (end), not the total"
+    }
+   ],
+   "extraChecks": [
+    {
+     "what": "charity no float()",
+     "code": "total = 0\namount = input(\"Amount: \")\nwhile amount != \"end\":\n    total = total + amount\n    amount = input(\"Amount: \")\nprint(total)\n",
+     "total": 4,
+     "note": "Claude's sanity check: without float() Python can't add text to a number; the marker reruns with numbers and adds the int note (decision 3)."
+    }
+   ],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "BP1",
+      "options": [
+       {
+        "code": "amount = input(\"Enter the amount in pounds: \")",
+        "right": true
+       },
+       {
+        "code": "input(\"Enter the amount in pounds: \") = amount",
+        "why": "This is the wrong way round. The variable goes on the left of the =."
+       },
+       {
+        "code": "amount = int(\"Enter the amount in pounds: \")",
+        "why": "This tries to turn the question's text into a number. Use input() to ask the user."
+       }
+      ]
+     },
+     {
+      "point": "BP2",
+      "options": [
+       {
+        "code": "total = total + float(amount)",
+        "right": true
+       },
+       {
+        "code": "total + float(amount)",
+        "why": "This works out a sum but doesn't store it anywhere, so total never changes."
+       },
+       {
+        "code": "total = float(amount)",
+        "why": "This replaces the total with the last bucket instead of adding to it."
+       },
+       {
+        "code": "amount = amount + total",
+        "why": "This changes amount, not total. The bullet asks you to add the amount to the total."
+       }
+      ]
+     },
+     {
+      "point": "BP3",
+      "options": [
+       {
+        "code": "while amount != \"end\":",
+        "right": true
+       },
+       {
+        "code": "while amount != end:",
+        "why": "Without quote marks, Python looks for a variable called end. Text needs quotes: \"end\"."
+       },
+       {
+        "code": "while amount == \"end\":",
+        "why": "This is the wrong way round: the loop would only run while end is typed."
+       },
+       {
+        "code": "while amount != \"end\" or amount != \"\":",
+        "why": "This is always true, because amount can't be \"end\" and \"\" at once. The loop never stops."
+       }
+      ]
+     },
+     {
+      "point": "BP4",
+      "options": [
+       {
+        "code": "print(\"Total collected in pounds:\", total)",
+        "right": true
+       },
+       {
+        "code": "print(\"Total collected in pounds:\", amount)",
+        "why": "This shows the last thing typed (end), not the total."
+       },
+       {
+        "code": "print(total + amount)",
+        "why": "amount is \"end\" by now, so this adds text to a number. Show total on its own."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "BP3",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "reasons": [
+       {
+        "text": "B stops when end is typed. A's test amount != \"end\" or amount != \"\" is always true, so its loop never stops.",
+        "right": true
+       },
+       {
+        "text": "A, because it also stops when nothing is typed."
+       },
+       {
+        "text": "Both earn it: they both test for \"end\"."
+       }
+      ]
+     },
+     {
+      "point": "BP2",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A stores the new total. B works out total + float(money) but never stores it, so the total stays 0.",
+        "right": true
+       },
+       {
+        "text": "B, because it doesn't need total = written twice."
+       },
+       {
+        "text": "Neither: float() isn't allowed in the exam."
+       }
+      ]
+     },
+     {
+      "point": "BP4",
+      "a": "G3",
+      "b": "P3",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A shows the total. B shows amount, which holds the last thing typed (end), not the money collected.",
+        "right": true
+       },
+       {
+        "text": "B, because the question asks for the amount."
+       },
+       {
+        "text": "Both earn it: they both print after the loop."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C1-Q0",
+   "title": "Gaming café",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A gaming café records how long each gamer plays.",
+   "bullets": [
+    "asks the user to enter the number of minutes a gamer played",
+    "adds the minutes to a running total",
+    "repeats until 0 is entered",
+    "outputs the total number of minutes."
+   ],
+   "sayItSimply": "Ask how many minutes someone played. Add it to a total. Keep asking until they type 0. Then show the total.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "total = 0\nminutes = int(input(\"Enter minutes played (0 to stop): \"))\nwhile minutes != 0:\n    total = total + minutes\n    minutes = int(input(\"Enter minutes played (0 to stop): \"))\nprint(\"Total minutes played:\", total)\n",
+   "modelERL": "total = 0\nminutes = input(\"Enter minutes played (0 to stop)\")\nwhile minutes != 0\n    total = total + minutes\n    minutes = input(\"Enter minutes played (0 to stop)\")\nendwhile\nprint(\"Total minutes played: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "30",
+      "45",
+      "20",
+      "0"
+     ],
+     "spare": [
+      "7"
+     ],
+     "expectNumbers": [
+      95
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "0"
+     ],
+     "spare": [
+      "7"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "-5",
+      "10",
+      "0"
+     ],
+     "spare": [
+      "7"
+     ],
+     "expectNumbers": [
+      5
+     ],
+     "note": "-5 must not stop the loop"
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "BP1",
+     "block": "B1",
+     "text": "Inputs the minutes and stores them",
+     "feedback": "You did not ask for the minutes. Write minutes = int(input(\"Enter minutes: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "BP2",
+     "block": "B6",
+     "text": "Adds the minutes to the total (total = total + minutes)",
+     "feedback": "Your total never changes. Inside the loop, write total = total + minutes.",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "BP3",
+     "block": "B8",
+     "text": "Repeats the input and the adding until 0 is entered",
+     "feedback": "Your program does not keep asking until 0. Put the input and the adding inside while minutes != 0:, and ask for the minutes again at the end of the loop.",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t1",
+       "t3"
+      ],
+      "rule": "finishes_on_stop",
+      "spareUnused": true
+     },
+     "misconceptions": {
+      "always-true-or": "Your loop never stops. A test like minutes != 0 or minutes != -1 is always true, because minutes can't be both at once. Write while minutes != 0:."
+     }
+    },
+    {
+     "id": "BP4",
+     "block": "B11",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "check": {
+      "kind": "test+code",
+      "tests": [
+       "t1"
+      ],
+      "rule": "prints_expected_once_after_loop"
+     },
+     "followThroughOn": [
+      "BP2",
+      "BP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "BP2",
+   "guidance": [
+    "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "C1",
+     "code": "total = 0\nminutes = int(input(\"Enter minutes played (0 to stop): \"))\nwhile minutes != 0:\n    total = total + minutes\n    minutes = int(input(\"Enter minutes played (0 to stop): \"))\nprint(\"Total minutes played:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "C2",
+     "code": "total = 0\nminutes = int(input(\"Enter minutes (0 to stop): \"))\nwhile minutes != 0:\n    print(total + minutes)\n    minutes = int(input(\"Enter minutes (0 to stop): \"))\nprint(total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 0,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 3,
+     "what": "print(total + minutes) instead of total = total + minutes"
+    },
+    {
+     "id": "C3",
+     "code": "minutes = int(input(\"Enter minutes (0 to stop): \"))\nwhile minutes != 0:\n    total = 0\n    total = total + minutes\n    minutes = int(input(\"Enter minutes (0 to stop): \"))\nprint(total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 0,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 3,
+     "what": "total = 0 inside the loop"
+    },
+    {
+     "id": "C4",
+     "code": "total = 0\nminutes = int(input(\"Enter minutes (0 to stop): \"))\nwhile minutes != 0:\n    total = total + minutes\n    print(total)\n    minutes = int(input(\"Enter minutes (0 to stop): \"))\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 0
+     },
+     "total": 3,
+     "what": "print(total) inside the loop (judgement call, approved)"
+    }
+   ],
+   "extraChecks": [
+    {
+     "what": "cafe +=",
+     "code": "total = 0\nm = int(input())\nwhile m != 0:\n    total += m\n    m = int(input())\nprint(\"Total\", total)\n",
+     "total": 4,
+     "note": "Claude's sanity check (not one of Theo's approved test answers): a different valid style or a small slip."
+    },
+    {
+     "what": "cafe always-true or",
+     "code": "total = 0\nminutes = int(input())\nwhile minutes != 0 or minutes != -1:\n    total = total + minutes\n    minutes = int(input())\nprint(total)\n",
+     "total": 3,
+     "misconception": {
+      "BP3": "always-true-or"
+     },
+     "note": "Claude's sanity check (not one of Theo's approved test answers): a different valid style or a small slip."
+    }
+   ],
+   "rung": 2,
+   "variant": "A",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "total = 0",
+     "minutes = int(input(\"Enter minutes: \"))",
+     "while minutes != 0:",
+     "    total = total + minutes",
+     "    minutes = int(input(\"Enter minutes: \"))",
+     "print(total)"
+    ],
+    "distractors": [
+     {
+      "line": "while minutes > 0:",
+      "why": "stops on negatives too; the question says until 0"
+     },
+     {
+      "line": "print(total + minutes)",
+      "why": "shows a sum but never changes total"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C1-R2B",
+   "title": "Sponsored swim",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A sponsored swim adds up the lengths each swimmer swims.",
+   "bullets": [
+    "asks the user to enter the number of lengths a swimmer swam",
+    "adds the lengths to a running total",
+    "repeats until 0 is entered",
+    "outputs the total number of lengths."
+   ],
+   "sayItSimply": "Ask how many lengths someone swam. Add it to a total. Keep asking until they type 0. Then show the total.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "total = 0\nlengths = int(input(\"Enter the lengths swum (0 to stop): \"))\nwhile lengths != 0:\n    total = total + lengths\n    lengths = int(input(\"Enter the lengths swum (0 to stop): \"))\nprint(\"Total lengths:\", total)\n",
+   "modelERL": "total = 0\nlengths = input(\"Enter the lengths swum (0 to stop): \")\nwhile lengths != 0\n    total = total + lengths\n    lengths = input(\"Enter the lengths swum (0 to stop): \")\nendwhile\nprint(\"Total lengths: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "20",
+      "16",
+      "24",
+      "0"
+     ],
+     "spare": [
+      "10"
+     ],
+     "expectNumbers": [
+      60
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "0"
+     ],
+     "spare": [
+      "10"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "BP1",
+     "block": "B1",
+     "text": "Inputs the lengths and stores it",
+     "feedback": "You did not ask for the lengths. Write lengths = int(input(\"Lengths: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "BP2",
+     "block": "B6",
+     "text": "Adds the lengths to the total (total = total + lengths)",
+     "feedback": "Your total never changes. Inside the loop, write total = total + lengths.",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "BP3",
+     "block": "B8",
+     "text": "Repeats the input and the adding until 0 is entered",
+     "feedback": "Your program does not keep asking until 0. Put the input and the adding inside while lengths != 0:, and ask for the lengths again at the end of the loop.",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t1"
+      ],
+      "rule": "finishes_on_stop",
+      "spareUnused": true
+     },
+     "misconceptions": {
+      "always-true-or": "Your loop never stops. A test like lengths != 0 or lengths != -1 is always true, because lengths can't be both at once. Write while lengths != 0:."
+     }
+    },
+    {
+     "id": "BP4",
+     "block": "B11",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "check": {
+      "kind": "test+code",
+      "tests": [
+       "t1"
+      ],
+      "rule": "prints_expected_once_after_loop"
+     },
+     "followThroughOn": [
+      "BP2",
+      "BP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "BP2",
+   "guidance": [
+    "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nlengths = int(input(\"Enter the lengths swum (0 to stop): \"))\nwhile lengths != 0:\n    total = total + lengths\n    lengths = int(input(\"Enter the lengths swum (0 to stop): \"))\nprint(\"Total lengths:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "B",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "total = 0",
+     "lengths = int(input(\"Enter the lengths swum (0 to stop): \"))",
+     "while lengths != 0:",
+     "    total = total + lengths",
+     "    lengths = int(input(\"Enter the lengths swum (0 to stop): \"))",
+     "print(\"Total lengths:\", total)"
+    ],
+    "distractors": [
+     {
+      "line": "while lengths < 0:",
+      "why": "this only runs while a negative number is entered; the question says repeat until 0"
+     },
+     {
+      "line": "total = lengths",
+      "why": "this replaces the total with the last swimmer instead of adding to it"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C1-R2C",
+   "title": "Bake sale",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A bake sale adds up the money taken for the cakes it sells.",
+   "bullets": [
+    "asks the user to enter the price of a cake sold",
+    "adds the price to a running total",
+    "repeats until stop is entered",
+    "outputs the total money taken."
+   ],
+   "sayItSimply": "Ask for the price of a cake that was sold. Add it to a total. Keep asking until they type stop. Then show the total.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "total = 0\nprice = input(\"Enter the price of the cake (stop to finish): \")\nwhile price != \"stop\":\n    total = total + float(price)\n    price = input(\"Enter the price of the cake (stop to finish): \")\nprint(\"Money taken:\", total)\n",
+   "modelERL": "total = 0\nprice = input(\"Enter the price of the cake (stop to finish): \")\nwhile price != \"stop\"\n    total = total + float(price)\n    price = input(\"Enter the price of the cake (stop to finish): \")\nendwhile\nprint(\"Money taken: \" + str(total))",
+   "expectedWords": [
+    "stop"
+   ],
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "1.50",
+      "2",
+      "0.50",
+      "stop"
+     ],
+     "spare": [
+      "3"
+     ],
+     "expectNumbers": [
+      4
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "stop"
+     ],
+     "spare": [
+      "3"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "BP1",
+     "block": "B1",
+     "text": "Inputs the price and stores it",
+     "feedback": "You did not ask for the price. Write price = input(\"Price: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "BP2",
+     "block": "B6",
+     "text": "Adds the price to the total (total = total + price)",
+     "feedback": "Your total never changes. Inside the loop, write total = total + float(price).",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "BP3",
+     "block": "B8",
+     "text": "Repeats the input and the adding until stop is entered",
+     "feedback": "Your program does not keep asking until stop. Put the input and the adding inside while price != \"stop\":, and ask for the price again at the end of the loop.",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t1"
+      ],
+      "rule": "finishes_on_stop",
+      "spareUnused": true
+     },
+     "misconceptions": {
+      "always-true-or": "Your loop never stops. A test like price != \"stop\" or price != \"\" is always true, because price can't be both at once. Write while price != \"stop\":."
+     }
+    },
+    {
+     "id": "BP4",
+     "block": "B11",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "check": {
+      "kind": "test+code",
+      "tests": [
+       "t1"
+      ],
+      "rule": "prints_expected_once_after_loop"
+     },
+     "followThroughOn": [
+      "BP2",
+      "BP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "BP2",
+   "guidance": [
+    "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nprice = input(\"Enter the price of the cake (stop to finish): \")\nwhile price != \"stop\":\n    total = total + float(price)\n    price = input(\"Enter the price of the cake (stop to finish): \")\nprint(\"Money taken:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "C",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "total = 0",
+     "price = input(\"Enter the price of the cake (stop to finish): \")",
+     "while price != \"stop\":",
+     "    total = total + float(price)",
+     "    price = input(\"Enter the price of the cake (stop to finish): \")",
+     "print(\"Money taken:\", total)"
+    ],
+    "distractors": [
+     {
+      "line": "while price == \"stop\":",
+      "why": "this is the wrong way round: the loop would only run while stop is typed"
+     },
+     {
+      "line": "print(total + float(price))",
+      "why": "this shows a sum but never changes total"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C1-R3",
+   "title": "School tuck shop",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A school tuck shop adds up how much a pupil spends.",
+   "bullets": [
+    "asks the user to enter the price of a snack in pence",
+    "adds the price to a running total",
+    "repeats until 0 is entered",
+    "outputs the total cost."
+   ],
+   "sayItSimply": "Ask for the price of a snack, in pence. Add it to a total. Keep asking until they type 0. Then show the total.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "total = 0\nprice = int(input(\"Enter the price in pence (0 to stop): \"))\nwhile price != 0:\n    total = total + price\n    price = int(input(\"Enter the price in pence (0 to stop): \"))\nprint(\"Total cost in pence:\", total)\n",
+   "modelERL": "total = 0\nprice = input(\"Enter the price in pence (0 to stop)\")\nwhile price != 0\n    total = total + price\n    price = input(\"Enter the price in pence (0 to stop)\")\nendwhile\nprint(\"Total cost in pence: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "50",
+      "35",
+      "120",
+      "0"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      205
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "0"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "-20",
+      "60",
+      "0"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      40
+     ],
+     "note": "-20 must not stop the loop"
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "BP1",
+     "block": "B1",
+     "text": "Inputs the price and stores it",
+     "feedback": "You did not ask for the price. Write price = int(input(\"Price in pence: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "BP2",
+     "block": "B6",
+     "text": "Adds the price to the total (total = total + price)",
+     "feedback": "Your total never changes. Inside the loop, write total = total + price.",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "BP3",
+     "block": "B8",
+     "text": "Repeats the input and the adding until 0 is entered",
+     "feedback": "Your program does not keep asking until 0. Put the input and the adding inside while price != 0:, and ask for the price again at the end of the loop.",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t1",
+       "t3"
+      ],
+      "rule": "finishes_on_stop",
+      "spareUnused": true
+     },
+     "misconceptions": {
+      "always-true-or": "Your loop never stops. A test like price != 0 or price != -1 is always true, because price can't be both at once. Write while price != 0:."
+     }
+    },
+    {
+     "id": "BP4",
+     "block": "B11",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "check": {
+      "kind": "test+code",
+      "tests": [
+       "t1"
+      ],
+      "rule": "prints_expected_once_after_loop"
+     },
+     "followThroughOn": [
+      "BP2",
+      "BP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "BP2",
+   "guidance": [
+    "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nprice = int(input(\"Enter the price in pence (0 to stop): \"))\nwhile price != 0:\n    total = total + price\n    price = int(input(\"Enter the price in pence (0 to stop): \"))\nprint(\"Total cost in pence:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "T1",
+     "code": "total = 0\nprice = int(input(\"Price: \"))\nwhile price != 0:\n    total = price\n    price = int(input(\"Price: \"))\nprint(total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 0,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 3,
+     "what": "total = price replaces the total instead of adding"
+    },
+    {
+     "id": "T2",
+     "code": "total = 0\nprice = int(input(\"Price: \"))\nwhile price > 0:\n    total = total + price\n    price = int(input(\"Price: \"))\nprint(total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 0,
+      "BP4": 1
+     },
+     "total": 3,
+     "what": "while price > 0 (as the bowling guidance: not accepted)"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "fill",
+    "code": "total = ____\nprice = int(input(\"Enter the price in pence (0 to stop): \"))\nwhile price ____ 0:\n    total = ____\n    price = ____\nprint(\"Total cost in pence:\", ____)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "!="
+      ]
+     },
+     {
+      "accept": [
+       "total + price",
+       "price + total"
+      ]
+     },
+     {
+      "acceptPattern": "^(int\\()?input\\(.*\\)\\)?$"
+     },
+     {
+      "accept": [
+       "total"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C1-R3B",
+   "title": "Paper round",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A paper round pays a different amount each week. A program adds up what has been earned.",
+   "bullets": [
+    "asks the user to enter a week's pay in pounds",
+    "adds the pay to a running total",
+    "repeats until 0 is entered",
+    "outputs the total earned."
+   ],
+   "sayItSimply": "Ask how much was paid for a week. Add it to a total. Keep asking until they type 0. Then show the total.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "total = 0\npay = float(input(\"Enter this week's pay in pounds (0 to stop): \"))\nwhile pay != 0:\n    total = total + pay\n    pay = float(input(\"Enter this week's pay in pounds (0 to stop): \"))\nprint(\"Total earned in pounds:\", total)\n",
+   "modelERL": "total = 0\npay = input(\"Enter this week's pay in pounds (0 to stop): \")\nwhile pay != 0\n    total = total + pay\n    pay = input(\"Enter this week's pay in pounds (0 to stop): \")\nendwhile\nprint(\"Total earned in pounds: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "12.50",
+      "15",
+      "10",
+      "0"
+     ],
+     "spare": [
+      "8"
+     ],
+     "expectNumbers": [
+      37.5
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "0"
+     ],
+     "spare": [
+      "8"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "BP1",
+     "block": "B1",
+     "text": "Inputs the pay and stores it",
+     "feedback": "You did not ask for the pay. Write pay = float(input(\"Pay: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "BP2",
+     "block": "B6",
+     "text": "Adds the pay to the total (total = total + pay)",
+     "feedback": "Your total never changes. Inside the loop, write total = total + pay.",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "BP3",
+     "block": "B8",
+     "text": "Repeats the input and the adding until 0 is entered",
+     "feedback": "Your program does not keep asking until 0. Put the input and the adding inside while pay != 0:, and ask for the pay again at the end of the loop.",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t1"
+      ],
+      "rule": "finishes_on_stop",
+      "spareUnused": true
+     },
+     "misconceptions": {
+      "always-true-or": "Your loop never stops. A test like pay != 0 or pay != -1 is always true, because pay can't be both at once. Write while pay != 0:."
+     }
+    },
+    {
+     "id": "BP4",
+     "block": "B11",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "check": {
+      "kind": "test+code",
+      "tests": [
+       "t1"
+      ],
+      "rule": "prints_expected_once_after_loop"
+     },
+     "followThroughOn": [
+      "BP2",
+      "BP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "BP2",
+   "guidance": [
+    "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\npay = float(input(\"Enter this week's pay in pounds (0 to stop): \"))\nwhile pay != 0:\n    total = total + pay\n    pay = float(input(\"Enter this week's pay in pounds (0 to stop): \"))\nprint(\"Total earned in pounds:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "fill",
+    "code": "total = ____\npay = float(input(\"Enter this week's pay in pounds (0 to stop): \"))\nwhile pay ____ 0:\n    total = ____\n    pay = ____\nprint(\"Total earned in pounds:\", ____)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "!="
+      ]
+     },
+     {
+      "accept": [
+       "total + pay",
+       "pay + total"
+      ]
+     },
+     {
+      "acceptPattern": "^((int|float)\\()?input\\(.*\\)\\)?$"
+     },
+     {
+      "accept": [
+       "total"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C1-R3C",
+   "title": "Recycling drive",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A school recycling drive weighs the cans each class collects. A class that collects nothing still enters 0.",
+   "bullets": [
+    "asks the user to enter the kg of cans a class collected",
+    "adds the kg to a running total",
+    "repeats until -1 is entered",
+    "outputs the total kg collected."
+   ],
+   "sayItSimply": "Ask how many kg of cans a class collected. Add it to a total. Keep asking until they type -1 (0 is a real amount here). Then show the total.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "total = 0\nkg = int(input(\"Enter the kg of cans collected (-1 to stop): \"))\nwhile kg != -1:\n    total = total + kg\n    kg = int(input(\"Enter the kg of cans collected (-1 to stop): \"))\nprint(\"Total kg collected:\", total)\n",
+   "modelERL": "total = 0\nkg = input(\"Enter the kg of cans collected (-1 to stop): \")\nwhile kg != -1\n    total = total + kg\n    kg = input(\"Enter the kg of cans collected (-1 to stop): \")\nendwhile\nprint(\"Total kg collected: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "4",
+      "0",
+      "6",
+      "-1"
+     ],
+     "spare": [
+      "3"
+     ],
+     "expectNumbers": [
+      10
+     ],
+     "note": "0 must not stop the loop"
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "-1"
+     ],
+     "spare": [
+      "3"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "BP1",
+     "block": "B1",
+     "text": "Inputs the kg and stores it",
+     "feedback": "You did not ask for the kg. Write kg = int(input(\"Kg of cans: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "BP2",
+     "block": "B6",
+     "text": "Adds the kg to the total (total = total + kg)",
+     "feedback": "Your total never changes. Inside the loop, write total = total + kg.",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "BP3",
+     "block": "B8",
+     "text": "Repeats the input and the adding until -1 is entered",
+     "feedback": "Your program does not keep asking until -1. Put the input and the adding inside while kg != -1:, and ask for the kg again at the end of the loop.",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t1"
+      ],
+      "rule": "finishes_on_stop",
+      "spareUnused": true
+     },
+     "misconceptions": {
+      "always-true-or": "Your loop never stops. A test like kg != -1 or kg != 0 is always true, because kg can't be both at once. Write while kg != -1:."
+     }
+    },
+    {
+     "id": "BP4",
+     "block": "B11",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "check": {
+      "kind": "test+code",
+      "tests": [
+       "t1"
+      ],
+      "rule": "prints_expected_once_after_loop"
+     },
+     "followThroughOn": [
+      "BP2",
+      "BP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "BP2",
+   "guidance": [
+    "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nkg = int(input(\"Enter the kg of cans collected (-1 to stop): \"))\nwhile kg != -1:\n    total = total + kg\n    kg = int(input(\"Enter the kg of cans collected (-1 to stop): \"))\nprint(\"Total kg collected:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "fill",
+    "code": "total = 0\nkg = int(input(\"Enter the kg of cans collected (-1 to stop): \"))\nwhile kg ____ ____:\n    total = ____\n    kg = ____\nprint(\"Total kg collected:\", ____)",
+    "gaps": [
+     {
+      "accept": [
+       "!="
+      ]
+     },
+     {
+      "accept": [
+       "-1"
+      ]
+     },
+     {
+      "accept": [
+       "total + kg",
+       "kg + total"
+      ]
+     },
+     {
+      "acceptPattern": "^((int|float)\\()?input\\(.*\\)\\)?$"
+     },
+     {
+      "accept": [
+       "total"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C1-R4",
+   "title": "Football club goals",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A football club records the goals it scores in each match of a season.",
+   "bullets": [
+    "asks the user to enter the number of goals scored in a match",
+    "adds the goals to a running total",
+    "repeats until -1 is entered",
+    "outputs the total number of goals."
+   ],
+   "sayItSimply": "Ask how many goals were scored in a match. Add them to a total. Keep asking until they type -1 (a match can end 0-0, so 0 can't be the stop value). Then show the total.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "total = 0\ngoals = int(input(\"Enter the goals scored (-1 to stop): \"))\nwhile goals != -1:\n    total = total + goals\n    goals = int(input(\"Enter the goals scored (-1 to stop): \"))\nprint(\"Total goals:\", total)\n",
+   "modelERL": "total = 0\ngoals = input(\"Enter the goals scored (-1 to stop)\")\nwhile goals != -1\n    total = total + goals\n    goals = input(\"Enter the goals scored (-1 to stop)\")\nendwhile\nprint(\"Total goals: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "2",
+      "0",
+      "3",
+      "-1"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectNumbers": [
+      5
+     ],
+     "note": "0 must not stop the loop"
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "-1"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "BP1",
+     "block": "B1",
+     "text": "Inputs the goals and stores them",
+     "feedback": "You did not ask for the goals. Write goals = int(input(\"Goals scored: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "BP2",
+     "block": "B6",
+     "text": "Adds the goals to the total (total = total + goals)",
+     "feedback": "Your total never changes. Inside the loop, write total = total + goals.",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "BP3",
+     "block": "B8",
+     "text": "Repeats the input and the adding until -1 is entered",
+     "feedback": "Your program does not keep asking until -1. Put the input and the adding inside while goals != -1:, and ask for the goals again at the end of the loop.",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t1"
+      ],
+      "rule": "finishes_on_stop",
+      "spareUnused": true
+     },
+     "misconceptions": {
+      "always-true-or": "Your loop never stops. A test like goals != -1 or goals != 0 is always true, because goals can't be both at once. Write while goals != -1:."
+     }
+    },
+    {
+     "id": "BP4",
+     "block": "B11",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "check": {
+      "kind": "test+code",
+      "tests": [
+       "t1"
+      ],
+      "rule": "prints_expected_once_after_loop"
+     },
+     "followThroughOn": [
+      "BP2",
+      "BP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "BP2",
+   "guidance": [
+    "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\ngoals = int(input(\"Enter the goals scored (-1 to stop): \"))\nwhile goals != -1:\n    total = total + goals\n    goals = int(input(\"Enter the goals scored (-1 to stop): \"))\nprint(\"Total goals:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "F1",
+     "code": "total = 0\ngoals = int(input(\"Goals: \"))\nwhile goals != 0:\n    total = total + goals\n    goals = int(input(\"Goals: \"))\nprint(total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 0,
+      "BP4": 1
+     },
+     "total": 3,
+     "what": "while goals != 0: stops on a 0-0 match, not on -1"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "A",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Ask for the goals and store them",
+      "check": {
+       "kind": "code",
+       "rule": "input_stored",
+       "min": 1
+      },
+      "code": "goals = int(input(\"Enter the goals scored (-1 to stop): \"))"
+     },
+     {
+      "n": 2,
+      "task": "Add the goals to total",
+      "check": {
+       "kind": "code",
+       "rule": "accumulates"
+      },
+      "code": "total = 0\ngoals = int(input(\"Enter the goals scored (-1 to stop): \"))\ntotal = total + goals"
+     },
+     {
+      "n": 3,
+      "task": "Make steps 1–2 repeat until -1 is entered",
+      "check": {
+       "kind": "test",
+       "tests": [
+        "t1"
+       ],
+       "rule": "finishes_on_stop"
+      },
+      "code": "total = 0\ngoals = int(input(\"Enter the goals scored (-1 to stop): \"))\nwhile goals != -1:\n    total = total + goals\n    goals = int(input(\"Enter the goals scored (-1 to stop): \"))"
+     },
+     {
+      "n": 4,
+      "task": "Show the total after the loop",
+      "check": {
+       "kind": "test",
+       "tests": [
+        "t1"
+       ],
+       "rule": "prints_expected_once_after_loop"
+      },
+      "code": "total = 0\ngoals = int(input(\"Enter the goals scored (-1 to stop): \"))\nwhile goals != -1:\n    total = total + goals\n    goals = int(input(\"Enter the goals scored (-1 to stop): \"))\nprint(\"Total goals:\", total)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C1-R4B",
+   "title": "Running club",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A running club adds up the distance its members run in a week.",
+   "bullets": [
+    "asks the user to enter the distance a member ran, in km",
+    "adds the distance to a running total",
+    "repeats until 0 is entered",
+    "outputs the total distance."
+   ],
+   "sayItSimply": "Ask how far someone ran, in km. Add it to a total. Keep asking until they type 0. Then show the total.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "total = 0\nkm = float(input(\"Enter the distance run in km (0 to stop): \"))\nwhile km != 0:\n    total = total + km\n    km = float(input(\"Enter the distance run in km (0 to stop): \"))\nprint(\"Total distance in km:\", total)\n",
+   "modelERL": "total = 0\nkm = input(\"Enter the distance run in km (0 to stop): \")\nwhile km != 0\n    total = total + km\n    km = input(\"Enter the distance run in km (0 to stop): \")\nendwhile\nprint(\"Total distance in km: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "5",
+      "3.5",
+      "8",
+      "0"
+     ],
+     "spare": [
+      "2"
+     ],
+     "expectNumbers": [
+      16.5
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "0"
+     ],
+     "spare": [
+      "2"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "BP1",
+     "block": "B1",
+     "text": "Inputs the distance and stores it",
+     "feedback": "You did not ask for the distance. Write km = float(input(\"Distance in km: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "BP2",
+     "block": "B6",
+     "text": "Adds the distance to the total (total = total + km)",
+     "feedback": "Your total never changes. Inside the loop, write total = total + km.",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "BP3",
+     "block": "B8",
+     "text": "Repeats the input and the adding until 0 is entered",
+     "feedback": "Your program does not keep asking until 0. Put the input and the adding inside while km != 0:, and ask for the distance again at the end of the loop.",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t1"
+      ],
+      "rule": "finishes_on_stop",
+      "spareUnused": true
+     },
+     "misconceptions": {
+      "always-true-or": "Your loop never stops. A test like km != 0 or km != -1 is always true, because km can't be both at once. Write while km != 0:."
+     }
+    },
+    {
+     "id": "BP4",
+     "block": "B11",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "check": {
+      "kind": "test+code",
+      "tests": [
+       "t1"
+      ],
+      "rule": "prints_expected_once_after_loop"
+     },
+     "followThroughOn": [
+      "BP2",
+      "BP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "BP2",
+   "guidance": [
+    "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nkm = float(input(\"Enter the distance run in km (0 to stop): \"))\nwhile km != 0:\n    total = total + km\n    km = float(input(\"Enter the distance run in km (0 to stop): \"))\nprint(\"Total distance in km:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "F1",
+     "code": "km = float(input(\"Km: \"))\nwhile km != 0:\n    total = 0\n    total = total + km\n    km = float(input(\"Km: \"))\nprint(total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 0,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 3,
+     "what": "total = 0 inside the loop: only the last distance is kept"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "B",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Ask for the distance and store it",
+      "check": {
+       "kind": "code",
+       "rule": "input_stored",
+       "min": 1
+      },
+      "code": "km = float(input(\"Enter the distance run in km (0 to stop): \"))"
+     },
+     {
+      "n": 2,
+      "task": "Add the distance to total",
+      "check": {
+       "kind": "code",
+       "rule": "accumulates"
+      },
+      "code": "total = 0\nkm = float(input(\"Enter the distance run in km (0 to stop): \"))\ntotal = total + km"
+     },
+     {
+      "n": 3,
+      "task": "Make steps 1–2 repeat until 0 is entered",
+      "check": {
+       "kind": "test",
+       "tests": [
+        "t1"
+       ],
+       "rule": "finishes_on_stop"
+      },
+      "code": "total = 0\nkm = float(input(\"Enter the distance run in km (0 to stop): \"))\nwhile km != 0:\n    total = total + km\n    km = float(input(\"Enter the distance run in km (0 to stop): \"))"
+     },
+     {
+      "n": 4,
+      "task": "Show the total after the loop",
+      "check": {
+       "kind": "test",
+       "tests": [
+        "t1"
+       ],
+       "rule": "prints_expected_once_after_loop"
+      },
+      "code": "total = 0\nkm = float(input(\"Enter the distance run in km (0 to stop): \"))\nwhile km != 0:\n    total = total + km\n    km = float(input(\"Enter the distance run in km (0 to stop): \"))\nprint(\"Total distance in km:\", total)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C1-R4C",
+   "title": "School library",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A school library counts the books returned by each class.",
+   "bullets": [
+    "asks the user to enter the number of books a class returned",
+    "adds the number to a running total",
+    "repeats until done is entered",
+    "outputs the total number of books returned."
+   ],
+   "sayItSimply": "Ask how many books a class gave back. Add it to a total. Keep asking until they type done. Then show the total.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "total = 0\nbooks = input(\"Enter the books returned (done to stop): \")\nwhile books != \"done\":\n    total = total + int(books)\n    books = input(\"Enter the books returned (done to stop): \")\nprint(\"Books returned:\", total)\n",
+   "modelERL": "total = 0\nbooks = input(\"Enter the books returned (done to stop): \")\nwhile books != \"done\"\n    total = total + int(books)\n    books = input(\"Enter the books returned (done to stop): \")\nendwhile\nprint(\"Books returned: \" + str(total))",
+   "expectedWords": [
+    "done"
+   ],
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "3",
+      "0",
+      "7",
+      "done"
+     ],
+     "spare": [
+      "2"
+     ],
+     "expectNumbers": [
+      10
+     ],
+     "note": "0 must not stop the loop"
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "done"
+     ],
+     "spare": [
+      "2"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "BP1",
+     "block": "B1",
+     "text": "Inputs the books returned and stores it",
+     "feedback": "You did not ask for the books returned. Write books = input(\"Books returned: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "BP2",
+     "block": "B6",
+     "text": "Adds the books returned to the total (total = total + books)",
+     "feedback": "Your total never changes. Inside the loop, write total = total + int(books).",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "BP3",
+     "block": "B8",
+     "text": "Repeats the input and the adding until done is entered",
+     "feedback": "Your program does not keep asking until done. Put the input and the adding inside while books != \"done\":, and ask for the books returned again at the end of the loop.",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t1"
+      ],
+      "rule": "finishes_on_stop",
+      "spareUnused": true
+     },
+     "misconceptions": {
+      "always-true-or": "Your loop never stops. A test like books != \"done\" or books != \"\" is always true, because books can't be both at once. Write while books != \"done\":."
+     }
+    },
+    {
+     "id": "BP4",
+     "block": "B11",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "check": {
+      "kind": "test+code",
+      "tests": [
+       "t1"
+      ],
+      "rule": "prints_expected_once_after_loop"
+     },
+     "followThroughOn": [
+      "BP2",
+      "BP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "BP2",
+   "guidance": [
+    "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nbooks = input(\"Enter the books returned (done to stop): \")\nwhile books != \"done\":\n    total = total + int(books)\n    books = input(\"Enter the books returned (done to stop): \")\nprint(\"Books returned:\", total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "F1",
+     "code": "total = 0\nbooks = input(\"Books: \")\nwhile books != done:\n    total = total + int(books)\n    books = input(\"Books: \")\nprint(total)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 0,
+      "BP3": 1,
+      "BP4": 1
+     },
+     "total": 3,
+     "what": "while books != done: done without quote marks (penalised once, on BP2)",
+     "note": "quotes-fixed"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "C",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Ask for the books returned and store them",
+      "check": {
+       "kind": "code",
+       "rule": "input_stored",
+       "min": 1
+      },
+      "code": "books = input(\"Enter the books returned (done to stop): \")"
+     },
+     {
+      "n": 2,
+      "task": "Add the books returned to total",
+      "check": {
+       "kind": "code",
+       "rule": "accumulates"
+      },
+      "code": "total = 0\nbooks = input(\"Enter the books returned (done to stop): \")\ntotal = total + int(books)"
+     },
+     {
+      "n": 3,
+      "task": "Make steps 1–2 repeat until done is entered",
+      "check": {
+       "kind": "test",
+       "tests": [
+        "t1"
+       ],
+       "rule": "finishes_on_stop"
+      },
+      "code": "total = 0\nbooks = input(\"Enter the books returned (done to stop): \")\nwhile books != \"done\":\n    total = total + int(books)\n    books = input(\"Enter the books returned (done to stop): \")"
+     },
+     {
+      "n": 4,
+      "task": "Show the total after the loop",
+      "check": {
+       "kind": "test",
+       "tests": [
+        "t1"
+       ],
+       "rule": "prints_expected_once_after_loop"
+      },
+      "code": "total = 0\nbooks = input(\"Enter the books returned (done to stop): \")\nwhile books != \"done\":\n    total = total + int(books)\n    books = input(\"Enter the books returned (done to stop): \")\nprint(\"Books returned:\", total)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C1-Q1",
+   "title": "Strike Zone bowling",
+   "marks": 6,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write an algorithm to:",
+   "stem": "Strike Zone is a bowling alley. A game costs £5.00. Members pay £3.50 per game.",
+   "bullets": [
+    "take as input the number of games a customer wants to play and whether they are a member",
+    "calculate and output the price for that customer",
+    "repeat until the user enters 0 games."
+   ],
+   "sayItSimply": "Ask how many games, and whether they're a member. Members pay £3.50 a game. Everyone else pays £5. Show the price. Keep doing this until someone types 0 games.",
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B2",
+    "B12"
+   ],
+   "modelPython": "games = int(input(\"Enter number of games (0 to stop): \"))\nwhile games != 0:\n    member = input(\"Are you a member? (yes/no): \")\n    if member == \"yes\":\n        price = games * 3.50\n    else:\n        price = games * 5\n    print(\"Price: £\", price)\n    games = int(input(\"Enter number of games (0 to stop): \"))\n",
+   "modelERL": "games = input(\"Enter number of games (0 to stop)\")\nwhile games != 0\n    member = input(\"Are you a member? (yes/no)\")\n    if member == \"yes\" then\n        price = games * 3.50\n    else\n        price = games * 5\n    endif\n    print(\"Price: £\" + str(price))\n    games = input(\"Enter number of games (0 to stop)\")\nendwhile",
+   "expectedWords": [
+    "yes",
+    "no"
+   ],
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "2",
+      "yes",
+      "3",
+      "no",
+      "0"
+     ],
+     "spare": [
+      "4",
+      "yes"
+     ],
+     "expectNumbers": [
+      7,
+      15
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "0"
+     ],
+     "spare": [
+      "4",
+      "yes"
+     ],
+     "expectNumbers": []
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "-1",
+      "no",
+      "0"
+     ],
+     "spare": [
+      "4",
+      "yes"
+     ],
+     "note": "-1 must not stop the loop (it is not 0)"
+    },
+    {
+     "id": "t4",
+     "inputs": [
+      "2",
+      "yes",
+      "0"
+     ],
+     "spare": [
+      "4",
+      "yes"
+     ],
+     "expectNumbers": [
+      7
+     ],
+     "note": "one member; used for BP3 even if the loop is wrong"
+    },
+    {
+     "id": "t5",
+     "inputs": [
+      "3",
+      "no",
+      "0"
+     ],
+     "spare": [
+      "4",
+      "no"
+     ],
+     "expectNumbers": [
+      15
+     ],
+     "note": "one non-member; used for BP4 even if the loop is wrong"
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "BP1",
+     "block": "B1",
+     "text": "Inputs the number of games and whether they're a member (two separate inputs), and stores them",
+     "feedback": "You need two inputs. Write games = int(input(\"How many games? \")) and member = input(\"Member? yes/no: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 2,
+      "distinctVars": true
+     }
+    },
+    {
+     "id": "BP2",
+     "block": "B2",
+     "text": "Checks whether they're a member (if)…",
+     "feedback": "You did not check if they are a member. Write if member == \"yes\":.",
+     "check": {
+      "kind": "code",
+      "rule": "if_tests_input_var"
+     }
+    },
+    {
+     "id": "BP3",
+     "block": "B2",
+     "text": "…correctly calculates and outputs the price for a member (games * 3.50)",
+     "feedback": "Members pay £3.50 a game. Under the if, write price = games * 3.50 and print(price).",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t4"
+      ],
+      "rule": "prints_number",
+      "value": 7
+     },
+     "dependsOn": "BP2"
+    },
+    {
+     "id": "BP4",
+     "block": "B2",
+     "text": "…correctly calculates and outputs the price for a non-member (games * 5)",
+     "feedback": "Non-members pay £5 a game. Under else:, write price = games * 5 and print(price).",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t5"
+      ],
+      "rule": "prints_number",
+      "value": 15
+     },
+     "dependsOn": "BP2"
+    },
+    {
+     "id": "BP5",
+     "block": "B8",
+     "text": "Attempt at repeating BP1–BP4…",
+     "feedback": "Your program only does one customer. Put the inputs, the if and the print inside a loop.",
+     "check": {
+      "kind": "code",
+      "rule": "loop_contains_input_and_work"
+     }
+    },
+    {
+     "id": "BP6",
+     "block": "B8",
+     "text": "…until 0 games is entered, asking for new inputs each time",
+     "feedback": "Your loop must stop only when 0 is typed, and ask again each time. Write while games != 0: and ask for games again at the end of the loop.",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t1",
+       "t3"
+      ],
+      "rule": "finishes_on_stop",
+      "spareUnused": true
+     },
+     "dependsOn": "BP5",
+     "misconceptions": {
+      "always-true-or": "Your loop never stops. A test like games != 0 or games != -1 is always true, because games can't be both at once. Write while games != 0:."
+     }
+    }
+   ],
+   "penaliseOnceOn": "BP3",
+   "guidance": [
+    "Inputs before the loop and again at its end is fine.",
+    "Do not accept while games > 0 for BP6.",
+    "Repeating the calculation without new inputs gets no BP5 or BP6.",
+    "Don't penalise a 0 or blank output when the loop ends.",
+    "Missing quotes round \"yes\": penalise once, then follow through.",
+    "Missing int(): no marks lost; add the note."
+   ],
+   "testAnswers": [
+    {
+     "id": "A1",
+     "code": "games = int(input(\"Enter number of games (0 to stop): \"))\nwhile games != 0:\n    member = input(\"Are you a member? (yes/no): \")\n    if member == \"yes\":\n        price = games * 3.50\n    else:\n        price = games * 5\n    print(\"Price: £\", price)\n    games = int(input(\"Enter number of games (0 to stop): \"))\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1,
+      "BP5": 1,
+      "BP6": 1
+     },
+     "total": 6,
+     "what": "Model answer"
+    },
+    {
+     "id": "A2",
+     "code": "games = int(input(\"Enter number of games: \"))\nmember = input(\"Member? (yes/no): \")\nif member == \"yes\":\n    price = games * 3.50\nelse:\n    price = games * 5\nprint(price)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1,
+      "BP5": 0,
+      "BP6": 0
+     },
+     "total": 4,
+     "what": "No loop: one customer only"
+    },
+    {
+     "id": "A3",
+     "code": "games = int(input(\"Enter number of games: \"))\nmember = input(\"Member? (yes/no): \")\nwhile games != 0:\n    if member == \"yes\":\n        price = games * 3.50\n    else:\n        price = games * 5\n    print(price)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1,
+      "BP5": 0,
+      "BP6": 0
+     },
+     "total": 4,
+     "what": "Inputs only before the loop; repeats forever"
+    },
+    {
+     "id": "A4",
+     "code": "games = int(input(\"Enter number of games (0 to stop): \"))\nwhile games > 0:\n    member = input(\"Member? (yes/no): \")\n    if member == \"yes\":\n        price = games * 3.50\n    else:\n        price = games * 5\n    print(price)\n    games = int(input(\"Enter number of games (0 to stop): \"))\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1,
+      "BP5": 1,
+      "BP6": 0
+     },
+     "total": 5,
+     "what": "while games > 0"
+    },
+    {
+     "id": "A5",
+     "code": "games = int(input(\"Enter number of games (0 to stop): \"))\nwhile games != 0:\n    member = input(\"Member? (yes/no): \")\n    if member == yes:\n        price = games * 3.50\n    else:\n        price = games * 5\n    print(price)\n    games = int(input(\"Enter number of games (0 to stop): \"))\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 0,
+      "BP4": 1,
+      "BP5": 1,
+      "BP6": 1
+     },
+     "total": 5,
+     "what": "member == yes without quotes: penalise once on BP3 (judgement call, approved)"
+    },
+    {
+     "id": "A6",
+     "code": "games = input(\"Enter number of games (0 to stop): \")\nwhile games != 0:\n    member = input(\"Member? (yes/no): \")\n    if member == \"yes\":\n        price = games * 3.50\n    else:\n        price = games * 5\n    print(price)\n    games = input(\"Enter number of games (0 to stop): \")\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1,
+      "BP5": 1,
+      "BP6": 1
+     },
+     "total": 6,
+     "note": "int",
+     "what": "No int(): full marks plus the int() note"
+    },
+    {
+     "id": "A7",
+     "code": "for i in range(10):\n    games = int(input(\"Enter number of games: \"))\n    member = input(\"Member? (yes/no): \")\n    if member == \"yes\":\n        price = games * 3.50\n    else:\n        price = games * 5\n    print(price)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1,
+      "BP5": 1,
+      "BP6": 0
+     },
+     "total": 5,
+     "what": "for i in range(10): BP5 yes, BP6 no (judgement call, approved)"
+    }
+   ],
+   "extraChecks": [
+    {
+     "what": "bowl break style",
+     "code": "while True:\n    games = int(input(\"games\"))\n    if games == 0:\n        break\n    member = input(\"member\")\n    if member.lower() == \"yes\":\n        price = games * 3.5\n    else:\n        price = games * 5\n    print(f\"Price: £{price:.2f}\")\n",
+     "total": 6,
+     "note": "Claude's sanity check (not one of Theo's approved test answers): a different valid style or a small slip."
+    },
+    {
+     "what": "bowl missing colon",
+     "code": "games = int(input(\"games\"))\nwhile games != 0\n    member = input(\"member\")\n    if member == \"yes\":\n        print(games * 3.5)\n    else:\n        print(games * 5)\n    games = int(input(\"games\"))\n",
+     "total": 5,
+     "note": "Claude's sanity check (not one of Theo's approved test answers): a different valid style or a small slip."
+    },
+    {
+     "what": "bowl always-true or",
+     "code": "games = int(input(\"games\"))\nwhile games != 0 or games != -1:\n    member = input(\"member\")\n    if member == \"yes\":\n        print(games * 3.5)\n    else:\n        print(games * 5)\n    games = int(input(\"games\"))\n",
+     "total": 5,
+     "misconception": {
+      "BP6": "always-true-or"
+     },
+     "note": "Claude's sanity check (not one of Theo's approved test answers): a different valid style or a small slip."
+    }
+   ],
+   "rung": 5
+  },
+  {
+   "id": "C1-Q2",
+   "title": "Riverside quiz league",
+   "marks": 6,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "The Riverside quiz league records the score of each team in a round.",
+   "bullets": [
+    "asks the user to enter a team name, or \"stop\" to finish",
+    "if a team name is entered, asks for that team's score",
+    "repeats until \"stop\" is entered",
+    "counts how many teams were entered and totals their scores",
+    "outputs the number of teams and the average score."
+   ],
+   "sayItSimply": "Ask for a team name. If it isn't \"stop\", ask for their score. Keep going until someone types stop. Count the teams and add up the scores. At the end, show how many teams there were and their average score.",
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B6",
+    "B12",
+    "B11"
+   ],
+   "modelPython": "count = 0\ntotal = 0\nteam = input(\"Enter a team name, or stop to finish: \")\nwhile team != \"stop\":\n    score = int(input(\"Enter the team's score: \"))\n    count = count + 1\n    total = total + score\n    team = input(\"Enter a team name, or stop to finish: \")\nprint(\"Teams entered:\", count)\nprint(\"Average score:\", total / count)\n",
+   "modelERL": "count = 0\ntotal = 0\nteam = input(\"Enter a team name, or stop to finish\")\nwhile team != \"stop\"\n    score = input(\"Enter the team's score\")\n    count = count + 1\n    total = total + score\n    team = input(\"Enter a team name, or stop to finish\")\nendwhile\nprint(\"Teams entered: \" + str(count))\nprint(\"Average score: \" + str(total / count))",
+   "expectedWords": [
+    "stop"
+   ],
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Owls",
+      "12",
+      "Foxes",
+      "15",
+      "stop"
+     ],
+     "spare": [
+      "0",
+      "Bats"
+     ],
+     "expectNumbers": [
+      2,
+      13.5
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "BP1",
+     "block": "B1",
+     "text": "Inputs a team name and stores it",
+     "feedback": "You did not ask for a team name. Write team = input(\"Team name, or stop: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "BP2",
+     "block": "B8",
+     "text": "Attempt at repetition…",
+     "feedback": "Your program only takes one team. Put the score input and the adding inside a while loop.",
+     "check": {
+      "kind": "code",
+      "rule": "loop_contains_input_and_work"
+     }
+    },
+    {
+     "id": "BP3",
+     "block": "B8",
+     "text": "…until \"stop\" is entered, asking for a new team name each time",
+     "feedback": "Your loop must stop when \"stop\" is typed. Write while team != \"stop\":, and ask for the next team at the end of the loop.",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t1"
+      ],
+      "rule": "finishes_on_stop"
+     },
+     "dependsOn": "BP2",
+     "misconceptions": {
+      "always-true-or": "Your loop never stops. A test like team != \"\" or team != \"stop\" is always true, because team can't be both at once. Write while team != \"stop\":, and ask for the next team at the end of the loop."
+     }
+    },
+    {
+     "id": "BP4",
+     "block": "B8",
+     "text": "Asks for the score only when the name is not \"stop\"",
+     "feedback": "You asked for a score after \"stop\" was typed. Check the name first. Ask for the score inside the loop, before asking for the next name.",
+     "check": {
+      "kind": "test",
+      "tests": [
+       "t1"
+      ],
+      "rule": "spare_unused"
+     },
+     "dependsOn": "BP2",
+     "followThroughOn": [
+      "BP3"
+     ]
+    },
+    {
+     "id": "BP5",
+     "block": "B6",
+     "text": "Counts the teams and totals the scores inside the loop",
+     "feedback": "Count and total inside the loop. Write count = count + 1 and total = total + score. Set both to 0 before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "atLeast": 2,
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "BP6",
+     "block": "B11",
+     "text": "Outputs the count and the average (total / count) after the loop",
+     "feedback": "Show the results once, after the loop. Write print(count) and print(total / count) with no indent.",
+     "check": {
+      "kind": "test+code",
+      "tests": [
+       "t1"
+      ],
+      "rule": "prints_expected_once_after_loop"
+     },
+     "followThroughOn": [
+      "BP3",
+      "BP4",
+      "BP5"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "BP3",
+   "guidance": [
+    "\"stop\" must be compared as text in quotes; team != stop is penalised once, then follow through.",
+    "Don't penalise a missing count = 0 or total = 0 before the loop; setting either inside the loop loses BP5.",
+    "Ignore division by zero if \"stop\" is typed first."
+   ],
+   "testAnswers": [
+    {
+     "id": "B1",
+     "code": "count = 0\ntotal = 0\nteam = input(\"Enter a team name, or stop to finish: \")\nwhile team != \"stop\":\n    score = int(input(\"Enter the team's score: \"))\n    count = count + 1\n    total = total + score\n    team = input(\"Enter a team name, or stop to finish: \")\nprint(\"Teams entered:\", count)\nprint(\"Average score:\", total / count)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1,
+      "BP5": 1,
+      "BP6": 1
+     },
+     "total": 6,
+     "what": "Model answer"
+    },
+    {
+     "id": "B2",
+     "code": "count = 0\ntotal = 0\nteam = \"\"\nwhile team != \"stop\":\n    team = input(\"Enter a team name, or stop to finish: \")\n    score = int(input(\"Enter the team's score: \"))\n    count = count + 1\n    total = total + score\nprint(count)\nprint(total / count)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 0,
+      "BP5": 1,
+      "BP6": 1
+     },
+     "total": 5,
+     "what": "Asks name and score together, so a score after stop (judgement call, approved)"
+    },
+    {
+     "id": "B3",
+     "code": "count = 0\ntotal = 0\nteam = input(\"Enter a team name, or stop to finish: \")\nwhile team != \"stop\":\n    score = int(input(\"Enter the team's score: \"))\n    count = count + 1\n    total = total + score\n    print(count, total / count)\n    team = input(\"Enter a team name, or stop to finish: \")\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1,
+      "BP5": 1,
+      "BP6": 0
+     },
+     "total": 5,
+     "what": "Prints count and average inside the loop (judgement call, approved)"
+    },
+    {
+     "id": "B4",
+     "code": "count = 0\ntotal = 0\nteam = input(\"Enter a team name, or stop to finish: \")\nwhile team != stop:\n    score = int(input(\"Enter the team's score: \"))\n    count = count + 1\n    total = total + score\n    team = input(\"Enter a team name, or stop to finish: \")\nprint(count)\nprint(total / count)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 0,
+      "BP4": 1,
+      "BP5": 1,
+      "BP6": 1
+     },
+     "total": 5,
+     "what": "team != stop without quotes: penalise once on BP3"
+    },
+    {
+     "id": "B5",
+     "code": "team = input(\"Enter a team name: \")\nscore = int(input(\"Enter the score: \"))\nprint(team, score)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 0,
+      "BP3": 0,
+      "BP4": 0,
+      "BP5": 0,
+      "BP6": 0
+     },
+     "total": 1,
+     "what": "No loop, no counting"
+    },
+    {
+     "id": "B6",
+     "code": "total = 0\nteam = input(\"Enter a team name, or stop to finish: \")\nwhile team != \"stop\":\n    count = 0\n    score = int(input(\"Enter the team's score: \"))\n    count = count + 1\n    total = total + score\n    team = input(\"Enter a team name, or stop to finish: \")\nprint(count)\nprint(total / count)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 1,
+      "BP4": 1,
+      "BP5": 0,
+      "BP6": 1
+     },
+     "total": 5,
+     "what": "count = 0 inside the loop"
+    },
+    {
+     "id": "B7",
+     "code": "count = 0\ntotal = 0\nteam = input(\"Enter a team name, or stop to finish: \")\nwhile team != \"\" or team != \"stop\":\n    score = int(input(\"Enter the team's score: \"))\n    count = count + 1\n    total = total + score\n    team = input(\"Enter a team name, or stop to finish: \")\nprint(\"Teams entered:\", count)\nprint(\"Average score:\", total / count)\n",
+     "expected": {
+      "BP1": 1,
+      "BP2": 1,
+      "BP3": 0,
+      "BP4": 1,
+      "BP5": 1,
+      "BP6": 1
+     },
+     "total": 5,
+     "misconception": {
+      "BP3": "always-true-or"
+     },
+     "what": "Theo's test answer: while team != \"\" or team != \"stop\" is always true, so it never stops. BP3 lost only (decision 21)"
+    }
+   ],
+   "extraChecks": [
+    {
+     "what": "quiz f-string",
+     "code": "count = total = 0\nteam = input(\"team\")\nwhile team != \"stop\":\n    total += int(input(\"score\"))\n    count += 1\n    team = input(\"team\")\nprint(f\"{count} teams, average {total/count}\")\n",
+     "total": 6,
+     "note": "Claude's sanity check (not one of Theo's approved test answers): a different valid style or a small slip."
+    },
+    {
+     "what": "quiz always-true or, score asked inside an if",
+     "code": "count = 0\ntotal = 0\nteam = \"\"\nwhile team != \"\" or team != \"stop\":\n    team = input(\"Team: \")\n    if team != \"stop\":\n        score = int(input(\"Score: \"))\n        count = count + 1\n        total = total + score\nprint(count)\nprint(total / count)\n",
+     "total": 5,
+     "misconception": {
+      "BP3": "always-true-or"
+     },
+     "note": "Claude's sanity check (not one of Theo's approved test answers): a different valid style or a small slip."
+    },
+    {
+     "what": "quiz always-true or, name and score together",
+     "code": "count = 0\ntotal = 0\nteam = \"\"\nwhile team != \"\" or team != \"stop\":\n    team = input(\"Team: \")\n    score = int(input(\"Score: \"))\n    count = count + 1\n    total = total + score\nprint(count)\nprint(total / count)\n",
+     "total": 4,
+     "misconception": {
+      "BP3": "always-true-or"
+     },
+     "note": "Claude's sanity check (not one of Theo's approved test answers): a different valid style or a small slip."
+    }
+   ],
+   "rung": 5
+  },
+  {
+   "id": "C1-Q3",
+   "title": "Concert tickets",
+   "marks": 6,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A concert has 300 tickets. A program sells them to customers.",
+   "bullets": [
+    "repeatedly takes as input how many tickets a customer wants",
+    "if there are enough tickets left, takes that number away from the tickets left and outputs the number of tickets left",
+    "otherwise outputs Not enough tickets",
+    "repeats until there are no tickets left."
+   ],
+   "sayItSimply": "Start with 300 tickets. Keep asking how many tickets a customer wants. If there are enough, take them away and show how many are left. If not, show Not enough tickets. Stop when there are none left.",
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B8",
+    "B1",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "tickets = 300\nwhile tickets > 0:\n    wanted = int(input(\"How many tickets do you want? \"))\n    if wanted <= tickets:\n        tickets = tickets - wanted\n        print(\"Tickets left:\", tickets)\n    else:\n        print(\"Not enough tickets\")\n",
+   "modelERL": "tickets = 300\nwhile tickets > 0\n    wanted = input(\"How many tickets do you want? \")\n    if wanted <= tickets then\n        tickets = tickets - wanted\n        print(\"Tickets left: \" + str(tickets))\n    else\n        print(\"Not enough tickets\")\n    endif\nendwhile",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "100",
+      "150",
+      "60",
+      "50"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectNumbers": [
+      200,
+      50,
+      0
+     ],
+     "expectText": [
+      "Not enough tickets"
+     ],
+     "note": "60 is more than the 50 left"
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "300"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    },
+    {
+     "id": "exact",
+     "inputs": [
+      "250",
+      "50"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectNumbers": [
+      50,
+      0
+     ],
+     "expectNotText": [
+      "Not enough"
+     ],
+     "note": "wanting exactly the tickets left must be allowed"
+    },
+    {
+     "id": "over",
+     "inputs": [
+      "301",
+      "300"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectNumbers": [
+      0
+     ],
+     "expectText": [
+      "Not enough tickets"
+     ],
+     "note": "301 is refused, then all 300 are sold"
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes as input how many tickets the customer wants, inside the loop",
+     "feedback": "Ask for the number of tickets inside the loop, so each customer is asked: wanted = int(input(\"How many tickets? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "loop_contains_input_and_work"
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Checks there are enough tickets left (wanted <= tickets)",
+     "feedback": "Check there are enough tickets before selling them: if wanted <= tickets:. A customer who wants exactly the tickets left must get them.",
+     "check": {
+      "kind": "test+code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "if_tests_input_var"
+       },
+       {
+        "rule": "prints_text",
+        "tests": [
+         "exact"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Takes the number wanted away from the tickets left, only when there are enough",
+     "feedback": "Inside the if, write tickets = tickets - wanted, and set tickets = 300 once, before the loop (not inside it).",
+     "check": {
+      "kind": "code",
+      "rule": "update_in_if",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the number of tickets left after each sale",
+     "feedback": "After taking the tickets away, show how many are left: print(\"Tickets left:\", tickets).",
+     "check": {
+      "kind": "test+code",
+      "rule": "prints_expected",
+      "tests": [
+       "t1"
+      ]
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3"
+     ]
+    },
+    {
+     "id": "MP5",
+     "block": "B2",
+     "text": "Outputs Not enough tickets when there aren't enough",
+     "feedback": "When there aren't enough tickets, show the message: add else: print(\"Not enough tickets\").",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "over"
+      ]
+     }
+    },
+    {
+     "id": "MP6",
+     "block": "B8",
+     "text": "Repeats until there are no tickets left",
+     "feedback": "Keep selling until the tickets run out: while tickets > 0:, with the input inside the loop.",
+     "check": {
+      "kind": "test",
+      "rule": "finishes_on_stop",
+      "tests": [
+       "t1",
+       "t2"
+      ],
+      "spareUnused": true,
+      "structure": {
+       "rule": "loop_test_compares",
+       "value": 0
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "Accept wanted <= tickets or tickets >= wanted.",
+    "tickets = 300 inside the loop (2025 6(e)) loses MP3 only: MP4 and MP6 follow through.",
+    "A wrong check (< for <=) loses MP2 only: MP4 and MP6 follow through.",
+    "while tickets != 0 is fine.",
+    "Missing int(): no marks lost; add the note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "tickets = 300\nwhile tickets > 0:\n    wanted = int(input(\"How many tickets do you want? \"))\n    if wanted <= tickets:\n        tickets = tickets - wanted\n        print(\"Tickets left:\", tickets)\n    else:\n        print(\"Not enough tickets\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "tickets = 300\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0,
+      "MP6": 0
+     },
+     "total": 0,
+     "what": "Blank, apart from the starting number"
+    },
+    {
+     "id": "R",
+     "code": "tickets = 300\nwhile tickets > 0:\n    tickets = 300\n    wanted = int(input(\"How many tickets? \"))\n    if wanted <= tickets:\n        tickets = tickets - wanted\n        print(\"Tickets left:\", tickets)\n    else:\n        print(\"Not enough tickets\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "tickets = 300 inside the loop (2025 6(e)): the tickets never go down for long",
+     "mistake": "reset-in-loop"
+    },
+    {
+     "id": "L",
+     "code": "tickets = 300\nwhile tickets > 0:\n    wanted = int(input(\"How many tickets? \"))\n    if wanted < tickets:\n        tickets = tickets - wanted\n        print(\"Tickets left:\", tickets)\n    else:\n        print(\"Not enough tickets\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "wanted < tickets: a customer who wants exactly the tickets left is refused"
+    },
+    {
+     "id": "N",
+     "code": "tickets = 300\nwhile tickets > 0:\n    wanted = int(input(\"How many tickets? \"))\n    if wanted <= tickets:\n        tickets = tickets - wanted\n        print(\"Tickets left:\", tickets)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "No message when there aren't enough tickets"
+    },
+    {
+     "id": "A",
+     "code": "tickets = 300\nwhile tickets > 0:\n    wanted = int(input(\"How many tickets? \"))\n    if wanted <= tickets:\n        tickets = tickets - wanted\n    else:\n        print(\"Not enough tickets\")\nprint(\"Tickets left:\", tickets)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Shows the tickets left once, after the loop, not after each sale"
+    },
+    {
+     "id": "U",
+     "code": "tickets = 300\nwhile tickets > 0:\n    wanted = int(input(\"How many tickets? \"))\n    if wanted > tickets:\n        print(\"Not enough tickets\")\n    tickets = tickets - wanted\n    print(\"Tickets left:\", tickets)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Takes the tickets away every time, even when there aren't enough"
+    }
+   ],
+   "extraChecks": [
+    {
+     "what": "concert while != 0 and tickets >= wanted",
+     "code": "tickets = 300\nwhile tickets != 0:\n    wanted = int(input())\n    if tickets >= wanted:\n        tickets -= wanted\n        print(tickets, \"left\")\n    else:\n        print(\"Not enough tickets\")\n",
+     "total": 6,
+     "note": "Claude's sanity check: another valid style."
+    },
+    {
+     "what": "concert no int()",
+     "code": "tickets = 300\nwhile tickets > 0:\n    wanted = input(\"How many? \")\n    if wanted <= tickets:\n        tickets = tickets - wanted\n        print(\"Tickets left:\", tickets)\n    else:\n        print(\"Not enough tickets\")\n",
+     "total": 6,
+     "note": "Claude's sanity check: missing int() gets the marks, with the note."
+    }
+   ],
+   "rung": 5
+  }
+ ],
+ "status": "live",
+ "judgementCalls": [
+  {
+   "scope": "variants",
+   "text": "Variants B and C use eight new contexts (one per rung and variant), not only the car park and charity collection named in the plan, so each rung is still set somewhere different from the rung before (decision 21)."
+  },
+  {
+   "scope": "variants",
+   "text": "Stop values vary across the variants: 0 (car park, sponsored swim, paper round, running club), -1 (recycling drive, where 0 kg is a real amount) and a word (end, stop, done). The text stop values need float() or int() inside the loop; a missing cast gets the marks with the int note (decision 3)."
+  },
+  {
+   "scope": "variants",
+   "text": "Car park pair 1: while hours > 0 loses BP3 (it also stops on a negative number), as the approved bowling guidance says for > 0."
+  },
+  {
+   "scope": "variants",
+   "text": "Concert tickets: tickets = 300 inside the loop (2025 6(e)) loses MP3 only. The output (MP4) and the loop (MP6) follow through, so one mistake costs one mark (decision 21)."
+  },
+  {
+   "scope": "variants",
+   "text": "Concert tickets: wanted < tickets (refusing a customer who wants exactly the tickets left) loses MP2 only, with MP4 and MP6 following through."
+  },
+  {
+   "scope": "variants",
+   "text": "Concert tickets: taking the tickets away every time (outside the if) loses MP3 only; it still checks (MP2) and still shows the message (MP5)."
+  },
+  {
+   "scope": "variants",
+   "text": "Concert tickets MP2 needs both an if that tests the number input and a program that lets a customer buy exactly the tickets left (250, then 50)."
+  }
+ ]
+}

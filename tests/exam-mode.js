@@ -1,15 +1,18 @@
-// Exam Mode gate (prompt EM1): node tests/exam-mode.js
-// Checks exam-mode.json, runs exam_marker.py with local Python (through harness.py, the runner the browser loads into
-// Pyodide) on every model answer, test answer and extra check, and the Exam Mode page's own logic (exam.js).
-//   - the data is valid: every mark point's rule exists, every test answer's expected keys match the question's mark
-//     points and its total is their sum, every block id used exists;
-//   - every model answer scores full marks and passes every test;
-//   - agreement: per question, the marker agrees with the examiner on at least 95% of mark points (decision 5); every
-//     disagreement is printed. The reference marker agreed on all 94, so the overall figure must stay at 100%;
-//   - the extra checks (Claude's sanity checks) pass, and A6 has the int note, A5 and B4 quotes-fixed.
-// EM1b (decision 21) added: each rung's own question and context, rung 1's bullet-to-code and examiner data (the
-// examiner pairs are the rung question's test answers, so the marker agrees with them too), Theo's B7 answer (5/6 with
-// the "never stops" feedback), the landing page's progress, the tutorial, and no banner on app.html.
+// Exam Mode gate (prompt EM1; EM4 made it the gate for every pack): node tests/exam-mode.js
+// Checks exam-mode.json (built from exam-packs/ by tools/build-exam-mode.js), runs exam_marker.py with local Python
+// (through harness.py, the runner the browser loads into Pyodide) on every model answer, test answer and extra check,
+// and the Exam Mode page's own logic (exam.js). For every pack:
+//   - the data's shape: its kind and status, every rung's variants (A, B and C for rungs 1-4) and the rung 5 pool (3-4
+//     questions), each variant's activity for its rung, every mark point's rule (and its named mistakes) known;
+//   - agreement: per question, the marker agrees with the examiner on at least 95% of mark points (decision 5), and on
+//     every full-marks answer exactly; every disagreement is printed. C1's original questions stay at 148/148;
+//   - every model answer, in every variant, scores full marks and passes every test;
+//   - every Fix rung: its corrected code passes its tests (and the code as given, each fix alone, and each wrong fix
+//     don't); every Complete rung's Python answers, every Read the ERL item's answer, every skeleton and every rung 4
+//     step work;
+//   - every named mistake for a block (the brief's, in the pack's mistakes) is used at least once in the pack, and has a
+//     rung 5 test answer.
+// Then the marker's general rules (EM4), each with passing and failing answers, and the page's logic.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -19,7 +22,7 @@ const ROOT = path.join(__dirname, "..");
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, "exam-mode.json"), "utf8"));
 const Exam = require(path.join(ROOT, "exam.js"));
 const AGREEMENT_NEEDED = 0.95; // decision 5
-const MISCONCEPTIONS = ["always-true-or"]; // exam_marker.py _MISCONCEPTIONS (EM1b)
+const C1_ORIGINAL = ["C1-R1", "C1-Q0", "C1-R3", "C1-R4", "C1-Q1", "C1-Q2"]; // C1 before EM4 (now variant A and two full questions): 148 mark points
 
 let failures = 0, checks = 0;
 let pendingChecks = 1; // the end of the file, plus one for each async block still running (see finish)
@@ -30,7 +33,8 @@ function check(ok, message) {
 }
 
 // ---------- Python: the marker itself ----------
-// jobs = [{ code, question, check? }]: check given = one step (rung 4, check_step), else the whole question (mark_answer).
+// jobs = [{ code, question, check?, runTests? }]: check given = one check (check_step), runTests = the named tests run
+// as the marker runs them (run_tests, with ok), else the whole question (mark_answer).
 function runMarker(jobs) {
   const driver = [
     "import sys, json",
@@ -45,11 +49,18 @@ function runMarker(jobs) {
     "print(json.dumps(out))",
   ].join("\n");
   const res = spawnSync(process.env.PYTHON || "python", ["-c", driver], {
-    input: JSON.stringify(jobs), encoding: "utf8", timeout: 600000, maxBuffer: 64 * 1024 * 1024,
-    env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf-8" }),
+    input: JSON.stringify(jobs), encoding: "utf8", timeout: 900000, maxBuffer: 256 * 1024 * 1024,
+    env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf-8", PYTHONDONTWRITEBYTECODE: "1" }),
   });
   if (res.error || res.status !== 0) { console.error("Could not run Python:", res.error || res.stderr); process.exit(2); }
   return JSON.parse(res.stdout);
+}
+
+// ---------- 0. The pack files build exam-mode.json ----------
+console.log("exam-packs/ -> exam-mode.json");
+{
+  const built = require(path.join(ROOT, "tools", "build-exam-mode.js")).build();
+  check(built === fs.readFileSync(path.join(ROOT, "exam-mode.json"), "utf8"), "exam-mode.json is what exam-packs/ builds (run node tools/build-exam-mode.js)");
 }
 
 // ---------- 1. The data ----------
@@ -73,113 +84,228 @@ for (const b of data.blocks) {
 }
 check(Object.keys(approved).length === data.blocks.length, "the approved wording covers exactly the 17 blocks");
 // No student-facing title starts with "…" (or has one anywhere): block titles, pack titles as shown, question titles,
-// the tutorial's titles and the rung names.
+// the tutorial's titles and every rung name.
 const shownPackTitle = (p) => (p.display && p.display.title) || p.title;
 const titles = [...data.blocks.map((b) => b.display && b.display.title), ...data.packs.map(shownPackTitle), ...data.packs.flatMap((p) => p.questions.map((q) => q.title)),
-  ...Exam.TUTORIAL.map((t) => t.title), ...Object.values(Exam.RUNG_NAMES)];
+  ...Exam.TUTORIAL.map((t) => t.title), ...Object.values(Exam.RUNG_NAMES), ...Object.values(Exam.RUNG_SETS).flat().map((r) => r.name)];
 const ellipsis = titles.filter((t) => !t || /^\s*(…|\.\.\.)/.test(t) || /…/.test(t));
 check(ellipsis.length === 0, "no student-facing title starts with \"…\" or contains one " + JSON.stringify(ellipsis));
+check(new Set(data.packs.map((p) => p.id)).size === data.packs.length && new Set(data.packs.flatMap((p) => p.questions.map((q) => q.id))).size === data.packs.reduce((s, p) => s + p.questions.length, 0),
+  "every pack and every question has its own id");
+
+// The rules a check uses, nested ones (all, structure) too.
+const rulesOf = (c) => [c.rule].concat((c.checks || []).flatMap(rulesOf), c.structure ? rulesOf(c.structure) : []);
+const testsOf = (c) => (c.tests || []).concat((c.groups || []).flat(), (c.checks || []).flatMap(testsOf), c.structure ? testsOf(c.structure) : []);
+const failIfOf = (c) => (c.failIf || []).concat((c.checks || []).flatMap(failIfOf), c.structure ? failIfOf(c.structure) : []);
+const ACTIVITY_SHAPE = {
+  decode: (a) => Array.isArray(a.bulletToCode) && Array.isArray(a.examiner),
+  skeleton: (a) => a.type === "parsons" && Array.isArray(a.lines) && Array.isArray(a.distractors),
+  fill: (a) => (a.type === "fill" || a.type === "complete") && typeof a.code === "string" && Array.isArray(a.gaps) && Array.isArray(a.tests),
+  steps: (a) => Array.isArray(a.steps) && a.steps.length >= 1,
+  read: (a) => typeof a.code === "string" && Array.isArray(a.items),
+  fix: (a) => typeof a.code === "string" && Array.isArray(a.errors) && a.errors.length >= 1 && Array.isArray(a.tests),
+};
 
 const questions = [];
+const packOfQ = {};
 for (const pack of data.packs) {
+  check(["block", "combination"].includes(pack.kind) && ["draft", "live"].includes(pack.status), pack.id + ": kind is block or combination, status draft or live (" + pack.kind + ", " + pack.status + ")");
   check(pack.blocks.every((b) => blockIds.has(b)), pack.id + ": every block id used exists");
-  // EM1b (decision 21): each of rungs 1-4 has its own question, in its own context, with the pack's blocks.
-  const rqs = pack.rungQuestions || {};
-  const rq = (key) => pack.questions.find((q) => q.id === rqs[key]);
-  check(Exam.RUNG_KEYS.every((k) => rq(k)), pack.id + ": rungs 1-4 each name a question of the pack");
-  check(new Set(Exam.RUNG_KEYS.map((k) => rqs[k])).size === 4 && new Set(Exam.RUNG_KEYS.map((k) => rq(k) && rq(k).stem)).size === 4,
-    pack.id + ": each rung has a different question and context");
-  check(Exam.fullQuestionsOf(pack).length >= 1 && Exam.fullQuestionsOf(pack).every((q) => q.context === "exam"), pack.id + ": the full questions (rung 5) are the exam-context ones");
-  const r = pack.rungs || {};
-  if (r.decode) {
-    const q1 = rq("decode");
-    check(r.decode.bulletToCode.length === q1.bullets.length, pack.id + " decode: one bullet-to-code item per bullet");
-    for (const [i, item] of r.decode.bulletToCode.entries()) {
+  const R = Exam.rungsOf(pack);
+  check(R.length === 5 && R.map((r) => r.n).join() === "1,2,3,4,5", pack.id + ": five rungs for its kind (" + R.map((r) => r.name).join(", ") + ")");
+  // Decision 32: rungs 1-4 hold three variants, A, B and C; rung 5 a pool of 3-4 questions. Each variant set somewhere
+  // different (decision 21: a context once per pack).
+  for (let n = 1; n <= 4; n++) {
+    const vs = Exam.questionsAt(pack, n);
+    check(vs.map((q) => q.variant).join() === "A,B,C", pack.id + " rung " + n + ": variants A, B and C (" + vs.map((q) => q.id + " " + q.variant).join(", ") + ")");
+    for (const q of vs) check(q.activity && ACTIVITY_SHAPE[R[n - 1].ui](q.activity), q.id + ": its activity is a " + R[n - 1].name + " (" + R[n - 1].ui + ")");
+  }
+  const pool = Exam.fullQuestionsOf(pack);
+  check(pool.length >= 2 && pool.length <= 4 && pool.every((q) => q.context === "exam" && !q.activity), pack.id + " rung 5: a pool of full exam-style questions (" + pool.length + ")");
+  if (pack.kind === "block") check(pool.length >= 3, pack.id + " rung 5: a pool of 3-4 questions (decision 32)");
+  check(pack.questions.every((q) => q.rung >= 1 && q.rung <= 5), pack.id + ": every question has its rung");
+  check(new Set(pack.questions.map((q) => q.title)).size === pack.questions.length && new Set(pack.questions.map((q) => q.stem)).size === pack.questions.length,
+    pack.id + ": every question has its own context (title and stem)");
+  for (const q of pack.questions) { questions.push(q); packOfQ[q.id] = pack; }
+
+  // Rung 1 (Decode / Spot it), every variant.
+  for (const q1 of Exam.questionsAt(pack, 1)) {
+    const d = q1.activity;
+    check(d.bulletToCode.length === q1.bullets.length, q1.id + " rung 1: one bullet-to-code item per bullet");
+    if (pack.kind === "block") check(d.bulletToCode.length === 3 && d.examiner.length === 2, q1.id + " Spot it: 3 bullets and 2 examiner pairs (decision 32)");
+    for (const [i, item] of d.bulletToCode.entries()) {
       check(item.options.length >= 3 && item.options.length <= 4 && item.options.filter((o) => o.right).length === 1 &&
         item.options.every((o) => o.right || o.why) && new Set(item.options.map((o) => o.code)).size === item.options.length,
-        pack.id + " decode bullet " + (i + 1) + ": 3-4 different lines, one right, every wrong one with a reason");
-      check(q1.markPoints.some((m) => m.id === item.point), pack.id + " decode bullet " + (i + 1) + ": its mark point exists");
+        q1.id + " bullet " + (i + 1) + ": 3-4 different lines, one right, every wrong one with a reason");
+      check(q1.markPoints.some((m) => m.id === item.point), q1.id + " bullet " + (i + 1) + ": its mark point exists");
+      check(item.options.every((o) => !o.code.includes("\n") || typeof o.erl === "string"), q1.id + " bullet " + (i + 1) + ": a several-line option has its own ERL");
     }
-    for (const [i, pair] of r.decode.examiner.entries()) {
+    for (const [i, pair] of d.examiner.entries()) {
       const A = q1.testAnswers.find((a) => a.id === pair.a), B = q1.testAnswers.find((a) => a.id === pair.b);
       check(A && B && ["a", "b"].includes(pair.right) && pair.reasons.filter((x) => x.right).length === 1 && pair.reasons.length >= 3,
-        pack.id + " examiner pair " + (i + 1) + ": two of the question's test answers, a right one and one right reason of 3 or more");
+        q1.id + " examiner pair " + (i + 1) + ": two of the question's test answers, a right one and one right reason of 3 or more");
       const good = pair.right === "a" ? A : B, bad = pair.right === "a" ? B : A;
       check(good && bad && good.expected[pair.point] === 1 && bad.expected[pair.point] === 0,
-        pack.id + " examiner pair " + (i + 1) + ": the examiner's marks agree (the right answer earns " + pair.point + ", the other doesn't)");
+        q1.id + " examiner pair " + (i + 1) + ": the examiner's marks agree (the right answer earns " + pair.point + ", the other doesn't)");
+    }
+    const points = d.bulletToCode.map((it) => it.point);
+    check(new Set(points).size === points.length && d.examiner.every((pair) => points.includes(pair.point)) && q1.bullets.length === points.length,
+      q1.id + " rung 1: every mark point named in the feedback has exactly one bullet of its own question");
+  }
+  for (const q2 of Exam.questionsAt(pack, 2)) {
+    if (pack.kind === "combination") check(q2.activity.lines.length >= 3 && q2.activity.distractors.every((d) => d.line && d.why), q2.id + " skeleton: lines and distractors with a reason");
+    else {
+      const items = q2.activity.items;
+      check(items.length === 3 && items.filter((x) => x.type === "choice").length === 2 && items.filter((x) => x.type === "typed").length === 1,
+        q2.id + " Read the ERL: 2 multiple choice and 1 typed (decision 32)");
+      check(items.every((x) => x.prompt && (x.type === "typed" ? x.accept && x.accept.length && x.why && x.inputs
+        : x.options.length >= 3 && x.options.filter((o) => o.right).length === 1 && x.options.every((o) => o.right || o.why))),
+        q2.id + " Read the ERL: every item has its prompt; choices one right option and a reason for each wrong one; the typed item its inputs, accepted answers and why");
     }
   }
-  if (r.skeleton) check(r.skeleton.lines.length >= 3 && r.skeleton.distractors.every((d) => d.line && d.why), pack.id + " skeleton: lines and distractors with a reason");
-  if (r.fill) {
-    const gaps = r.fill.code.split("____").length - 1;
-    check(gaps === r.fill.gaps.length && r.fill.gaps.every((g) => (g.accept && g.accept.length) || g.acceptPattern), pack.id + " fill: one accept rule per gap");
-    check(rq("fill") && r.fill.tests.every((t) => rq("fill").tests.some((x) => x.id === t)), pack.id + " fill: its tests are the rung question's");
+  for (const q3 of Exam.questionsAt(pack, 3)) {
+    const f = q3.activity;
+    const gaps = f.code.split("____").length - 1;
+    check(gaps === f.gaps.length && f.gaps.every((g) => (g.accept && g.accept.length) || g.acceptPattern), q3.id + " rung 3: one accept rule per gap");
+    check(f.tests.every((t) => q3.tests.some((x) => x.id === t)), q3.id + " rung 3: its tests are the question's");
+    if (pack.kind === "block") check(f.type === "complete" && gaps >= 3 && gaps <= 5 && f.gaps.every((g) => g.why), q3.id + " Complete: 3-5 gaps, each with a feedback line (decision 32)");
   }
-  if (r.steps) check(r.steps.steps.every((s) => Exam.RULES.includes(s.check.rule)) && r.steps.steps.every((s) => (s.check.tests || []).every((t) => rq("steps").tests.some((x) => x.id === t))),
-    pack.id + " steps: every step's rule and test exists");
-  for (const q of pack.questions) {
-    questions.push(q);
-    const ids = q.markPoints.map((m) => m.id);
-    check(q.blocks.every((b) => blockIds.has(b)) && q.markPoints.every((m) => blockIds.has(m.block)), q.id + ": every block id used exists");
-    check(q.markPoints.length === q.marks, q.id + ": " + q.marks + " marks, one mark point each");
-    check(q.markPoints.every((m) => Exam.RULES.includes(m.check.rule)), q.id + ": every mark point's rule exists");
-    check(q.markPoints.every((m) => (m.check.tests || []).every((t) => q.tests.some((x) => x.id === t))), q.id + ": every test a mark point names exists");
-    check(q.markPoints.every((m) => !m.dependsOn || ids.includes(m.dependsOn)) && q.markPoints.every((m) => (m.followThroughOn || []).every((p) => ids.includes(p))),
-      q.id + ": dependsOn and followThroughOn name its own mark points");
-    check(!q.penaliseOnceOn || ids.includes(q.penaliseOnceOn), q.id + ": penaliseOnceOn is one of its mark points");
-    check(q.tests.every((t) => Array.isArray(t.spare) && t.spare.length), q.id + ": every test has spare inputs after the stop value");
-    check(q.markPoints.every((m) => !m.misconceptions || Object.entries(m.misconceptions).every(([k, v]) => MISCONCEPTIONS.includes(k) && v)),
-      q.id + ": every named mistake is one the marker knows, with a feedback line");
-    for (const a of q.testAnswers) {
-      const keys = Object.keys(a.expected);
-      check(keys.length === ids.length && ids.every((k) => k in a.expected), q.id + " " + a.id + ": expected has exactly the question's mark points");
-      check(keys.reduce((s, k) => s + a.expected[k], 0) === a.total, q.id + " " + a.id + ": total is the sum of the expected marks");
+  for (const q4 of Exam.questionsAt(pack, 4)) {
+    if (pack.kind === "combination") check(q4.activity.steps.every((s) => rulesOf(s.check).every((r) => Exam.RULES.includes(r)) && testsOf(s.check).every((t) => q4.tests.some((x) => x.id === t))),
+      q4.id + " steps: every step's rule and test exists");
+    else {
+      const a = q4.activity;
+      check(a.errors.length === (q4.variant === "C" ? 2 : 1) && q4.marks === 2 * a.errors.length, q4.id + " Fix: " + (q4.variant === "C" ? "two errors" : "one error") + ", a mark each for the line and the correction");
+      check(a.errors.every((e) => Number.isInteger(e.line) && e.fix.length && e.why) && a.tests.every((t) => q4.tests.some((x) => x.id === t)), q4.id + " Fix: every error has its line, its correction and why; its tests exist");
+      check(Exam.fixedCode(a).trim() === q4.modelPython.trim(), q4.id + " Fix: putting every correction in gives the model program");
     }
+  }
+  // Rung 5 (decision 32 and the content plan): at least 5 test answers, one with full marks and one blank or near-blank.
+  // For the questions written from EM4 on: C1's approved questions keep their approved test answers (148 mark points).
+  for (const q of pool.filter((x) => !C1_ORIGINAL.includes(x.id))) {
+    check(q.testAnswers.length >= 5 && q.testAnswers.some((a) => a.total === q.marks) && q.testAnswers.some((a) => a.total <= 1), q.id + ": at least 5 test answers, with a full-marks one and a blank or near-blank one");
+  }
+  // Every named mistake for a block pack's block (the brief's list, in pack.mistakes) is used somewhere in the pack and
+  // has a rung 5 test answer.
+  if (pack.kind === "block") {
+    const tags = [];
+    for (const q of pack.questions) {
+      const a = q.activity || {};
+      (a.bulletToCode || []).forEach((it) => it.options.forEach((o) => o.mistake && tags.push([o.mistake, "rung 1"])));
+      (a.examiner || []).forEach((p) => p.mistake && tags.push([p.mistake, "rung 1"]));
+      (a.items || []).forEach((it) => (it.options || []).forEach((o) => o.mistake && tags.push([o.mistake, "rung 2"])));
+      (a.gaps || []).forEach((g) => { if (g.mistake) tags.push([g.mistake, "rung 3"]); (g.wrong || []).forEach((w) => w.mistake && tags.push([w.mistake, "rung 3"])); });
+      (a.errors || []).forEach((e) => e.mistake && tags.push([e.mistake, "rung 4"]));
+      (q.testAnswers || []).forEach((t) => t.mistake && tags.push([t.mistake, q.rung === 5 ? "rung 5" : "rung " + q.rung]));
+    }
+    const ids = (pack.mistakes || []).map((m) => m.id);
+    check(ids.length >= 3 && tags.every(([m]) => ids.includes(m)), pack.id + ": its named mistakes (the brief's), and every mistake tag is one of them");
+    for (const id of ids) {
+      const where = [...new Set(tags.filter(([m]) => m === id).map(([, w]) => w))];
+      check(where.length >= 1 && where.includes("rung 5"), pack.id + ": the named mistake " + id + " is used (" + where.join(", ") + ") and has a rung 5 test answer");
+    }
+  }
+}
+
+// Every question with mark points: its marks, rules, tests and test answers.
+for (const q of questions.filter((x) => x.markPoints)) {
+  const ids = q.markPoints.map((m) => m.id);
+  check(q.blocks.every((b) => blockIds.has(b)) && q.markPoints.every((m) => blockIds.has(m.block)), q.id + ": every block id used exists");
+  check(q.markPoints.length === q.marks, q.id + ": " + q.marks + " marks, one mark point each");
+  check(q.markPoints.every((m) => rulesOf(m.check).every((r) => Exam.RULES.includes(r))), q.id + ": every mark point's rule exists");
+  check(q.markPoints.every((m) => testsOf(m.check).every((t) => q.tests.some((x) => x.id === t))), q.id + ": every test a mark point names exists");
+  check(q.markPoints.every((m) => !m.dependsOn || ids.includes(m.dependsOn)) && q.markPoints.every((m) => (m.followThroughOn || []).every((p) => ids.includes(p))),
+    q.id + ": dependsOn and followThroughOn name its own mark points");
+  check(!q.penaliseOnceOn || ids.includes(q.penaliseOnceOn), q.id + ": penaliseOnceOn is one of its mark points");
+  check(q.tests.every((t) => !(t.inputs || []).length || (Array.isArray(t.spare) && t.spare.length)), q.id + ": every test with inputs has spare inputs after them");
+  check(q.markPoints.every((m) => (!m.misconceptions || Object.entries(m.misconceptions).every(([k, v]) => Exam.MARKER_MISTAKES.includes(k) && v)) &&
+    failIfOf(m.check).every((k) => Exam.MARKER_MISTAKES.includes(k))), q.id + ": every named mistake (misconceptions, failIf) is one the marker knows, with a feedback line");
+  for (const a of q.testAnswers) {
+    const keys = Object.keys(a.expected);
+    check(keys.length === ids.length && ids.every((k) => k in a.expected), q.id + " " + a.id + ": expected has exactly the question's mark points");
+    check(keys.reduce((s, k) => s + a.expected[k], 0) === a.total, q.id + " " + a.id + ": total is the sum of the expected marks");
   }
 }
 
 // ---------- 2. Marking ----------
 const jobs = [];
-for (const q of questions) {
+for (const q of questions.filter((x) => x.markPoints)) {
   jobs.push({ kind: "model", q, code: q.modelPython, question: q });
-  for (const t of q.tests) jobs.push({ kind: "modelTest", q, t, code: q.modelPython, question: q, runTests: [t.id] });
+  jobs.push({ kind: "modelTests", q, code: q.modelPython, question: q, runTests: q.tests.map((t) => t.id) });
   for (const a of q.testAnswers) jobs.push({ kind: "answer", q, a, code: a.code, question: q });
   for (const x of q.extraChecks || []) jobs.push({ kind: "extra", q, x, code: x.code, question: q });
 }
+// Block rungs: Complete's Python answers (each accepted one, the others at their first), Fix's corrections, Read's
+// items, and each combination skeleton, run as the marker runs a test.
+const qFor = (q, tests) => Object.assign({}, q, { tests });
+for (const q of questions.filter((x) => x.activity)) {
+  const a = q.activity;
+  if (a.type === "complete") {
+    const first = a.gaps.map((g) => g.accept[0]);
+    a.gaps.forEach((g, i) => g.accept.forEach((alt) => {
+      const ans = first.slice(); ans[i] = alt;
+      jobs.push({ kind: "complete", q, what: "gap " + (i + 1) + " = " + alt, code: Exam.fillCode(a, ans), question: q, runTests: a.tests });
+    }));
+  }
+  if (a.errors) {
+    jobs.push({ kind: "fix", q, want: true, what: "with every correction", code: Exam.fixedCode(a), question: q, runTests: a.tests });
+    jobs.push({ kind: "fix", q, want: false, what: "as given (with its errors)", code: a.code, question: q, runTests: a.tests });
+    if (a.errors.length > 1) a.errors.forEach((e) => jobs.push({ kind: "fix", q, want: false, what: "with only line " + e.line + " corrected", code: Exam.withLine(a.code, e.line, e.fix[0]), question: q, runTests: a.tests }));
+    for (const w of a.wrongFixes || []) {
+      const code = a.errors.reduce((c, e) => (e.line === w.line ? c : Exam.withLine(c, e.line, e.fix[0])), Exam.withLine(a.code, w.line, w.code));
+      jobs.push({ kind: "fix", q, want: false, what: "wrong correction " + JSON.stringify(w.code), code, question: q, runTests: a.tests });
+    }
+    a.errors.forEach((e) => e.fix.forEach((alt) => jobs.push({ kind: "fix", q, want: true, what: "correction " + JSON.stringify(alt),
+      code: a.errors.reduce((c, x) => (x.line === e.line ? c : Exam.withLine(c, x.line, x.fix[0])), Exam.withLine(a.code, e.line, alt)), question: q, runTests: a.tests })));
+  }
+  if (a.items) {
+    a.items.forEach((it, i) => {
+      if (it.type === "typed") jobs.push({ kind: "read", q, it, i, inputs: it.inputs, code: a.code, question: qFor(q, [{ id: "r", inputs: it.inputs }]), runTests: ["r"] });
+      else if (it.verify && it.verify.optionsAreInputs) it.options.forEach((o) => jobs.push({ kind: "readOption", q, it, i, o, code: a.code, question: qFor(q, [{ id: "r", inputs: [o.text] }]), runTests: ["r"] }));
+      else if (it.verify && it.verify.output) jobs.push({ kind: "readOutput", q, it, i, code: a.code, question: qFor(q, [{ id: "r", inputs: it.inputs }]), runTests: ["r"] });
+    });
+  }
+  if (a.type === "parsons") jobs.push({ kind: "skeleton", q, code: a.lines.join("\n"), question: q, runTests: ["t1", "t2"].filter((t) => q.tests.some((x) => x.id === t)) });
+}
 const results = runMarker(jobs.map((j) => ({ code: j.code, question: j.question, runTests: j.runTests })));
 
-console.log("Model answers");
+console.log("Model answers, in every variant");
 jobs.forEach((j, i) => {
   if (j.kind === "model") check(results[i].total === j.q.marks && results[i].notes.length === 0, j.q.id + ": the model answer scores " + results[i].total + "/" + j.q.marks + " with no notes");
-  if (j.kind === "modelTest") {
-    const r = results[i][j.t.id];
-    const nums = Exam.numbersIn(r.output);
-    check(!r.error && r.inputsLeft === j.t.spare.length && (j.t.expectNumbers || []).every((e) => nums.includes(e)),
-      j.q.id + " " + j.t.id + ": the model answer passes (no error, stops on the stop value, prints " + JSON.stringify(j.t.expectNumbers || []) + ")");
+  if (j.kind === "modelTests") {
+    const bad = Object.entries(results[i]).filter(([, r]) => !r.ok).map(([id]) => id);
+    check(!bad.length, j.q.id + ": the model answer passes every test" + (bad.length ? " (fails " + bad.join(", ") + ")" : ""));
   }
 });
 
-console.log("Agreement with the examiner's marks (decision 5: at least " + AGREEMENT_NEEDED * 100 + "% of mark points per question)");
-let allAgree = 0, allPoints = 0;
-for (const q of questions) {
+console.log("Agreement with the examiner's marks (decision 5: at least " + AGREEMENT_NEEDED * 100 + "% of mark points per question, every full-marks answer exactly)");
+const tally = {};
+for (const q of questions.filter((x) => x.markPoints)) {
   let agree = 0, points = 0;
   jobs.forEach((j, i) => {
     if (j.kind !== "answer" || j.q !== q) return;
     const got = Object.fromEntries(results[i].points.map((p) => [p.id, p]));
+    let all = true;
     for (const [id, expected] of Object.entries(j.a.expected)) {
       points++;
       const p = got[id];
       if (p && p.awarded === expected) agree++;
-      else console.log("  disagree: " + q.id + " " + j.a.id + " " + id + ": expected " + expected + ", got " + (p ? p.awarded : "nothing") + " (" + (p ? p.reason : "no point") + ")");
+      else { all = false; console.log("  disagree: " + q.id + " " + j.a.id + " " + id + ": expected " + expected + ", got " + (p ? p.awarded : "nothing") + " (" + (p ? p.reason : "no point") + ")"); }
     }
+    if (j.a.total === q.marks) check(all, q.id + " " + j.a.id + ": a full-marks answer is marked exactly");
   });
-  allAgree += agree; allPoints += points;
+  const group = C1_ORIGINAL.includes(q.id) ? "C1 (before EM4)" : packOfQ[q.id].id === "C1" ? "C1 variants and Concert tickets" : packOfQ[q.id].id;
+  tally[group] = tally[group] || [0, 0];
+  tally[group][0] += agree; tally[group][1] += points;
   const pct = points ? agree / points : 1;
   console.log("  " + q.id + " " + q.title + ": " + agree + "/" + points + " mark points (" + (100 * pct).toFixed(1) + "%)");
   check(pct >= AGREEMENT_NEEDED, q.id + ": agreement " + (100 * pct).toFixed(1) + "% is below " + AGREEMENT_NEEDED * 100 + "%");
 }
-console.log("  Overall: " + allAgree + "/" + allPoints + " (" + (100 * allAgree / allPoints).toFixed(1) + "%)");
-check(allAgree === allPoints, "the overall agreement stays at 100% (the reference marker agreed on every mark point)");
+for (const [g, [a, n]] of Object.entries(tally)) console.log("  " + g + ": " + a + "/" + n + " (" + (100 * a / n).toFixed(1) + "%)");
+check(tally["C1 (before EM4)"] && tally["C1 (before EM4)"].join("/") === "148/148", "C1's original questions: still 148/148 (" + (tally["C1 (before EM4)"] || []).join("/") + ")");
+const allA = Object.values(tally).reduce((s, x) => s + x[0], 0), allN = Object.values(tally).reduce((s, x) => s + x[1], 0);
+console.log("  Overall: " + allA + "/" + allN + " (" + (100 * allA / allN).toFixed(1) + "%)");
+check(allA === allN, "the overall agreement is 100% (every disagreement is fixed, not only kept under 5%)");
 
 console.log("Extra checks (sanity checks, not part of the 95% gate)");
 jobs.forEach((j, i) => {
@@ -188,6 +314,54 @@ jobs.forEach((j, i) => {
   console.log("  " + j.q.id + " " + j.x.what + ": " + r.total + "/" + r.max + (r.notes.length ? " (" + r.notes.join(", ") + ")" : ""));
   check(r.total === j.x.total, j.q.id + " " + j.x.what + ": expected " + j.x.total + ", got " + r.total);
 });
+
+console.log("Block rungs: Complete, Fix, Read the ERL; combination skeletons");
+jobs.forEach((j, i) => {
+  const r = results[i];
+  if (j.kind === "complete") check(Object.values(r).every((x) => x.ok), j.q.id + " Complete with " + j.what + ": the algorithm passes its tests");
+  if (j.kind === "fix") check(Object.values(r).every((x) => x.ok) === j.want, j.q.id + " Fix " + j.what + ": " + (j.want ? "passes" : "fails") + " its tests");
+  if (j.kind === "skeleton") check(Object.values(r).every((x) => x.ok), j.q.id + " skeleton: the lines in order pass t1 and t2");
+  const out = (x) => Exam.normTyped(x.r.output);
+  if (j.kind === "read") check(!r.r.error && j.it.accept.some((a) => Exam.normTyped(a) === out(r)), j.q.id + " Read item " + (j.i + 1) + ": the program's output for " + JSON.stringify(j.inputs) + " is an accepted answer (" + JSON.stringify(r.r.output) + ")");
+  if (j.kind === "readOption") check((out(r) === Exam.normTyped(j.it.verify.output)) === !!j.o.right, j.q.id + " Read item " + (j.i + 1) + ": input " + j.o.text + (j.o.right ? " gives " : " doesn't give ") + j.it.verify.output);
+  if (j.kind === "readOutput") check(out(r) === Exam.normTyped(j.it.options.find((o) => o.right).text), j.q.id + " Read item " + (j.i + 1) + ": the right option is the program's output (" + JSON.stringify(r.r.output) + ")");
+});
+// Read the ERL: the typed item is marked after trimming, ignoring case and runs of spaces.
+{
+  const act = questions.find((q) => q.id === "B3-R2A").activity;
+  const right = act.items.map((it) => (it.type === "typed" ? it.accept[0] : it.options.find((o) => o.right).text));
+  const typed = act.items.findIndex((it) => it.type === "typed");
+  const withTyped = (v) => right.map((x, i) => (i === typed ? v : x));
+  check(Exam.markRead(act, right).total === 3 && Exam.markRead(act, withTyped("  ok ")).total === 3 && Exam.markRead(act, withTyped("Ok")).total === 3,
+    "Read the ERL: the right answers score 3/3; a typed answer with spaces round it or in another case is accepted");
+  const wrong = Exam.markRead(act, withTyped("Charge or unplug"));
+  check(wrong.total === 2 && wrong.points[typed].why && wrong.points[typed].answer === "OK" && Exam.markRead(act, act.items.map((it) => (it.type === "typed" ? "" : it.options.find((o) => !o.right).text))).total === 0,
+    "Read the ERL: a wrong typed answer gets its reason and the right answer; wrong options and an empty typed answer score 0");
+  const opt = Exam.markRead(act, act.items.map((it, i) => (i === 0 ? it.options.find((o) => !o.right).text : right[i]))).points[0];
+  check(!opt.correct && opt.why && opt.answer === "20", "Read the ERL: a wrong option shows its own reason and the right option");
+}
+// Fix: a mark for the line and a mark for a correction that works, marked from what the programs do (passed).
+{
+  const A = questions.find((q) => q.id === "B3-R4A").activity, C = questions.find((q) => q.id === "B3-R4C").activity;
+  const right = Exam.markFix(A, [{ line: 2, text: A.errors[0].fix[0] }], [true]);
+  check(right.total === 2 && right.max === 2, "Fix (one error): the right line and a working correction score 2/2");
+  const planWrongLine = Exam.fixPlan(A, [{ line: 3, text: A.errors[0].fix[0] }]);
+  check(planWrongLine[0].line === null && planWrongLine[0].programs.length === 1 && planWrongLine[0].programs[0].target === 2 && Exam.markFix(A, [{ line: 3, text: "x" }], [true]).total === 1,
+    "Fix: a working correction against the wrong line number still gets the correction mark (tried at the error's line), not the line mark");
+  check(Exam.markFix(A, [{ line: 2, text: "if room > 100 and room <= 150:" }], [false]).total === 1 && Exam.fixPlan(A, [{ line: 2, text: "" }])[0].programs.length === 0,
+    "Fix: the right line with a correction that doesn't work scores 1/2; an empty correction runs nothing");
+  const pc = Exam.fixPlan(C, [{ line: 6, text: "if weight >= 15:" }, { line: 2, text: "if weight < 1 or weight > 20:" }]);
+  check(pc.map((p) => p.line).join() === "6,2" && pc[0].programs[0].code === Exam.fixedCode(C) && pc[1].programs[0].code === Exam.fixedCode(C) &&
+    Exam.markFix(C, [{ line: 6, text: "a" }, { line: 2, text: "b" }], [true, true]).max === 4,
+    "Fix (two errors, variant C): four marks; each correction is tested with the other error put right, in either order");
+  const dup = Exam.fixPlan(C, [{ line: 2, text: "a" }, { line: 2, text: "b" }]);
+  check(dup[0].line === 2 && dup[1].line === null && dup[1].programs.map((p) => p.target).join() === "6", "Fix: the same line given twice earns its line mark once");
+  check(Exam.withLine("if a:\n    print(1)", 2, "print(2)") === "if a:\n    print(2)" && Exam.withLine("x = 1", 1, "   y = 2  ") === "y = 2", "Fix: a corrected line goes in at the original line's indent");
+  // The line numbers are the ones shown: in ERL, the endif lines count too.
+  const nl = Exam.numberedLines(C.code, false);
+  check(nl.length === 9 && nl[5].py === 6 && nl[7].text.trim() === "endif" && nl[7].py === null && Exam.numberedLines(C.code, true).length === 7,
+    "Fix: ERL numbering includes the endif lines (9 lines; Python's line 6 is line 6), Python's has 7");
+}
 
 console.log("Notes");
 const noteOf = (qid, aid) => { const i = jobs.findIndex((j) => j.kind === "answer" && j.q.id === qid && j.a.id === aid); return i >= 0 ? results[i].notes : []; };
@@ -204,11 +378,12 @@ const feedbackOk = (j, r) => r.points.every((p) => {
   const want = ((j.a || j.x || {}).misconception || {})[p.id];
   return want ? p.misconception === want && p.feedback === m.misconceptions[want] : !p.misconception && p.feedback === m.feedback;
 });
-check(results.every((r, i) => jobs[i].kind === "modelTest" || feedbackOk(jobs[i], r)),
-  "every mark point's feedback is the JSON's own text, unchanged (or its named mistake's line, where expected)");
+const markedJobs = jobs.map((j, i) => [j, results[i]]).filter(([j]) => ["model", "answer", "extra"].includes(j.kind));
+const badFeedback = markedJobs.filter(([j, r]) => !feedbackOk(j, r)).map(([j]) => j.q.id + " " + (j.a ? j.a.id : j.x ? j.x.what : "model"));
+check(!badFeedback.length, "every mark point's feedback is the JSON's own text, unchanged (or its named mistake's line, where expected)" + (badFeedback.length ? " " + JSON.stringify(badFeedback) : ""));
 jobs.forEach((j, i) => {
   const want = (j.a || j.x || {}).misconception;
-  if (!want) return;
+  if (!want || !["answer", "extra"].includes(j.kind)) return;
   for (const [pid, mid] of Object.entries(want)) {
     const p = results[i].points.find((x) => x.id === pid);
     check(p && p.awarded === 0 && p.misconception === mid, j.q.id + " " + (j.a ? j.a.id : j.x.what) + ": " + pid + " is missed and names the mistake " + mid);
@@ -220,12 +395,20 @@ check(b7 >= 0 && results[b7].total === 5 && results[b7].points.filter((p) => p.a
   /never stops/.test(results[b7].points.find((p) => p.id === "BP3").feedback), "B7 (always-true or): 5/6, only BP3 lost, with the \"Your loop never stops\" feedback");
 const b2 = jobs.findIndex((j) => j.kind === "answer" && j.q.id === "C1-Q2" && j.a.id === "B2");
 check(results[b2].points.find((p) => p.id === "BP4").awarded === 0, "B2 still loses BP4 (name and score asked together): the follow-through doesn't excuse it");
+// EM4: the two B3 mistakes the marker names, and the syntax repairs still penalised once.
+const ans = (qid, aid) => results[jobs.findIndex((j) => j.kind === "answer" && j.q.id === qid && j.a.id === aid)];
+check(ans("B3-Q1", "V").notes.includes("missing-variable") && !ans("B3-Q1", "V").notes.includes("syntax-fixed") && ans("B3-Q1", "V").total === 3,
+  "B3: height >= 120 and <= 200 is repaired so it can be marked, noted as its own mistake (not a syntax slip), and loses only MP3 (3/4)");
+check(ans("B3-Q2", "C").points.find((p) => p.id === "MP2").misconception === "or-constant" && /on its own counts as true/.test(ans("B3-Q2", "C").points.find((p) => p.id === "MP2").feedback),
+  "B3: day == \"Sat\" or \"Sun\" gets its own feedback line (always true)");
+check(ans("B3-Q1", "W").notes.includes("syntax-fixed") && ans("B3-Q1", "W").points.find((p) => p.id === "MP2").reason === "penalised-once" && ans("B3-Q2", "Q").notes.includes("quotes-fixed"),
+  "B3: => and =< are repaired and penalised once; missing quotes still penalised once");
 
-// ---------- 3. Rung 4 steps, and the slips the marker repairs ----------
-console.log("Rung 4 steps and repairs");
-const pack = data.packs[0];
-const q4 = pack.questions.find((q) => q.id === pack.rungQuestions.steps); // the football club (stop value -1)
-const steps = pack.rungs.steps.steps;
+// ---------- 3. Rung 4 steps (combination packs, every variant), rung 3 gaps, and the slips the marker repairs ----------
+console.log("Rung 4 steps, rung 3 gaps and repairs");
+const C1 = data.packs.find((p) => p.id === "C1");
+const q4 = C1.questions.find((q) => q.id === "C1-R4"); // the football club (stop value -1)
+const steps = q4.activity.steps;
 const stepJobs = [];
 for (const s of steps) {
   stepJobs.push({ code: q4.modelPython, question: q4, check: s.check, want: true, what: "the model answer passes step " + s.n });
@@ -236,24 +419,28 @@ stepJobs.push({ code: "goals = int(input('Goals: '))\ntotal = 0\ntotal = total +
 stepJobs.push({ code: "goals = int(input('Goals: '))\ntotal = 0\nwhile goals != 0:\n    total = total + goals\n    goals = int(input('Goals: '))\n", question: q4, check: steps[2].check, want: false, what: "step 3 fails with != 0 (a 0-0 match would stop it)" });
 stepJobs.push({ code: "goals = int(input('Goals: '))\ntotal = 0\nwhile goals != -1:\n    total = total + goals\n    goals = int(input('Goals: '))\n", question: q4, check: steps[2].check, want: true, what: "step 3 passes with != -1" });
 stepJobs.push({ code: "total = 0\ngoals = input('Goals: ')\nwhile goals != -1:\n    total = total + goals\n    goals = input('Goals: ')\nprint(total)\n", question: q4, check: steps[3].check, want: true, what: "step 4 passes without int() (int note)" });
+// EM3 section 6: Next and Show answer put each rung 4 step's correct code in, so the next step builds on working code.
+// Each step's code must pass that step and every step before it, and the last must be the model answer: every variant.
+for (const q of Exam.questionsAt(C1, 4)) {
+  const st = q.activity.steps;
+  check(st.every((s) => typeof s.code === "string" && s.code.trim()) && st[st.length - 1].code + "\n" === q.modelPython, q.id + " rung 4: every step has its code, and the last step's is the model answer");
+  st.forEach((s, i) => { for (let k = 0; k <= i; k++) stepJobs.push({ code: s.code, question: q, check: st[k].check, want: true, what: q.id + " step " + s.n + "'s code passes step " + st[k].n }); });
+}
 const stepResults = runMarker(stepJobs.map((j) => ({ code: j.code, question: j.question, check: j.check })));
 stepJobs.forEach((j, i) => check(stepResults[i].passed === j.want, j.what + " (got " + stepResults[i].passed + ")"));
-check(stepResults[stepResults.length - 1].notes.includes("int"), "a step marked without int() carries the int note");
-
-// EM3 section 6: Next and Show answer put each rung 4 step's correct code in, so the next step builds on working code.
-// Each step's code must pass that step and every step before it, and the last must be the model answer.
-const codeJobs = [];
-steps.forEach((s, i) => { for (let k = 0; k <= i; k++) codeJobs.push({ code: s.code, question: q4, check: steps[k].check, what: "step " + s.n + "'s code passes step " + steps[k].n }); });
-const codeResults = runMarker(codeJobs.map((j) => ({ code: j.code, question: j.question, check: j.check })));
-check(steps.every((s) => typeof s.code === "string" && s.code.trim()) && codeResults.every((r) => r.passed === true) && steps[steps.length - 1].code + "\n" === q4.modelPython,
-  "rung 4: each step's correct code passes that step and every one before it, and the last step's is the model answer" +
-  (codeResults.every((r) => r.passed === true) ? "" : " (" + codeJobs.filter((j, i) => codeResults[i].passed !== true).map((j) => j.what).join("; ") + ")"));
-const q3 = pack.questions.find((q) => q.id === pack.rungQuestions.fill);
-const gapAns = Exam.gapAnswers(pack.rungs.fill, q3.modelPython);
-const gapRun = gapAns ? runMarker([{ code: Exam.fillCode(pack.rungs.fill, gapAns), question: q3, runTests: pack.rungs.fill.tests }])[0] : {};
-check(gapAns && gapAns.length === pack.rungs.fill.gaps.length && Exam.checkGaps(pack.rungs.fill, gapAns).every(Boolean) &&
-  pack.rungs.fill.tests.every((id) => Exam.runPasses(q3.tests.find((t) => t.id === id), gapRun[id])),
-  "rung 3: Show answer's gaps (read from the model program: " + JSON.stringify(gapAns) + ") are accepted, and the program works on the rung's tests");
+check(stepResults[stepJobs.findIndex((j) => /without int/.test(j.what))].notes.includes("int"), "a step marked without int() carries the int note");
+// Rung 3 (combination): Show answer's gaps, read from each variant's model program, are accepted and the program works.
+{
+  const gapJobs = [];
+  for (const q of Exam.questionsAt(C1, 3)) {
+    const f = q.activity;
+    const gapAns = Exam.gapAnswers(f, q.modelPython);
+    check(gapAns && gapAns.length === f.gaps.length && Exam.checkGaps(f, gapAns).every(Boolean), q.id + " rung 3: Show answer's gaps (read from the model program: " + JSON.stringify(gapAns) + ") are accepted");
+    if (gapAns) gapJobs.push({ q, code: Exam.fillCode(f, gapAns), question: q, runTests: f.tests });
+  }
+  const gr = runMarker(gapJobs);
+  gapJobs.forEach((j, i) => check(j.q.activity.tests.every((id) => Exam.runPasses(j.q.tests.find((t) => t.id === id), gr[i][id])), j.q.id + " rung 3: the completed program works on the rung's tests"));
+}
 
 const q1 = questions.find((q) => q.id === "C1-Q1");
 const slip = runMarker([
@@ -265,9 +452,90 @@ check(slip[0].notes.includes("syntax-fixed") && slip[0].total === 5, "a missing 
 check(slip[1].notes.includes("does-not-parse") && slip[1].points.every((p) => p.status === "unsure"), "code that still won't parse: every point unsure");
 check(slip[2].total === 0 && slip[2].points.every((p) => p.awarded === 0), "an empty answer scores 0");
 
-// ---------- 4. The page's own logic (exam.js) ----------
+// ---------- 4. The marker's general rules (EM4), each with an answer that passes and one that fails ----------
+console.log("Marker rules (EM4)");
+{
+  const T = (id, extra) => Object.assign({ id, inputs: [] }, extra);
+  const Q = (tests, given) => Object.assign({ id: "unit", marks: 1, tests, markPoints: [] }, given ? { given } : {});
+  const rj = [];
+  const add = (what, q, chk, pass, fail) => {
+    rj.push({ what: what + ": passes", code: pass, question: q, check: chk, want: true });
+    for (const f of [].concat(fail)) rj.push({ what: what + ": fails " + JSON.stringify(f.slice(0, 60)), code: f, question: q, check: chk, want: false });
+  };
+  // Given code, and a test that replaces it (so a hard-coded answer fails).
+  const qg = Q([T("a", { expectText: ["21", "25"], expectNotText: ["18"] }), T("b", { given: "temps = [30, 10]\n", expectText: ["30"], expectNotText: ["10"] })], "temps = [18, 21, 25, 19]\n");
+  add("given code, replaced by a test", qg, { rule: "prints_text", tests: ["a", "b"] }, "for t in temps:\n    if t > 20:\n        print(t)\n", "print(21)\nprint(25)\n");
+  // Function tests: a call with arguments and the value returned; no input; code outside the function doesn't stop it.
+  const qf = Q([T("c1", { call: { name: "area", args: [3, 4] }, expectReturn: 12 }), T("c2", { call: { name: "area", args: [2.5, 2] }, expectReturn: 5 })]);
+  const good = "def area(length, width):\n    return length * width\n\nprint(area(int(input('L')), int(input('W'))))\n";
+  add("a function with the right name and number of parameters", qf, { rule: "defines_function", name: "area", params: 2 }, good, ["def area(l):\n    return l * l\n", "def Area(l, w):\n    return l * w\n"]);
+  add("the parameter not overwritten by input()", qf, { rule: "param_not_input", name: "area" }, good, "def area(l, w):\n    l = int(input())\n    return l * w\n");
+  add("return, not print, checked by calling it", qf, { rule: "returns", name: "area", tests: ["c1", "c2"] }, good,
+    ["def area(l, w):\n    print(l * w)\n", "def area(l, w):\n    return l + w\n", "def area(l, w):\n    l = int(input())\n    return l * w\n"]);
+  const qv = Q([T("g", { expectVars: { tax: 8 } })], "def vat(price):\n    return price * 0.2\n");
+  add("the given function called, not redefined (B9)", qv, { rule: "calls_given", name: "vat" }, "tax = vat(40)\n", ["def vat(p):\n    return p * 0.2\ntax = vat(40)\n", "tax = 40 * 0.2\n"]);
+  add("a variable holding a value after the run", qv, { rule: "var_holds", tests: ["g"] }, "tax = vat(40)\n", ["print(vat(40))\n", "tax = vat(4)\n"]);
+  // Text outputs: contains, equals, a value outside the quotes (B11), a variable stored (B10).
+  const qs = Q([T("s", { expectText: ["Your score is 7"] })], "score = 7\n");
+  add("a value printed outside the quotes (B11)", qs, { rule: "prints_value", name: "score", tests: ["s"] }, "print(\"Your score is\", score)\n", ["print(\"Your score is score\")\n", "print(\"Your score is 7\")\n"]);
+  const qe = Q([T("e", { inputs: ["Leeds", "York"], spare: ["Hull"], expectOutput: "Leeds to York" })]);
+  add("the output equals a line", qe, { rule: "prints_text", tests: ["e"] }, "a = input()\nb = input()\nprint(a + \" to \" + b)\n", ["a = input()\nb = input()\nprint(a, b)\n", "a = input()\nb = input()\nprint(a + \" to \" + b)\nprint(\"Done\")\n"]);
+  const ql = Q([T("u", { expectVars: { loud: "HELLO" } })], "message = \"hello\"\n");
+  add("stored in the variable loud (B10)", ql, { rule: "var_holds", tests: ["u"] }, "loud = message.upper()\nprint(loud)\n", "print(message.upper())\n");
+  // Given identifiers: a renamed one loses the mark (ER 2024).
+  const qn = Q([T("n", { inputs: ["4471"], spare: ["1"] })]);
+  add("a given identifier used", qn, { rule: "uses_name", name: "memberNum" }, "memberNum = input(\"Number: \")\n", "member_num = input(\"Number: \")\n");
+  add("the input stored in the named variable", qn, { rule: "input_stored", names: ["memberNum"] }, "memberNum = input()\n", "memberNo = input()\n");
+  // Files (B15): files made before the run, checked after; every test starts with clean files.
+  const qfile = Q([T("f", { inputs: ["Ann"], spare: ["x"], files: { "visits.txt": "Bob\n" }, expectFiles: { "visits.txt": "Bob\nAnn\n" } }),
+    T("f2", { inputs: ["Cy"], spare: ["x"], expectFiles: { "visits.txt": "Cy\n" } })]);
+  add("a file appended to, and each test's files fresh", qfile, { rule: "file_contains", tests: ["f", "f2"] }, "name = input()\nf = open(\"visits.txt\", \"a\")\nf.write(name + \"\\n\")\nf.close()\n",
+    ["name = input()\nf = open(\"visits.txt\", \"w\")\nf.write(name + \"\\n\")\nf.close()\n", "name = input()\nf = open(\"visit.txt\", \"a\")\nf.write(name + \"\\n\")\nf.close()\n"]);
+  const qread = Q([T("r", { files: { "guests.txt": "Ann\nBob\n" }, expectText: ["Ann", "Bob"] })]);
+  add("a file read before the program runs", qread, { rule: "prints_text", tests: ["r"] }, "f = open(\"guests.txt\")\nfor line in f:\n    print(line.strip())\nf.close()\n", "f = open(\"guest.txt\")\nprint(f.read())\n");
+  // Random (B17): a fixed sequence for randint / choice / random; the call inside the loop; an off-by-one range accepted.
+  const qr = Q([T("d", { random: { randint: [4] }, expectVars: { dice: 4 }, expectText: ["4"] }), T("q", { random: { randint: [2, 5, 7] }, expectText: ["2", "5", "7"] }),
+    T("c", { random: { choice: ["Zoe"] }, expectText: ["Zoe"] }), T("x", { random: { random: [0.25] }, expectText: ["0.25"] })], "names = [\"Ann\", \"Zoe\"]\n");
+  add("random.randint gives the test's number", qr, { rule: "passes_tests", tests: ["d"] }, "import random\ndice = random.randint(1, 6)\nprint(dice)\n", "dice = 4\nprint(5)\n");
+  add("from random import randint too", qr, { rule: "prints_text", tests: ["d"] }, "from random import randint\ndice = randint(1, 6)\nprint(dice)\n", "print(6)\n");
+  add("random.choice and random.random give the test's values", qr, { rule: "prints_text", tests: ["c", "x"] }, "import random\nprint(random.choice(names))\nprint(random.random())\n", "print(names[0])\nprint(0.5)\n");
+  add("a new random number inside the loop (by what it prints)", qr, { rule: "prints_text", tests: ["q"] }, "import random\nfor i in range(3):\n    print(random.randint(1, 12))\n",
+    "import random\na = random.randint(1, 12)\nfor i in range(3):\n    print(a)\n");
+  add("the random call inside the loop (by the code)", qr, { rule: "call_in_loop", name: "randint" }, "import random\nfor i in range(3):\n    print(random.randint(1, 12))\n",
+    "import random\na = random.randint(1, 12)\nfor i in range(3):\n    print(a)\n");
+  add("an off-by-one range accepted (OCR 2023)", qr, { rule: "randint_range", lo: 1, hi: 6, tolerance: 1 }, "import random\ndice = random.randint(0, 6)\n", "import random\ndice = random.randint(1, 10)\n");
+  add("the range exact when there's no tolerance", qr, { rule: "randint_range", lo: 1, hi: 6 }, "import random\ndice = random.randint(1, 6)\n", "import random\ndice = random.randint(0, 6)\n");
+  // Loop count tolerance: ±1 where the brief says so, else exact.
+  const qc = Q([T("lap", { inputs: ["1", "2", "3", "4"], spare: ["9"] })]);
+  const loop = (n) => "for i in range(" + n + "):\n    t = input()\n    print(t)\n";
+  add("repeats 4 times, with a tolerance of 1", qc, { rule: "repeat_count", tests: ["lap"], count: 4, tolerance: 1 }, loop(3), loop(2));
+  add("repeats exactly 4 times", qc, { rule: "repeat_count", tests: ["lap"], count: 4 }, loop(4), [loop(3), loop(5)]);
+  add("output lines counted", qc, { rule: "repeat_count", tests: ["lap"], count: 4, by: "lines" }, loop(4), loop(3));
+  // Two conditions (B3): the variable missing on one side, a constant on its own, and groups of tests (boundaries).
+  const qb = Q([T("lo", { inputs: ["0"], spare: ["5"] }), T("in", { inputs: ["5"], spare: ["5"] }), T("hi", { inputs: ["11"], spare: ["5"] }), T("one", { inputs: ["1"], spare: ["5"] })]);
+  add("groups: inclusive boundaries", qb, { rule: "groups", groups: [["one", "in"], ["lo", "hi"]] }, "x = int(input())\nif x >= 1 and x <= 10:\n    print(\"OK\")\n",
+    ["x = int(input())\nif x > 1 and x < 10:\n    print(\"OK\")\n", "x = int(input())\nprint(\"OK\")\n"]);
+  add("failIf: the variable missing after and (repaired, still loses this check)", qb, { rule: "groups", groups: [["one", "in"], ["lo", "hi"]], failIf: ["missing-variable"] },
+    "x = int(input())\nif x >= 1 and x <= 10:\n    print(\"OK\")\n", "x = int(input())\nif x >= 1 and <= 10:\n    print(\"OK\")\n");
+  const qday = Q([T("sat", { inputs: ["Sat"], spare: ["Mon"] }), T("mon", { inputs: ["Mon"], spare: ["Mon"] })]);
+  add("failIf: a constant on its own in a condition", qday, { rule: "uses_name", name: "day", failIf: ["or-constant"] }, "day = input()\nif day == \"Sat\" or day == \"Sun\":\n    print(\"Free\")\n",
+    "day = input()\nif day == \"Sat\" or \"Sun\":\n    print(\"Free\")\n");
+  add("compares a variable with a value", qday, { rule: "compares", name: "day", values: ["Sat"] }, "day = input()\nif day == \"Sat\":\n    print(1)\n", "day = input()\nif day:\n    print(1)\n");
+  // all, and the structure a check falls back on when it follows through.
+  add("all: every check must pass", qb, { rule: "all", checks: [{ rule: "if_tests_input_var" }, { rule: "prints_text", tests: ["in"] }] },
+    "x = int(input())\nif x > 0:\n    print(x)\n", "x = int(input())\nprint(x)\n");
+  const rr = runMarker(rj);
+  rj.forEach((j, i) => check(rr[i].passed === j.want, j.what + " (got " + rr[i].passed + ")"));
+  // The repairs: x >= 1 and <= 10 becomes x >= 1 and x <= 10; => becomes >=; neither changes code Python can read.
+  const rep = runMarker([{ code: "x = int(input())\nif x >= 1 and <= 10:\n    print(\"OK\")\n", question: qb, check: { rule: "groups", groups: [["one", "in"], ["lo", "hi"]] } },
+    { code: "x = int(input())\nif x => 1 and x =< 10:\n    print(\"OK\")\n", question: qb, check: { rule: "groups", groups: [["one", "in"], ["lo", "hi"]] } }]);
+  check(rep[0].passed && rep[0].notes.join() === "missing-variable" && rep[1].passed && rep[1].notes.join() === "syntax-fixed",
+    "repairs: the missing variable is put back (note missing-variable); => and =< become >= and <= (note syntax-fixed)");
+}
+
+// ---------- 5. The page's own logic (exam.js) ----------
 console.log("The Exam Mode page (exam.js)");
-const decode = pack.rungs.decode;
+const decodeQ = C1.questions.find((q) => q.id === "C1-R1"), decode = decodeQ.activity;
 const bm = Exam.markBullets(decode, decode.bulletToCode.map((it) => it.options.find((o) => o.right).code));
 check(bm.total === bm.max && bm.max === decode.bulletToCode.length, "decode part 1: the right lines score " + bm.total + "/" + bm.max);
 const bw = Exam.markBullets(decode, decode.bulletToCode.map((it) => it.options.find((o) => !o.right).code));
@@ -278,11 +546,23 @@ check(em.total === em.max && em.max === 2 * decode.examiner.length, "decode part
 const ew = Exam.markExaminer(decode, decode.examiner.map((p) => ({ which: p.right === "a" ? "b" : "a", reason: p.reasons.find((x) => !x.right).text })));
 check(ew.total === 0 && ew.points.every((p) => p.answer), "decode part 2: the wrong answer and reason score 0, and each point shows the right one");
 check(Exam.markExaminer(decode, []).total === 0 && Exam.markBullets(decode, []).total === 0, "decode: nothing picked scores 0");
-const fill = pack.rungs.fill;
+const fill = C1.questions.find((q) => q.id === "C1-R3").activity;
 check(Exam.checkGaps(fill, ["0", "!=", "total + price", 'int(input("Price: "))', "total"]).every(Boolean), "fill: the expected answers are accepted");
 check(Exam.checkGaps(fill, [" 0 ", "!=", " price+total ", "input('Price')", "total"]).every(Boolean), "fill: spaces and the other order are accepted; input without int() is accepted");
 check(Exam.checkGaps(fill, ["1", ">", "total", "price", "price"]).every((x) => !x), "fill: wrong answers are refused");
 check(Exam.fillCode(fill, ["0", "!=", "total + price", "input()", "total"]).includes("while price != 0:"), "fill: the completed program puts each answer in its gap");
+// EM4: Complete accepts ERL and Python, ignoring spaces and keywords' case, but not text in quotes.
+{
+  const cA = questions.find((q) => q.id === "B3-R3A").activity, cB = questions.find((q) => q.id === "B3-R3B").activity;
+  check(Exam.checkGaps(cA, [">=", "AND", "age"]).every(Boolean) && Exam.checkGaps(cA, [" >= ", "and", " age "]).every(Boolean) && Exam.checkGaps(cA, [">=", "And", "age"]).every(Boolean),
+    "Complete: a gap in ERL (AND) or Python (and), with spaces or another case for the keyword, is accepted");
+  check(!Exam.gapRight(cA.gaps[2], "Age") && !Exam.gapRight(cA.gaps[0], ">") && !Exam.gapRight(cA.gaps[1], "or"), "Complete: a variable's case still matters, and the named mistakes are refused");
+  check(Exam.gapRight(cB.gaps[2], "\"£2\"") && Exam.gapRight(cB.gaps[2], "'£2'") && !Exam.gapRight(cB.gaps[2], "\"£2 \"") && !Exam.gapRight(cB.gaps[2], "£2"),
+    "Complete: text in quotes must match exactly (no spaces ignored inside the quotes), and needs its quotes");
+  check(/> shuts out 8/.test(Exam.gapWhy(cA.gaps[0], ">")) && /Python writes/.test(Exam.gapWhy(cA.gaps[0], "=>")) && Exam.gapWhy(cA.gaps[0], "<") === cA.gaps[0].why,
+    "Complete: a named mistake gets its own feedback line; any other wrong answer the gap's own");
+  check(Exam.completeAnswers(cA, false).join() === ">=,AND,age" && Exam.completeAnswers(cA, true).join() === ">=,and,age", "Complete: Show answer fills each gap in the view's language (ERL or Python)");
+}
 const passRun = { output: "95\n", error: null, inputsLeft: 1 };
 check(Exam.runPasses({ inputs: ["30", "45", "20", "0"], spare: ["7"], expectNumbers: [95] }, passRun) &&
   !Exam.runPasses({ inputs: ["0"], spare: ["7"], expectNumbers: [0] }, { output: "0\n", error: null, inputsLeft: 0 }),
@@ -308,26 +588,97 @@ const r1 = Exam.scoreSummary([
 check(r1.length === 1 && r1[0].first.total === 8 && r1[0].first.max === 10 && r1[0].best.total === 10, "My exam scores: rung 1's two parts add up (first 8/10, best 10/10)");
 const r4 = Exam.scoreSummary([{ questionId: "C1-R4", rung: 4, step: 1, stepsTotal: 4, total: 1, max: 1, recorded: true }, { questionId: "C1-R4", rung: 4, step: 2, stepsTotal: 4, total: 0, max: 1, recorded: true }]);
 check(r4[0].first.total === 1 && r4[0].first.max === 4, "My exam scores: rung 4 still counts out of every step (1/4)");
-// The landing page's card (decision 21).
-const fresh = Exam.packProgress(pack, []);
+// The landing page's card (decision 21), with EM4's variants: any variant of a rung counts as trying it.
+const fresh = Exam.packProgress(C1, []);
 check(fresh.reached === 0 && !fresh.started && fresh.first === null && fresh.next === "#pack/C1/decode", "landing: a new student hasn't started; Start goes to rung 1");
-const some = Exam.packProgress(pack, [
+const some = Exam.packProgress(C1, [
   { questionId: "C1-R1", rung: 1, step: 1, total: 4, max: 4, recorded: true },
   { questionId: "C1-Q0", rung: 2, total: 1, max: 1, recorded: true },
   { questionId: "C1-Q0", rung: 3, total: 5, max: 5, recorded: true }, // an EM1 record: rung 3 was the café then, so it doesn't count
 ]);
 check(some.reached === 2 && some.started && some.next === "#pack/C1/fill", "landing: rung reached 2; Continue goes to the first rung not tried (records from before EM1b's contexts don't count)");
-const all = Exam.packProgress(pack, [
-  ...Exam.RUNG_KEYS.map((k, i) => ({ questionId: pack.rungQuestions[k], rung: i + 1, total: 1, max: 1, recorded: true })),
+const viaB = Exam.packProgress(C1, [{ questionId: "C1-R1B", rung: 1, step: 1, total: 4, max: 4, recorded: true }, { questionId: "C1-R2C", rung: 2, total: 1, max: 1, recorded: true }]);
+check(viaB.reached === 2 && viaB.next === "#pack/C1/fill", "landing: variants B and C count for rung reached (still the highest rung tried, decision 26)");
+const all = Exam.packProgress(C1, [
+  ...[1, 2, 3, 4].map((n) => ({ questionId: Exam.questionsAt(C1, n)[0].id, rung: n, total: 1, max: 1, recorded: true })),
   { questionId: "C1-Q1", rung: 5, first: true, total: 3, max: 6, recorded: true },
   { questionId: "C1-Q1", rung: 5, first: false, total: 6, max: 6, recorded: true },
   { questionId: "C1-Q2", rung: 5, first: true, total: 5, max: 6, recorded: false },
 ]);
-check(all.reached === 5 && all.first.total === 3 && all.first.max === 6 && all.best.total === 6 && all.fullTried === 1 && all.fullCount === 2 && all.next === "#q/C1-Q2",
-  "landing: rung 5 reached, first 3/6 and best 6/6 on the one full question recorded; Continue goes to the one not tried");
+check(all.reached === 5 && all.first.total === 3 && all.first.max === 6 && all.best.total === 6 && all.fullTried === 1 && all.fullCount === 3 && all.next === "#q/C1-Q2",
+  "landing: rung 5 reached, first 3/6 and best 6/6 on the one full question recorded; Continue goes to the first not tried");
+const B3 = data.packs.find((p) => p.id === "B3");
+check(Exam.packProgress(B3, []).next === "#pack/B3/spot" && Exam.packProgress(B3, [{ questionId: "B3-R1A", rung: 1, step: 1, total: 3, max: 3, recorded: true }]).next === "#pack/B3/read",
+  "a block pack's rungs have their own addresses (spot, read, complete, fix, write)");
+check(Exam.rungName(B3, 2) === "Read the ERL" && Exam.rungName(C1, 2) === "Skeleton" && Exam.rungNameOf(data.packs, "B3", 4) === "Fix" && Exam.rungNameOf(data.packs, "gone", 4) === "One bullet at a time" &&
+  Exam.RUNG_SETS.block.map((r) => r.ui).join() === "decode,read,fill,fix,full", "rung names come from the pack's kind (block: Spot it, Read the ERL, Complete, Fix, Write)");
+// Variants (decision 32): the least done, in A, B, C order; records keep the variant's question id.
+{
+  const visits = {};
+  const order = [];
+  for (let k = 0; k < 4; k++) { const v = Exam.pickVariant(C1, 1, [], visits); order.push(v.variant); visits[v.id] = (visits[v.id] || 0) + 1; }
+  check(order.join() === "A,B,C,A", "variants: A first, then B when the rung is redone, then C, then A again (" + order.join() + ")");
+  check(Exam.pickVariant(C1, 1, [{ questionId: "C1-R1", rung: 1, step: 1, recorded: true }], {}).id === "C1-R1B" && Exam.pickVariant(C1, 3, [{ questionId: "C1-R3", rung: 3, recorded: true }], { "C1-R3B": 2 }).id === "C1-R3C",
+    "variants: an existing C1 record (variant A, from before EM4) counts as done, so redoing the rung gives variant B; the least done wins");
+  check(Exam.pickVariant(C1, 1, [{ questionId: "C1-R1", rung: 1, recorded: false }], {}).id === "C1-R1", "variants: a try that wasn't recorded (after Show answer) doesn't count, but this browser's visit does");
+  const pool = (recs, vis) => Exam.poolShown(C1, recs, vis).map((q) => q.id).join();
+  check(pool([], {}) === "C1-Q1,C1-Q2,C1-Q3" && pool([{ questionId: "C1-Q1", rung: 5, recorded: true }, { questionId: "C1-Q2", rung: 5, recorded: true }], {}) === "C1-Q3" &&
+    pool([], { "C1-Q1": 2, "C1-Q2": 1, "C1-Q3": 1 }) === "C1-Q2,C1-Q3" && pool([], { "C1-Q1": 1, "C1-Q2": 1, "C1-Q3": 1 }) === "C1-Q1,C1-Q2,C1-Q3",
+    "rung 5 pool: each visit shows the questions done least (Concert tickets first for a student who has done the other two)");
+  check(Exam.doneCount(C1.questions.find((q) => q.id === "C1-R1"), [{ questionId: "C1-R1", rung: 2, recorded: true }], {}) === 0, "variants: a record on another rung doesn't count");
+}
+// Pack status (decision 32): drafts hidden from students and from everything that counts; shown in the teacher's Preview.
+{
+  check(B3.status === "draft" && C1.status === "live" && Exam.livePacks(data.packs).map((p) => p.id).join() === "C1", "status: C1 is live and B3 is a draft (until Theo approves its review doc)");
+  check(Exam.assignableQuestions(data.packs).every((x) => x.packId === "C1") && Exam.itemParts(data.packs, "B3-R1A").length === 0 && Exam.rungOfQuestion(data.packs, "B3-Q1") === 0,
+    "a draft pack's questions can't be set as assignments or counted as homework");
+  check(Exam.assignableQuestions(data.packs).length === 15 && Exam.assignableQuestions(data.packs).find((x) => x.id === "C1-R1B").label === "Rung 1: Decode – Car park (version B)",
+    "assignments: every variant of a live pack can be set, labelled with its version");
+  const examSrc0 = fs.readFileSync(path.join(ROOT, "exam.js"), "utf8");
+  const page0 = examSrc0.slice(examSrc0.indexOf("// ===================== Browser page"));
+  check(/const visiblePacks = \(\) => \(preview \? data\.packs\.filter\(\(p\) => p\.id === previewId\) : X\.livePacks\(data\.packs\)\)/.test(page0) &&
+    /\(m = \/\^#pack\\\/\(\[\\w-\]\+\)\\\/\(\[a-z\]\+\)/.test(page0) && /visiblePack\(m\[1\]\)\) showRungKey/.test(page0) && /visiblePack\(packOf\(q5\.id\)\.id\)/.test(page0),
+    "exam.js: students only see (and can only open, by any address) live packs; the Preview sees the pack previewed");
+  check(/const preview = !!previewId && typeof previewAllowed === "function" && previewAllowed\(self\)/.test(page0) && /if \(preview\) \{ stopRecording\(Store\);/.test(page0) &&
+    /const persist = \(\) => \{ if \(preview\) return;/.test(page0) && /const BE = !preview && self\.Backend/.test(page0) && /preview \? \{ tutorialSeen: true \} : Store\.readJson\(KEY\)/.test(page0),
+    "exam.js Preview: only inside teacher.html; nothing written to this browser (persist, Store's writes stopped) or sent (no backend); nothing read from earlier visits");
+  const ap = require(path.join(ROOT, "app.js"));
+  const store = {}; for (const n of ap.RECORDING_FUNCTIONS) store[n] = () => { throw new Error("wrote " + n); };
+  ap.stopRecording(store);
+  const stopped = ap.RECORDING_FUNCTIONS.every((n) => { try { store[n]("s", {}); return true; } catch (e) { return false; } });
+  check(stopped && !ap.previewAllowed({ parent: null, location: {} }) &&
+    ap.previewAllowed({ parent: { location: { pathname: "/teacher.html" } } }) && !ap.previewAllowed({ parent: { location: { pathname: "/app.html" } } }),
+    "Preview's guards (app.js): every Store write is stopped, and a preview only runs inside teacher.html");
+  const th = fs.readFileSync(path.join(ROOT, "teacher.html"), "utf8"), tj = fs.readFileSync(path.join(ROOT, "teacher.js"), "utf8");
+  check(/id="ex-preview-list"/.test(th) && /<h3 id="ex-preview-h">Preview<\/h3>/.test(th) && /src="exam\.html\?preview=' \+ encodeURIComponent\(id\)/.test(tj) &&
+    /EX\.isLive\(p\) \?/.test(tj) && /Draft<\/span>/.test(tj), "teacher view: a Preview list on the Exam Mode page, every pack with its status, each opening exam.html?preview=<pack> in a frame");
+  check(/const packs = deps\.ExamMode\.livePacks\(deps\.data\.packs\)/.test(fs.readFileSync(path.join(ROOT, "supabase", "functions", "_shared", "exam-server.js"), "utf8")) &&
+    /const packs = exLivePacks\(\);/.test(tj) && /TD\.examExportCsv\(data, exLivePacks\(\), EX, HW\)/.test(tj),
+    "the teacher's numbers (overview, Reports, export) count live packs only");
+}
+// Homework (decision 30): one task per rung for a block pack too (rung 1 when both parts are done, rungs 2-4 one record).
+{
+  const Homework = require(path.join(ROOT, "homework.js"));
+  const packs = data.packs.map((p) => (p.id === "B3" ? Object.assign({}, p, { status: "live" }) : p)); // as it will be once approved
+  const partsOf = (qid) => Exam.itemParts(packs, qid).length;
+  const hw = { created_at: "2026-11-01T09:00:00Z", due_on: "2026-12-31", units: ["exam-mode"], task_count: 10 };
+  const at = (m) => "2026-11-20T10:" + String(m).padStart(2, "0") + ":00Z";
+  const recs = [
+    { questionId: "B3-R1A", rung: 1, step: 1, at: at(1), total: 3 }, { questionId: "B3-R1A", rung: 1, step: 2, at: at(2), total: 4 },
+    { questionId: "B3-R2A", rung: 2, at: at(3), total: 2 }, { questionId: "B3-R3A", rung: 3, at: at(4), total: 3 },
+    { questionId: "B3-R4A", rung: 4, at: at(5), total: 1 }, { questionId: "B3-R4A", rung: 4, at: at(6), total: 1 }, // a retry, no better: no new task
+    { questionId: "B3-Q1", rung: 5, at: at(7), total: 4 },
+  ];
+  const t = Homework.examTasks(hw, recs, partsOf);
+  check(partsOf("B3-R1A") === 2 && partsOf("B3-R2A") === 1 && partsOf("B3-R4A") === 1 && partsOf("B3-R4C") === 1 && partsOf("C1-R4B") === 4,
+    "homework: a block pack's rung 1 has 2 parts and its other rungs 1 (Fix is one check, even with two errors); C1's rung 4 variants have their steps");
+  check(t.counted.length === 5 && Homework.examTasks(hw, recs.slice(0, 1), partsOf).counted.length === 0 && Homework.examTasks(hw, recs.concat([{ questionId: "B3-R4A", rung: 4, at: at(8), total: 2 }]), partsOf).counted.length === 6,
+    "homework: one task per rung for a block pack (5: both parts of rung 1, rungs 2, 3, 4 and a full question; half of rung 1 isn't one; a better retry counts again)");
+}
 check(Exam.TUTORIAL.length === 4 && ["blocks", "marks", "riders", "rungs"].every((id) => Exam.TUTORIAL.some((t) => t.id === id && t.title && t.html)) &&
-  /mark point/.test(Exam.TUTORIAL.find((t) => t.id === "marks").html) && /You must use either/.test(Exam.TUTORIAL.find((t) => t.id === "riders").html),
-  "tutorial: blocks, bullets becoming mark points, riders, and how a pack works");
+  /mark point/.test(Exam.TUTORIAL.find((t) => t.id === "marks").html) && /You must use either/.test(Exam.TUTORIAL.find((t) => t.id === "riders").html) &&
+  /Read the ERL/.test(Exam.TUTORIAL.find((t) => t.id === "rungs").html),
+  "tutorial: blocks, bullets becoming mark points, riders, and how a pack works (both kinds)");
 check(Exam.NOTE_TEXT.int === "Your answer would get the marks in the exam. In real Python, add int() around input().", "the int() note's wording (decision 3)");
 // EM1c: the page names blocks only by their display title, in the plain-job-first layout with its exact labels.
 const examSrc = fs.readFileSync(path.join(ROOT, "exam.js"), "utf8");
@@ -343,16 +694,21 @@ check(/const blockName = \(pointId\) => blockWithBullet\(pointOf\(pointId\)\.blo
   /const bulletFor = \(pointId\) => q\.bullets\[d\.bulletToCode\.findIndex\(\(item\) => item\.point === pointId\)\]/.test(pageSrc) &&
   /blockTitle\(id\) \+ " – " \+ quoted\(String\(bullet\)/.test(pageSrc) && !/questionExamples\[0\]/.test(pageSrc),
   "rung 1 feedback names each block by its title and the current question's bullet (decision 24), not the block's general example");
-for (const p of data.packs) {
-  const d = p.rungs && p.rungs.decode;
-  if (!d) continue;
-  const q1 = p.questions.find((q) => q.id === p.rungQuestions.decode);
-  const points = d.bulletToCode.map((it) => it.point);
-  check(new Set(points).size === points.length && d.examiner.every((pair) => points.includes(pair.point)) && q1.bullets.length === points.length,
-    p.id + " rung 1: every mark point named in the feedback has exactly one bullet of its own question");
-}
 check(/data-block-example=\\"B8\\"/.test(examSrc) && /title saying what the code does/.test(Exam.TUTORIAL[0].html) && !/cue phrase/i.test(Exam.TUTORIAL.map((t) => t.html).join(" ")),
   "tutorial screen 1: the layout in a sentence or two, with B8 as the example (no cue-phrase wording)");
+// EM4: every rung of a block pack follows decision 27 (Try again, Show answer, Next after the first check; Next on a
+// wrong check fills the answer in, then moves on), and Read the ERL and Fix record one attempt with a point per item or mark.
+check(["rd-", "fx-"].every((p) => new RegExp('actionsHtml\\(S\\.st, \\{ prefix: "' + p + '"').test(pageSrc)) &&
+  /on\("rd-next", \(\) => \{ if \(X\.nextFillsIn\(S\.st\)\) \{ S\.answers = rightAnswers\(\); S\.filled = true; \} go\(nextAfter\(2\)\); \}\)/.test(pageSrc) &&
+  /on\("fx-next", \(\) => \{ if \(X\.nextFillsIn\(S\.st\)\) \{ putRight\(\); S\.filled = true; \} go\(nextAfter\(4\)\); \}\)/.test(pageSrc) &&
+  /record\(\{ questionId: q\.id, rung: 2, total: S\.result\.total/.test(pageSrc) && /record\(\{ questionId: q\.id, rung: 4, total: S\.result\.total/.test(pageSrc) &&
+  /markShown\(q\.id, 2, null\)/.test(pageSrc) && /markShown\(q\.id, 4, null\)/.test(pageSrc) && /rule: "passes_tests", tests: act\.tests/.test(pageSrc),
+  "exam.js: Read the ERL and Fix have decision 27's buttons; Next after a wrong check puts the answer in and moves on; one record each; Fix marks corrections with the marker's tests");
+{
+  const readSrc = pageSrc.slice(pageSrc.indexOf("function showRead("), pageSrc.indexOf("function showFix("));
+  check(readSrc.length > 100 && !/langToggleHtml|sayItSimplyHtml/.test(readSrc) && /numberedHtml\(act\.code, false\)/.test(readSrc),
+    "exam.js: Read the ERL shows the code in ERL only, numbered, with no \"Show in Python\" or \"Say it simply\" (a reading rung)");
+}
 // EM3: where the new pieces live (tests/backend-client.js checks their rules; the browser checks were run by hand).
 {
   const th = fs.readFileSync(path.join(ROOT, "teacher.html"), "utf8"), tj = fs.readFileSync(path.join(ROOT, "teacher.js"), "utf8");
@@ -363,7 +719,7 @@ check(/data-block-example=\\"B8\\"/.test(examSrc) && /title saying what the code
     /\$\("mc-exam-link"\)\.hidden = !\(tb && currentClass\(\) && switchOf\(currentClass\(\)\)\.on\)/.test(tj),
     "Misconceptions page: \"Exam Mode mistakes are on the Exam Mode page\", hidden when the class has Exam Mode off");
   check(["id=\"lb-exam\"", "id=\"ex-board\"", "id=\"rp-exam\"", "id=\"export-exam\"", "id=\"as-exam-q\"", "id=\"as-exam-add\""].every((s) => th.includes(s)) &&
-    /data-hw-unit="' \+ HW\.EXAM_SECTION \+ '"/.test(tj) && /TD\.examExportCsv\(data, exPacks\(\), EX, HW\)/.test(tj),
+    /data-hw-unit="' \+ HW\.EXAM_SECTION \+ '"/.test(tj) && /TD\.examExportCsv\(data, exLivePacks\(\), EX, HW\)/.test(tj),
     "teacher view: the Exam boards (Leaderboards and Exam Mode pages), the Reports section and export, the assignment picker, and Exam Mode in the homework form");
   // EM3b (decision 29): every way into an assignment (the home card, the "new assignment" reminder) is its page,
   // practice.html?assignment=, which lists the Exam Mode questions with the tasks, links each to exam.html#asg/<a>/<q>,
@@ -400,17 +756,22 @@ const recs = [
   { id: "x-a5-aaaaaa", at: "2026-11-27T10:04:00.000Z", questionId: "C1-Q2", rung: 5, attempt: 1, first: true, max: 6, pasteFlag: true, notes: ["quotes-fixed", Exam.ALWAYS_TRUE_NOTE],
     points: [{ id: "BP1", awarded: 1, how: "auto" }, { id: "BP2", awarded: 0, how: "auto" }, { id: "BP3", awarded: null, how: "unsure" }, { id: "BP4", awarded: 1, how: "self" },
       { id: "BP5", awarded: 1, how: "auto" }, { id: "BP6", awarded: 0, how: "self" }] },
+  // EM4: a block pack's Read the ERL (a point per item) and Fix with two errors (line and fix marks), no step.
+  { id: "x-a6-aaaaaa", at: "2026-11-27T10:05:00.000Z", questionId: "B3-R2A", rung: 2, attempt: 1, first: true, max: 3, points: ["item1", "item2", "item3"].map((id, i) => ({ id, awarded: i ? 1 : 0, how: "auto" })), notes: [] },
+  { id: "x-a7-aaaaaa", at: "2026-11-27T10:06:00.000Z", questionId: "B3-R4C", rung: 4, attempt: 1, first: true, max: 4, points: ["line1", "fix1", "line2", "fix2"].map((id, i) => ({ id, awarded: i % 2, how: "auto" })), notes: [] },
 ];
-const sent = recs.map((r) => Exam.toServerRow(r, "C1", "print('x')"));
+const sent = recs.map((r) => Exam.toServerRow(r, r.questionId.slice(0, 2), "print('x')"));
 const took = ES.checkRows(sent);
 check(took.ok.length === recs.length && !took.rejected.length && sent[4].total === 3 && sent[4].auto_total === 2 && sent[4].auto_max === 3 && sent[4].points[2].status === "self" &&
-  sent[4].points[2].awarded === null && sent[2].student_code === undefined && sent[0].student_code === "print('x')" && sent[4].notes.includes("always-true-condition"),
-  "the rows exam.js sends (every rung, a part, a step, a self-check and an unchecked point) are all taken by the server's checks; code only when marks were lost");
-const back = sent.map((r) => Exam.fromServerRow(Object.assign({}, r, { timestamp: r.timestamp.replace("Z", "+00:00") }), r.rung === 4 ? 4 : null));
+  sent[4].points[2].awarded === null && sent[2].student_code === undefined && sent[0].student_code === "print('x')" && sent[4].notes.includes("always-true-condition") && sent[6].step === null,
+  "the rows exam.js sends (every rung, a part, a step, a self-check, an unchecked point, and EM4's Read the ERL and Fix) are all taken by the server's checks; code only when marks were lost");
+const back = sent.map((r) => Exam.fromServerRow(Object.assign({}, r, { timestamp: r.timestamp.replace("Z", "+00:00") }), Exam.stepsTotalOf(data.packs, r.question_id)));
 check(JSON.stringify(Exam.scoreSummary(back)) === JSON.stringify(Exam.scoreSummary(recs.map((r) => Object.assign({ recorded: true, total: r.points.reduce((s, p) => s + (p.awarded || 0), 0) }, r)))) &&
   back[4].points.map((p) => p.how).join() === "auto,auto,unsure,self,auto,self" && back.every((r) => r.queued && r.recorded) &&
   Exam.mergeRecords([recs[0]], back).length === recs.length && Exam.mergeRecords(back, back).length === recs.length,
   "a row from the server becomes the same record again (the same My exam scores; unchecked points stay \"check yourself\"); merging keeps one of each");
+check(Exam.stepsTotalOf(data.packs, "C1-R4") === 4 && Exam.stepsTotalOf(data.packs, "C1-R4C") === 4 && Exam.stepsTotalOf(data.packs, "B3-R4C") === null && Exam.stepsTotalOf(data.packs, "C1-Q1") === null,
+  "stepsTotalOf: every C1 rung 4 variant has its steps; a block pack's Fix has none");
 // EM3 section 6 (decision 27): get it wrong and move on.
 {
   let st = Exam.freshStep();
@@ -427,8 +788,8 @@ check(JSON.stringify(Exam.scoreSummary(back)) === JSON.stringify(Exam.scoreSumma
   check(!Exam.stepRecorded(shown) && shown.ok && Exam.triesNote(shown) === "" && Exam.needsAnotherLook(shown) && !Exam.stepRecorded(practice) && !Exam.stepRecorded(Exam.freshStep(true)) &&
     !Exam.needsAnotherLook(Exam.afterCheck(Exam.freshStep(), true)),
     "rungs 1-4: after Show answer (now or on an earlier visit), and in practice from the summary, tries aren't recorded; the summary lists steps shown or wrong first time");
-  const ids = [Exam.shownId("C1-R1", 1, 2), Exam.shownId("C1-Q0", 2, null), Exam.shownId("C1-R4", 4, 3)];
-  check(ids.join() === "C1-R1-r1-s2,C1-Q0-r2,C1-R4-r4-s3" && ids.every((x) => /^[A-Za-z0-9-]{1,40}$/.test(x)),
+  const ids = [Exam.shownId("C1-R1", 1, 2), Exam.shownId("C1-Q0", 2, null), Exam.shownId("C1-R4", 4, 3), Exam.shownId("B3-R4C", 4, null)];
+  check(ids.join() === "C1-R1-r1-s2,C1-Q0-r2,C1-R4-r4-s3,B3-R4C-r4" && ids.every((x) => /^[A-Za-z0-9-]{1,40}$/.test(x)),
     "Show answer's exam_model_seen names the question, rung and step (" + ids.join(", ") + "), within the existing id pattern: no database change");
   check(Exam.addedLines("total = 0\nx = 1", "total = 0\nx = 1\ntotal = total + x").join() === "total = total + x" && Exam.addedLines("", "a = 1").join() === "a = 1",
     "rung 4's feedback names the lines a step adds (what to write)");
@@ -454,6 +815,15 @@ check(Exam.examModeOn("gcse", null) && !Exam.examModeOn("ks3", null) && !Exam.ex
 const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
 check((css.match(/--exam:/g) || []).length === 3 && (css.match(/--on-exam:/g) || []).length === 3 && (css.match(/--exam-ink:/g) || []).length === 3,
   "styles.css: the Exam Mode accent tokens are in all three theme blocks");
+// The review docs (EM4 section 5) are made from the pack files, so they never drift from the data.
+{
+  const rv = require(path.join(ROOT, "tools", "exam-review.js"));
+  for (const [file, id] of [["B3.md", "B3"], ["C1-variants.md", "C1"]]) {
+    const p = path.join(ROOT, "docs", "exammode", "review", file);
+    check(fs.existsSync(p) && rv.docIsCurrent(fs.readFileSync(p, "utf8"), data.packs.find((x) => x.id === id)),
+      "docs/exammode/review/" + file + " was made from the pack as it is now (its fingerprint matches; else run node tools/exam-review.js)");
+  }
+}
 
 // Some checks above finish later (the server's rules are async): the summary waits for every one (pendingChecks).
 function finish() {
