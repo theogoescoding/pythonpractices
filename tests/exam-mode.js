@@ -139,6 +139,9 @@ for (const pack of data.packs) {
         q1.id + " bullet " + (i + 1) + ": 3-4 different lines, one right, every wrong one with a reason");
       check(q1.markPoints.some((m) => m.id === item.point), q1.id + " bullet " + (i + 1) + ": its mark point exists");
       check(item.options.every((o) => !o.code.includes("\n") || typeof o.erl === "string"), q1.id + " bullet " + (i + 1) + ": a several-line option has its own ERL");
+      // Decision 34: in the ERL view (the default) no two options may look the same (B3-R1B's int() option did).
+      const shownErl = item.options.map((o) => o.erl || (o.code.includes("\n") ? Exam.toErl(o.code) : Exam.toErlLine(o.code)));
+      check(new Set(shownErl).size === shownErl.length, q1.id + " bullet " + (i + 1) + ": every option looks different in ERL too " + JSON.stringify(shownErl));
     }
     for (const [i, pair] of d.examiner.entries()) {
       const A = q1.testAnswers.find((a) => a.id === pair.a), B = q1.testAnswers.find((a) => a.id === pair.b);
@@ -403,6 +406,25 @@ check(ans("B3-Q2", "C").points.find((p) => p.id === "MP2").misconception === "or
   "B3: day == \"Sat\" or \"Sun\" gets its own feedback line (always true)");
 check(ans("B3-Q1", "W").notes.includes("syntax-fixed") && ans("B3-Q1", "W").points.find((p) => p.id === "MP2").reason === "penalised-once" && ans("B3-Q2", "Q").notes.includes("quotes-fixed"),
   "B3: => and =< are repaired and penalised once; missing quotes still penalised once");
+check(ans("B3-Q3", "Q").points.find((p) => p.id === "MP2").reason === "penalised-once" && ans("B3-Q3", "Q").points.find((p) => p.id === "MP3").awarded === 1,
+  "B3-Q3 (decision 34): member == yes is penalised once on MP2, the member check, not MP3");
+// Decision 34: int()/float() round input() with a text stop value: full marks with the cast-text note (the C1 X answers);
+// when the rerun can't get past the crash, the points those tests decide are "check yourself", never lost.
+check(["C1-R1C", "C1-R2C", "C1-R4C"].every((id) => ans(id, "X").total === 4 && ans(id, "X").notes.includes("cast-text") && !ans(id, "X").notes.includes("cast-unsure")),
+  "decision 34: a cast round the input with a text stop value (charity, bake sale, library) gets full marks with the cast-text note");
+{
+  const lib = questions.find((q) => q.id === "C1-R4C");
+  const [stuck, fine] = runMarker([
+    { code: "total = 0\nbooks = input('Books: ')\nn = int(books)\nwhile books != 'done':\n    total = total + n\n    books = input('Books: ')\n    n = int(books)\nprint(total)\n", question: lib },
+    { code: lib.modelPython, question: lib },
+  ]);
+  const bp3 = stuck.points.find((p) => p.id === "BP3");
+  check(stuck.notes.includes("cast-unsure") && bp3.awarded === null && bp3.status === "unsure" && stuck.points.every((p) => p.awarded !== 0) && !fine.notes.length,
+    "decision 34: a cast the marker can't take off (int(books) on its own line, before the check) sends the points its tests decide to \"check yourself\", never a lost mark (" + JSON.stringify(stuck.points.map((p) => p.awarded)) + ")");
+  check(Exam.NOTE_TEXT["cast-text"] && Exam.NOTE_TEXT["cast-unsure"] && /check for the stop word first/.test(Exam.NOTE_TEXT["cast-text"]), "the cast-text and cast-unsure notes have their student-facing lines");
+}
+check(ans("C1-Q3", "O").points.filter((p) => p.awarded === 0).map((p) => p.id).join() === "MP1" && ans("C1-Q3", "G").points.filter((p) => p.awarded === 0).map((p) => p.id).join() === "MP6",
+  "Concert tickets (decision 34): asking only before the loop loses MP1 only; while tickets >= 0 loses MP6 only");
 
 // ---------- 3. Rung 4 steps (combination packs, every variant), rung 3 gaps, and the slips the marker repairs ----------
 console.log("Rung 4 steps, rung 3 gaps and repairs");
@@ -572,6 +594,8 @@ check(Exam.toErl("total = 0\nminutes = int(input(\"Minutes: \"))\nwhile minutes 
 check(Exam.toErl("if a == \"yes\" and b:\n    x = 1\nelif c:\n    x = 2\nelse:\n    x = 3") === "if a == \"yes\" AND b then\n    x = 1\nelseif c then\n    x = 2\nelse\n    x = 3\nendif",
   "ERL view: if/elseif/else/endif and AND");
 check(Exam.toErlLine("while minutes != 0:") === "while minutes != 0" && Exam.toErlLine("print(total)") === "print(total)", "ERL view of a single Parsons line");
+check(Exam.toErlLine("for i in range(1, 11):") === "for i = 1 to 10" && Exam.toErlLine("for i in range(3):") === "for i = 0 to 2" && Exam.toErlLine("for i in range(n):") === "for i = 0 to n - 1" &&
+  Exam.toErlLine("for i in range(1, len(a)):") === "for i = 1 to len(a) - 1", "ERL view of a for loop: inclusive ends worked out for numbers (range(1, 11) is 1 to 10, decision 24), \"- 1\" kept for a variable");
 const att = [
   { questionId: "C1-Q1", rung: 5, attempt: 1, first: true, total: 3, max: 6, recorded: true },
   { questionId: "C1-Q1", rung: 5, attempt: 2, first: false, total: 6, max: 6, recorded: true },
@@ -628,12 +652,17 @@ check(Exam.rungName(B3, 2) === "Read the ERL" && Exam.rungName(C1, 2) === "Skele
   check(Exam.doneCount(C1.questions.find((q) => q.id === "C1-R1"), [{ questionId: "C1-R1", rung: 2, recorded: true }], {}) === 0, "variants: a record on another rung doesn't count");
 }
 // Pack status (decision 32): drafts hidden from students and from everything that counts; shown in the teacher's Preview.
+// Decision 34 approved B3, so both packs are live; a draft is tried here by making B3 one again.
 {
-  check(B3.status === "draft" && C1.status === "live" && Exam.livePacks(data.packs).map((p) => p.id).join() === "C1", "status: C1 is live and B3 is a draft (until Theo approves its review doc)");
-  check(Exam.assignableQuestions(data.packs).every((x) => x.packId === "C1") && Exam.itemParts(data.packs, "B3-R1A").length === 0 && Exam.rungOfQuestion(data.packs, "B3-Q1") === 0,
+  check(B3.status === "live" && C1.status === "live" && Exam.livePacks(data.packs).map((p) => p.id).join() === "C1,B3", "status: C1 and B3 are both live (B3 approved in decision 34)");
+  const withDraft = data.packs.map((p) => (p.id === "B3" ? Object.assign({}, p, { status: "draft" }) : p));
+  check(Exam.livePacks(withDraft).map((p) => p.id).join() === "C1" && Exam.assignableQuestions(withDraft).every((x) => x.packId === "C1") &&
+    Exam.itemParts(withDraft, "B3-R1A").length === 0 && Exam.rungOfQuestion(withDraft, "B3-Q1") === 0,
     "a draft pack's questions can't be set as assignments or counted as homework");
-  check(Exam.assignableQuestions(data.packs).length === 15 && Exam.assignableQuestions(data.packs).find((x) => x.id === "C1-R1B").label === "Rung 1: Decode – Car park (version B)",
-    "assignments: every variant of a live pack can be set, labelled with its version");
+  const asg = Exam.assignableQuestions(data.packs);
+  check(asg.filter((x) => x.packId === "C1").length === 15 && asg.filter((x) => x.packId === "B3").length === 16 && asg.find((x) => x.id === "C1-R1B").label === "Rung 1: Decode – Car park (version B)" &&
+    asg.find((x) => x.id === "B3-R4C").label === "Rung 4: Fix – Parcel delivery (version C)" && asg.find((x) => x.id === "B3-Q1").label === "Write – Ride height" && Exam.itemParts(data.packs, "B3-R4C").length === 1,
+    "assignments: every variant of a live pack can be set, labelled with its version and its pack's rung name");
   const examSrc0 = fs.readFileSync(path.join(ROOT, "exam.js"), "utf8");
   const page0 = examSrc0.slice(examSrc0.indexOf("// ===================== Browser page"));
   check(/const visiblePacks = \(\) => \(preview \? data\.packs\.filter\(\(p\) => p\.id === previewId\) : X\.livePacks\(data\.packs\)\)/.test(page0) &&
@@ -651,7 +680,8 @@ check(Exam.rungName(B3, 2) === "Read the ERL" && Exam.rungName(C1, 2) === "Skele
     "Preview's guards (app.js): every Store write is stopped, and a preview only runs inside teacher.html");
   const th = fs.readFileSync(path.join(ROOT, "teacher.html"), "utf8"), tj = fs.readFileSync(path.join(ROOT, "teacher.js"), "utf8");
   check(/id="ex-preview-list"/.test(th) && /<h3 id="ex-preview-h">Preview<\/h3>/.test(th) && /src="exam\.html\?preview=' \+ encodeURIComponent\(id\)/.test(tj) &&
-    /EX\.isLive\(p\) \?/.test(tj) && /Draft<\/span>/.test(tj), "teacher view: a Preview list on the Exam Mode page, every pack with its status, each opening exam.html?preview=<pack> in a frame");
+    /const packs = exPacks\(\)\.filter\(\(p\) => !EX\.isLive\(p\)\)\.concat\(exPacks\(\)\.filter\(\(p\) => EX\.isLive\(p\)\)\)/.test(tj) && /Draft<\/span>/.test(tj) && /Live<\/span>/.test(tj),
+    "teacher view: a Preview list on the Exam Mode page of every pack, drafts first then live, each labelled with its status and opening exam.html?preview=<pack> in a frame");
   check(/const packs = deps\.ExamMode\.livePacks\(deps\.data\.packs\)/.test(fs.readFileSync(path.join(ROOT, "supabase", "functions", "_shared", "exam-server.js"), "utf8")) &&
     /const packs = exLivePacks\(\);/.test(tj) && /TD\.examExportCsv\(data, exLivePacks\(\), EX, HW\)/.test(tj),
     "the teacher's numbers (overview, Reports, export) count live packs only");

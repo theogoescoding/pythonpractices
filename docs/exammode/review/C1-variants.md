@@ -2,7 +2,7 @@
 
 _Made by `node tools/exam-review.js` from `exam-packs/C1.json`, with the marker run on every test answer. Don't edit by hand: change the pack file, rebuild, and run the script again._
 
-Pack fingerprint: `e583416f8160`
+Pack fingerprint: `0219e06a13f1`
 
 **Status:** live (students see it). **Kind:** combination pack, rungs 1 Decode, 2 Skeleton, 3 Fill the gaps, 4 One bullet at a time, 5 Full question.
 
@@ -17,6 +17,9 @@ Pack fingerprint: `e583416f8160`
 5. Concert tickets: wanted < tickets (refusing a customer who wants exactly the tickets left) loses MP2 only, with MP4 and MP6 following through.
 6. Concert tickets: taking the tickets away every time (outside the if) loses MP3 only; it still checks (MP2) and still shows the message (MP5).
 7. Concert tickets MP2 needs both an if that tests the number input and a program that lets a customer buy exactly the tickets left (250, then 50).
+8. Text stop values with int() or float() round the input (decision 34): Python stops when the stop word is typed, but the exam ignores casting, so the marker reruns the answer without those casts and gives full marks with a note telling the student to check for the stop word before converting. If it still can't run the answer, the points its tests decide are "check yourself", never a lost mark.
+9. Concert tickets, asking only once before the loop (decision 34): 5/6, losing MP1. MP2, MP4 and MP6 follow through on MP1, judged on the code (an if that tests the input; a printed total in the loop; a while test against 0), because with no new input the tests can't finish.
+10. Concert tickets, while tickets >= 0 (decision 34): 5/6, losing MP6. The exact test's spare input is 0, so a loop that runs on at 0 tickets asks once more without changing what MP2 sees.
 
 ## Rung 1: Decode
 
@@ -63,7 +66,7 @@ Answer-format line: _Write an algorithm: code, pseudocode or a flowchart all get
 
 | Option, as shown (ERL) | Python (Show in Python) |  | Why it doesn't earn the mark |
 | --- | --- | --- | --- |
-| `for i = 0 to 0 - 1` | `for i in range(0):` |  | A for loop repeats a set number of times. The question says repeat until 0 is entered. |
+| `for i = 1 to 10` | `for i in range(1, 11):` |  | This repeats 10 times. The question says repeat until 0 is entered. |
 | `while hours != 0` | `while hours != 0:` | **right** |  |
 | `while hours == 0` | `while hours == 0:` |  | This is the wrong way round: the loop would only run while 0 is entered. |
 | `while hours > 0` | `while hours > 0:` |  | This stops on a negative number too. The question says until 0 is entered, so test != 0. |
@@ -504,7 +507,7 @@ print("Total collected in pounds: " + str(total))
 - **t2**: types `end` (then a spare `5` that mustn't be used) → prints 0
 - **t3**: types `0`, `5`, `end` (then a spare `5` that mustn't be used) → prints 5. _0 must not stop the loop: an empty bucket is a real amount_
 
-**Test answers** (marks in the order BP1, BP2, BP3, BP4). Marker agreement: 28/28 mark points.
+**Test answers** (marks in the order BP1, BP2, BP3, BP4). Marker agreement: 32/32 mark points.
 
 | Answer | What it is | Examiner's marks | Marker's marks | Same? |
 | --- | --- | --- | --- | --- |
@@ -515,6 +518,7 @@ print("Total collected in pounds: " + str(total))
 | **P2** | Rung 1 pair 2: total + float(money) works out a sum but never stores it | 1 0 1 1 = 3 | 1 0 1 1 = 3 | ✓ |
 | **G3** | Rung 1 pair 3, the answer that earns BP4 | 1 1 1 1 = 4 | 1 1 1 1 = 4 | ✓ |
 | **P3** | Rung 1 pair 3: shows the last amount entered (end), not the total | 1 1 1 0 = 3 | 1 1 1 0 = 3 | ✓ |
+| **X** | float() round the input, so Python stops on "end"; the exam ignores casting: full marks with the note (decision 34) | 1 1 1 1 = 4 | 1 1 1 1 = 4 (cast-text) | ✓ |
 
 <details><summary>The test answers' code</summary>
 
@@ -593,6 +597,17 @@ while amount != "end":
     total = total + float(amount)
     amount = input("Amount in pounds: ")
 print("Total collected:", amount)
+```
+
+**X**: float() round the input, so Python stops on "end"; the exam ignores casting: full marks with the note (decision 34)
+
+```python
+total = 0
+amount = float(input("Amount: "))
+while amount != "end":
+    total = total + amount
+    amount = float(input("Amount: "))
+print(total)
 ```
 
 </details>
@@ -765,11 +780,12 @@ print("Money taken: " + str(total))
 - **t1**: types `1.50`, `2`, `0.50`, `stop` (then a spare `3` that mustn't be used) → prints 4
 - **t2**: types `stop` (then a spare `3` that mustn't be used) → prints 0
 
-**Test answers** (marks in the order BP1, BP2, BP3, BP4). Marker agreement: 4/4 mark points.
+**Test answers** (marks in the order BP1, BP2, BP3, BP4). Marker agreement: 8/8 mark points.
 
 | Answer | What it is | Examiner's marks | Marker's marks | Same? |
 | --- | --- | --- | --- | --- |
 | **M** | Model answer | 1 1 1 1 = 4 | 1 1 1 1 = 4 | ✓ |
+| **X** | float() round the input, so Python stops on "stop"; the exam ignores casting: full marks with the note (decision 34) | 1 1 1 1 = 4 | 1 1 1 1 = 4 (cast-text) | ✓ |
 
 <details><summary>The test answers' code</summary>
 
@@ -781,6 +797,17 @@ price = input("Enter the price of the cake (stop to finish): ")
 while price != "stop":
     total = total + float(price)
     price = input("Enter the price of the cake (stop to finish): ")
+print("Money taken:", total)
+```
+
+**X**: float() round the input, so Python stops on "stop"; the exam ignores casting: full marks with the note (decision 34)
+
+```python
+total = 0
+price = float(input("Price: "))
+while price != "stop":
+    total = total + price
+    price = float(input("Price: "))
 print("Money taken:", total)
 ```
 
@@ -1221,12 +1248,13 @@ print("Books returned: " + str(total))
 - **t1**: types `3`, `0`, `7`, `done` (then a spare `2` that mustn't be used) → prints 10. _0 must not stop the loop_
 - **t2**: types `done` (then a spare `2` that mustn't be used) → prints 0
 
-**Test answers** (marks in the order BP1, BP2, BP3, BP4). Marker agreement: 8/8 mark points.
+**Test answers** (marks in the order BP1, BP2, BP3, BP4). Marker agreement: 12/12 mark points.
 
 | Answer | What it is | Examiner's marks | Marker's marks | Same? |
 | --- | --- | --- | --- | --- |
 | **M** | Model answer | 1 1 1 1 = 4 | 1 1 1 1 = 4 | ✓ |
 | **F1** | while books != done: done without quote marks (penalised once, on BP2) | 1 0 1 1 = 3 | 1 0 1 1 = 3 (quotes-fixed) | ✓ |
+| **X** | int() round the input, so Python stops on "done"; the exam ignores casting: full marks with the note (decision 34) | 1 1 1 1 = 4 | 1 1 1 1 = 4 (cast-text) | ✓ |
 
 <details><summary>The test answers' code</summary>
 
@@ -1250,6 +1278,17 @@ while books != done:
     total = total + int(books)
     books = input("Books: ")
 print(total)
+```
+
+**X**: int() round the input, so Python stops on "done"; the exam ignores casting: full marks with the note (decision 34)
+
+```python
+total = 0
+books = int(input("Books returned: "))
+while books != "done":
+    total = total + books
+    books = int(input("Books returned: "))
+print("Books returned:", total)
 ```
 
 </details>
@@ -1281,15 +1320,15 @@ Answer-format line: _Code only: pseudocode in English or a flowchart gets no mar
 
 - **MP1** (B1): Takes as input how many tickets the customer wants, inside the loop
   - Feedback when missed: "Ask for the number of tickets inside the loop, so each customer is asked: wanted = int(input("How many tickets? "))."
-- **MP2** (B2): Checks there are enough tickets left (wanted <= tickets)
+- **MP2** (B2): Checks there are enough tickets left (wanted <= tickets) _(follows through on MP1)_
   - Feedback when missed: "Check there are enough tickets before selling them: if wanted <= tickets:. A customer who wants exactly the tickets left must get them."
 - **MP3** (B6): Takes the number wanted away from the tickets left, only when there are enough
   - Feedback when missed: "Inside the if, write tickets = tickets - wanted, and set tickets = 300 once, before the loop (not inside it)."
-- **MP4** (B11): Outputs the number of tickets left after each sale _(follows through on MP2, MP3)_
+- **MP4** (B11): Outputs the number of tickets left after each sale _(follows through on MP1, MP2, MP3)_
   - Feedback when missed: "After taking the tickets away, show how many are left: print("Tickets left:", tickets)."
 - **MP5** (B2): Outputs Not enough tickets when there aren't enough
   - Feedback when missed: "When there aren't enough tickets, show the message: add else: print("Not enough tickets")."
-- **MP6** (B8): Repeats until there are no tickets left _(follows through on MP2, MP3)_
+- **MP6** (B8): Repeats until there are no tickets left _(follows through on MP1, MP2, MP3)_
   - Feedback when missed: "Keep selling until the tickets run out: while tickets > 0:, with the input inside the loop."
 
 A repaired slip (missing quotes, a missing colon, = for ==, => for >=) is penalised once, on MP2.
@@ -1300,6 +1339,8 @@ A repaired slip (missing quotes, a missing colon, = for ==, => for >=) is penali
 - A wrong check (< for <=) loses MP2 only: MP4 and MP6 follow through.
 - while tickets != 0 is fine.
 - Missing int(): no marks lost; add the note.
+- Asking only once, before the loop, loses MP1 only: MP2, MP4 and MP6 follow through.
+- while tickets >= 0 loses MP6 (the loop doesn't stop when the tickets run out).
 
 **Model answer (Python):**
 
@@ -1332,10 +1373,10 @@ endwhile
 **Tests the marker runs:**
 - **t1**: types `100`, `150`, `60`, `50` (then a spare `1` that mustn't be used) → shows "Not enough tickets"; prints 200, 50, 0. _60 is more than the 50 left_
 - **t2**: types `300` (then a spare `1` that mustn't be used) → prints 0
-- **exact**: types `250`, `50` (then a spare `1` that mustn't be used) → doesn't show "Not enough"; prints 50, 0. _wanting exactly the tickets left must be allowed_
+- **exact**: types `250`, `50` (then a spare `0` that mustn't be used) → doesn't show "Not enough"; prints 50, 0. _wanting exactly the tickets left must be allowed_
 - **over**: types `301`, `300` (then a spare `1` that mustn't be used) → shows "Not enough tickets"; prints 0. _301 is refused, then all 300 are sold_
 
-**Test answers** (marks in the order MP1, MP2, MP3, MP4, MP5, MP6). Marker agreement: 42/42 mark points.
+**Test answers** (marks in the order MP1, MP2, MP3, MP4, MP5, MP6). Marker agreement: 54/54 mark points.
 
 | Answer | What it is | Examiner's marks | Marker's marks | Same? |
 | --- | --- | --- | --- | --- |
@@ -1346,6 +1387,8 @@ endwhile
 | **N** | No message when there aren't enough tickets | 1 1 1 1 0 1 = 5 | 1 1 1 1 0 1 = 5 | ✓ |
 | **A** | Shows the tickets left once, after the loop, not after each sale | 1 1 1 0 1 1 = 5 | 1 1 1 0 1 1 = 5 | ✓ |
 | **U** | Takes the tickets away every time, even when there aren't enough | 1 1 0 1 1 1 = 5 | 1 1 0 1 1 1 = 5 | ✓ |
+| **O** | Asks once, before the loop, so a customer is never asked again: loses MP1 only (MP2, MP4 and MP6 follow through; the check, the subtraction, both outputs and the loop test are right) | 0 1 1 1 1 1 = 5 | 0 1 1 1 1 1 = 5 | ✓ |
+| **G** | while tickets >= 0: the loop doesn't stop when the tickets run out, so it loses MP6 only | 1 1 1 1 1 0 = 5 | 1 1 1 1 1 0 = 5 | ✓ |
 
 <details><summary>The test answers' code</summary>
 
@@ -1429,6 +1472,32 @@ while tickets > 0:
         print("Not enough tickets")
     tickets = tickets - wanted
     print("Tickets left:", tickets)
+```
+
+**O**: Asks once, before the loop, so a customer is never asked again: loses MP1 only (MP2, MP4 and MP6 follow through; the check, the subtraction, both outputs and the loop test are right)
+
+```python
+tickets = 300
+wanted = int(input("How many tickets? "))
+while tickets > 0:
+    if wanted <= tickets:
+        tickets = tickets - wanted
+        print("Tickets left:", tickets)
+    else:
+        print("Not enough tickets")
+```
+
+**G**: while tickets >= 0: the loop doesn't stop when the tickets run out, so it loses MP6 only
+
+```python
+tickets = 300
+while tickets >= 0:
+    wanted = int(input("How many tickets? "))
+    if wanted <= tickets:
+        tickets = tickets - wanted
+        print("Tickets left:", tickets)
+    else:
+        print("Not enough tickets")
 ```
 
 </details>

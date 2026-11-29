@@ -29,6 +29,9 @@
     "syntax-fixed": "Python couldn't read one line (for example a missing colon, or = where == was needed). One mark was taken off for this, and the rest was marked as if it were fixed.",
     "does-not-parse": "Python couldn't read your answer, so it couldn't be marked. Check each point yourself, then fix the line Python can't read.",
     timeout: "Your answer took too long to mark, so it couldn't be marked. Check each point yourself.",
+    // Decision 34: int()/float() round input() with a text stop value (books = int(input()) ... while books != "done").
+    "cast-text": "Your answer would get the marks in the exam, which ignores int() and float(). In real Python, int() can't turn a word such as \"done\" into a number: check for the stop word first, then convert.",
+    "cast-unsure": "Python stopped when int() or float() was given a word such as \"done\", so some points couldn't be marked. Check them yourself.",
   };
 
   // Numbers in a program's output, as the marker matches them: 7, 7.0, 7.00 and £7 are all 7.
@@ -149,7 +152,9 @@
     if (/^else\s*:$/.test(t)) return "else";
     if ((m = /^for\s+(\w+)\s+in\s+range\((.*)\):$/.exec(t))) {
       const a = splitArgs(m[2]).map((x) => x.trim());
-      return a.length === 1 ? "for " + m[1] + " = 0 to " + a[0] + " - 1" : "for " + m[1] + " = " + a[0] + " to " + a[1] + " - 1";
+      // ERL's for is inclusive: range(3) is 0 to 2, range(1, 11) is 1 to 10 (decision 24); a variable end stays "n - 1".
+      const last = (end) => (/^-?\d+$/.test(end) ? String(Number(end) - 1) : end + " - 1");
+      return a.length === 1 ? "for " + m[1] + " = 0 to " + last(a[0]) : "for " + m[1] + " = " + a[0] + " to " + last(a[1]);
     }
     if ((m = /^def\s+(.*):$/.exec(t))) return "function " + m[1];
     return erlExpr(t);

@@ -28,6 +28,7 @@
 #   {"points":[{"id","awarded":1|0|None,"status":"auto"|"unsure","reason","feedback"}],"total","max","notes":[...]}
 
 import ast
+import copy
 import json
 import re
 
@@ -342,6 +343,7 @@ def _program(src, question, test, tree):
     if given:
         parts.append(given.rstrip("\n") + "\n")
     call = test.get("call")
+    offset = "".join(parts).count("\n")  # the lines before the answer, so an error's line can be found in the answer
     parts.append((_defs_only(tree) if call and tree is not None else src).rstrip("\n") + "\n")
     if call:
         args = ", ".join(repr(a) for a in call.get("args", []))
@@ -351,7 +353,7 @@ def _program(src, question, test, tree):
     for fname in (test.get("expectFiles") or {}):
         parts.append("try:\n    with open(" + repr(fname) + ") as __exam_f:\n        __exam_dump(" + repr("file:" + fname) +
                      ", __exam_f.read())\nexcept OSError:\n    pass\n")
-    return "".join(parts)
+    return "".join(parts), offset
 
 
 def _split_dump(output):
@@ -371,10 +373,12 @@ def _split_dump(output):
 
 
 def _run_one(src, question, test, tree, int_mode=False):
-    prog = (_INT_PRELUDE if int_mode else "") + _program(src, question, test, tree)
+    body, offset = _program(src, question, test, tree)
+    prog = (_INT_PRELUDE if int_mode else "") + body
     inputs = list(test.get("inputs", [])) + list(test.get("spare", []))
     r = _run_limited(prog, inputs, MAX_LINES)
     r["output"], r["dump"] = _split_dump(r.get("output"))
+    r["offset"] = offset + (_INT_PRELUDE.count("\n") if int_mode else 0)
     return r
 
 
@@ -752,15 +756,120 @@ def _prepare(code, question):
     return src, tree, notes
 
 
+# Casting the input before checking for a text stop value (decision 34): books = int(input()) with while books != "done"
+# makes Python stop with a ValueError when "done" is typed. The exam ignores casting (decision 3), so the answer is run
+# again with the int()/float() round each input() taken off (and input() handing back numbers for numeric text, as in
+# int mode); if that runs, the marks stand with the note "cast-text". If it still can't run, the points its tests decide
+# are "check yourself" (note "cast-unsure"), never a lost mark.
+# It is only that mistake when Python stops on the stop word the loop checks, on a line that converts that variable
+# straight after it is read (x = int(input()), or n = int(x) just after x = input()): not, say, float(x) inside a loop
+# whose test let the stop word in (an always-true or), which is a real mistake and loses its mark.
+_CAST_FAIL = re.compile(r"(?:could not convert string to float|invalid literal for int\(\) with base \d+): '(.*)'$")
+
+
+def _casts_of(node, name):
+    return any(isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id in ("int", "float") and len(c.args) == 1 and
+               isinstance(c.args[0], ast.Name) and c.args[0].id == name for c in ast.walk(node))
+
+
+def _cast_sites(tree):
+    """{line: variable} of the lines that convert what was just read: x = int(input()) / float(input()), or a statement
+    straight after x = input() that converts x. And {variable: stop words a while test compares it with}."""
+    sites, stops = {}, {}
+    for n in ast.walk(tree):
+        for field in ("body", "orelse"):
+            block = getattr(n, field, None)
+            if not isinstance(block, list):
+                continue
+            prev = None
+            for s in block:
+                if isinstance(s, ast.Assign) and len(s.targets) == 1 and isinstance(s.targets[0], ast.Name):
+                    v = s.value
+                    if isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id in ("int", "float") and len(v.args) == 1 and _is_input_call(v.args[0]):
+                        sites[s.lineno] = s.targets[0].id
+                if prev is not None and _casts_of(s, prev):
+                    sites[s.lineno] = prev
+                prev = s.targets[0].id if isinstance(s, ast.Assign) and len(s.targets) == 1 and isinstance(s.targets[0], ast.Name) and _is_input_call(s.value) else None
+        if isinstance(n, ast.While):
+            for c in (x for x in ast.walk(n.test) if isinstance(x, ast.Compare)):
+                sides = [c.left] + list(c.comparators)
+                names = [s.id for s in sides if isinstance(s, ast.Name)]
+                words = [s.value for s in sides if isinstance(s, ast.Constant) and isinstance(s.value, str)]
+                for nm in names:
+                    stops.setdefault(nm, set()).update(words)
+    return sites, stops
+
+
+def _cast_failed(r, facts):
+    """Python stopped converting the loop's stop word on a line that converts what was just read (see above)."""
+    e = r.get("error")
+    if not e or e.get("type") != "ValueError" or e.get("line") is None:
+        return False
+    m = _CAST_FAIL.search(e.get("message") or "")
+    if not m:
+        return False
+    sites, stops = facts
+    var = sites.get(e["line"] - r.get("offset", 0))
+    return var is not None and m.group(1) in stops.get(var, set())
+
+
+class _Uncast(ast.NodeTransformer):
+    def __init__(self):
+        self.changed = False
+
+    def visit_Call(self, node):
+        self.generic_visit(node)
+        if isinstance(node.func, ast.Name) and node.func.id in ("int", "float") and len(node.args) == 1 and \
+                not node.keywords and _is_input_call(node.args[0]):
+            self.changed = True
+            return node.args[0]
+        return node
+
+
+def _errors(runs):
+    return sum(1 for r in runs.values() if r[0]["error"])
+
+
 def _runs_with_int_fallback(src, question, notes, tree=None):
     # 3. Run every test; if missing int() is what breaks it, rerun as if input() were cast (no penalty).
     runs = _run_all(src, question, tree)
     if any(r[0]["error"] and r[0]["error"]["type"] in ("TypeError", "Timeout") for r in runs.values()):
         int_runs = _run_all(src, question, tree, int_mode=True)
-        if sum(1 for r in int_runs.values() if r[0]["error"]) < sum(1 for r in runs.values() if r[0]["error"]):
+        if _errors(int_runs) < _errors(runs):
             runs = int_runs
             notes.append("int")
+    # 3b. A cast that breaks on a text stop value: rerun without it (decision 34). Kept when it gets past every such
+    #     crash without adding an error; any crash of that kind still left makes its points "check yourself" (3c).
+    if tree is None:
+        return runs
+    facts = _cast_sites(ast.parse(src))  # from the text that ran, so its line numbers are the run's
+    crashed = lambda rs: sum(1 for r in rs.values() if _cast_failed(r[0], facts))
+    if crashed(runs):
+        u = _Uncast()
+        t2 = u.visit(copy.deepcopy(tree))
+        if u.changed:
+            t2 = ast.fix_missing_locations(t2)
+            usrc = ast.unparse(t2)
+            uncast_runs = _run_all(usrc, question, t2, int_mode=True)
+            facts2 = _cast_sites(ast.parse(usrc))
+            if sum(1 for r in uncast_runs.values() if _cast_failed(r[0], facts2)) < crashed(runs) and _errors(uncast_runs) <= _errors(runs):
+                runs, facts = uncast_runs, facts2
+                notes.append("cast-text")
+        for r in runs.values():
+            r[0]["castCrash"] = _cast_failed(r[0], facts)
+        if any(r[0]["castCrash"] for r in runs.values()):
+            notes.append("cast-unsure")
     return runs
+
+
+def _check_tests(chk):
+    """Every test a check runs (its own, its groups', its sub-checks' and its structure's)."""
+    out = list(chk.get("tests", [])) + [t for g in chk.get("groups", []) for t in g]
+    for c in chk.get("checks", []):
+        out += _check_tests(c)
+    if chk.get("structure"):
+        out += _check_tests(chk["structure"])
+    return out
 
 
 def mark_answer(code, question):
@@ -789,6 +898,14 @@ def mark_answer(code, question):
         points.append({"id": m["id"], "awarded": results[m["id"]], "status": "auto", "reason": reason,
                        "feedback": m["feedback"]})
 
+    # 3c. A cast on a text stop value that the rerun couldn't get past: a point lost on a test that crashed that way is
+    #     "check yourself", not a lost mark (decision 34).
+    if "cast-unsure" in notes:
+        crashed = {t for t, r in runs.items() if r[0].get("castCrash")}
+        for p, m in zip(points, question["markPoints"]):
+            if p["awarded"] == 0 and crashed & set(_check_tests(m["check"])):
+                p.update({"awarded": None, "status": "unsure", "reason": "cast-unsure"})
+
     # 4. Penalise a repaired slip once, on the question's chosen mark point.
     if ("quotes-fixed" in notes or "syntax-fixed" in notes) and question.get("penaliseOnceOn"):
         for p in points:
@@ -798,7 +915,7 @@ def mark_answer(code, question):
                 break
     # 5. A missed point whose mistake the marker can name gets that mistake's own feedback line (EM1b).
     for p, m in zip(points, question["markPoints"]):
-        if p["awarded"] == 0 and p["reason"] != "penalised-once":
+        if p["awarded"] == 0 and p["reason"] != "penalised-once" and p["status"] == "auto":
             for mid, text in (m.get("misconceptions") or {}).items():
                 if mid in _MISCONCEPTIONS and _MISCONCEPTIONS[mid](ctx):
                     p["feedback"] = text

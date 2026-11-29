@@ -1525,8 +1525,8 @@
           "why": "This is the wrong way round: the loop would only run while 0 is entered."
          },
          {
-          "code": "for i in range(0):",
-          "why": "A for loop repeats a set number of times. The question says repeat until 0 is entered."
+          "code": "for i in range(1, 11):",
+          "why": "This repeats 10 times. The question says repeat until 0 is entered."
          }
         ]
        },
@@ -1828,6 +1828,19 @@
        },
        "total": 3,
        "what": "Rung 1 pair 3: shows the last amount entered (end), not the total"
+      },
+      {
+       "id": "X",
+       "code": "total = 0\namount = float(input(\"Amount: \"))\nwhile amount != \"end\":\n    total = total + amount\n    amount = float(input(\"Amount: \"))\nprint(total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "float() round the input, so Python stops on \"end\"; the exam ignores casting: full marks with the note (decision 34)",
+       "note": "cast-text"
       }
      ],
      "extraChecks": [
@@ -2486,6 +2499,19 @@
        },
        "total": 4,
        "what": "Model answer"
+      },
+      {
+       "id": "X",
+       "code": "total = 0\nprice = float(input(\"Price: \"))\nwhile price != \"stop\":\n    total = total + price\n    price = float(input(\"Price: \"))\nprint(\"Money taken:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "float() round the input, so Python stops on \"stop\"; the exam ignores casting: full marks with the note (decision 34)",
+       "note": "cast-text"
       }
      ],
      "extraChecks": [],
@@ -3592,6 +3618,19 @@
        "total": 3,
        "what": "while books != done: done without quote marks (penalised once, on BP2)",
        "note": "quotes-fixed"
+      },
+      {
+       "id": "X",
+       "code": "total = 0\nbooks = int(input(\"Books returned: \"))\nwhile books != \"done\":\n    total = total + books\n    books = int(input(\"Books returned: \"))\nprint(\"Books returned:\", total)\n",
+       "expected": {
+        "BP1": 1,
+        "BP2": 1,
+        "BP3": 1,
+        "BP4": 1
+       },
+       "total": 4,
+       "what": "int() round the input, so Python stops on \"done\"; the exam ignores casting: full marks with the note (decision 34)",
+       "note": "cast-text"
       }
      ],
      "extraChecks": [],
@@ -4306,7 +4345,7 @@
         "50"
        ],
        "spare": [
-        "1"
+        "0"
        ],
        "expectNumbers": [
         50,
@@ -4364,8 +4403,14 @@
            "exact"
           ]
          }
-        ]
-       }
+        ],
+        "structure": {
+         "rule": "if_tests_input_var"
+        }
+       },
+       "followThroughOn": [
+        "MP1"
+       ]
       },
       {
        "id": "MP3",
@@ -4391,6 +4436,7 @@
         ]
        },
        "followThroughOn": [
+        "MP1",
         "MP2",
         "MP3"
        ]
@@ -4427,6 +4473,7 @@
         }
        },
        "followThroughOn": [
+        "MP1",
         "MP2",
         "MP3"
        ]
@@ -4438,7 +4485,9 @@
       "tickets = 300 inside the loop (2025 6(e)) loses MP3 only: MP4 and MP6 follow through.",
       "A wrong check (< for <=) loses MP2 only: MP4 and MP6 follow through.",
       "while tickets != 0 is fine.",
-      "Missing int(): no marks lost; add the note."
+      "Missing int(): no marks lost; add the note.",
+      "Asking only once, before the loop, loses MP1 only: MP2, MP4 and MP6 follow through.",
+      "while tickets >= 0 loses MP6 (the loop doesn't stop when the tickets run out)."
      ],
      "testAnswers": [
       {
@@ -4539,6 +4588,34 @@
        },
        "total": 5,
        "what": "Takes the tickets away every time, even when there aren't enough"
+      },
+      {
+       "id": "O",
+       "code": "tickets = 300\nwanted = int(input(\"How many tickets? \"))\nwhile tickets > 0:\n    if wanted <= tickets:\n        tickets = tickets - wanted\n        print(\"Tickets left:\", tickets)\n    else:\n        print(\"Not enough tickets\")\n",
+       "expected": {
+        "MP1": 0,
+        "MP2": 1,
+        "MP3": 1,
+        "MP4": 1,
+        "MP5": 1,
+        "MP6": 1
+       },
+       "total": 5,
+       "what": "Asks once, before the loop, so a customer is never asked again: loses MP1 only (MP2, MP4 and MP6 follow through; the check, the subtraction, both outputs and the loop test are right)"
+      },
+      {
+       "id": "G",
+       "code": "tickets = 300\nwhile tickets >= 0:\n    wanted = int(input(\"How many tickets? \"))\n    if wanted <= tickets:\n        tickets = tickets - wanted\n        print(\"Tickets left:\", tickets)\n    else:\n        print(\"Not enough tickets\")\n",
+       "expected": {
+        "MP1": 1,
+        "MP2": 1,
+        "MP3": 1,
+        "MP4": 1,
+        "MP5": 1,
+        "MP6": 0
+       },
+       "total": 5,
+       "what": "while tickets >= 0: the loop doesn't stop when the tickets run out, so it loses MP6 only"
       }
      ],
      "extraChecks": [
@@ -4587,13 +4664,25 @@
     {
      "scope": "variants",
      "text": "Concert tickets MP2 needs both an if that tests the number input and a program that lets a customer buy exactly the tickets left (250, then 50)."
+    },
+    {
+     "scope": "variants",
+     "text": "Text stop values with int() or float() round the input (decision 34): Python stops when the stop word is typed, but the exam ignores casting, so the marker reruns the answer without those casts and gives full marks with a note telling the student to check for the stop word before converting. If it still can't run the answer, the points its tests decide are \"check yourself\", never a lost mark."
+    },
+    {
+     "scope": "variants",
+     "text": "Concert tickets, asking only once before the loop (decision 34): 5/6, losing MP1. MP2, MP4 and MP6 follow through on MP1, judged on the code (an if that tests the input; a printed total in the loop; a while test against 0), because with no new input the tests can't finish."
+    },
+    {
+     "scope": "variants",
+     "text": "Concert tickets, while tickets >= 0 (decision 34): 5/6, losing MP6. The exact test's spare input is 0, so a loop that runs on at 0 tickets asks once more without changing what MP2 sees."
     }
    ]
   },
   {
    "id": "B3",
    "kind": "block",
-   "status": "draft",
+   "status": "live",
    "title": "Check two things at once",
    "display": {
     "title": "Check two things at once"
@@ -5287,7 +5376,8 @@
          },
          {
           "code": "day = int(input(\"Enter the day: \"))",
-          "why": "A day is text, not a whole number, so don't use int(). Python would stop with an error."
+          "why": "A day is text, not a whole number, so don't use int(). Python would stop with an error.",
+          "erl": "day = int(input(\"Enter the day: \"))"
          },
          {
           "code": "day == input(\"Enter the day: \")",
@@ -7551,12 +7641,12 @@
        ]
       }
      ],
-     "penaliseOnceOn": "MP3",
+     "penaliseOnceOn": "MP2",
      "guidance": [
       "MP2 needs the member answer compared with yes (or no); a check that uses another name for the variable is fine.",
       "spend >= 50 loses MP3 (£50 exactly gets no discount).",
       "or instead of and loses MP3; MP4 follows through.",
-      "Missing quotes round yes: penalised once, on MP3.",
+      "Missing quotes round yes (or another repaired slip): penalised once, on MP2.",
       "Missing float() or int(): no marks lost; add the note."
      ],
      "testAnswers": [
@@ -7627,12 +7717,12 @@
        "code": "member = input(\"Member? \")\nspend = float(input(\"Spend: \"))\nif member == yes and spend > 50:\n    print(\"Discount\")\nelse:\n    print(\"No discount\")\n",
        "expected": {
         "MP1": 1,
-        "MP2": 1,
-        "MP3": 0,
+        "MP2": 0,
+        "MP3": 1,
         "MP4": 1
        },
        "total": 3,
-       "what": "yes without quote marks (penalised once, on MP3)",
+       "what": "yes without quote marks (penalised once, on MP2)",
        "note": "quotes-fixed"
       },
       {
@@ -7640,12 +7730,12 @@
        "code": "member = input(\"Member? \")\nspend = int(input(\"Spend: \"))\nif member == \"yes\" and spend => 51:\n    print(\"Discount\")\nelse:\n    print(\"No discount\")\n",
        "expected": {
         "MP1": 1,
-        "MP2": 1,
-        "MP3": 0,
+        "MP2": 0,
+        "MP3": 1,
         "MP4": 1
        },
        "total": 3,
-       "what": "spend => 51 for spend >= 51 (a syntax slip, penalised once, on MP3)",
+       "what": "spend => 51 for spend >= 51 (a syntax slip, penalised once, on MP2)",
        "mistake": "wrong-symbol",
        "note": "syntax-fixed"
       }
@@ -7952,7 +8042,7 @@
      "text": "Valid score: outputting Valid as well as Invalid is accepted. MP2 checks 0, 11 and -3 give one output and 5 another; MP3 checks the boundaries 1 and 10."
     },
     {
-     "text": "Member discount: spend => 51 is a syntax slip (penalised once on MP3, the spend check). The question's £50 boundary means > 50, so >= 51 with whole pounds would be right; the test answer uses int() for that reason."
+     "text": "Member discount: a repaired slip (missing quotes round yes, or spend => 51) is penalised once on MP2, the member check (decision 34). The question's £50 boundary means > 50, so >= 51 with whole pounds is right; the => test answer uses int() for that reason."
     },
     {
      "text": "Read the ERL has no \"Show in Python\" and no \"Say it simply\": the rung is practice in reading ERL, so switching to Python would give the answers away. Decision 3's button stays on Spot it and Complete."

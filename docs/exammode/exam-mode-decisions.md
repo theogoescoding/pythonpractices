@@ -244,3 +244,87 @@ Claude Code built EM3b (not yet deployed when reported). No migration; `student-
   - Exam Mode opens while the class has open Exam Mode homework, even when the class switch is off (accepted, matching assignments).
 - **Misconceptions:** "Exam Mode" is the last drop-down option (only when Exam Mode is on), showing most-missed mark points in place of "Most-failed tasks"; link line kept.
 - **Backend tests:** `tests/backend/run.js` only runs against the test project (`qiggrpwzfowhhcjrlauq`), needing `tests/backend/config.local.json` with the service-role key. Not run yet.
+
+## 31. Decision 30 built (27 Nov 2026)
+Built on top of EM3b; deployed together (both functions, no migration). Tests: exam-mode 300/300 (marker 148/148), backend-client 127/127, features 978/978, validate passed, browser 26/26 at 1280px and 390px. `tests/backend/run.js` still not run (needs the test project).
+- Homework task ids are `exam:<question>|<rung>`; rung part counts come from `exam-mode.json` and are passed by `student-api`, `teacher-api` and the export. Stored progress is recalculated on read, so old per-step ids need no migration.
+- A rung's score for homework = each part's first answer added up; "Try again" on one step adds no task and doesn't change it. Repeating a whole rung or question counts only if it beats every earlier time since the homework was set.
+- Homework form wording: "one task = one rung or full question done".
+- **Accepted:** "Any unit" homework cards jump to the unit list on the same page.
+- **Live and checked (27 Nov 2026):** EM3, EM3b and decision 30 deployed to the trial project and the site; Theo's 7 browser checks all pass (homework per rung, fresh start, card links, Exam Mode assignments, Misconceptions option). EM1–EM3 are done; next is EM4.
+
+## 32. Plan to finish: EM4, content, EM5 (decided 27 Nov 2026)
+Theo asked to finish Exam Mode. Claude's recommendations, accepted:
+- **Block pack rungs:**
+  1. Spot it (Bullet to code + Mark it like an examiner)
+  2. Read the ERL (2 multiple choice + 1 typed predict-the-output)
+  3. Complete (ERL gaps)
+  4. Fix (line number + corrected line, a mark each)
+  5. Write (full questions, no Run)
+
+  This covers decision 19's four formats in one ladder. Combination packs keep C1's five rungs.
+- **Variants:** 3 hand-written variants (A, B, C) for rungs 1–4 of every pack, given in rotation (least-done first). Rung 5 has a pool of 3–4 questions, least-done shown first. Replaces runtime templates from decision 4: hand variants are easier to test and review, and each has its own test answers.
+- **Pack status:** draft or live. Draft packs are hidden from students and shown to teachers in a Preview that saves nothing, so Theo can approve on the live site.
+- **Content plan:** `exam-mode-content-plan.md`.
+  - The rung 5 questions for all 17 block packs and C2–C8 are written in full.
+  - Rungs 1–4 are briefed by the named mistakes they must use.
+  - Combination packs:
+    - C2: set number of inputs, total and average
+    - C3: search a list and count
+    - C4: write a function and use it
+    - C5: check an input is valid
+    - C6: find the highest
+    - C7: quiz with random numbers
+    - C8: search a table
+  - C1 gets B and C variants plus "Concert tickets" (2025 6(e) style).
+- **Pipeline:** one file per pack (`exam-packs/<id>.json`), merged by a build script. The gate checks:
+  - ≥95% marker agreement
+  - every model answer and full-marks answer
+  - every Fix rung
+  - every named mistake used
+
+  A review doc is generated per pack (`docs/exammode/review/<id>.md`). Theo approves, then the status goes live.
+- **Batches:**
+  - 0 (in EM4): B3, C1 variants
+  - 1: B1, B2, B4, B6, B8
+  - 2: B5, B11, B12, B10
+  - 3: B7, B9
+  - 4: B13–B17
+  - 5: C2–C4
+  - 6: C5–C8
+- **EM5 (progress):**
+  - **Rung pass:** 80% across 3 completions, help = half, paste flags excluded. "Rung reached" = highest passed; pack passed = rung 5 passed.
+  - **Nudges:** start lower; under 50% suggests the rung below plus the P&L level.
+  - **P&L "not done yet" warning:** from main-site progress.
+  - **Secured score:** the `secured.js` rule, where a top pass = a rung 5 first attempt ≥80% without help.
+  - **Revisit:** least-done rung 5 question.
+  - **Landing page:** Blocks then "Putting blocks together", with "Next up".
+  - **Mixed sets:**
+    - 3, 5 or 8 questions from rung 5 pools; ≥1 core combination; tier-weighted; least-done first; block named only after marking
+    - counts for leaderboard, homework and secured score, not rung progress
+    - possible additive migration 0022
+- **Prompts:** `EM4-prompt.md` (engine, marker additions, variants, status and preview, pipeline, batch 0), `content-prompt.md` (batches 1–6), `EM5-prompt.md`.
+- **Order:** EM4 → Theo reviews B3 → batches 1–6 (EM5 can start once batch 1 is approved) → EM5.
+
+## 33. EM4 built (29 Nov 2026)
+Claude Code built EM4 (not yet deployed when reported). No migration; `student-api` and `teacher-api` redeploy (both bundle `exam-mode.json`, `exam.js` and `exam-server.js`), then the site. Gate 1057/1057; marker agreement 442/442 (C1 original 148, C1 variants + Concert tickets 130, B3 164); validate, features 978/978, backend-client 127/127; browser 39/39 at both widths, local mode only.
+- New: `exam-packs/`, `tools/build-exam-mode.js` (merge), `tools/exam-review.js` (review docs), `docs/exammode/review/B3.md` (14 judgement calls) and `C1-variants.md` (7). Approve a pack by setting `"status": "live"` in its pack file and running `node tools/build-exam-mode.js`.
+- **Accepted:**
+  - C1 variants use 8 new contexts (one per rung variant): car park, charity collection, sponsored swim, bake sale, paper round, recycling drive, running club, school library.
+  - "Done least" is counted in the browser; another computer only knows tried or not. Fine for now; EM5 can use the server records.
+  - Read the ERL has no "Show in Python" or "Say it simply". Complete is one mark per gap.
+  - Fix: a right correction on the wrong line still gets the correction mark.
+  - C1-Q1 and C1-Q2 keep their test answers (no blank added); the ≥5-with-blank rule applies from EM4 on.
+  - The assignment picker lists all C1 variants as "(version B)" etc.; draft packs can't be assigned.
+  - Preview hides the Exam Mode header and menu, like Task browser practice.
+  - Fixed an existing bug: the student leaderboard in `student-api` threw once a classmate had Exam Mode answers.
+- **Open:** the C1 variants were made live without review. Theo reads `C1-variants.md` before syncing (Claude's recommendation).
+
+## 34. B3 and C1 variants reviewed (29 Nov 2026)
+Claude checked both review docs against the content plan and OCR's marking rules. All 21 judgement calls agreed. Changes sent to Claude Code:
+- **B3-R1B bullet 1:** the int() option shows the same ERL as the right option (`day = input(...)`), so in the ERL view two options look identical. Show the wrong option's ERL as `day = int(input("Enter the day: "))`.
+- **B3-Q3 (optional):** a quotes slip on `member == yes` is penalised on MP3; MP2 (the member check) is the more natural place.
+- **C1 text stop values** (charity, bake sale, library): add a test answer with `int()`/`float()` round the input, e.g. `books = int(input(...))` with `while books != "done"`. Python crashes on "done", but OCR ignores casting, so: full marks with the int note (decision 3); if the marker can't do that reliably, send it to "check yourself", never a lost mark.
+- **C1-R1B bullet 3:** replace the `for i = 0 to 0 - 1` / `range(0)` option with a clearer count loop (`for i = 1 to 10`: "repeats 10 times, but the question says until 0 is entered").
+- **Concert tickets:** add test answers for input only before the loop (asks once, never again: loses MP1, as it isn't inside the loop) and `while tickets >= 0` (never stops when the tickets run out: loses MP6).
+- Then approve B3 and C1 (C1 variants stay live).

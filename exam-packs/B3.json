@@ -1,7 +1,7 @@
 {
  "id": "B3",
  "kind": "block",
- "status": "draft",
+ "status": "live",
  "title": "Check two things at once",
  "display": {
   "title": "Check two things at once"
@@ -695,7 +695,8 @@
        },
        {
         "code": "day = int(input(\"Enter the day: \"))",
-        "why": "A day is text, not a whole number, so don't use int(). Python would stop with an error."
+        "why": "A day is text, not a whole number, so don't use int(). Python would stop with an error.",
+        "erl": "day = int(input(\"Enter the day: \"))"
        },
        {
         "code": "day == input(\"Enter the day: \")",
@@ -2959,12 +2960,12 @@
      ]
     }
    ],
-   "penaliseOnceOn": "MP3",
+   "penaliseOnceOn": "MP2",
    "guidance": [
     "MP2 needs the member answer compared with yes (or no); a check that uses another name for the variable is fine.",
     "spend >= 50 loses MP3 (£50 exactly gets no discount).",
     "or instead of and loses MP3; MP4 follows through.",
-    "Missing quotes round yes: penalised once, on MP3.",
+    "Missing quotes round yes (or another repaired slip): penalised once, on MP2.",
     "Missing float() or int(): no marks lost; add the note."
    ],
    "testAnswers": [
@@ -3035,12 +3036,12 @@
      "code": "member = input(\"Member? \")\nspend = float(input(\"Spend: \"))\nif member == yes and spend > 50:\n    print(\"Discount\")\nelse:\n    print(\"No discount\")\n",
      "expected": {
       "MP1": 1,
-      "MP2": 1,
-      "MP3": 0,
+      "MP2": 0,
+      "MP3": 1,
       "MP4": 1
      },
      "total": 3,
-     "what": "yes without quote marks (penalised once, on MP3)",
+     "what": "yes without quote marks (penalised once, on MP2)",
      "note": "quotes-fixed"
     },
     {
@@ -3048,12 +3049,12 @@
      "code": "member = input(\"Member? \")\nspend = int(input(\"Spend: \"))\nif member == \"yes\" and spend => 51:\n    print(\"Discount\")\nelse:\n    print(\"No discount\")\n",
      "expected": {
       "MP1": 1,
-      "MP2": 1,
-      "MP3": 0,
+      "MP2": 0,
+      "MP3": 1,
       "MP4": 1
      },
      "total": 3,
-     "what": "spend => 51 for spend >= 51 (a syntax slip, penalised once, on MP3)",
+     "what": "spend => 51 for spend >= 51 (a syntax slip, penalised once, on MP2)",
      "mistake": "wrong-symbol",
      "note": "syntax-fixed"
     }
@@ -3360,7 +3361,7 @@
    "text": "Valid score: outputting Valid as well as Invalid is accepted. MP2 checks 0, 11 and -3 give one output and 5 another; MP3 checks the boundaries 1 and 10."
   },
   {
-   "text": "Member discount: spend => 51 is a syntax slip (penalised once on MP3, the spend check). The question's £50 boundary means > 50, so >= 51 with whole pounds would be right; the test answer uses int() for that reason."
+   "text": "Member discount: a repaired slip (missing quotes round yes, or spend => 51) is penalised once on MP2, the member check (decision 34). The question's £50 boundary means > 50, so >= 51 with whole pounds is right; the => test answer uses int() for that reason."
   },
   {
    "text": "Read the ERL has no \"Show in Python\" and no \"Say it simply\": the rung is practice in reading ERL, so switching to Python would give the answers away. Decision 3's button stays on Spot it and Complete."

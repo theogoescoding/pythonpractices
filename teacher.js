@@ -755,15 +755,16 @@
   });
 
   // ---------- Preview (EM4, decision 32) ----------
-  // Every pack, live or draft, opened in the students' own Exam Mode page (exam.html?preview=<pack>, in a frame, as the
-  // Task browser opens practice.html?preview=), where nothing is saved: no attempt, no "model answer seen", nothing in
-  // this browser or on the server. A draft pack is only here; students see live packs. Works in local mode too.
+  // Every pack, draft packs first (students can't see them yet), then the live ones, each labelled with its status and
+  // opened in the students' own Exam Mode page (exam.html?preview=<pack>, in a frame, as the Task browser opens
+  // practice.html?preview=), where nothing is saved: no attempt, no "model answer seen", nothing in this browser or on
+  // the server. Works in local mode too.
   let exPreviewing = null;
   async function renderExamPreview() {
     await loadExamData();
-    const list = exPacks();
-    $("ex-preview-list").innerHTML = !list.length ? '<li class="small">Exam Mode\'s questions couldn\'t be loaded.</li>' : list.map((p) =>
-      "<li><strong>" + esc(exPackName(p.id)) + "</strong> " + (EX.isLive(p) ? '<span class="small">Live: your students see it.</span>'
+    const packs = exPacks().filter((p) => !EX.isLive(p)).concat(exPacks().filter((p) => EX.isLive(p))); // drafts first, then live
+    $("ex-preview-list").innerHTML = !packs.length ? '<li class="small">Exam Mode\'s questions couldn\'t be loaded.</li>' : packs.map((p) =>
+      "<li><strong>" + esc(exPackName(p.id)) + "</strong> " + (EX.isLive(p) ? '<span class="flag">Live</span> <span class="small">Your students see it.</span>'
         : '<span class="flag">Draft</span> <span class="small">Your students can\'t see it yet.</span>') +
       ' <button type="button" class="secondary" data-ex-preview="' + esc(p.id) + '"' + (exPreviewing === p.id ? ' aria-pressed="true"' : "") + ">Preview</button></li>").join("");
   }
