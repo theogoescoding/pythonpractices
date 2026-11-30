@@ -1,0 +1,2716 @@
+{
+ "id": "B12",
+ "kind": "block",
+ "status": "live",
+ "title": "Do the maths",
+ "display": {
+  "title": "Do the maths"
+ },
+ "blocks": [
+  "B12",
+  "B1",
+  "B11",
+  "B2",
+  "B6",
+  "B4"
+ ],
+ "pnl": [
+  {
+   "unit": "maths",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "mod-div-swapped",
+   "text": "MOD and DIV swapped (% for the whole number, // for the remainder)"
+  },
+  {
+   "id": "average-in-loop",
+   "text": "the average worked out (and shown) inside the loop"
+  },
+  {
+   "id": "wrong-divisor",
+   "text": "dividing by the wrong number (the loop's counter, or 3 for 4 values)"
+  },
+  {
+   "id": "x-for-times",
+   "text": "x for multiply (2 x miles)"
+  },
+  {
+   "id": "caret-power",
+   "text": "^ for a power in Python: that's XOR (2 ^ 3 is 1). Use **"
+  }
+ ],
+ "questions": [
+  {
+   "id": "B12-R1A",
+   "title": "Party bags",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "Sweets are shared out into party bags, 8 sweets in each bag.",
+   "bullets": [
+    "takes the number of sweets as input",
+    "outputs how many full bags can be made, for example Bags: 5",
+    "outputs how many sweets are left over, for example Left over: 3."
+   ],
+   "sayItSimply": "Ask for the number of sweets. Whole bags: divide by 8 and drop the remainder (//). Left over: the remainder (%).",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B12",
+    "B1",
+    "B11"
+   ],
+   "modelPython": "sweets = int(input(\"Sweets: \"))\nprint(\"Bags:\", sweets // 8)\nprint(\"Left over:\", sweets % 8)\n",
+   "modelERL": "sweets = input(\"Sweets: \")\nprint(\"Bags: \" + str(sweets DIV 8))\nprint(\"Left over: \" + str(sweets MOD 8))",
+   "tests": [
+    {
+     "id": "b43",
+     "inputs": [
+      "43"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "Bags: 5"
+     ]
+    },
+    {
+     "id": "b16",
+     "inputs": [
+      "16"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "Bags: 2"
+     ]
+    },
+    {
+     "id": "l43",
+     "inputs": [
+      "43"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "Left over: 3"
+     ]
+    },
+    {
+     "id": "l16",
+     "inputs": [
+      "16"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "Left over: 0"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the number of sweets as input and stores it",
+     "feedback": "Store the number: sweets = int(input(\"Sweets: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B12",
+     "text": "Outputs the number of full bags (sweets DIV 8)",
+     "feedback": "Whole bags use DIV, which is // in Python: sweets // 8.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "b43",
+       "b16"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B12",
+     "text": "Outputs the sweets left over (sweets MOD 8)",
+     "feedback": "The remainder uses MOD, which is % in Python: sweets % 8.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "l43",
+       "l16"
+      ]
+     }
+    }
+   ],
+   "guidance": [
+    "Storing the bags and the remainder in variables first is fine.",
+    "43 sweets: 5 bags, 3 left over. 16 sweets: 2 bags, 0 left over."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "sweets = int(input(\"Sweets: \"))\nprint(\"Bags:\", sweets // 8)\nprint(\"Left over:\", sweets % 8)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "sweets = int(input(\"Sweets: \"))\nbags = sweets // 8\nleft = sweets % 8\nprint(\"Bags:\", bags)\nprint(\"Left over:\", left)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "sweets = int(input(\"Sweets: \"))\nbags = sweets % 8\nleft = sweets % 8\nprint(\"Bags:\", bags)\nprint(\"Left over:\", left)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: % (MOD) for the bags gives the remainder, not the number of bags",
+     "mistake": "mod-div-swapped"
+    },
+    {
+     "id": "G2",
+     "code": "sweets = int(input(\"Sweets: \"))\nprint(\"Bags:\", sweets // 8)\nprint(f\"Left over: {sweets % 8}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "sweets = int(input(\"Sweets: \"))\nprint(\"Bags:\", sweets // 8)\nprint(\"Left over:\", sweets // 8)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: // (DIV) for the left over shows the number of bags again",
+     "mistake": "mod-div-swapped"
+    },
+    {
+     "id": "D",
+     "code": "sweets = int(input(\"Sweets: \"))\nprint(\"Bags:\", sweets / 8)\nprint(\"Left over:\", sweets % 8)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "/ for the bags: 5.375, not a whole number of bags"
+    },
+    {
+     "id": "I",
+     "code": "sweets = input(\"Sweets: \")\nprint(\"Bags:\", sweets // 8)\nprint(\"Left over:\", sweets % 8)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "No int(): full marks, with the int note",
+     "note": "int"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "sweets = int(input(\"Sweets: \"))",
+        "right": true
+       },
+       {
+        "code": "int(input(\"Sweets: \"))",
+        "why": "This reads the number but doesn't store it, so it can't be used again. Store it: sweets = …"
+       },
+       {
+        "code": "sweets = int(\"Sweets: \")",
+        "why": "Without input(), nothing is typed in: Python tries to turn the words Sweets: into a number."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "print(\"Bags:\", sweets // 8)",
+        "right": true
+       },
+       {
+        "code": "print(\"Bags:\", sweets % 8)",
+        "mistake": "mod-div-swapped",
+        "why": "% (MOD) gives the remainder, 3. Full bags is DIV: sweets // 8."
+       },
+       {
+        "code": "print(\"Bags:\", sweets / 8)",
+        "why": "/ gives 5.375. Full bags is a whole number: sweets // 8."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(\"Left over:\", sweets % 8)",
+        "right": true
+       },
+       {
+        "code": "print(\"Left over:\", sweets // 8)",
+        "mistake": "mod-div-swapped",
+        "why": "// (DIV) gives the number of bags, 5. The remainder is MOD: sweets % 8."
+       },
+       {
+        "code": "print(\"Left over:\", sweets - 8)",
+        "why": "This takes away one bag only (35). The remainder after all the bags is sweets % 8."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "mod-div-swapped",
+      "reasons": [
+       {
+        "text": "B works out the bags with sweets DIV 8. A uses sweets MOD 8, which is the remainder, not the bags.",
+        "right": true
+       },
+       {
+        "text": "A, because MOD and DIV both divide, so either is fine."
+       },
+       {
+        "text": "Both earn it: they both divide by 8."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "mistake": "mod-div-swapped",
+      "reasons": [
+       {
+        "text": "A shows the remainder, sweets MOD 8. B shows sweets DIV 8, the number of bags again.",
+        "right": true
+       },
+       {
+        "text": "B, because the left-over sweets are found by dividing."
+       },
+       {
+        "text": "Neither: you must store the answers in variables first."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B12-R1B",
+   "title": "Film length",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A cinema app shows a film's length in hours and minutes.",
+   "bullets": [
+    "takes the film's length in minutes as input",
+    "outputs the number of whole hours, for example Hours: 2",
+    "outputs the minutes left over, for example Minutes: 15."
+   ],
+   "sayItSimply": "Ask for the length in minutes. Whole hours: DIV 60 (// in Python). Minutes left: MOD 60 (%).",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B12",
+    "B1",
+    "B11"
+   ],
+   "modelPython": "length = int(input(\"Length in minutes: \"))\nprint(\"Hours:\", length // 60)\nprint(\"Minutes:\", length % 60)\n",
+   "modelERL": "length = input(\"Length in minutes: \")\nprint(\"Hours: \" + str(length DIV 60))\nprint(\"Minutes: \" + str(length MOD 60))",
+   "tests": [
+    {
+     "id": "h135",
+     "inputs": [
+      "135"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "Hours: 2"
+     ]
+    },
+    {
+     "id": "h59",
+     "inputs": [
+      "59"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "Hours: 0"
+     ]
+    },
+    {
+     "id": "m135",
+     "inputs": [
+      "135"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "Minutes: 15"
+     ]
+    },
+    {
+     "id": "m59",
+     "inputs": [
+      "59"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "Minutes: 59"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the length as input and stores it",
+     "feedback": "Store the length: length = int(input(\"Length in minutes: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B12",
+     "text": "Outputs the whole hours (length DIV 60)",
+     "feedback": "Whole hours use DIV, // in Python: length // 60.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "h135",
+       "h59"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B12",
+     "text": "Outputs the minutes left over (length MOD 60)",
+     "feedback": "The minutes left over are the remainder: length % 60.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "m135",
+       "m59"
+      ]
+     }
+    }
+   ],
+   "guidance": [
+    "135 minutes: 2 hours, 15 minutes. 59 minutes: 0 hours, 59 minutes."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "length = int(input(\"Length in minutes: \"))\nprint(\"Hours:\", length // 60)\nprint(\"Minutes:\", length % 60)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "length = int(input(\"Minutes: \"))\nhours = length // 60\nprint(\"Hours:\", hours)\nprint(\"Minutes:\", length % 60)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "length = int(input(\"Minutes: \"))\nhours = length % 60\nprint(\"Hours:\", hours)\nprint(\"Minutes:\", length % 60)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: % (MOD) for the hours gives the remainder",
+     "mistake": "mod-div-swapped"
+    },
+    {
+     "id": "G2",
+     "code": "length = int(input(\"Minutes: \"))\nprint(\"Hours:\", length // 60)\nprint(\"Minutes: \" + str(length % 60))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "length = int(input(\"Minutes: \"))\nprint(\"Hours:\", length // 60)\nprint(\"Minutes:\", length % 100)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: MOD 100 (as if an hour were 100 minutes)",
+     "mistake": "wrong-divisor"
+    },
+    {
+     "id": "D",
+     "code": "length = int(input(\"Minutes: \"))\nprint(\"Hours:\", length / 60)\nprint(\"Minutes:\", length % 60)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "/ for the hours: 2.25, not whole hours"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "length = int(input(\"Length in minutes: \"))",
+        "right": true
+       },
+       {
+        "code": "length = int(print(\"Length in minutes: \"))",
+        "why": "print only shows the words. input() waits for the user to type the length."
+       },
+       {
+        "code": "input(\"Length in minutes: \")",
+        "why": "This reads the length but doesn't store it. Store it in length."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "print(\"Hours:\", length // 60)",
+        "right": true
+       },
+       {
+        "code": "print(\"Hours:\", length % 60)",
+        "mistake": "mod-div-swapped",
+        "why": "% (MOD) gives the minutes left over, 15. Whole hours is DIV: length // 60."
+       },
+       {
+        "code": "print(\"Hours:\", length / 60)",
+        "why": "/ gives 2.25 hours. Whole hours is length // 60."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(\"Minutes:\", length % 60)",
+        "right": true
+       },
+       {
+        "code": "print(\"Minutes:\", length % 100)",
+        "mistake": "wrong-divisor",
+        "why": "An hour is 60 minutes, not 100. Use length % 60."
+       },
+       {
+        "code": "print(\"Minutes:\", length - 60)",
+        "why": "This takes away one hour only (75). The minutes left after all the hours is length % 60."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "G1",
+      "b": "P1",
+      "right": "a",
+      "mistake": "mod-div-swapped",
+      "reasons": [
+       {
+        "text": "A works out the hours with length DIV 60. B uses length MOD 60, which gives the minutes left over.",
+        "right": true
+       },
+       {
+        "text": "B, because MOD is how you change minutes into hours."
+       },
+       {
+        "text": "Both earn it: they both use 60."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "mistake": "wrong-divisor",
+      "reasons": [
+       {
+        "text": "B uses length MOD 60. A uses MOD 100, but an hour has 60 minutes.",
+        "right": true
+       },
+       {
+        "text": "A, because 100 is a round number."
+       },
+       {
+        "text": "Neither: you can't use str() in a message."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B12-R1C",
+   "title": "Taxi fare",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A taxi charges 3 pounds, plus 2 pounds for each mile.",
+   "bullets": [
+    "takes the number of miles as input",
+    "works out the fare and stores it in fare",
+    "outputs the fare in a message, for example Fare: 13."
+   ],
+   "sayItSimply": "Ask for the miles. The fare is 3 plus 2 times the miles: use * to multiply. Then show it.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B12",
+    "B1",
+    "B11"
+   ],
+   "modelPython": "miles = int(input(\"Miles: \"))\nfare = 3 + 2 * miles\nprint(\"Fare:\", fare)\n",
+   "modelERL": "miles = input(\"Miles: \")\nfare = 3 + 2 * miles\nprint(\"Fare: \" + str(fare))",
+   "tests": [
+    {
+     "id": "f5",
+     "inputs": [
+      "5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "fare": 13
+     }
+    },
+    {
+     "id": "f12",
+     "inputs": [
+      "12"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "fare": 27
+     }
+    },
+    {
+     "id": "o5",
+     "inputs": [
+      "5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "Fare: 13"
+     ]
+    },
+    {
+     "id": "o12",
+     "inputs": [
+      "12"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "Fare: 27"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the number of miles as input and stores it",
+     "feedback": "Store the miles: miles = int(input(\"Miles: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B12",
+     "text": "Works out the fare (3 + 2 × miles) and stores it in fare",
+     "feedback": "Multiply with *: fare = 3 + 2 * miles.",
+     "check": {
+      "kind": "test",
+      "rule": "var_holds",
+      "tests": [
+       "f5",
+       "f12"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs the fare in a message",
+     "feedback": "Show the words and the value: print(\"Fare:\", fare).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "o5",
+       "o12"
+      ],
+      "structure": {
+       "rule": "prints_value",
+       "name": "fare"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "x for times (2 x miles) is a slip: it loses MP2 once, and the rest is marked as if it were *.",
+    "fare = 2 * miles + 3 is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "miles = int(input(\"Miles: \"))\nfare = 3 + 2 * miles\nprint(\"Fare:\", fare)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "miles = int(input(\"Miles: \"))\nfare = 2 * miles + 3\nprint(\"Fare:\", fare)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "miles = int(input(\"Miles: \"))\nfare = 3 + 2 x miles\nprint(\"Fare:\", fare)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: x for times, a slip that loses MP2 once (MP3 still marked)",
+     "mistake": "x-for-times",
+     "note": "syntax-fixed"
+    },
+    {
+     "id": "G2",
+     "code": "miles = int(input(\"Miles: \"))\nfare = 3 + 2 * miles\nprint(\"Fare: \" + str(fare))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "miles = int(input(\"Miles: \"))\nfare = 3 + 2 * miles\nprint(\"Fare:\", miles)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: shows miles, not the fare"
+    },
+    {
+     "id": "B",
+     "code": "miles = int(input(\"Miles: \"))\nfare = (3 + 2) * miles\nprint(\"Fare:\", fare)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Brackets round 3 + 2: 5 for every mile (MP3 follows through)"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "miles = int(input(\"Miles: \"))",
+        "right": true
+       },
+       {
+        "code": "miles = int(print(\"Miles: \"))",
+        "why": "print only shows the words. input() waits for the user to type the miles."
+       },
+       {
+        "code": "int(input(\"Miles: \")) = miles",
+        "why": "The variable goes on the left of the =: miles = int(input(\"Miles: \"))."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "fare = 3 + 2 * miles",
+        "right": true
+       },
+       {
+        "code": "fare = 3 + 2 x miles",
+        "mistake": "x-for-times",
+        "why": "x isn't an operator in Python or ERL. Use * to multiply: 2 * miles."
+       },
+       {
+        "code": "fare = (3 + 2) * miles",
+        "why": "The brackets work out 3 + 2 first, so it charges 5 for every mile. Write 3 + 2 * miles."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(\"Fare:\", fare)",
+        "right": true
+       },
+       {
+        "code": "print(\"Fare:\", miles)",
+        "why": "miles is the distance, not the fare. Show fare."
+       },
+       {
+        "code": "print(\"Fare: fare\")",
+        "why": "fare is inside the quote marks, so it shows the word fare. Put it outside them."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "x-for-times",
+      "reasons": [
+       {
+        "text": "B multiplies with *. A uses x, which isn't an operator in Python or ERL.",
+        "right": true
+       },
+       {
+        "text": "A, because x is how you write times in maths."
+       },
+       {
+        "text": "Both earn it: the order of the numbers is the only difference."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A shows the fare. B shows miles, the distance, not the fare.",
+        "right": true
+       },
+       {
+        "text": "B, because it doesn't need str()."
+       },
+       {
+        "text": "Both earn it: they both say Fare:."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B12-R2A",
+   "title": "Sharing sweets",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "17 sweets are shared between 5 friends. Each friend gets the same number, and the rest are spare.",
+   "blocks": [
+    "B12"
+   ],
+   "rung": 2,
+   "variant": "A",
+   "modelPython": "sweets = 17\neach = sweets // 5\nspare = sweets % 5\nprint(each, spare)\n",
+   "tests": [],
+   "activity": {
+    "code": "sweets = 17\neach = sweets // 5\nspare = sweets % 5\nprint(each, spare)\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "What is the value of each (17 DIV 5)?",
+      "options": [
+       {
+        "text": "3",
+        "right": true
+       },
+       {
+        "text": "2",
+        "mistake": "mod-div-swapped",
+        "why": "2 is 17 MOD 5, the remainder. DIV gives how many whole times 5 goes into 17: 3."
+       },
+       {
+        "text": "3.4",
+        "why": "DIV gives the whole number part only. 17 / 5 would be 3.4."
+       },
+       {
+        "text": "85",
+        "why": "That's 17 × 5. DIV divides."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "What is the value of spare (17 MOD 5)?",
+      "options": [
+       {
+        "text": "2",
+        "right": true
+       },
+       {
+        "text": "3",
+        "mistake": "mod-div-swapped",
+        "why": "3 is 17 DIV 5. MOD gives the remainder: 17 − 15 = 2."
+       },
+       {
+        "text": "0.4",
+        "why": "MOD gives a whole-number remainder, not the decimal part."
+       },
+       {
+        "text": "12",
+        "why": "That's 17 − 5. MOD takes away as many 5s as fit (15)."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What exactly does the program output?",
+      "inputs": [],
+      "accept": [
+       "3 2"
+      ],
+      "why": "each is 3 and spare is 2, shown with a space between them."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B12-R2B",
+   "title": "Power-ups",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "In a game, the power of a power-up doubles with each level.",
+   "blocks": [
+    "B12",
+    "B11"
+   ],
+   "rung": 2,
+   "variant": "B",
+   "modelPython": "level = 3\npower = 2 ** level\nprint(\"Power:\", power)\n",
+   "tests": [],
+   "activity": {
+    "code": "level = 3\npower = 2 ** level\nprint(\"Power:\", power)\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "What is the value of power (2 ^ 3)?",
+      "options": [
+       {
+        "text": "8",
+        "right": true
+       },
+       {
+        "text": "6",
+        "why": "6 is 2 × 3. ^ means to the power of: 2 × 2 × 2 = 8."
+       },
+       {
+        "text": "9",
+        "why": "9 is 3 to the power of 2. Here 2 is raised to the power 3."
+       },
+       {
+        "text": "1",
+        "mistake": "caret-power",
+        "why": "In Python, 2 ^ 3 is a different operation (XOR), which gives 1. In ERL ^ is to the power of: 8."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "How is 2 ^ level written in Python?",
+      "options": [
+       {
+        "text": "2 ** level",
+        "right": true
+       },
+       {
+        "text": "2 ^ level",
+        "mistake": "caret-power",
+        "why": "In Python ^ is XOR, not a power. 2 ^ 3 gives 1. Use **."
+       },
+       {
+        "text": "2 * level",
+        "why": "* multiplies: 2 * 3 is 6. For a power, use **."
+       },
+       {
+        "text": "pow level 2",
+        "why": "That isn't Python. Use 2 ** level."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What exactly does the program output?",
+      "inputs": [],
+      "accept": [
+       "Power: 8"
+      ],
+      "why": "power is 2 to the power 3, which is 8, so it shows Power: 8."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B12-R2C",
+   "title": "Lockers",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "In a changing room, odd-numbered lockers are on the top row and even-numbered ones on the bottom row.",
+   "blocks": [
+    "B12",
+    "B2"
+   ],
+   "rung": 2,
+   "variant": "C",
+   "modelPython": "locker = 37\nif locker % 2 == 0:\n    print(\"Even: bottom row\")\nelse:\n    print(\"Odd: top row\")\n",
+   "tests": [],
+   "activity": {
+    "code": "locker = 37\nif locker % 2 == 0:\n    print(\"Even: bottom row\")\nelse:\n    print(\"Odd: top row\")\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "What is 37 MOD 2?",
+      "options": [
+       {
+        "text": "1",
+        "right": true
+       },
+       {
+        "text": "18",
+        "mistake": "mod-div-swapped",
+        "why": "18 is 37 DIV 2. MOD gives the remainder: 37 − 36 = 1."
+       },
+       {
+        "text": "0",
+        "why": "0 would mean 37 divides exactly by 2. It leaves 1."
+       },
+       {
+        "text": "18.5",
+        "why": "That's 37 / 2. MOD gives the remainder, 1."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "Which lockers make locker MOD 2 == 0 true?",
+      "options": [
+       {
+        "text": "Even numbers, such as 36",
+        "right": true
+       },
+       {
+        "text": "Odd numbers, such as 37",
+        "why": "An odd number leaves a remainder of 1 when divided by 2."
+       },
+       {
+        "text": "Only locker 0",
+        "why": "Every even number leaves a remainder of 0, not just 0."
+       },
+       {
+        "text": "Numbers under 2",
+        "why": "MOD 2 looks at the remainder, not the size of the number."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What exactly does the program output?",
+      "inputs": [],
+      "accept": [
+       "Odd: top row"
+      ],
+      "why": "37 MOD 2 is 1, not 0, so the else runs."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B12-R3A",
+   "title": "Stopwatch",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A stopwatch shows a time given in seconds as minutes and seconds.",
+   "bullets": [
+    "takes a time in seconds as input",
+    "outputs it in minutes and seconds, for example 2 min 15 s."
+   ],
+   "sayItSimply": "Fill each gap: the whole minutes use DIV 60, the seconds left use MOD 60, then show the minutes.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B12",
+    "B11"
+   ],
+   "modelPython": "total = int(input(\"Seconds: \"))\nminutes = total // 60\nseconds = total % 60\nprint(minutes, \"min\", seconds, \"s\")\n",
+   "modelERL": "total = input(\"Seconds: \")\nminutes = total DIV 60\nseconds = total MOD 60\nprint(str(minutes) + \" min \" + str(seconds) + \" s\")",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "135"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "2 min 15 s"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "59"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "0 min 59 s"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "complete",
+    "code": "total = int(input(\"Seconds: \"))\nminutes = total ____ 60\nseconds = total ____ 60\nprint(____, \"min\", seconds, \"s\")",
+    "gaps": [
+     {
+      "accept": [
+       "//"
+      ],
+      "acceptErl": [
+       "DIV"
+      ],
+      "why": "Whole minutes: DIV 60, which is // in Python.",
+      "wrong": [
+       {
+        "answer": "%",
+        "mistake": "mod-div-swapped",
+        "why": "MOD gives the remainder (the seconds left). Whole minutes use DIV: //."
+       },
+       {
+        "answer": "MOD",
+        "mistake": "mod-div-swapped",
+        "why": "MOD gives the remainder (the seconds left). Whole minutes use DIV: //."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "%"
+      ],
+      "acceptErl": [
+       "MOD"
+      ],
+      "why": "The seconds left over: MOD 60, which is % in Python.",
+      "wrong": [
+       {
+        "answer": "//",
+        "mistake": "mod-div-swapped",
+        "why": "DIV gives the whole minutes again. The seconds left over use MOD: %."
+       },
+       {
+        "answer": "DIV",
+        "mistake": "mod-div-swapped",
+        "why": "DIV gives the whole minutes again. The seconds left over use MOD: %."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "minutes"
+      ],
+      "why": "Show the whole minutes, stored in minutes.",
+      "wrong": [
+       {
+        "answer": "total",
+        "why": "total is all the seconds (135). The minutes are in minutes."
+       },
+       {
+        "answer": "\"minutes\"",
+        "why": "In quote marks this shows the word minutes, not the number."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "id": "B12-R3B",
+   "title": "Long jump",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A long jumper has 4 jumps. The program works out the average length.",
+   "bullets": [
+    "takes the length of each of the 4 jumps as input and adds it to a total",
+    "after the loop, works out and outputs the average."
+   ],
+   "sayItSimply": "Fill each gap: start the total at 0, then after the loop divide the total by the number of jumps.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B12",
+    "B6",
+    "B4"
+   ],
+   "modelPython": "total = 0\nfor jump in range(4):\n    total = total + float(input(\"Jump in metres: \"))\naverage = total / 4\nprint(\"Average:\", average)\n",
+   "modelERL": "total = 0\nfor jump = 0 to 3\n    total = total + input(\"Jump in metres: \")\nnext jump\naverage = total / 4\nprint(\"Average: \" + str(average))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "5.5",
+      "6",
+      "6.5",
+      "6"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      6
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "3",
+      "4",
+      "5",
+      "8"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      5
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "complete",
+    "code": "total = ____\nfor jump in range(4):\n    total = total + float(input(\"Jump in metres: \"))\naverage = ____ / ____\nprint(\"Average:\", average)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ],
+      "why": "The total starts at 0, before any jumps are added.",
+      "wrong": [
+       {
+        "answer": "1",
+        "why": "Starting at 1 adds an extra 1 to the total. Start at 0."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "total"
+      ],
+      "why": "The average is the total of all the jumps divided by how many there are.",
+      "wrong": [
+       {
+        "answer": "jump",
+        "why": "jump is the loop's counter (0 to 3), not the total of the lengths."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "4"
+      ],
+      "why": "There are 4 jumps, so divide by 4.",
+      "wrong": [
+       {
+        "answer": "3",
+        "mistake": "wrong-divisor",
+        "why": "There are 4 jumps (the counter goes 0 to 3). Divide by 4."
+       },
+       {
+        "answer": "jump",
+        "mistake": "wrong-divisor",
+        "why": "After the loop, jump is 3, not 4. Divide by 4."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "id": "B12-R3C",
+   "title": "Square tile",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A tile shop works out the area of a square tile from the length of its side.",
+   "bullets": [
+    "takes the length of a side in cm as input",
+    "works out the area (the side squared)",
+    "outputs it, for example Area: 900 square cm."
+   ],
+   "sayItSimply": "Fill each gap: store the side as a number, square it, then show the area.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B12",
+    "B1",
+    "B11"
+   ],
+   "modelPython": "side = int(input(\"Side in cm: \"))\narea = side ** 2\nprint(\"Area:\", area, \"square cm\")\n",
+   "modelERL": "side = input(\"Side in cm: \")\narea = side ^ 2\nprint(\"Area: \" + str(area) + \" square cm\")",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "30"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "Area: 900"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "15"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "Area: 225"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "complete",
+    "code": "side = ____(input(\"Side in cm: \"))\narea = side ____ 2\nprint(\"Area:\", ____, \"square cm\")",
+    "gaps": [
+     {
+      "accept": [
+       "int",
+       "float"
+      ],
+      "why": "int() turns what is typed into a number, so it can be squared.",
+      "wrong": [
+       {
+        "answer": "str",
+        "why": "str() makes text, which can't be squared. Use int()."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "**"
+      ],
+      "acceptErl": [
+       "^"
+      ],
+      "why": "Squared is to the power of 2: ** in Python (^ in ERL).",
+      "wrong": [
+       {
+        "answer": "*",
+        "why": "side * 2 doubles the side (60). Squared is side ** 2, which is side × side."
+       },
+       {
+        "answer": "x",
+        "mistake": "x-for-times",
+        "why": "x isn't an operator in Python or ERL. For a power use ** (^ in ERL)."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "area"
+      ],
+      "why": "Show the area.",
+      "wrong": [
+       {
+        "answer": "side",
+        "why": "side is the length of one side (30). The area is in area."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "id": "B12-R4A",
+   "title": "Bowling scores",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should take 4 bowling scores as input and output their average. There is one error in the program.",
+   "blocks": [
+    "B12",
+    "B6",
+    "B4"
+   ],
+   "rung": 4,
+   "variant": "A",
+   "modelPython": "total = 0\nfor game in range(4):\n    total = total + int(input(\"Score: \"))\naverage = total / 4\nprint(\"Average:\", average)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "100",
+      "120",
+      "140",
+      "160"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      130
+     ]
+    }
+   ],
+   "activity": {
+    "code": "total = 0\nfor game in range(4):\n    total = total + int(input(\"Score: \"))\naverage = total / 3\nprint(\"Average:\", average)",
+    "errors": [
+     {
+      "line": 4,
+      "fix": [
+       "average = total / 4"
+      ],
+      "mistake": "wrong-divisor",
+      "why": "There are 4 scores, so divide by 4, not 3: average = total / 4."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 4,
+      "code": "average = total / game",
+      "why": "After the loop, game is 3 (it counts 0 to 3), so this still divides by 3."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B12-R4B",
+   "title": "Cube planter",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should output the volume of a cube-shaped planter: the side length to the power of 3. There is one error in the program.",
+   "blocks": [
+    "B12"
+   ],
+   "rung": 4,
+   "variant": "B",
+   "modelPython": "side = int(input(\"Side in cm: \"))\nvolume = side ** 3\nprint(\"Volume:\", volume, \"cubic cm\")\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "10"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      1000
+     ]
+    }
+   ],
+   "activity": {
+    "code": "side = int(input(\"Side in cm: \"))\nvolume = side ^ 3\nprint(\"Volume:\", volume, \"cubic cm\")",
+    "errors": [
+     {
+      "line": 2,
+      "fix": [
+       "volume = side ** 3",
+       "volume = side * side * side"
+      ],
+      "mistake": "caret-power",
+      "why": "In Python ^ isn't a power (10 ^ 3 gives 9). Use **: volume = side ** 3."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 2,
+      "code": "volume = side * 3",
+      "why": "* 3 multiplies by 3 (30). To the power of 3 is side ** 3."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B12-R4C",
+   "title": "Minibus trip",
+   "marks": 4,
+   "context": "exam",
+   "stem": "A minibus holds 16 people. This program should output how many minibuses can be filled and how many people are left over. There are two errors in the program.",
+   "blocks": [
+    "B12",
+    "B11"
+   ],
+   "rung": 4,
+   "variant": "C",
+   "modelPython": "people = int(input(\"People: \"))\nfull = people // 16\nleft = people % 16\nprint(\"Full minibuses:\", full)\nprint(\"People left over:\", left)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "50"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "Full minibuses: 3",
+      "People left over: 2"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "people = int(input(\"People: \"))\nfull = people % 16\nleft = people // 16\nprint(\"Full minibuses:\", full)\nprint(\"People left over:\", left)",
+    "errors": [
+     {
+      "line": 2,
+      "fix": [
+       "full = people // 16"
+      ],
+      "mistake": "mod-div-swapped",
+      "why": "% (MOD) gives the remainder. The number of full minibuses is DIV: people // 16."
+     },
+     {
+      "line": 3,
+      "fix": [
+       "left = people % 16"
+      ],
+      "mistake": "mod-div-swapped",
+      "why": "// (DIV) gives the number of minibuses. The people left over is the remainder: people % 16."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 2,
+      "code": "full = people / 16",
+      "why": "/ gives 3.125 minibuses. Full minibuses is a whole number: people // 16."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B12-Q1",
+   "title": "Egg boxes",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "Eggs are packed in boxes of 6.",
+   "bullets": [
+    "takes the number of eggs as input",
+    "works out how many full boxes can be filled and stores it in boxes",
+    "works out how many eggs are left over and stores it in left",
+    "outputs both."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B12",
+    "B1",
+    "B11"
+   ],
+   "modelPython": "eggs = int(input(\"Number of eggs: \"))\nboxes = eggs // 6\nleft = eggs % 6\nprint(\"Full boxes:\", boxes)\nprint(\"Eggs left over:\", left)\n",
+   "modelERL": "eggs = input(\"Number of eggs: \")\nboxes = eggs DIV 6\nleft = eggs MOD 6\nprint(\"Full boxes: \" + str(boxes))\nprint(\"Eggs left over: \" + str(left))",
+   "tests": [
+    {
+     "id": "b27",
+     "inputs": [
+      "27"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "boxes": 4
+     }
+    },
+    {
+     "id": "b50",
+     "inputs": [
+      "50"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "boxes": 8
+     }
+    },
+    {
+     "id": "b5",
+     "inputs": [
+      "5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "boxes": 0
+     }
+    },
+    {
+     "id": "l27",
+     "inputs": [
+      "27"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "left": 3
+     }
+    },
+    {
+     "id": "l50",
+     "inputs": [
+      "50"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "left": 2
+     }
+    },
+    {
+     "id": "l5",
+     "inputs": [
+      "5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "left": 5
+     }
+    },
+    {
+     "id": "o27",
+     "inputs": [
+      "27"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "4",
+      "3"
+     ]
+    },
+    {
+     "id": "o50",
+     "inputs": [
+      "50"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "8",
+      "2"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the number of eggs as input and stores it",
+     "feedback": "Store the number of eggs: eggs = int(input(\"Number of eggs: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B12",
+     "text": "Works out the full boxes with DIV (eggs // 6) and stores it in boxes",
+     "feedback": "Full boxes is a whole number: boxes = eggs // 6 (DIV).",
+     "check": {
+      "kind": "test",
+      "rule": "var_holds",
+      "tests": [
+       "b27",
+       "b50",
+       "b5"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B12",
+     "text": "Works out the eggs left over with MOD (eggs % 6) and stores it in left",
+     "feedback": "The eggs left over are the remainder: left = eggs % 6 (MOD).",
+     "check": {
+      "kind": "test",
+      "rule": "var_holds",
+      "tests": [
+       "l27",
+       "l50",
+       "l5"
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs both values",
+     "feedback": "Show both: print(\"Full boxes:\", boxes) and print(\"Eggs left over:\", left).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_value",
+        "name": "boxes",
+        "tests": [
+         "o27",
+         "o50"
+        ]
+       },
+       {
+        "rule": "prints_value",
+        "name": "left",
+        "tests": [
+         "o27",
+         "o50"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_value",
+         "name": "boxes"
+        },
+        {
+         "rule": "prints_value",
+         "name": "left"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The brief gives four mark points for 3 marks, so the question is worth 4 (one mark each). The variable names boxes and left are added so that each value can be checked.",
+    "left = eggs - boxes * 6 is fine.",
+    "Ignore a missing int().",
+    "MOD and DIV the wrong way round loses MP2 and MP3: each mark is for the right operator (OCR 2023 1(c)), and both values are wrong. MP4 follows through."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "eggs = int(input(\"Number of eggs: \"))\nboxes = eggs // 6\nleft = eggs % 6\nprint(\"Full boxes:\", boxes)\nprint(\"Eggs left over:\", left)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "eggs = int(input(\"Eggs: \"))\nboxes = eggs // 6\nleft = eggs - boxes * 6\nprint(boxes, \"boxes,\", left, \"left over\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: left worked out by taking away the boxes, and one message"
+    },
+    {
+     "id": "S",
+     "code": "eggs = int(input(\"Eggs: \"))\nboxes = eggs % 6\nleft = eggs // 6\nprint(boxes, left)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 2,
+     "what": "MOD and DIV the wrong way round: loses MP2 and MP3, each mark being for the right operator (MP4 follows through)",
+     "mistake": "mod-div-swapped"
+    },
+    {
+     "id": "D",
+     "code": "eggs = int(input(\"Eggs: \"))\nboxes = eggs / 6\nleft = eggs % 6\nprint(boxes, left)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "/ for the boxes: 4.5, not a whole number of boxes (MP4 follows through)"
+    },
+    {
+     "id": "I",
+     "code": "eggs = input(\"Eggs: \")\nboxes = eggs // 6\nleft = eggs % 6\nprint(boxes, left)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "No int(): full marks, with the int note",
+     "note": "int"
+    },
+    {
+     "id": "N",
+     "code": "eggs = int(input(\"Eggs: \"))\nboxes = eggs // 6\nleft = eggs % 6\nprint(boxes)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Only the boxes are output"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B12-Q2",
+   "title": "Odd or even",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A program checks whether a number is odd or even.",
+   "bullets": [
+    "takes a whole number as input",
+    "outputs Even if it divides exactly by 2, otherwise Odd."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B12",
+    "B1",
+    "B2"
+   ],
+   "modelPython": "number = int(input(\"Enter a whole number: \"))\nif number % 2 == 0:\n    print(\"Even\")\nelse:\n    print(\"Odd\")\n",
+   "modelERL": "number = input(\"Enter a whole number: \")\nif number MOD 2 == 0 then\n    print(\"Even\")\nelse\n    print(\"Odd\")\nendif",
+   "tests": [
+    {
+     "id": "e8",
+     "inputs": [
+      "8"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Even"
+     ],
+     "expectNotText": [
+      "Odd"
+     ]
+    },
+    {
+     "id": "e20",
+     "inputs": [
+      "20"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Even"
+     ],
+     "expectNotText": [
+      "Odd"
+     ]
+    },
+    {
+     "id": "o7",
+     "inputs": [
+      "7"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Odd"
+     ],
+     "expectNotText": [
+      "Even"
+     ]
+    },
+    {
+     "id": "o13",
+     "inputs": [
+      "13"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Odd"
+     ],
+     "expectNotText": [
+      "Even"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the number as input and stores it",
+     "feedback": "Store the number: number = int(input(\"Enter a whole number: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B12",
+     "text": "Uses MOD 2 == 0 (or an equivalent) to tell even from odd",
+     "feedback": "Even numbers leave no remainder: if number % 2 == 0:.",
+     "check": {
+      "kind": "test",
+      "rule": "groups",
+      "groups": [
+       [
+        "e8",
+        "e20"
+       ],
+       [
+        "o7",
+        "o13"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B2",
+     "text": "Outputs Even and Odd correctly",
+     "feedback": "Show Even when the remainder is 0, else Odd: if … print(\"Even\") else: print(\"Odd\").",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "e8",
+       "e20",
+       "o7",
+       "o13"
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "shows_text",
+         "text": "Even"
+        },
+        {
+         "rule": "shows_text",
+         "text": "Odd"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "number % 2 == 1 for odd (with the outputs the other way round) is fine, and so is != 0.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "number = int(input(\"Enter a whole number: \"))\nif number % 2 == 0:\n    print(\"Even\")\nelse:\n    print(\"Odd\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "n = int(input(\"Number: \"))\nif n % 2 == 1:\n    print(\"Odd\")\nelse:\n    print(\"Even\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: tests for odd first"
+    },
+    {
+     "id": "S",
+     "code": "n = int(input(\"Number: \"))\nif n // 2 == 0:\n    print(\"Even\")\nelse:\n    print(\"Odd\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "DIV (//) instead of MOD: n // 2 is half the number, not the remainder (MP3 follows through)",
+     "mistake": "mod-div-swapped"
+    },
+    {
+     "id": "O",
+     "code": "n = int(input(\"Number: \"))\nif n % 2 == 0:\n    print(\"Even\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Even only: nothing is shown for an odd number"
+    },
+    {
+     "id": "I",
+     "code": "n = input(\"Number: \")\nif n % 2 == 0:\n    print(\"Even\")\nelse:\n    print(\"Odd\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "No int(): full marks, with the int note",
+     "note": "int"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B12-Q3",
+   "title": "Average",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A teacher wants the average of 3 test marks.",
+   "bullets": [
+    "takes 3 test marks as input",
+    "outputs their average."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B12",
+    "B1",
+    "B6"
+   ],
+   "modelPython": "mark1 = int(input(\"Mark 1: \"))\nmark2 = int(input(\"Mark 2: \"))\nmark3 = int(input(\"Mark 3: \"))\naverage = (mark1 + mark2 + mark3) / 3\nprint(\"Average:\", average)\n",
+   "modelERL": "mark1 = input(\"Mark 1: \")\nmark2 = input(\"Mark 2: \")\nmark3 = input(\"Mark 3: \")\naverage = (mark1 + mark2 + mark3) / 3\nprint(\"Average: \" + str(average))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "60",
+      "75",
+      "90"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      75
+     ],
+     "expectNotText": [
+      "20",
+      "45"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "33",
+      "63",
+      "99"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      65
+     ],
+     "expectNotText": [
+      "11",
+      "32"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes three inputs (or one input in a loop that runs 3 times)",
+     "feedback": "Store each mark: mark1 = int(input(\"Mark 1: \")) and so on, or one input in for i in range(3):.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "input_stored",
+        "min": 3
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "has_loop",
+          "withInput": true
+         },
+         {
+          "rule": "range_count",
+          "count": 3
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B6",
+     "text": "Adds the three marks together",
+     "feedback": "Add them: mark1 + mark2 + mark3 (or total = total + mark in the loop).",
+     "check": {
+      "kind": "code",
+      "rule": "adds_terms",
+      "count": 3
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B12",
+     "text": "Divides the total by 3, after all three are entered",
+     "feedback": "Divide once, after the last mark: (mark1 + mark2 + mark3) / 3. The brackets make the adding happen first.",
+     "check": {
+      "kind": "test",
+      "rule": "passes_tests",
+      "tests": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the average",
+     "feedback": "Show the average: print(\"Average:\", average).",
+     "check": {
+      "kind": "test",
+      "rule": "passes_tests",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests use marks with a whole-number average, so 75 and 75.0 both count.",
+    "An average shown inside the loop (after each mark) loses MP3: the first averages (20, 45) are wrong.",
+    "Dividing by the wrong number, or missing brackets (mark1 + mark2 + mark3 / 3), loses MP3 only."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "mark1 = int(input(\"Mark 1: \"))\nmark2 = int(input(\"Mark 2: \"))\nmark3 = int(input(\"Mark 3: \"))\naverage = (mark1 + mark2 + mark3) / 3\nprint(\"Average:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "total = 0\nfor i in range(3):\n    total += int(input(\"Mark: \"))\nprint(\"Average:\", total / 3)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: a loop of 3 and the average worked out in the print"
+    },
+    {
+     "id": "L",
+     "code": "total = 0\nfor i in range(3):\n    mark = int(input(\"Mark: \"))\n    total = total + mark\n    average = total / 3\n    print(\"Average:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The average worked out and shown inside the loop, after every mark",
+     "mistake": "average-in-loop"
+    },
+    {
+     "id": "D",
+     "code": "mark1 = int(input(\"Mark 1: \"))\nmark2 = int(input(\"Mark 2: \"))\nmark3 = int(input(\"Mark 3: \"))\naverage = (mark1 + mark2 + mark3) / 2\nprint(\"Average:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Divides by 2, the wrong number (MP4 follows through)",
+     "mistake": "wrong-divisor"
+    },
+    {
+     "id": "B",
+     "code": "mark1 = int(input(\"Mark 1: \"))\nmark2 = int(input(\"Mark 2: \"))\nmark3 = int(input(\"Mark 3: \"))\naverage = mark1 + mark2 + mark3 / 3\nprint(\"Average:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "No brackets: only mark3 is divided by 3"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B12-Q4",
+   "title": "Paving",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A square patio has sides of the same length, in metres. Paving costs 15 pounds for each square metre.",
+   "bullets": [
+    "takes the length of a side as input",
+    "works out the area (the side length squared) and stores it in area",
+    "works out the cost and stores it in cost",
+    "outputs the cost."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B12",
+    "B1",
+    "B11"
+   ],
+   "modelPython": "side = float(input(\"Side length in metres: \"))\narea = side ** 2\ncost = area * 15\nprint(\"Cost:\", cost)\n",
+   "modelERL": "side = input(\"Side length in metres: \")\narea = side ^ 2\ncost = area * 15\nprint(\"Cost: \" + str(cost))",
+   "tests": [
+    {
+     "id": "a4",
+     "inputs": [
+      "4"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "area": 16
+     }
+    },
+    {
+     "id": "a7",
+     "inputs": [
+      "7"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "area": 49
+     }
+    },
+    {
+     "id": "c4",
+     "inputs": [
+      "4"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "cost": 240
+     }
+    },
+    {
+     "id": "c7",
+     "inputs": [
+      "7"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "cost": 735
+     }
+    },
+    {
+     "id": "o4",
+     "inputs": [
+      "4"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "240"
+     ]
+    },
+    {
+     "id": "o7",
+     "inputs": [
+      "7"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "735"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the side length as input and stores it",
+     "feedback": "Store the side length: side = float(input(\"Side length in metres: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B12",
+     "text": "Works out the area as the side squared and stores it in area",
+     "feedback": "Squared is to the power of 2: area = side ** 2 (^ in ERL, but ** in Python).",
+     "check": {
+      "kind": "test",
+      "rule": "var_holds",
+      "tests": [
+       "a4",
+       "a7"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B12",
+     "text": "Works out the cost as area × 15 and stores it in cost",
+     "feedback": "Multiply with *: cost = area * 15.",
+     "check": {
+      "kind": "test",
+      "rule": "var_holds",
+      "tests": [
+       "c4",
+       "c7"
+      ],
+      "structure": {
+       "rule": "assigns_op",
+       "name": "cost",
+       "op": "*",
+       "value": 15
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the cost",
+     "feedback": "Show the cost: print(\"Cost:\", cost).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "o4",
+       "o7"
+      ],
+      "structure": {
+       "rule": "prints_value",
+       "name": "cost"
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP3",
+   "guidance": [
+    "Added to the brief (as B8's Thermostat was), so x for times and ^ in Python each have a full question: the brief's three questions don't use them.",
+    "side * side is fine for the area.",
+    "x for times (area x 15) is a slip: it loses MP3 once, and the rest is marked as if it were *.",
+    "side ^ 2 in Python is XOR (4 ^ 2 is 6), so the area is wrong: it loses MP2, and MP3 and MP4 follow through."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "side = float(input(\"Side length in metres: \"))\narea = side ** 2\ncost = area * 15\nprint(\"Cost:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "side = int(input(\"Side: \"))\narea = side * side\ncost = 15 * area\nprint(cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: side * side and 15 * area"
+    },
+    {
+     "id": "C",
+     "code": "side = int(input(\"Side: \"))\narea = side ^ 2\ncost = area * 15\nprint(\"Cost:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "^ for squared: in Python that's XOR, so the area is wrong (MP3 and MP4 follow through)",
+     "mistake": "caret-power"
+    },
+    {
+     "id": "X",
+     "code": "side = int(input(\"Side: \"))\narea = side ** 2\ncost = area x 15\nprint(\"Cost:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "x for times: a slip that loses MP3 once",
+     "mistake": "x-for-times",
+     "note": "syntax-fixed"
+    },
+    {
+     "id": "W",
+     "code": "side = int(input(\"Side: \"))\narea = side ** 2\ncost = area + 15\nprint(\"Cost:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "+ 15 instead of × 15 (MP4 follows through)"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "Egg boxes: the brief lists four mark points for 3 marks. Written as 4 marks, one per point, and the variable names boxes and left are added to the question so that DIV and MOD can each be checked. MOD and DIV the wrong way round loses both MP2 and MP3 (changed in the batch 2 review): each mark is for the right operator, as in OCR 2023 1(c), and both values are wrong. MP4 follows through (both variables are output)."
+  },
+  {
+   "text": "Paving (B12-Q4) is added to the brief, as B8's Thermostat was: the brief's three questions don't use x for times or ^, so each named mistake gets a full question. area and cost are named in the question."
+  },
+  {
+   "text": "x for times (2 x miles) is turned into * so the rest can be marked, and costs one mark (the working-out mark), as a repaired slip does elsewhere. Outside strings only, and not next to a keyword (for x in …)."
+  },
+  {
+   "text": "^ in Python is XOR, not a power: it runs, but gives the wrong value (4 ^ 2 is 6). It loses the working-out mark; the marks after it follow through, judged on the code."
+  },
+  {
+   "text": "Average: MP3 (divides by 3 after all three are entered) is checked by running with marks whose average is a whole number, and fails if the averages after one or two marks are shown. Dividing by the wrong number, or leaving out the brackets, loses MP3 only; MP4 follows through (a print that shows a variable)."
+  },
+  {
+   "text": "Odd or even: MP2 is checked by running with two even and two odd numbers: the evens must give one output and the odds another. DIV instead of MOD loses MP2; MP3 follows through (Even and Odd both shown somewhere)."
+  },
+  {
+   "text": "Messages that end with a number (Bags: 5) must show the whole number: 5.375 or 53 doesn't count, 5.0 does."
+  },
+  {
+   "text": "Complete: a gap can be typed in ERL as well, so DIV, MOD and ^ are right in their gaps. ^ is never a wrong gap answer; it's a Fix error in Python (Cube planter)."
+  }
+ ]
+}

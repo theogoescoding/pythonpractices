@@ -348,3 +348,16 @@ Changes:
   - New marker options: `repeat_count` by products, `update_in_if` atLeast, `prints_nothing`, `shows_text` withInputVar, and the named `stop-zero-gt` mistake.
   - The review tool no longer prints "undefined" for untagged errors.
   - The Postcode prompt check also ignores a missing colon.
+
+## 37. Batch 2 review (30 Nov 2026)
+Changes to B5, B10, B11 and B12 after their review docs (with the earlier batch 2 change: B12 Egg boxes, MOD and DIV swapped loses MP2 and MP3, each mark being for the right operator, OCR 2023 1(c)):
+- **B10 tests:** R1B o1/o2, R1C o1/o2, R3B a/b and R4B a check the output with its case (`expectCase`); the review tool now shows it. Every B10 test checks something.
+- **B10-Q3 Shout guidance:** `print(message.upper())` loses MP1 only.
+- **ERL view, f-strings:** shown as text joined with + and str() (`"Due in " + str(minutes) + " minutes"`), everywhere.
+- **ERL view, for-each loops:** ERL has none, so code with one is shown in Python with the line "ERL has no for-each loop, so this is shown in Python." Everything else stays in ERL.
+- **B12-R2C Lockers:** "Only ticket 0" → "Only locker 0".
+- **B11-R3C:** no str() round gap 3 (the word "minutes" as text).
+- **Done and approved (30 Nov 2026):** all decision 37 changes made; B5, B10, B11 and B12 are live (11 packs). Marker agreement 1731/1731 across all packs, earlier packs unchanged.
+  - A Complete gap whose answer is text is shown as text in the ERL view (general, not only B11-R3C).
+  - Model answers keep a hand-written ERL translation (an index loop) where one was written (B5-R1C, B5-R3C, B6-Q2); only code without one is shown in Python.
+  - B11-R1C pair 2: the reason "f-strings aren't allowed" no longer fits the ERL view, so it was replaced.

@@ -1,0 +1,2193 @@
+{
+ "id": "B11",
+ "kind": "block",
+ "status": "live",
+ "title": "Show a message with a value in it",
+ "display": {
+  "title": "Show a message with a value in it"
+ },
+ "blocks": [
+  "B11",
+  "B1",
+  "B12"
+ ],
+ "pnl": [
+  {
+   "unit": "variables",
+   "levels": [
+    10
+   ]
+  },
+  {
+   "unit": "strings",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "var-in-quotes",
+   "text": "the variable inside the quote marks: print(\"Total: total\") (ER 2025)"
+  },
+  {
+   "id": "plus-no-str",
+   "text": "joining a number with + and no str(): accepted in the exam (casting is ignored), but Python stops, so the marker adds str() and notes it"
+  },
+  {
+   "id": "no-separator",
+   "text": "no message at all: only the value is shown"
+  },
+  {
+   "id": "wrong-variable",
+   "text": "the wrong variable shown"
+  }
+ ],
+ "questions": [
+  {
+   "id": "B11-R1A",
+   "title": "Fundraiser",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "A sponsored run stores the runner's name in runner, the money raised so far in raised, and the target in target.",
+   "bullets": [
+    "outputs the runner's name in a message, for example Runner: Ali",
+    "outputs the money raised in a message, for example Raised: 340",
+    "outputs the target in a message, for example Target: 500."
+   ],
+   "sayItSimply": "Show three lines. Each has some words, then the value of a variable, with the variable outside the quote marks.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B11"
+   ],
+   "given": "runner = \"Ali\"\nraised = 340\ntarget = 500\n",
+   "modelPython": "print(\"Runner:\", runner)\nprint(\"Raised:\", raised)\nprint(\"Target:\", target)\n",
+   "modelERL": "print(\"Runner: \" + str(runner))\nprint(\"Raised: \" + str(raised))\nprint(\"Target: \" + str(target))",
+   "tests": [
+    {
+     "id": "n1",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Runner: Ali"
+     ]
+    },
+    {
+     "id": "n2",
+     "inputs": [],
+     "spare": [],
+     "given": "runner = \"Zoe\"\nraised = 75\ntarget = 200\n",
+     "expectLine": [
+      "Runner: Zoe"
+     ]
+    },
+    {
+     "id": "r1",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Raised: 340"
+     ]
+    },
+    {
+     "id": "r2",
+     "inputs": [],
+     "spare": [],
+     "given": "runner = \"Zoe\"\nraised = 75\ntarget = 200\n",
+     "expectLine": [
+      "Raised: 75"
+     ]
+    },
+    {
+     "id": "t1",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Target: 500"
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [],
+     "spare": [],
+     "given": "runner = \"Zoe\"\nraised = 75\ntarget = 200\n",
+     "expectLine": [
+      "Target: 200"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B11",
+     "text": "Outputs Runner: and the value of runner in one message",
+     "feedback": "Put the words in quote marks and the variable outside them: print(\"Runner:\", runner).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "n1",
+       "n2"
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B11",
+     "text": "Outputs Raised: and the value of raised in one message",
+     "feedback": "Show the words, then the value: print(\"Raised:\", raised).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "r1",
+       "r2"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs Target: and the value of target in one message",
+     "feedback": "Show the words, then the value of target: print(\"Target:\", target).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     }
+    }
+   ],
+   "guidance": [
+    "A comma, + with str(), or an f-string are all fine.",
+    "\"Raised: \" + raised with no str() gets the mark (the exam ignores casting), with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "print(\"Runner:\", runner)\nprint(\"Raised:\", raised)\nprint(\"Target:\", target)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "print(\"Runner: \" + runner)\nprint(\"Raised:\", raised)\nprint(\"Target:\", target)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP1"
+    },
+    {
+     "id": "P1",
+     "code": "print(\"Runner: runner\")\nprint(\"Raised:\", raised)\nprint(\"Target:\", target)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: runner inside the quote marks, so the word is shown, not the name",
+     "mistake": "var-in-quotes"
+    },
+    {
+     "id": "G2",
+     "code": "print(\"Runner:\", runner)\nprint(\"Raised: \" + str(raised))\nprint(\"Target:\", target)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP2"
+    },
+    {
+     "id": "P2",
+     "code": "print(\"Runner:\", runner)\nprint(raised)\nprint(\"Target:\", target)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: only the value, with no message",
+     "mistake": "no-separator"
+    },
+    {
+     "id": "W",
+     "code": "print(\"Runner:\", runner)\nprint(\"Raised:\", raised)\nprint(\"Target:\", raised)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "The target line shows raised, the wrong variable",
+     "mistake": "wrong-variable"
+    },
+    {
+     "id": "S",
+     "code": "print(\"Runner: \" + runner)\nprint(\"Raised: \" + raised)\nprint(\"Target: \" + target)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "+ with no str(): full marks, with the str() note",
+     "note": "str-added",
+     "mistake": "plus-no-str"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "print(\"Runner:\", runner)",
+        "right": true
+       },
+       {
+        "code": "print(\"Runner: runner\")",
+        "mistake": "var-in-quotes",
+        "why": "runner is inside the quote marks, so it shows the word runner, not the name. Put it outside: print(\"Runner:\", runner)."
+       },
+       {
+        "code": "print(runner)",
+        "mistake": "no-separator",
+        "why": "This shows the name with no message. Add the words: print(\"Runner:\", runner)."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "print(\"Raised: \" + str(raised))",
+        "right": true
+       },
+       {
+        "code": "print(\"Raised:\", target)",
+        "mistake": "wrong-variable",
+        "why": "target holds the target, not the money raised. Show raised."
+       },
+       {
+        "code": "print(\"Raised: raised\")",
+        "mistake": "var-in-quotes",
+        "why": "Inside the quote marks, raised is just a word. Put the variable outside them."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(\"Target:\", target)",
+        "right": true
+       },
+       {
+        "code": "print(\"Target:\", \"target\")",
+        "mistake": "var-in-quotes",
+        "why": "\"target\" in quote marks is text, so it shows the word target. Write target with no quote marks."
+       },
+       {
+        "code": "print(target)",
+        "mistake": "no-separator",
+        "why": "This shows 500 with no words, so it isn't a message. Add \"Target:\" before it."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "var-in-quotes",
+      "reasons": [
+       {
+        "text": "B shows the runner's name. A has runner inside the quote marks, so it always shows the word runner.",
+        "right": true
+       },
+       {
+        "text": "A, because the whole message is in one piece of text."
+       },
+       {
+        "text": "Both earn it: they both mention runner."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "mistake": "no-separator",
+      "reasons": [
+       {
+        "text": "A shows the words Raised: with the value. B shows the value on its own, so it isn't a message.",
+        "right": true
+       },
+       {
+        "text": "B, because it shows the value, and that's what matters."
+       },
+       {
+        "text": "Neither: str() isn't allowed in a message."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B11-R1B",
+   "title": "Plant diary",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "A plant diary stores the plant's name in plant, the week number in week, and its height in cm in height.",
+   "bullets": [
+    "outputs the plant's name in a message, for example Plant: Basil",
+    "outputs the week number after the word Week, for example Week 3",
+    "outputs the height followed by cm, for example Height: 14 cm."
+   ],
+   "sayItSimply": "Show three lines: the plant, the week and the height. The words go in quote marks; the variables don't.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B11"
+   ],
+   "given": "plant = \"Basil\"\nweek = 3\nheight = 14\n",
+   "modelPython": "print(\"Plant:\", plant)\nprint(\"Week\", week)\nprint(\"Height:\", height, \"cm\")\n",
+   "modelERL": "print(\"Plant: \" + str(plant))\nprint(\"Week \" + str(week))\nprint(\"Height: \" + str(height) + \" cm\")",
+   "tests": [
+    {
+     "id": "p1",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Plant: Basil"
+     ]
+    },
+    {
+     "id": "p2",
+     "inputs": [],
+     "spare": [],
+     "given": "plant = \"Mint\"\nweek = 6\nheight = 21\n",
+     "expectLine": [
+      "Plant: Mint"
+     ]
+    },
+    {
+     "id": "w1",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Week 3"
+     ]
+    },
+    {
+     "id": "w2",
+     "inputs": [],
+     "spare": [],
+     "given": "plant = \"Mint\"\nweek = 6\nheight = 21\n",
+     "expectLine": [
+      "Week 6"
+     ]
+    },
+    {
+     "id": "h1",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Height: 14 cm"
+     ]
+    },
+    {
+     "id": "h2",
+     "inputs": [],
+     "spare": [],
+     "given": "plant = \"Mint\"\nweek = 6\nheight = 21\n",
+     "expectLine": [
+      "Height: 21 cm"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B11",
+     "text": "Outputs Plant: and the value of plant in one message",
+     "feedback": "Show the words in quote marks, then the variable: print(\"Plant:\", plant).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "p1",
+       "p2"
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B11",
+     "text": "Outputs Week and the value of week in one message",
+     "feedback": "Show Week, then the value of week: print(\"Week\", week).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "w1",
+       "w2"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs the height with cm after it, in one message",
+     "feedback": "Text can go after the value too: print(\"Height:\", height, \"cm\").",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "h1",
+       "h2"
+      ]
+     }
+    }
+   ],
+   "guidance": [
+    "Height: 14cm (no space) is fine.",
+    "+ with no str() gets the mark, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "print(\"Plant:\", plant)\nprint(\"Week\", week)\nprint(\"Height:\", height, \"cm\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "print(\"Plant: \" + plant)\nprint(\"Week\", week)\nprint(\"Height:\", height, \"cm\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP1"
+    },
+    {
+     "id": "P1",
+     "code": "print(\"Plant:\", \"plant\")\nprint(\"Week\", week)\nprint(\"Height:\", height, \"cm\")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: \"plant\" in quote marks shows the word plant",
+     "mistake": "var-in-quotes"
+    },
+    {
+     "id": "G2",
+     "code": "print(\"Plant:\", plant)\nprint(\"Week \" + str(week))\nprint(\"Height:\", height, \"cm\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP2"
+    },
+    {
+     "id": "P2",
+     "code": "print(\"Plant:\", plant)\nprint(\"Week\", height)\nprint(\"Height:\", height, \"cm\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: shows height after Week, the wrong variable",
+     "mistake": "wrong-variable"
+    },
+    {
+     "id": "S",
+     "code": "print(\"Plant: \" + plant)\nprint(\"Week \" + week)\nprint(\"Height: \" + height + \" cm\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "+ with no str(): full marks, with the str() note",
+     "note": "str-added",
+     "mistake": "plus-no-str"
+    },
+    {
+     "id": "N",
+     "code": "print(\"Plant:\", plant)\nprint(\"Week\", week)\nprint(height)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "The height on its own, with no message",
+     "mistake": "no-separator"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "print(\"Plant: \" + plant)",
+        "right": true
+       },
+       {
+        "code": "print(\"Plant:\", \"plant\")",
+        "mistake": "var-in-quotes",
+        "why": "\"plant\" in quote marks is the word plant. Write plant with no quote marks to show Basil."
+       },
+       {
+        "code": "print(plant)",
+        "mistake": "no-separator",
+        "why": "This shows Basil with no words. Add \"Plant:\" before it."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "print(\"Week\", week)",
+        "right": true
+       },
+       {
+        "code": "print(\"Week\", height)",
+        "mistake": "wrong-variable",
+        "why": "height holds the height. The week number is in week."
+       },
+       {
+        "code": "print(\"Week week\")",
+        "mistake": "var-in-quotes",
+        "why": "Both words are inside the quote marks, so it shows Week week. Put week outside them."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(\"Height:\", height, \"cm\")",
+        "right": true
+       },
+       {
+        "code": "print(\"Height: height cm\")",
+        "mistake": "var-in-quotes",
+        "why": "height is inside the quote marks, so it shows the word height. Close the quote marks before it and open them again after."
+       },
+       {
+        "code": "print(\"Height:\", \"cm\", height)",
+        "why": "This puts cm before the number: Height: cm 14. Put height before \"cm\"."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "G1",
+      "b": "P1",
+      "right": "a",
+      "mistake": "var-in-quotes",
+      "reasons": [
+       {
+        "text": "A shows the plant's name. B has \"plant\" in quote marks, so it shows the word plant.",
+        "right": true
+       },
+       {
+        "text": "B, because using a comma is better than +."
+       },
+       {
+        "text": "Both earn it: they both start with Plant:."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "mistake": "wrong-variable",
+      "reasons": [
+       {
+        "text": "B shows the week number. A shows height after Week, which is the wrong variable.",
+        "right": true
+       },
+       {
+        "text": "A, because it doesn't need str()."
+       },
+       {
+        "text": "Neither: Week needs a colon after it."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B11-R1C",
+   "title": "Bus stop sign",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "A bus stop's screen stores the route number in route, the next stop in stop, and how many minutes until the bus comes in minutes.",
+   "bullets": [
+    "outputs the route number after the word Bus, for example Bus 42",
+    "outputs the next stop in a message, for example Next stop: Park Road",
+    "outputs the minutes in the middle of a message, for example Due in 7 minutes."
+   ],
+   "sayItSimply": "Show three lines. In the last one, the value goes between two pieces of text.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B11"
+   ],
+   "given": "route = 42\nstop = \"Park Road\"\nminutes = 7\n",
+   "modelPython": "print(\"Bus\", route)\nprint(\"Next stop:\", stop)\nprint(\"Due in\", minutes, \"minutes\")\n",
+   "modelERL": "print(\"Bus \" + str(route))\nprint(\"Next stop: \" + str(stop))\nprint(\"Due in \" + str(minutes) + \" minutes\")",
+   "tests": [
+    {
+     "id": "b1",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Bus 42"
+     ]
+    },
+    {
+     "id": "b2",
+     "inputs": [],
+     "spare": [],
+     "given": "route = 9\nstop = \"High Street\"\nminutes = 12\n",
+     "expectLine": [
+      "Bus 9"
+     ]
+    },
+    {
+     "id": "s1",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Next stop: Park Road"
+     ]
+    },
+    {
+     "id": "s2",
+     "inputs": [],
+     "spare": [],
+     "given": "route = 9\nstop = \"High Street\"\nminutes = 12\n",
+     "expectLine": [
+      "Next stop: High Street"
+     ]
+    },
+    {
+     "id": "m1",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Due in 7 minutes"
+     ]
+    },
+    {
+     "id": "m2",
+     "inputs": [],
+     "spare": [],
+     "given": "route = 9\nstop = \"High Street\"\nminutes = 12\n",
+     "expectLine": [
+      "Due in 12 minutes"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B11",
+     "text": "Outputs Bus and the value of route in one message",
+     "feedback": "Show the word, then the variable outside the quote marks: print(\"Bus\", route).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "b1",
+       "b2"
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B11",
+     "text": "Outputs Next stop: and the value of stop in one message",
+     "feedback": "Show the words, then stop: print(\"Next stop:\", stop).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "s1",
+       "s2"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs Due in, the minutes, then minutes, in one message",
+     "feedback": "The value goes between two pieces of text: print(\"Due in\", minutes, \"minutes\").",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "m1",
+       "m2"
+      ]
+     }
+    }
+   ],
+   "guidance": [
+    "An f-string is fine: print(f\"Due in {minutes} minutes\").",
+    "+ with no str() gets the mark, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "print(\"Bus\", route)\nprint(\"Next stop:\", stop)\nprint(\"Due in\", minutes, \"minutes\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "print(\"Bus \" + str(route))\nprint(\"Next stop:\", stop)\nprint(\"Due in\", minutes, \"minutes\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP1"
+    },
+    {
+     "id": "P1",
+     "code": "print(\"Bus route\")\nprint(\"Next stop:\", stop)\nprint(\"Due in\", minutes, \"minutes\")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: route inside the quote marks",
+     "mistake": "var-in-quotes"
+    },
+    {
+     "id": "G2",
+     "code": "print(\"Bus\", route)\nprint(\"Next stop:\", stop)\nprint(f\"Due in {minutes} minutes\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3 (an f-string)"
+    },
+    {
+     "id": "P2",
+     "code": "print(\"Bus\", route)\nprint(\"Next stop:\", stop)\nprint(\"Due in\", route, \"minutes\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: shows route in the minutes message, the wrong variable",
+     "mistake": "wrong-variable"
+    },
+    {
+     "id": "N",
+     "code": "print(\"Bus\", route)\nprint(stop)\nprint(\"Due in\", minutes, \"minutes\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "The stop on its own, with no message",
+     "mistake": "no-separator"
+    },
+    {
+     "id": "S",
+     "code": "print(\"Bus \" + route)\nprint(\"Next stop: \" + stop)\nprint(\"Due in \" + minutes + \" minutes\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "+ with no str(): full marks, with the str() note",
+     "note": "str-added",
+     "mistake": "plus-no-str"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "print(\"Bus \" + str(route))",
+        "right": true
+       },
+       {
+        "code": "print(\"Bus route\")",
+        "mistake": "var-in-quotes",
+        "why": "route is inside the quote marks, so it shows the word route. Put it outside: print(\"Bus\", route)."
+       },
+       {
+        "code": "print(\"Bus\", minutes)",
+        "mistake": "wrong-variable",
+        "why": "minutes holds the wait, not the route number. Show route."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "print(\"Next stop:\", stop)",
+        "right": true
+       },
+       {
+        "code": "print(stop)",
+        "mistake": "no-separator",
+        "why": "This shows Park Road with no words. Add \"Next stop:\" before it."
+       },
+       {
+        "code": "print(\"Next stop: stop\")",
+        "mistake": "var-in-quotes",
+        "why": "Inside the quote marks, stop is just a word. Put the variable outside them."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(\"Due in\", minutes, \"minutes\")",
+        "right": true
+       },
+       {
+        "code": "print(\"Due in minutes minutes\")",
+        "mistake": "var-in-quotes",
+        "why": "All of it is in quote marks, so it shows the word minutes twice. The variable goes outside the quote marks."
+       },
+       {
+        "code": "print(\"Due in\", minutes)",
+        "why": "This leaves out the word minutes at the end. Add \"minutes\" after the variable."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "var-in-quotes",
+      "reasons": [
+       {
+        "text": "B shows the route number. A has route inside the quote marks, so it shows Bus route.",
+        "right": true
+       },
+       {
+        "text": "A, because it doesn't need str()."
+       },
+       {
+        "text": "Both earn it: they both start with Bus."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "mistake": "wrong-variable",
+      "reasons": [
+       {
+        "text": "A shows the minutes. B shows route in the message, so it would say Due in 42 minutes.",
+        "right": true
+       },
+       {
+        "text": "B, because the route number tells you which bus is due."
+       },
+       {
+        "text": "Both earn it: they both say Due in … minutes."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B11-R2A",
+   "title": "Reward points",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A coffee shop's loyalty card shows how many reward points a customer has.",
+   "blocks": [
+    "B11"
+   ],
+   "rung": 2,
+   "variant": "A",
+   "modelPython": "points = 120\nprint(\"You have\", points, \"points\")\n",
+   "tests": [],
+   "activity": {
+    "code": "points = 120\nprint(\"You have\", points, \"points\")\n",
+    "items": [
+     {
+      "type": "typed",
+      "prompt": "What exactly does the program output?",
+      "inputs": [],
+      "accept": [
+       "You have 120 points"
+      ],
+      "why": "The text in quote marks is shown as it is, and points (outside the quote marks) shows its value, 120."
+     },
+     {
+      "type": "choice",
+      "prompt": "A pupil puts the variable inside the quote marks: print(\"You have points points\"). What is output?",
+      "options": [
+       {
+        "text": "You have points points",
+        "right": true,
+        "mistake": "var-in-quotes"
+       },
+       {
+        "text": "You have 120 points",
+        "why": "Inside quote marks, points is just a word. Python doesn't look up its value."
+       },
+       {
+        "text": "You have 120 120",
+        "why": "Everything in quote marks is shown exactly as written."
+       },
+       {
+        "text": "Nothing: Python stops with an error",
+        "why": "It's a normal piece of text, so it runs and shows the words."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "Another pupil joins with + and no str(): \"You have \" + points + \" points\". Does it get the mark in the exam?",
+      "options": [
+       {
+        "text": "Yes: the exam ignores casting. Python would stop with an error, so in Python write str(points)",
+        "right": true,
+        "mistake": "plus-no-str"
+       },
+       {
+        "text": "Yes, and it runs in Python too",
+        "why": "Python can't join text and a number with +. It needs str(points)."
+       },
+       {
+        "text": "No: + can't be used in a message",
+        "why": "+ joins pieces of text, which is fine in a message."
+       },
+       {
+        "text": "No: it shows the word points instead of 120",
+        "why": "points is outside the quote marks, so its value is used."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B11-R2B",
+   "title": "Quiz result",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A quiz app shows each player's score.",
+   "blocks": [
+    "B11"
+   ],
+   "rung": 2,
+   "variant": "B",
+   "modelPython": "name = \"Ola\"\nscore = 8\nprint(name + \" scored \" + str(score) + \" out of 10\")\n",
+   "tests": [],
+   "activity": {
+    "code": "name = \"Ola\"\nscore = 8\nprint(name + \" scored \" + str(score) + \" out of 10\")\n",
+    "items": [
+     {
+      "type": "typed",
+      "prompt": "What exactly does the program output?",
+      "inputs": [],
+      "accept": [
+       "Ola scored 8 out of 10"
+      ],
+      "why": "+ joins the pieces in order: Ola, then \" scored \", then 8 as text, then \" out of 10\"."
+     },
+     {
+      "type": "choice",
+      "prompt": "Why is str() put round score?",
+      "options": [
+       {
+        "text": "score is a number, and + can only join text to text",
+        "right": true,
+        "mistake": "plus-no-str"
+       },
+       {
+        "text": "To make score a whole number",
+        "why": "str() turns a value into text. int() makes a whole number."
+       },
+       {
+        "text": "To show the word score",
+        "why": "That would need quote marks: \"score\". str(score) shows its value, 8."
+       },
+       {
+        "text": "It isn't needed in Python",
+        "why": "Without it, Python stops with an error, because it can't join text and a number."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "If the spaces inside the quote marks were left out (\"scored\" and \"out of 10\"), what would be output?",
+      "options": [
+       {
+        "text": "Olascored8out of 10",
+        "right": true
+       },
+       {
+        "text": "Ola scored 8 out of 10",
+        "why": "+ joins text exactly as it is. It doesn't add spaces (a comma in print does)."
+       },
+       {
+        "text": "Ola, scored, 8, out of 10",
+        "why": "+ doesn't add commas. It puts the pieces straight next to each other."
+       },
+       {
+        "text": "Nothing: Python stops with an error",
+        "why": "The spaces don't matter to Python. It runs and shows the pieces joined."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B11-R2C",
+   "title": "Library fine",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A library charges 20p for each day a book is late.",
+   "blocks": [
+    "B11",
+    "B12"
+   ],
+   "rung": 2,
+   "variant": "C",
+   "modelPython": "days = 3\nfine = days * 20\nprint(\"Fine:\", fine, \"p\")\n",
+   "tests": [],
+   "activity": {
+    "code": "days = 3\nfine = days * 20\nprint(\"Fine:\", fine, \"p\")\n",
+    "items": [
+     {
+      "type": "typed",
+      "prompt": "What exactly does the program output?",
+      "inputs": [],
+      "accept": [
+       "Fine: 60 p"
+      ],
+      "why": "fine is 3 × 20 = 60. The message shows Fine:, then 60, then p, with a space between each."
+     },
+     {
+      "type": "choice",
+      "prompt": "A pupil writes print(\"Fine:\", days, \"p\"). What is output?",
+      "options": [
+       {
+        "text": "Fine: 3 p",
+        "right": true,
+        "mistake": "wrong-variable"
+       },
+       {
+        "text": "Fine: 60 p",
+        "why": "This shows days (3), not fine. Check which variable holds the value you want."
+       },
+       {
+        "text": "Fine: days p",
+        "why": "days is outside the quote marks, so its value, 3, is shown."
+       },
+       {
+        "text": "Fine: 20 p",
+        "why": "20 isn't stored in a variable. days holds 3."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "Another pupil writes print(fine). What is missing for an \"appropriate message\"?",
+      "options": [
+       {
+        "text": "Some text with the value, such as Fine:",
+        "right": true,
+        "mistake": "no-separator"
+       },
+       {
+        "text": "Nothing: the value is shown",
+        "why": "A message needs words as well as the value, or the user can't tell what 60 means."
+       },
+       {
+        "text": "str() round fine",
+        "why": "print(fine) works without str(). What's missing is the text."
+       },
+       {
+        "text": "Quote marks round fine",
+        "why": "In quote marks, fine would show the word fine, not 60."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B11-R3A",
+   "title": "Marina",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A marina's sign shows how many boat berths are free on each pontoon.",
+   "bullets": [
+    "takes the pontoon and the number of free berths as input",
+    "outputs both in one message, for example Pontoon 2 has 15 berths."
+   ],
+   "sayItSimply": "Fill each gap so the program asks for the pontoon and the berths, then shows them in one message.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B11",
+    "B1"
+   ],
+   "modelPython": "pontoon = input(\"Pontoon: \")\nberths = int(input(\"Berths free: \"))\nprint(\"Pontoon\", pontoon, \"has\", berths, \"berths\")\n",
+   "modelERL": "pontoon = input(\"Pontoon: \")\nberths = input(\"Berths free: \")\nprint(\"Pontoon \" + str(pontoon) + \" has \" + str(berths) + \" berths\")",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "2",
+      "15"
+     ],
+     "spare": [],
+     "expectLine": [
+      "Pontoon 2 has 15 berths"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "B",
+      "4"
+     ],
+     "spare": [],
+     "expectLine": [
+      "Pontoon B has 4 berths"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "complete",
+    "code": "pontoon = ____(\"Pontoon: \")\nberths = int(input(\"Berths free: \"))\nprint(\"Pontoon\", ____, \"has\", ____, \"berths\")",
+    "gaps": [
+     {
+      "accept": [
+       "input"
+      ],
+      "why": "input() waits for the user to type the pontoon.",
+      "wrong": [
+       {
+        "answer": "print",
+        "why": "print only shows the text. input() shows it and waits for an answer."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "pontoon"
+      ],
+      "why": "Show the value of pontoon, with no quote marks.",
+      "wrong": [
+       {
+        "answer": "\"pontoon\"",
+        "mistake": "var-in-quotes",
+        "why": "In quote marks it shows the word pontoon. Write pontoon with no quote marks."
+       },
+       {
+        "answer": "berths",
+        "mistake": "wrong-variable",
+        "why": "berths holds the free berths. The pontoon is in pontoon."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "berths"
+      ],
+      "why": "Show the value of berths, with no quote marks.",
+      "wrong": [
+       {
+        "answer": "\"berths\"",
+        "mistake": "var-in-quotes",
+        "why": "In quote marks it shows the word berths. Write berths with no quote marks."
+       },
+       {
+        "answer": "pontoon",
+        "mistake": "wrong-variable",
+        "why": "That shows the pontoon again. The free berths are in berths."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "id": "B11-R3B",
+   "title": "Swimming lengths",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A swimming club records how many lengths each swimmer swam.",
+   "bullets": [
+    "takes the swimmer's name and the number of lengths as input",
+    "outputs one message, for example Ada swam 8 lengths, joined with +."
+   ],
+   "sayItSimply": "Fill each gap so the message is joined with +: the name, then swam, then the lengths as text, then lengths.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B11",
+    "B1"
+   ],
+   "modelPython": "name = input(\"Swimmer: \")\nlengths = int(input(\"Lengths: \"))\nprint(name + \" swam \" + str(lengths) + \" lengths\")\n",
+   "modelERL": "name = input(\"Swimmer: \")\nlengths = input(\"Lengths: \")\nprint(name + \" swam \" + str(lengths) + \" lengths\")",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "Ada",
+      "8"
+     ],
+     "spare": [],
+     "expectLine": [
+      "Ada swam 8 lengths"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "Raj",
+      "20"
+     ],
+     "spare": [],
+     "expectLine": [
+      "Raj swam 20 lengths"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "complete",
+    "code": "name = input(\"Swimmer: \")\nlengths = int(input(\"Lengths: \"))\nprint(____ + \" swam \" + ____(lengths) + ____)",
+    "gaps": [
+     {
+      "accept": [
+       "name"
+      ],
+      "why": "Start with the value of name, with no quote marks.",
+      "wrong": [
+       {
+        "answer": "\"name\"",
+        "mistake": "var-in-quotes",
+        "why": "In quote marks it shows the word name. Write name with no quote marks."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "str"
+      ],
+      "why": "lengths is a number. str() turns it into text so + can join it.",
+      "wrong": [
+       {
+        "answer": "int",
+        "mistake": "plus-no-str",
+        "why": "lengths is already a whole number. To join it to text with +, turn it into text: str(lengths)."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "\" lengths\"",
+       "\"lengths\""
+      ],
+      "why": "End with the word lengths, in quote marks.",
+      "wrong": [
+       {
+        "answer": "lengths",
+        "mistake": "wrong-variable",
+        "why": "Without quote marks this is the variable, so it would add the number again. Write \" lengths\"."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "id": "B11-R3C",
+   "title": "Train delay",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A station screen shows how late a train is.",
+   "bullets": [
+    "takes the number of minutes late as input, as a whole number",
+    "outputs a message, for example This train is delayed by 5 minutes."
+   ],
+   "sayItSimply": "Fill each gap: store the minutes as a whole number, then show the value and the word minutes after the message.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B11",
+    "B1"
+   ],
+   "modelPython": "minutes = int(input(\"Minutes late: \"))\nprint(\"This train is delayed by\", minutes, \"minutes\")\n",
+   "modelERL": "minutes = input(\"Minutes late: \")\nprint(\"This train is delayed by \" + str(minutes) + \" minutes\")",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "5"
+     ],
+     "spare": [],
+     "expectLine": [
+      "This train is delayed by 5 minutes"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "25"
+     ],
+     "spare": [],
+     "expectLine": [
+      "This train is delayed by 25 minutes"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "complete",
+    "code": "minutes = ____(input(\"Minutes late: \"))\nprint(\"This train is delayed by\", ____, ____)",
+    "gaps": [
+     {
+      "accept": [
+       "int"
+      ],
+      "why": "int() stores the minutes as a whole number.",
+      "wrong": [
+       {
+        "answer": "str",
+        "why": "input() already gives text. int() turns it into a whole number."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "minutes"
+      ],
+      "why": "The variable, with no quote marks, shows the number of minutes.",
+      "wrong": [
+       {
+        "answer": "\"minutes\"",
+        "mistake": "var-in-quotes",
+        "why": "In quote marks this is the word minutes, not the number. Write minutes with no quote marks."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "\"minutes\""
+      ],
+      "why": "The word minutes goes in quote marks, so it is shown as text.",
+      "wrong": [
+       {
+        "answer": "minutes",
+        "why": "Without quote marks this is the variable, so it shows the number a second time. Write \"minutes\"."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "id": "B11-R4A",
+   "title": "Phone top-up",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should output the credit left on a phone, for example Credit left: 6. There is one error in the program.",
+   "blocks": [
+    "B11",
+    "B12"
+   ],
+   "rung": 4,
+   "variant": "A",
+   "modelPython": "credit = 10\nspent = 4\nleft = credit - spent\nprint(\"Credit left:\", left)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Credit left: 6"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "credit = 10\nspent = 4\nleft = credit - spent\nprint(\"Credit left: left\")",
+    "errors": [
+     {
+      "line": 4,
+      "fix": [
+       "print(\"Credit left:\", left)",
+       "print(\"Credit left: \" + str(left))"
+      ],
+      "mistake": "var-in-quotes",
+      "why": "left is inside the quote marks, so it shows the word left. Put the variable outside them: print(\"Credit left:\", left)."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 4,
+      "code": "print(\"Credit left:\", spent)",
+      "why": "spent is the money used (4). The credit left is in left."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B11-R4B",
+   "title": "Game leaderboard",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should output a player's name and points, for example Kai has 45 points. There is one error in the program.",
+   "blocks": [
+    "B11"
+   ],
+   "rung": 4,
+   "variant": "B",
+   "modelPython": "player = \"Kai\"\npoints = 45\nprint(player, \"has\", points, \"points\")\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Kai has 45 points"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "player = \"Kai\"\npoints = 45\nprint(player, \"has\", player, \"points\")",
+    "errors": [
+     {
+      "line": 3,
+      "fix": [
+       "print(player, \"has\", points, \"points\")"
+      ],
+      "mistake": "wrong-variable",
+      "why": "The second value shows player again (Kai has Kai points). The points are in points: print(player, \"has\", points, \"points\")."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 3,
+      "code": "print(player, \"has\", \"points\", \"points\")",
+      "why": "\"points\" in quote marks is the word points, so it shows Kai has points points."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B11-R4C",
+   "title": "Parcel tracker",
+   "marks": 4,
+   "context": "exam",
+   "stem": "This program should output Parcel A17 is out for delivery, then Stops before yours: 4. There are two errors in the program.",
+   "blocks": [
+    "B11"
+   ],
+   "rung": 4,
+   "variant": "C",
+   "modelPython": "parcel = \"A17\"\nstops = 4\nprint(\"Parcel\", parcel, \"is out for delivery\")\nprint(\"Stops before yours:\", stops)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Parcel A17 is out for delivery",
+      "Stops before yours: 4"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "parcel = \"A17\"\nstops = 4\nprint(\"Parcel\", \"parcel\", \"is out for delivery\")\nprint(stops)",
+    "errors": [
+     {
+      "line": 3,
+      "fix": [
+       "print(\"Parcel\", parcel, \"is out for delivery\")"
+      ],
+      "mistake": "var-in-quotes",
+      "why": "\"parcel\" in quote marks shows the word parcel. Write parcel with no quote marks to show A17."
+     },
+     {
+      "line": 4,
+      "fix": [
+       "print(\"Stops before yours:\", stops)"
+      ],
+      "mistake": "no-separator",
+      "why": "This shows 4 with no message. Add the words: print(\"Stops before yours:\", stops)."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 4,
+      "code": "print(\"Stops before yours: stops\")",
+      "why": "stops is inside the quote marks, so it shows the word stops, not 4."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B11-Q1",
+   "title": "Score",
+   "marks": 1,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write one line of code that:",
+   "stem": "The variable score holds a player's score.",
+   "bullets": [
+    "outputs Your score is followed by the value of score."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B11"
+   ],
+   "given": "score = 42\n",
+   "modelPython": "print(\"Your score is\", score)\n",
+   "modelERL": "print(\"Your score is \" + str(score))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Your score is 42"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "score = 7\n",
+     "expectLine": [
+      "Your score is 7"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B11",
+     "text": "Outputs the text and the value of score, with the variable outside the quotes",
+     "feedback": "Put the words in quote marks and score outside them: print(\"Your score is\", score).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   ],
+   "guidance": [
+    "A comma, + with str(), or an f-string are all fine.",
+    "\"Your score is \" + score (no str()) gets the mark: the exam ignores casting. It's marked with a note, because Python needs str().",
+    "score is given (the test swaps in another score), so print(\"Your score is 42\") doesn't get the mark."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "print(\"Your score is\", score)\n",
+     "expected": {
+      "MP1": 1
+     },
+     "total": 1,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "print(\"Your score is \" + str(score))\n",
+     "expected": {
+      "MP1": 1
+     },
+     "total": 1,
+     "what": "Correct, written differently: + and str()"
+    },
+    {
+     "id": "F",
+     "code": "print(f\"Your score is {score}\")\n",
+     "expected": {
+      "MP1": 1
+     },
+     "total": 1,
+     "what": "Correct, written differently: an f-string"
+    },
+    {
+     "id": "Q",
+     "code": "print(\"Your score is score\")\n",
+     "expected": {
+      "MP1": 0
+     },
+     "total": 0,
+     "what": "score inside the quote marks: shows the word score",
+     "mistake": "var-in-quotes"
+    },
+    {
+     "id": "S",
+     "code": "print(\"Your score is \" + score)\n",
+     "expected": {
+      "MP1": 1
+     },
+     "total": 1,
+     "what": "+ with no str(): the mark, with the str() note",
+     "note": "str-added",
+     "mistake": "plus-no-str"
+    },
+    {
+     "id": "N",
+     "code": "print(score)\n",
+     "expected": {
+      "MP1": 0
+     },
+     "total": 0,
+     "what": "The score with no message",
+     "mistake": "no-separator"
+    },
+    {
+     "id": "H",
+     "code": "print(\"Your score is 42\")\n",
+     "expected": {
+      "MP1": 0
+     },
+     "total": 0,
+     "what": "The number typed into the text: the test with another score fails"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B11-Q2",
+   "title": "Receipt",
+   "marks": 2,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The variables item and price hold the name and price of something bought.",
+   "bullets": [
+    "outputs them in one message, for example Pen costs 2.5"
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B11"
+   ],
+   "given": "item = \"Pen\"\nprice = 2.5\n",
+   "modelPython": "print(item, \"costs\", price)\n",
+   "modelERL": "print(str(item) + \" costs \" + str(price))",
+   "tests": [
+    {
+     "id": "v1",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Pen",
+      "2.5"
+     ]
+    },
+    {
+     "id": "v2",
+     "inputs": [],
+     "spare": [],
+     "given": "item = \"Scarf\"\nprice = 12.99\n",
+     "expectText": [
+      "Scarf",
+      "12.99"
+     ]
+    },
+    {
+     "id": "m1",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Pen costs 2.5"
+     ]
+    },
+    {
+     "id": "m2",
+     "inputs": [],
+     "spare": [],
+     "given": "item = \"Scarf\"\nprice = 12.99\n",
+     "expectLine": [
+      "Scarf costs 12.99"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B11",
+     "text": "Outputs the values of both item and price",
+     "feedback": "Show both variables, outside the quote marks: item and price.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "v1",
+       "v2"
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B11",
+     "text": "In one message, with costs between them",
+     "feedback": "Put them in one print, with the word costs between: print(item, \"costs\", price).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "m1",
+       "m2"
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "costs"
+      }
+     },
+     "followThroughOn": [
+      "MP1"
+     ]
+    }
+   ],
+   "guidance": [
+    "Pen costs £2.5 or Pen costs: 2.5 is fine on paper; in Exam Mode the £ sign isn't expected.",
+    "+ with no str() gets both marks, with a note.",
+    "Following through: when a value is wrong (in quote marks, or the wrong variable), MP2 is judged on the code: a print with costs in it."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "print(item, \"costs\", price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "print(item + \" costs \" + str(price))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Correct, written differently: + and str()"
+    },
+    {
+     "id": "F",
+     "code": "print(f\"{item} costs {price}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Correct, written differently: an f-string"
+    },
+    {
+     "id": "Q",
+     "code": "print(item + \" costs price\")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "price inside the quote marks: shows the word price (MP2 follows through)",
+     "mistake": "var-in-quotes"
+    },
+    {
+     "id": "S",
+     "code": "print(item + \" costs \" + price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "+ with no str(): both marks, with the str() note",
+     "note": "str-added",
+     "mistake": "plus-no-str"
+    },
+    {
+     "id": "N",
+     "code": "print(item, price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0
+     },
+     "total": 1,
+     "what": "Both values, but no costs between them",
+     "mistake": "no-separator"
+    },
+    {
+     "id": "W",
+     "code": "print(item, \"costs\", item)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "item shown twice: the wrong variable for the price (MP2 follows through)",
+     "mistake": "wrong-variable"
+    },
+    {
+     "id": "L",
+     "code": "print(item)\nprint(\"costs\")\nprint(price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0
+     },
+     "total": 1,
+     "what": "Three separate lines, not one message"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B11-Q3",
+   "title": "Teams",
+   "marks": 2,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A quiz night needs to know how many teams have entered.",
+   "bullets": [
+    "takes the number of teams entered as input",
+    "outputs Teams entered: followed by that number."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B11",
+    "B1"
+   ],
+   "modelPython": "teams = int(input(\"How many teams? \"))\nprint(\"Teams entered:\", teams)\n",
+   "modelERL": "teams = input(\"How many teams? \")\nprint(\"Teams entered: \" + str(teams))",
+   "tests": [
+    {
+     "id": "t8",
+     "inputs": [
+      "8"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "Teams entered: 8"
+     ]
+    },
+    {
+     "id": "t12",
+     "inputs": [
+      "12"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectLine": [
+      "Teams entered: 12"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the number as input and stores it",
+     "feedback": "Store what the user types: teams = int(input(\"How many teams? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B11",
+     "text": "Outputs Teams entered: with the value, in one message",
+     "feedback": "Show the words, then the variable outside the quote marks: print(\"Teams entered:\", teams).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "t8",
+       "t12"
+      ]
+     }
+    }
+   ],
+   "guidance": [
+    "Teams entered 8 (no colon) is fine.",
+    "int() isn't needed: the number is only shown.",
+    "+ with no str() gets the mark, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "teams = int(input(\"How many teams? \"))\nprint(\"Teams entered:\", teams)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "teams = input(\"Teams: \")\nprint(\"Teams entered: \" + teams)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Correct, written differently: kept as text and joined with +"
+    },
+    {
+     "id": "Q",
+     "code": "teams = input(\"Teams: \")\nprint(\"Teams entered: teams\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0
+     },
+     "total": 1,
+     "what": "teams inside the quote marks: shows the word teams",
+     "mistake": "var-in-quotes"
+    },
+    {
+     "id": "S",
+     "code": "teams = int(input(\"Teams: \"))\nprint(\"Teams entered: \" + teams)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "+ with no str() after int(): both marks, with the str() note",
+     "note": "str-added",
+     "mistake": "plus-no-str"
+    },
+    {
+     "id": "N",
+     "code": "teams = input(\"Teams: \")\nprint(teams)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0
+     },
+     "total": 1,
+     "what": "The number with no message",
+     "mistake": "no-separator"
+    },
+    {
+     "id": "W",
+     "code": "number = input(\"Teams: \")\nprint(\"Teams entered:\", teams)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0
+     },
+     "total": 1,
+     "what": "Shows teams, which was never set: the input is in number",
+     "mistake": "wrong-variable"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "Messages are checked by running the answer: the words and the value must be on one line, ignoring case, spaces and colons. So Your score is: 42 and Your score is 42 both count. The given values are swapped in a second test, so a number typed into the text (\"Your score is 42\") doesn't count."
+  },
+  {
+   "text": "+ with no str() (\"Your score is \" + score): the exam ignores casting, so it gets the mark. Python stops with an error, so the marker adds str() round the number, marks that, and the student sees a note: put str() round a number before joining it with +, or use a comma."
+  },
+  {
+   "text": "Receipt: the two mark points are \"both values\" and \"in one message with costs between\". A value in quote marks, or the wrong variable, loses MP1; MP2 follows through, judged on the code (a print with the word costs in it). Both values with no costs, or on three lines, loses MP2."
+  },
+  {
+   "text": "Teams: int() isn't needed (the number is only shown), so teams = input() then \"Teams entered: \" + teams is correct. A variable that was never set (the wrong variable) loses MP2."
+  },
+  {
+   "text": "+ with no str() is never a Fix error: the exam accepts it. Fix uses the variable in quote marks, the wrong variable and no message instead."
+  },
+  {
+   "text": "Read the ERL shows print with commas in ERL's own form (str() and +), so Read item 1 asks what is shown exactly, with the spaces a comma adds."
+  }
+ ]
+}

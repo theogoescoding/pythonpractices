@@ -1,0 +1,2425 @@
+{
+ "id": "B5",
+ "kind": "block",
+ "status": "live",
+ "title": "Go through every item in an array",
+ "display": {
+  "title": "Go through every item in an array"
+ },
+ "blocks": [
+  "B5",
+  "B2",
+  "B6",
+  "B1"
+ ],
+ "pnl": [
+  {
+   "unit": "lists",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "unit": "linear-search",
+   "levels": [
+    9,
+    10
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "counter-not-index",
+   "text": "not using the counter as the index (temps[1], the whole array, or a copy of each item)"
+  },
+  {
+   "id": "item-as-index",
+   "text": "for x in temps: then temps[x] (the item used as a position, ER 2024)"
+  },
+  {
+   "id": "start-at-one",
+   "text": "starting at index 1, so the first item is never checked"
+  },
+  {
+   "id": "index-2d",
+   "text": "a 2D index on a 1D array (temps[i][0])"
+  },
+  {
+   "id": "off-end",
+   "text": "range(len(temps) + 1): one past the end, so Python stops with an index error"
+  }
+ ],
+ "questions": [
+  {
+   "id": "B5-R1A",
+   "title": "Lunch queue",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "The array waits stores how many minutes each of 6 pupils waited in the lunch queue.",
+   "bullets": [
+    "goes through every item in waits",
+    "checks whether each wait is more than 10 minutes",
+    "outputs each wait that is."
+   ],
+   "sayItSimply": "Look at each wait in the array in turn. If it is over 10 minutes, show it.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B5",
+    "B2"
+   ],
+   "given": "waits = [4, 12, 8, 15, 10, 11]\n",
+   "modelPython": "for i in range(len(waits)):\n    if waits[i] > 10:\n        print(waits[i])\n",
+   "modelERL": "for i = 0 to waits.length - 1\n    if waits[i] > 10 then\n        print(waits[i])\n    endif\nnext i",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "12",
+      "15",
+      "11"
+     ],
+     "expectNotText": [
+      "4",
+      "8"
+     ]
+    },
+    {
+     "id": "ends",
+     "inputs": [],
+     "spare": [],
+     "given": "waits = [14, 2, 3, 5, 9, 20]\n",
+     "expectText": [
+      "14",
+      "20"
+     ],
+     "expectNotText": [
+      "9"
+     ]
+    },
+    {
+     "id": "bnd",
+     "inputs": [],
+     "spare": [],
+     "given": "waits = [10, 1, 11, 2, 10, 3]\n",
+     "expectText": [
+      "11"
+     ],
+     "expectNotText": [
+      "10"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B5",
+     "text": "Goes through every item in waits, from the first to the last",
+     "feedback": "Loop over every index: for i in range(len(waits)): (index 0 to the last).",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "waits",
+      "length": 6
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Checks each wait, using the counter as the index (waits[i] > 10)",
+     "feedback": "Use the loop's counter as the index: if waits[i] > 10:.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "waits"
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 11,
+        "of": "waits"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Outputs each wait over 10, and only those",
+     "feedback": "Inside the if, show the item: print(waits[i]) (not i, which is its position).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "ends",
+       "bnd"
+      ],
+      "structure": {
+       "rule": "any",
+       "checks": [
+        {
+         "rule": "counter_used_in_loop"
+        },
+        {
+         "rule": "prints_variable"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "for wait in waits: (for each) is fine for MP1 and MP2.",
+    "More than 10: a wait of exactly 10 isn't output."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "for i in range(len(waits)):\n    if waits[i] > 10:\n        print(waits[i])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "for i in range(len(waits)):\n    if waits[i] > 10:\n        print(waits[i])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP1"
+    },
+    {
+     "id": "P1",
+     "code": "for i in range(len(waits) + 1):\n    if waits[i] > 10:\n        print(waits[i])\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: range(len(waits) + 1) goes one past the end, so Python stops with an error (MP3 follows through)",
+     "mistake": "off-end"
+    },
+    {
+     "id": "G2",
+     "code": "for i in range(6):\n    if waits[i] > 10:\n        print(waits[i])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP2 (range(6) is every index)"
+    },
+    {
+     "id": "P2",
+     "code": "for i in range(6):\n    if waits > 10:\n        print(waits[i])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: waits > 10 compares the whole array, not one item (MP3 follows through)",
+     "mistake": "counter-not-index"
+    },
+    {
+     "id": "F",
+     "code": "for w in waits:\n    if w > 10:\n        print(w)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: for each"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "for i in range(len(waits)):",
+        "right": true
+       },
+       {
+        "code": "for i in range(1, len(waits)):",
+        "mistake": "start-at-one",
+        "why": "This starts at index 1, so the first pupil (index 0) is never checked."
+       },
+       {
+        "code": "for i in range(len(waits) + 1):",
+        "mistake": "off-end",
+        "why": "This goes one past the last index, so Python stops with an error."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    if waits[i] > 10:",
+        "right": true
+       },
+       {
+        "code": "    if waits > 10:",
+        "mistake": "counter-not-index",
+        "why": "waits is the whole array. Use the counter to pick one item: waits[i]."
+       },
+       {
+        "code": "    if waits[i][0] > 10:",
+        "mistake": "index-2d",
+        "why": "waits is a list of numbers, not a table, so waits[i] has no [0]. Use waits[i]."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "        print(waits[i])",
+        "right": true
+       },
+       {
+        "code": "        print(i)",
+        "why": "i is the position in the array (0 to 5), not the wait itself."
+       },
+       {
+        "code": "        print(waits)",
+        "mistake": "counter-not-index",
+        "why": "This shows the whole array each time. Show the one item: waits[i]."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "off-end",
+      "reasons": [
+       {
+        "text": "B goes from index 0 to the last one. A goes one past the end, so Python stops with an error.",
+        "right": true
+       },
+       {
+        "text": "A, because adding 1 makes sure the last pupil is checked."
+       },
+       {
+        "text": "Both earn it: they both use len(waits)."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "mistake": "counter-not-index",
+      "reasons": [
+       {
+        "text": "A checks one wait at a time, waits[i]. B compares the whole array with 10, which Python can't do.",
+        "right": true
+       },
+       {
+        "text": "B, because it checks every wait at once."
+       },
+       {
+        "text": "Neither: you need a while loop."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B5-R1B",
+   "title": "Sports day sprint",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "The array times stores the times, in seconds, of the 8 runners in a sprint race.",
+   "bullets": [
+    "goes through every item in times",
+    "checks whether each time is under 15 seconds",
+    "outputs each time that is."
+   ],
+   "sayItSimply": "Look at each time in turn. If it is less than 15 seconds, show it.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B5",
+    "B2"
+   ],
+   "given": "times = [14.2, 16.1, 13.8, 15.1, 12.9, 17.3, 14.6, 15.4]\n",
+   "modelPython": "for i in range(len(times)):\n    if times[i] < 15:\n        print(times[i])\n",
+   "modelERL": "for i = 0 to times.length - 1\n    if times[i] < 15 then\n        print(times[i])\n    endif\nnext i",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "14.2",
+      "13.8",
+      "12.9",
+      "14.6"
+     ],
+     "expectNotText": [
+      "16.1",
+      "15.1"
+     ]
+    },
+    {
+     "id": "ends",
+     "inputs": [],
+     "spare": [],
+     "given": "times = [12.4, 20.2, 18.1, 19.5, 16.3, 17.7, 15.5, 11.5]\n",
+     "expectText": [
+      "12.4",
+      "11.5"
+     ],
+     "expectNotText": [
+      "20.2"
+     ]
+    },
+    {
+     "id": "bnd",
+     "inputs": [],
+     "spare": [],
+     "given": "times = [16.2, 15, 14.9, 20.4, 15.6, 18.3, 17.1, 16.5]\n",
+     "expectText": [
+      "14.9"
+     ],
+     "expectNotText": [
+      "15"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B5",
+     "text": "Goes through every item in times, from the first to the last",
+     "feedback": "Loop over every index from 0: for i in range(len(times)):.",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "times",
+      "length": 8
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Checks each time, using the counter as the index (times[i] < 15)",
+     "feedback": "Pick one time with the counter: if times[i] < 15:.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "times"
+       },
+       {
+        "rule": "compares_bound",
+        "atMost": 14,
+        "of": "times"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Outputs each time under 15, and only those",
+     "feedback": "Inside the if, show the time: print(times[i]).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "ends",
+       "bnd"
+      ],
+      "structure": {
+       "rule": "any",
+       "checks": [
+        {
+         "rule": "counter_used_in_loop"
+        },
+        {
+         "rule": "prints_variable"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "Under 15: a time of exactly 15 isn't output."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "for i in range(len(times)):\n    if times[i] < 15:\n        print(times[i])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "for i in range(len(times)):\n    if times[i] < 15:\n        print(times[i])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP1"
+    },
+    {
+     "id": "P1",
+     "code": "for i in range(1, len(times)):\n    if times[i] < 15:\n        print(times[i])\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: range(1, …) starts at index 1, so the first runner is never checked (MP3 follows through)",
+     "mistake": "start-at-one"
+    },
+    {
+     "id": "G2",
+     "code": "for t in times:\n    if t < 15:\n        print(t)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP2 (for each)"
+    },
+    {
+     "id": "P2",
+     "code": "for t in times:\n    if times[t] < 15:\n        print(t)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: times[t] uses a time as a position, so Python stops with an error (MP3 follows through)",
+     "mistake": "item-as-index"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "for i in range(len(times)):",
+        "right": true
+       },
+       {
+        "code": "for i in range(1, len(times)):",
+        "mistake": "start-at-one",
+        "why": "Indexes start at 0, so range(1, …) misses the first runner."
+       },
+       {
+        "code": "for i in range(7):",
+        "why": "There are 8 runners (index 0 to 7). range(7) stops before the last one."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    if times[i] < 15:",
+        "right": true
+       },
+       {
+        "code": "    if i < 15:",
+        "why": "i is the position (0 to 7), not the runner's time. Use times[i]."
+       },
+       {
+        "code": "    if times[i][0] < 15:",
+        "mistake": "index-2d",
+        "why": "times is a list of numbers, so times[i] has no [0]. Use times[i]."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "        print(times[i])",
+        "right": true
+       },
+       {
+        "code": "        print(times)",
+        "mistake": "counter-not-index",
+        "why": "This shows every time, every time round. Show the one item: times[i]."
+       },
+       {
+        "code": "        print(\"times[i]\")",
+        "why": "In quote marks this shows the words times[i], not the time."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "G1",
+      "b": "P1",
+      "right": "a",
+      "mistake": "start-at-one",
+      "reasons": [
+       {
+        "text": "A starts at index 0, the first runner. B starts at 1, so the first runner is never checked.",
+        "right": true
+       },
+       {
+        "text": "B, because runner 1 is the first runner."
+       },
+       {
+        "text": "Both earn it: they both end at len(times)."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "mistake": "item-as-index",
+      "reasons": [
+       {
+        "text": "B uses each time, t, directly. A uses a time (such as 14.2) as a position, times[t], so Python stops with an error.",
+        "right": true
+       },
+       {
+        "text": "A, because you always need square brackets to read an array."
+       },
+       {
+        "text": "Both earn it: they both loop over times."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B5-R1C",
+   "title": "Shoe shop",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "The array sizes stores the shoe sizes of the 6 pairs of trainers on a shelf.",
+   "bullets": [
+    "goes through every size in sizes",
+    "checks whether each size is 9 or more",
+    "outputs each of those sizes."
+   ],
+   "sayItSimply": "Look at each size in turn. If it is 9 or bigger, show it.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B5",
+    "B2"
+   ],
+   "given": "sizes = [7, 9, 10, 5, 8, 11]\n",
+   "modelPython": "for size in sizes:\n    if size >= 9:\n        print(size)\n",
+   "modelERL": "for i = 0 to sizes.length - 1\n    if sizes[i] >= 9 then\n        print(sizes[i])\n    endif\nnext i",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "9",
+      "10",
+      "11"
+     ],
+     "expectNotText": [
+      "7",
+      "5",
+      "8"
+     ]
+    },
+    {
+     "id": "ends",
+     "inputs": [],
+     "spare": [],
+     "given": "sizes = [12, 4, 5, 6, 7, 9]\n",
+     "expectText": [
+      "12",
+      "9"
+     ],
+     "expectNotText": [
+      "4",
+      "7"
+     ]
+    },
+    {
+     "id": "bnd",
+     "inputs": [],
+     "spare": [],
+     "given": "sizes = [8, 9, 3, 8, 2, 4]\n",
+     "expectText": [
+      "9"
+     ],
+     "expectNotText": [
+      "8"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B5",
+     "text": "Goes through every size in sizes",
+     "feedback": "Go through the whole array: for size in sizes: (or for i in range(len(sizes)):).",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "sizes",
+      "length": 6
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Checks each size (the item itself, or sizes[i]) is 9 or more",
+     "feedback": "Check each size, using the item itself: if size >= 9:.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "sizes"
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 9,
+        "of": "sizes"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Outputs each size of 9 or more, and only those",
+     "feedback": "Inside the if, show the size: print(size).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "ends",
+       "bnd"
+      ],
+      "structure": {
+       "rule": "any",
+       "checks": [
+        {
+         "rule": "counter_used_in_loop"
+        },
+        {
+         "rule": "prints_variable"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "9 or more: a size of 9 is output."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "for size in sizes:\n    if size >= 9:\n        print(size)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "for size in sizes:\n    if size >= 9:\n        print(size)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "for size in sizes:\n    if sizes[size] >= 9:\n        print(size)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: sizes[size] uses a size as a position (MP3 follows through)",
+     "mistake": "item-as-index"
+    },
+    {
+     "id": "G2",
+     "code": "for i in range(len(sizes)):\n    if sizes[i] >= 9:\n        print(sizes[i])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "for i in range(len(sizes)):\n    if sizes[i] >= 9:\n        print(i)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: shows i, the position, not the size"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "for size in sizes:",
+        "right": true
+       },
+       {
+        "code": "for size in range(sizes):",
+        "why": "range() needs a number, not an array. Write for size in sizes: or range(len(sizes))."
+       },
+       {
+        "code": "for i in range(len(sizes) + 1):",
+        "mistake": "off-end",
+        "why": "This goes one past the last index, so Python stops with an error."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    if size >= 9:",
+        "right": true
+       },
+       {
+        "code": "    if sizes[size] >= 9:",
+        "mistake": "item-as-index",
+        "why": "size is already the item. sizes[size] uses it as a position, so Python stops with an error (size 11 is past the end)."
+       },
+       {
+        "code": "    if size > 9:",
+        "why": "9 or more includes 9. Use >=."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "        print(size)",
+        "right": true
+       },
+       {
+        "code": "        print(sizes)",
+        "mistake": "counter-not-index",
+        "why": "This shows the whole array each time. Show the one size."
+       },
+       {
+        "code": "        print(\"size\")",
+        "why": "In quote marks this shows the word size, not the number."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "item-as-index",
+      "reasons": [
+       {
+        "text": "B checks each size itself. A uses the size as a position in the array, so Python stops with an error.",
+        "right": true
+       },
+       {
+        "text": "A, because arrays are always read with square brackets."
+       },
+       {
+        "text": "Both earn it: they both compare with 9."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A shows the size, sizes[i]. B shows i, its position in the array (0 to 5).",
+        "right": true
+       },
+       {
+        "text": "B, because the position tells you where the shoes are."
+       },
+       {
+        "text": "Both earn it: they show one number each time."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B5-R2A",
+   "title": "Weekly steps",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A step counter stores the steps for 4 days in an array and shows each day's position and steps.",
+   "blocks": [
+    "B5"
+   ],
+   "rung": 2,
+   "variant": "A",
+   "modelPython": "steps = [4000, 7500, 6200, 9100]\nfor i in range(len(steps)):\n    print(i, steps[i])\n",
+   "tests": [],
+   "activity": {
+    "code": "steps = [4000, 7500, 6200, 9100]\nfor i in range(len(steps)):\n    print(i, steps[i])\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "How many lines does the program output?",
+      "inputs": [],
+      "countOf": " ",
+      "verify": {
+       "output": true
+      },
+      "options": [
+       {
+        "text": "4",
+        "right": true
+       },
+       {
+        "text": "3",
+        "mistake": "start-at-one",
+        "why": "i goes from 0 to steps.length - 1, which is 0 to 3: four times."
+       },
+       {
+        "text": "5",
+        "mistake": "off-end",
+        "why": "The loop stops at steps.length - 1 (3). Going to 4 would be past the end."
+       },
+       {
+        "text": "1",
+        "why": "The print is inside the loop, so it runs once for each item."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "What is the value of i the last time round?",
+      "options": [
+       {
+        "text": "3",
+        "right": true
+       },
+       {
+        "text": "4",
+        "mistake": "off-end",
+        "why": "There are 4 items, at positions 0 to 3. The last index is 3."
+       },
+       {
+        "text": "9100",
+        "why": "9100 is the last item. i is its position, 3."
+       },
+       {
+        "text": "0",
+        "why": "i is 0 the first time round, then 1, 2 and 3."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What is the last line the program outputs?",
+      "inputs": [],
+      "lastLine": true,
+      "accept": [
+       "3 9100"
+      ],
+      "why": "The last time round, i is 3 and steps[3] is 9100, so it shows 3 9100."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B5-R2B",
+   "title": "Pet names",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A pet shop's program says hello to each pet in an array.",
+   "blocks": [
+    "B5"
+   ],
+   "rung": 2,
+   "variant": "B",
+   "modelPython": "pets = [\"Rex\", \"Milo\", \"Luna\"]\nfor i in range(len(pets)):\n    print(\"Hello \" + pets[i])\n",
+   "tests": [],
+   "activity": {
+    "code": "pets = [\"Rex\", \"Milo\", \"Luna\"]\nfor i in range(len(pets)):\n    print(\"Hello \" + pets[i])\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "What is pets[i] the second time round?",
+      "options": [
+       {
+        "text": "Milo",
+        "right": true
+       },
+       {
+        "text": "Rex",
+        "mistake": "start-at-one",
+        "why": "Rex is pets[0], the first time round. The second time i is 1: Milo."
+       },
+       {
+        "text": "Luna",
+        "why": "Luna is pets[2], the third time round."
+       },
+       {
+        "text": "1",
+        "why": "1 is i, the position. pets[1] is the name at that position: Milo."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "A pupil changes the loop to for i in range(len(pets) + 1). What happens?",
+      "options": [
+       {
+        "text": "It says hello to all three, then Python stops with an error",
+        "right": true,
+        "mistake": "off-end"
+       },
+       {
+        "text": "It says hello to a fourth pet",
+        "why": "There is no fourth pet. pets[3] is past the end, so Python stops with an error."
+       },
+       {
+        "text": "It works the same as before",
+        "why": "The loop now goes to index 3, which doesn't exist."
+       },
+       {
+        "text": "Nothing is shown",
+        "why": "The first three names are shown before the error."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What is the last line the program outputs?",
+      "inputs": [],
+      "lastLine": true,
+      "accept": [
+       "Hello Luna"
+      ],
+      "why": "The last time round i is 2, and pets[2] is Luna: Hello Luna."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B5-R2C",
+   "title": "Ticket sales",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A school play sells tickets on 5 nights. This program should show every night with more than 5 tickets sold.",
+   "blocks": [
+    "B5",
+    "B2"
+   ],
+   "rung": 2,
+   "variant": "C",
+   "modelPython": "sales = [12, 0, 7, 3, 15]\nfor i in range(1, len(sales)):\n    if sales[i] > 5:\n        print(sales[i])\n",
+   "tests": [],
+   "activity": {
+    "code": "sales = [12, 0, 7, 3, 15]\nfor i in range(1, len(sales)):\n    if sales[i] > 5:\n        print(sales[i])\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "Which night's sales are never checked?",
+      "options": [
+       {
+        "text": "12, the first night (index 0)",
+        "right": true,
+        "mistake": "start-at-one"
+       },
+       {
+        "text": "15, the last night",
+        "why": "The loop goes to sales.length - 1, which is 4: the last night is checked."
+       },
+       {
+        "text": "0, the second night",
+        "why": "The loop starts at index 1, which is the second night, so it is checked."
+       },
+       {
+        "text": "None: every night is checked",
+        "why": "The loop starts at 1, so index 0 (12) is skipped."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "Which index is checked last?",
+      "options": [
+       {
+        "text": "4",
+        "right": true
+       },
+       {
+        "text": "5",
+        "mistake": "off-end",
+        "why": "There are 5 items, at positions 0 to 4. The loop stops after 4."
+       },
+       {
+        "text": "15",
+        "why": "15 is the item at the last position. The position is 4."
+       },
+       {
+        "text": "3",
+        "why": "The loop goes up to sales.length - 1, which is 4."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What is the last line the program outputs?",
+      "inputs": [],
+      "lastLine": true,
+      "accept": [
+       "15"
+      ],
+      "why": "The nights checked are 0, 7, 3 and 15. Only 7 and 15 are more than 5, so the last line is 15. (12 is never checked.)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "B5-R3A",
+   "title": "Exam results",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "The array results stores 5 pupils' exam results.",
+   "bullets": [
+    "goes through every result",
+    "outputs each result of 60 or more."
+   ],
+   "sayItSimply": "Fill each gap so the loop goes from the first result to the last, and shows the results of 60 or more.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B5",
+    "B2"
+   ],
+   "given": "results = [55, 72, 38, 90, 61]\n",
+   "modelPython": "for i in range(len(results)):\n    if results[i] >= 60:\n        print(results[i])\n",
+   "modelERL": "for i = 0 to results.length - 1\n    if results[i] >= 60 then\n        print(results[i])\n    endif\nnext i",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "72",
+      "90",
+      "61"
+     ],
+     "expectNotText": [
+      "55",
+      "38"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "results = [60, 10, 20, 30, 99]\n",
+     "expectText": [
+      "60",
+      "99"
+     ],
+     "expectNotText": [
+      "10"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "complete",
+    "code": "for i in range(____):\n    if results[____] >= 60:\n        print(____)",
+    "gaps": [
+     {
+      "accept": [
+       "len(results)",
+       "5"
+      ],
+      "why": "range(len(results)) gives every index, 0 to 4.",
+      "wrong": [
+       {
+        "answer": "len(results) + 1",
+        "mistake": "off-end",
+        "why": "That goes one past the last index, so Python stops with an error. Write len(results)."
+       },
+       {
+        "answer": "len(results) - 1",
+        "why": "That stops before the last result. range already stops one short: write len(results)."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "i"
+      ],
+      "why": "Use the counter as the index: results[i].",
+      "wrong": [
+       {
+        "answer": "0",
+        "mistake": "counter-not-index",
+        "why": "results[0] is always the first result. Use the counter: results[i]."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "results[i]"
+      ],
+      "why": "Show the result itself: results[i].",
+      "wrong": [
+       {
+        "answer": "i",
+        "why": "i is the position, not the result. Write results[i]."
+       },
+       {
+        "answer": "results",
+        "mistake": "counter-not-index",
+        "why": "That shows the whole array. Write results[i]."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "id": "B5-R3B",
+   "title": "Youth theatre",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "The array ages stores the ages of the 6 members of a youth theatre group.",
+   "bullets": [
+    "goes through every age, starting with the first",
+    "outputs each age under 13."
+   ],
+   "sayItSimply": "Fill each gap so every age is checked, from the first, and the ages under 13 are shown.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B5",
+    "B2"
+   ],
+   "given": "ages = [14, 11, 16, 9, 17, 12]\n",
+   "modelPython": "for i in range(0, len(ages)):\n    if ages[i] < 13:\n        print(ages[i])\n",
+   "modelERL": "for i = 0 to ages.length - 1\n    if ages[i] < 13 then\n        print(ages[i])\n    endif\nnext i",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "11",
+      "9",
+      "12"
+     ],
+     "expectNotText": [
+      "14",
+      "16",
+      "17"
+     ]
+    },
+    {
+     "id": "first",
+     "inputs": [],
+     "spare": [],
+     "given": "ages = [8, 15, 15, 15, 15, 15]\n",
+     "expectText": [
+      "8"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "complete",
+    "code": "for i in range(____, len(ages)):\n    if ____ < 13:\n        print(ages[____])",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ],
+      "why": "Arrays start at index 0, so start at 0.",
+      "wrong": [
+       {
+        "answer": "1",
+        "mistake": "start-at-one",
+        "why": "Index 1 is the second member. Start at 0, or the first age is never checked."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "ages[i]"
+      ],
+      "why": "Check one age at a time: ages[i].",
+      "wrong": [
+       {
+        "answer": "ages",
+        "mistake": "counter-not-index",
+        "why": "ages is the whole array. Pick one age with the counter: ages[i]."
+       },
+       {
+        "answer": "i",
+        "why": "i is the position, not the age. Write ages[i]."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "i"
+      ],
+      "why": "Show the age at the counter's position: ages[i].",
+      "wrong": [
+       {
+        "answer": "0",
+        "mistake": "counter-not-index",
+        "why": "ages[0] is always the first age. Use the counter: i."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a",
+     "first"
+    ]
+   }
+  },
+  {
+   "id": "B5-R3C",
+   "title": "Petrol prices",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "The array prices stores the price of petrol, in pence per litre, at 5 garages.",
+   "bullets": [
+    "goes through every price (for each)",
+    "outputs each price under 150."
+   ],
+   "sayItSimply": "Fill each gap so the loop goes through every price and shows the ones under 150.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B5",
+    "B2"
+   ],
+   "given": "prices = [152, 148, 155, 139, 150]\n",
+   "modelPython": "for p in prices:\n    if p < 150:\n        print(p)\n",
+   "modelERL": "for i = 0 to prices.length - 1\n    if prices[i] < 150 then\n        print(prices[i])\n    endif\nnext i",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "148",
+      "139"
+     ],
+     "expectNotText": [
+      "152",
+      "155",
+      "150"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "prices = [120, 160, 149, 151, 100]\n",
+     "expectText": [
+      "120",
+      "149",
+      "100"
+     ],
+     "expectNotText": [
+      "160"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "complete",
+    "code": "for p in ____:\n    if ____ < 150:\n        print(____)",
+    "gaps": [
+     {
+      "accept": [
+       "prices"
+      ],
+      "why": "Go through the array itself: for p in prices:.",
+      "wrong": [
+       {
+        "answer": "range(prices)",
+        "why": "range() needs a number. To go through the items, write for p in prices:."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "p"
+      ],
+      "why": "p is each price in turn, so check p.",
+      "wrong": [
+       {
+        "answer": "prices[p]",
+        "mistake": "item-as-index",
+        "why": "p is already the price. prices[p] uses it as a position, so Python stops with an error."
+       },
+       {
+        "answer": "prices",
+        "mistake": "counter-not-index",
+        "why": "prices is the whole array. Check one price: p."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "p"
+      ],
+      "why": "Show the price, p.",
+      "wrong": [
+       {
+        "answer": "prices",
+        "mistake": "counter-not-index",
+        "why": "That shows every price each time. Show p."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "id": "B5-R4A",
+   "title": "Shopping list",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should output every item in the array items, one per line. There is one error in the program.",
+   "blocks": [
+    "B5"
+   ],
+   "rung": 4,
+   "variant": "A",
+   "modelPython": "items = [\"milk\", \"eggs\", \"bread\", \"jam\"]\nfor i in range(len(items)):\n    print(items[i])\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "milk",
+      "eggs",
+      "bread",
+      "jam"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "items = [\"milk\", \"eggs\", \"bread\", \"jam\"]\nfor i in range(len(items) + 1):\n    print(items[i])",
+    "errors": [
+     {
+      "line": 2,
+      "fix": [
+       "for i in range(len(items)):",
+       "for i in range(4):"
+      ],
+      "mistake": "off-end",
+      "why": "len(items) + 1 goes one past the last index (3), so Python stops with an error. Write range(len(items))."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 2,
+      "code": "for i in range(1, len(items) + 1):",
+      "why": "This starts at index 1 (missing milk) and still goes past the end."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B5-R4B",
+   "title": "Game high scores",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should output every score in the array scores that is over 100. There is one error in the program.",
+   "blocks": [
+    "B5",
+    "B2"
+   ],
+   "rung": 4,
+   "variant": "B",
+   "modelPython": "scores = [80, 120, 95, 150]\nfor s in scores:\n    if s > 100:\n        print(s)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "120",
+      "150"
+     ],
+     "expectNotText": [
+      "80",
+      "95"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "scores = [80, 120, 95, 150]\nfor s in scores:\n    if scores[s] > 100:\n        print(s)",
+    "errors": [
+     {
+      "line": 3,
+      "fix": [
+       "if s > 100:"
+      ],
+      "mistake": "item-as-index",
+      "why": "s is already the score. scores[s] uses it as a position (scores[80]), so Python stops with an error. Write if s > 100:."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 3,
+      "code": "if scores > 100:",
+      "why": "scores is the whole array. Compare one score: s."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B5-R4C",
+   "title": "Sunflower heights",
+   "marks": 4,
+   "context": "exam",
+   "stem": "This program should output every height in the array heights that is over 100 cm. There are two errors in the program.",
+   "blocks": [
+    "B5",
+    "B2"
+   ],
+   "rung": 4,
+   "variant": "C",
+   "modelPython": "heights = [120, 95, 140, 88, 132]\nfor i in range(len(heights)):\n    if heights[i] > 100:\n        print(heights[i])\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "120",
+      "140",
+      "132"
+     ],
+     "expectNotText": [
+      "95",
+      "88"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "heights = [120, 95, 140, 88, 132]\nfor i in range(1, len(heights)):\n    if heights[i][0] > 100:\n        print(heights[i])",
+    "errors": [
+     {
+      "line": 2,
+      "fix": [
+       "for i in range(len(heights)):",
+       "for i in range(0, len(heights)):"
+      ],
+      "mistake": "start-at-one",
+      "why": "range(1, …) starts at index 1, so the first height (120) is never checked. Start at 0."
+     },
+     {
+      "line": 3,
+      "fix": [
+       "if heights[i] > 100:"
+      ],
+      "mistake": "index-2d",
+      "why": "heights is a list of numbers, not a table, so heights[i] has no [0]. Write heights[i]."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 3,
+      "code": "if heights > 100:",
+      "why": "heights is the whole array. Compare one height: heights[i]."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B5-Q1",
+   "title": "Hot days",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The array temps stores the highest temperature for each of the 7 days in a week.",
+   "bullets": [
+    "outputs every temperature in temps that is above 20."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B5",
+    "B2"
+   ],
+   "given": "temps = [18, 21, 19, 25, 20, 23, 17]\n",
+   "modelPython": "for i in range(len(temps)):\n    if temps[i] > 20:\n        print(temps[i])\n",
+   "modelERL": "for i = 0 to temps.length - 1\n    if temps[i] > 20 then\n        print(temps[i])\n    endif\nnext i",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "21",
+      "25",
+      "23"
+     ],
+     "expectNotText": [
+      "18",
+      "19",
+      "17"
+     ]
+    },
+    {
+     "id": "ends",
+     "inputs": [],
+     "spare": [],
+     "given": "temps = [22, 10, 10, 10, 10, 10, 30]\n",
+     "expectText": [
+      "22",
+      "30"
+     ]
+    },
+    {
+     "id": "bnd",
+     "inputs": [],
+     "spare": [],
+     "given": "temps = [20, 21, 5, 5, 5, 5, 20]\n",
+     "expectText": [
+      "21"
+     ],
+     "expectNotText": [
+      "20"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B5",
+     "text": "Loops from the first item to the last",
+     "feedback": "Go through every day, from index 0 to the last: for i in range(len(temps)): (or for t in temps:).",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "temps",
+      "length": 7
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Uses the counter as the index (or a for-each item)",
+     "feedback": "Use the counter to pick each day's temperature: temps[i] (or for t in temps: and t).",
+     "check": {
+      "kind": "code",
+      "rule": "indexes_with_counter",
+      "name": "temps"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B2",
+     "text": "Compares with 20, so only temperatures above 20 count (> 20)",
+     "feedback": "Above 20 doesn't include 20: if temps[i] > 20:.",
+     "check": {
+      "kind": "code",
+      "rule": "compares_bound",
+      "atLeast": 21
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B5",
+     "text": "Outputs the temperature (the item, not its index)",
+     "feedback": "Show the temperature itself: print(temps[i]), not print(i).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "ends",
+       "bnd"
+      ],
+      "structure": {
+       "rule": "any",
+       "checks": [
+        {
+         "rule": "counter_used_in_loop"
+        },
+        {
+         "rule": "prints_value",
+         "name": "temps"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The array is given: the tests swap in other arrays (hot days at both ends; 20 and 21), so the first and last days and the 20 boundary all count.",
+    "for t in temps: with t is fine for MP1 and MP2.",
+    "temps[i] >= 21 is the same as > 20 for whole numbers."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "for i in range(len(temps)):\n    if temps[i] > 20:\n        print(temps[i])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A1",
+     "code": "for t in temps:\n    if t > 20:\n        print(t)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: for each"
+    },
+    {
+     "id": "A2",
+     "code": "day = 0\nwhile day < 7:\n    if temps[day] >= 21:\n        print(\"Hot:\", temps[day])\n    day += 1\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: a while loop, >= 21 and a message"
+    },
+    {
+     "id": "C",
+     "code": "for i in range(7):\n    if temps[1] > 20:\n        print(temps[1])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "temps[1] every time, not temps[i]: the counter isn't the index (MP4 follows through)",
+     "mistake": "counter-not-index"
+    },
+    {
+     "id": "I",
+     "code": "for t in temps:\n    if temps[t] > 20:\n        print(temps[t])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "temps[t] uses a temperature as a position, so Python stops (MP4 follows through)",
+     "mistake": "item-as-index"
+    },
+    {
+     "id": "S",
+     "code": "for i in range(1, 7):\n    if temps[i] > 20:\n        print(temps[i])\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Starts at index 1, so the first day is never checked (MP4 follows through)",
+     "mistake": "start-at-one"
+    },
+    {
+     "id": "O",
+     "code": "for i in range(len(temps) + 1):\n    if temps[i] > 20:\n        print(temps[i])\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Goes one past the end, so Python stops with an error (MP4 follows through)",
+     "mistake": "off-end"
+    },
+    {
+     "id": "D",
+     "code": "for i in range(len(temps)):\n    if temps[i][0] > 20:\n        print(temps[i])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "temps[i][0]: a 2D index on a 1D array, so Python stops with an error",
+     "mistake": "index-2d"
+    },
+    {
+     "id": "P",
+     "code": "for i in range(len(temps)):\n    if temps[i] > 20:\n        print(i)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Outputs i, the position, not the temperature"
+    },
+    {
+     "id": "B",
+     "code": "for i in range(len(temps)):\n    if temps[i] >= 20:\n        print(temps[i])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": ">= 20: a day of exactly 20 is output too"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B5-Q2",
+   "title": "Find a player",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "The array team stores the names of the 11 players in a team.",
+   "bullets": [
+    "takes a name as input",
+    "outputs Found if the name is in team, or Not found if it is not."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B5",
+    "B1",
+    "B2"
+   ],
+   "given": "team = [\"Ava\", \"Ben\", \"Cal\", \"Dee\", \"Eli\", \"Fin\", \"Gus\", \"Hal\", \"Isa\", \"Jo\", \"Kit\"]\n",
+   "modelPython": "name = input(\"Enter a name: \")\nfound = False\nfor i in range(len(team)):\n    if team[i] == name:\n        found = True\nif found:\n    print(\"Found\")\nelse:\n    print(\"Not found\")\n",
+   "modelERL": "name = input(\"Enter a name: \")\nfound = false\nfor i = 0 to team.length - 1\n    if team[i] == name then\n        found = true\n    endif\nnext i\nif found then\n    print(\"Found\")\nelse\n    print(\"Not found\")\nendif",
+   "tests": [
+    {
+     "id": "first",
+     "inputs": [
+      "Ava"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Found"
+     ],
+     "expectNotText": [
+      "Not found"
+     ]
+    },
+    {
+     "id": "last",
+     "inputs": [
+      "Kit"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Found"
+     ],
+     "expectNotText": [
+      "Not found"
+     ]
+    },
+    {
+     "id": "mid",
+     "inputs": [
+      "Fin"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Found"
+     ],
+     "expectNotText": [
+      "Not found"
+     ]
+    },
+    {
+     "id": "missing",
+     "inputs": [
+      "Zed"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Not found"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the name as input and stores it",
+     "feedback": "Store the name: name = input(\"Enter a name: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loops through every item in team",
+     "feedback": "Go through every player, from index 0 to the last: for i in range(len(team)):.",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "team",
+      "length": 11
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Compares each item with the name input",
+     "feedback": "Inside the loop, compare each player with the name: if team[i] == name:.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "team"
+       },
+       {
+        "rule": "if_tests_input_var"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B2",
+     "text": "Outputs Found or Not found once, Not found only after the whole search",
+     "feedback": "Keep a flag (found = True) inside the loop, and show Found or Not found once, after the loop.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "first",
+         "last",
+         "mid",
+         "missing"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "found",
+        "count": 1,
+        "tests": [
+         "first",
+         "last",
+         "mid",
+         "missing"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "prints_after_loop",
+       "notInLoop": true
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "Found or Not found must be shown once: Not found inside the loop (for every other player) loses MP4.",
+    "for player in team: is fine; break after Found is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "name = input(\"Enter a name: \")\nfound = False\nfor i in range(len(team)):\n    if team[i] == name:\n        found = True\nif found:\n    print(\"Found\")\nelse:\n    print(\"Not found\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "name = input(\"Name: \")\nresult = \"Not found\"\nfor player in team:\n    if player == name:\n        result = \"Found\"\n        break\nprint(result)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: for each, a message variable and break"
+    },
+    {
+     "id": "L",
+     "code": "name = input(\"Name: \")\nfor i in range(len(team)):\n    if team[i] == name:\n        print(\"Found\")\n    else:\n        print(\"Not found\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Not found inside the loop: shown for every other player"
+    },
+    {
+     "id": "S",
+     "code": "name = input(\"Name: \")\nfound = False\nfor i in range(1, len(team)):\n    if team[i] == name:\n        found = True\nif found:\n    print(\"Found\")\nelse:\n    print(\"Not found\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Starts at index 1, so the first player is never checked (MP4 follows through)",
+     "mistake": "start-at-one"
+    },
+    {
+     "id": "C",
+     "code": "name = input(\"Name: \")\nfound = False\nfor i in range(len(team)):\n    if team[0] == name:\n        found = True\nif found:\n    print(\"Found\")\nelse:\n    print(\"Not found\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "team[0] every time, not team[i]: only the first player is ever compared (MP4 follows through)",
+     "mistake": "counter-not-index"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B5-Q3",
+   "title": "Price list",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The array prices stores the prices of 5 items in a shop.",
+   "bullets": [
+    "adds 1 to every price in the array."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B5",
+    "B6"
+   ],
+   "given": "prices = [2.5, 1.25, 3, 4.75, 0.5]\n",
+   "modelPython": "for i in range(len(prices)):\n    prices[i] = prices[i] + 1\n",
+   "modelERL": "for i = 0 to prices.length - 1\n    prices[i] = prices[i] + 1\nnext i",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectVars": {
+      "prices": [
+       3.5,
+       2.25,
+       4,
+       5.75,
+       1.5
+      ]
+     }
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "prices = [10, 20, 30, 40, 50]\n",
+     "expectVars": {
+      "prices": [
+       11,
+       21,
+       31,
+       41,
+       51
+      ]
+     }
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B5",
+     "text": "Loops over all 5 prices",
+     "feedback": "Go through every price: for i in range(len(prices)):.",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "prices",
+      "length": 5
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Uses the counter as the index",
+     "feedback": "Use the counter to reach each price: prices[i].",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "prices"
+       },
+       {
+        "rule": "has_loop"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Stores the new value back in prices[i]",
+     "feedback": "Store the new price back in the array: prices[i] = prices[i] + 1.",
+     "check": {
+      "kind": "test",
+      "rule": "var_holds",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "stores_in_array",
+       "name": "prices"
+      }
+     },
+     "followThroughOn": [
+      "MP1"
+     ]
+    }
+   ],
+   "guidance": [
+    "The new prices must be stored in the array: printing them, or changing a copy (for p in prices: p = p + 1), loses MP3.",
+    "prices[i] += 1 is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "for i in range(len(prices)):\n    prices[i] = prices[i] + 1\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "i = 0\nwhile i < len(prices):\n    prices[i] += 1\n    i += 1\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: a while loop and +="
+    },
+    {
+     "id": "C",
+     "code": "for p in prices:\n    p = p + 1\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Changes p, a copy of each price, so the array doesn't change",
+     "mistake": "counter-not-index"
+    },
+    {
+     "id": "P",
+     "code": "for i in range(len(prices)):\n    print(prices[i] + 1)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Shows the new prices but doesn't store them"
+    },
+    {
+     "id": "O",
+     "code": "for i in range(len(prices) + 1):\n    prices[i] = prices[i] + 1\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Goes one past the end, so Python stops (MP3 follows through, judged on the code)",
+     "mistake": "off-end"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "\"Loops from the first item to the last\" is marked on the code: for x in temps, range(len(temps)) or range(7) from 0, or while i < len(temps) or 7. The tests swap in other arrays (hot days at both ends; 20 and 21), so a loop that misses the first or last item loses MP1, and the output mark follows through."
+  },
+  {
+   "text": "\"Uses the counter as the index (or a for-each item)\" is marked on the code (indexes_with_counter): temps[i] with the loop's counter, or for t in temps with t. for t in temps: temps[t] (the item used as a position, ER 2024) doesn't count, and neither does temps[1] every time."
+  },
+  {
+   "text": "Hot days: \"above 20\" is marked on the code: > 20, >= 21 or 20 < x. The output mark is by running it: the temperature, not its index; following through, any print in the loop that shows the array or its counter."
+  },
+  {
+   "text": "A 2D index on a 1D array (temps[i][0]) makes Python stop, so it loses the output mark only (the loop, the index and the comparison are right as written)."
+  },
+  {
+   "text": "Find a player: Found or Not found must be shown once. Not found inside the loop (for every other player) loses MP4 only. Starting at index 1 loses MP2, and team[0] every time loses MP3; MP4 follows through on both, judged on the code (Found or Not found shown after the loop)."
+  },
+  {
+   "text": "Price list: the new prices must be stored in the array (checked after the run). Changing a copy (for p in prices: p = p + 1) or printing the new prices loses MP3; the loop marks are kept."
+  },
+  {
+   "text": "The ERL view shows ERL's own forms: len(temps) as temps.length (for i = 0 to temps.length - 1). ERL has no for-each loop, so code with one (for size in sizes) is shown in Python, with a line saying so (decision 37). A model answer written with one keeps its ERL written as the index loop."
+  },
+  {
+   "text": "Read the ERL, Complete and Fix work as in B3."
+  }
+ ]
+}

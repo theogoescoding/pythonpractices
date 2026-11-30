@@ -35,6 +35,10 @@
 #     a value read from input(); repeat_count by "products" (the lines holding the expected results, so a heading line
 #     doesn't count); update_in_if atLeast (the if tests "at least n"); prints_nothing (a test that shows nothing);
 #     the named mistake stop-zero-gt (while x > 0 when the question says until 0 is entered, decision 35).
+# Content batch 2 (B5, B10, B11, B12): text joined to a number with + and no str() is rerun as if str() were there
+# (note str-added, no penalty: the exam ignores casting); x for multiply is repaired as a slip (penalised once);
+# indexes_with_counter (an array indexed by the loop's counter, or a for-each over it), compares_bound (a condition
+# tests at least / at most n), input_not_cast, adds_terms, assigns_op, prints_variable and stores_in_array.
 # Marks a student's Python answer against one question from exam-mode.json, one mark point at a time.
 # Runs in local Python next to harness.py (import harness) and in Pyodide too (worker.js loads it after harness.py).
 #
@@ -105,8 +109,34 @@ def _repair_syntax(src):
             if fixed != cond:
                 line = m2.group(1) + m2.group(2) + fixed + ":"
                 changed = True
+        timed = _fix_times(line)
+        if timed != line:
+            line = timed
+            changed = True
         out.append(line)
     return "\n".join(out), changed
+
+
+# Content batch 2 (B12): x written for multiply (cost = price x 3). Python can't read it, so it is repaired as a slip,
+# like = for ==, and penalised once. Only outside quoted text, and never after a keyword (for x in …) or before one.
+_TIMES_X = re.compile(r"(?<=[\w)\]])\s+x\s+(?=[\w(\[])")
+_KEYWORDS = {"for", "in", "if", "elif", "else", "while", "and", "or", "not", "is", "return", "import", "from", "def", "lambda",
+             "del", "global", "with", "as", "print"}
+
+
+def _fix_times(line):
+    parts = re.split(r"(\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')", line)
+    for i in range(0, len(parts), 2):
+        seg = parts[i]
+
+        def sub(m, seg=seg):
+            word = re.search(r"(\w+)\s*$", seg[:m.start()])
+            after = re.match(r"(\w+)", seg[m.end():])
+            if (word and word.group(1) in _KEYWORDS) or (after and after.group(1) in _KEYWORDS):
+                return m.group(0)
+            return " * "
+        parts[i] = _TIMES_X.sub(sub, seg)
+    return "".join(parts)
 
 
 # `x >= 1 and <= 10`: the variable is missing after and/or (B3, ER 2024 and 2025). Python can't read it, so the
@@ -506,16 +536,30 @@ def _text_ok(test, r):
         return False
     if any(_norm(x) in out for x in test.get("expectNotText", [])):
         return False
+    # expectCase (batch 2, B10): each text is in the output with its case exactly as written (upper case matters),
+    # ignoring spacing only.
+    spaced = re.sub(r"\s+", " ", r["output"] or "")
+    if any(re.sub(r"\s+", " ", x).strip() not in spaced for x in test.get("expectCase", [])):
+        return False
     if "expectOutput" in test:
         want = [_norm(x) for x in str(test["expectOutput"]).split("\n") if x.strip()]
         got = [_norm(x) for x in (r["output"] or "").split("\n") if x.strip()]
         if want != got:
             return False
-    # expectLine (batch 1): each text is on one line of the output (one message), ignoring case and every space, so
+    # expectLine (batch 1): each text is on one line of the output (one message), ignoring case and every space (and,
+    # batch 2, every colon), so
     # "Leeds to York" and "LeedstoYork" both count, but not "York to Leeds" or the stations on separate lines.
+    # Batch 2 (B11): colons are ignored too, so "Your score is 42" and "Your score is: 42" both count. A text ending in a
+    # number (B12) must match the whole number: "Bags: 5" isn't found in "Bags: 53" or "Bags: 5.375", but is in "Bags: 5.0".
     if test.get("expectLine"):
-        lines = [re.sub(r"\s+", "", x).lower() for x in (r["output"] or "").split("\n")]
-        if any(not any(re.sub(r"\s+", "", w).lower() in ln for ln in lines) for w in test["expectLine"]):
+        lines = [re.sub(r"[\s:]+", "", x).lower() for x in (r["output"] or "").split("\n")]
+
+        def on_line(w, ln):
+            w = re.sub(r"[\s:]+", "", w).lower()
+            if not w[-1:].isdigit():
+                return w in ln
+            return re.search(re.escape(w) + r"(?:\.0+)?(?!\.?\d)", ln) is not None
+        if any(not any(on_line(w, ln) for ln in lines) for w in test["expectLine"]):
             return False
     return True
 
@@ -599,6 +643,19 @@ def _tests_at_least(test, n):
         return (isinstance(op, ast.GtE) and val(b) == n) or (isinstance(op, ast.Gt) and val(b) == n - 1)
     if val(b) is None and val(a) is not None:
         return (isinstance(op, ast.LtE) and val(a) == n) or (isinstance(op, ast.Lt) and val(a) == n - 1)
+    return False
+
+
+def _tests_at_most(test, n):
+    """The condition is "x is at most n" for whole numbers: x <= n, x < n + 1, n >= x or n + 1 > x."""
+    if not (isinstance(test, ast.Compare) and len(test.ops) == 1):
+        return False
+    a, b, op = test.left, test.comparators[0], test.ops[0]
+    val = lambda e: ast.literal_eval(e) if _is_constant(e) else None
+    if val(a) is None and val(b) is not None:
+        return (isinstance(op, ast.LtE) and val(b) == n) or (isinstance(op, ast.Lt) and val(b) == n + 1)
+    if val(b) is None and val(a) is not None:
+        return (isinstance(op, ast.GtE) and val(a) == n) or (isinstance(op, ast.Gt) and val(a) == n + 1)
     return False
 
 
@@ -888,6 +945,79 @@ def _rule(rule, chk, ctx):
     if rule == "prints_nothing":
         # The named tests ran and showed nothing (batch 1 review, B6 Passes: a count never output is judged on the code).
         return all(not runs[t][0]["error"] and not (runs[t][0]["output"] or "").strip() for t in tests)
+    # ----- Content batch 2 (B5, B10, B11, B12), judged on the code -----
+    if rule == "compares_bound":
+        # A condition tests "at least n" (atLeast: x >= n, x > n - 1, n <= x …) or "at most n" (atMost: x <= n, x < n + 1 …),
+        # whole numbers: "more than 20" is atLeast 21, "fewer than 150" atMost 149. With `of` (B5), the value compared is
+        # one item of that array (waits[i], or the item of a for-each over it), not the whole array (waits > 10).
+        def item_of(e):
+            if isinstance(e, ast.Subscript):
+                while isinstance(e, ast.Subscript):
+                    e = e.value
+                return isinstance(e, ast.Name) and e.id == chk["of"]
+            return isinstance(e, ast.Name) and any(isinstance(f, ast.For) and isinstance(f.iter, ast.Name) and f.iter.id == chk["of"] and
+                                                   e.id in _names_in(f.target) for f in ast.walk(tree))
+        for t in _tests_of_conditions(tree):
+            for c in (x for x in ast.walk(t) if isinstance(x, ast.Compare)):
+                if "of" in chk and not any(item_of(s) for s in [c.left] + list(c.comparators)):
+                    continue
+                if "atLeast" in chk and _tests_at_least(c, chk["atLeast"]):
+                    return True
+                if "atMost" in chk and _tests_at_most(c, chk["atMost"]):
+                    return True
+        return False
+    if rule == "input_not_cast":
+        # What the user types is kept as text: an input() stored, and no int()/float() round any input() (B10: a PIN).
+        return bool(_input_vars(tree)) and not any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("int", "float") and
+                                                   n.args and _is_input_call(n.args[0]) for n in ast.walk(tree))
+    if rule == "adds_terms":
+        # At least `count` values added together (a + b + c), or a total built up in a loop (B12: an average's total).
+        def leaves(n):
+            return leaves(n.left) + leaves(n.right) if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add) else 1
+        if any(isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add) and leaves(n) >= chk.get("count", 2) for n in ast.walk(tree)):
+            return True
+        return any(_accumulated(loop) for loop in _loops(tree))
+    if rule == "assigns_op":
+        # The variable `name` is given a value worked out with `op` and the number `value` (B12: cost = area * 15).
+        ops = {"*": ast.Mult, "/": ast.Div, "+": ast.Add, "-": ast.Sub, "//": ast.FloorDiv, "%": ast.Mod, "**": ast.Pow}
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == chk["name"] for t in n.targets):
+                for b in (x for x in ast.walk(n.value) if isinstance(x, ast.BinOp) and isinstance(x.op, ops[chk["op"]])):
+                    if any(_is_constant(s) and _same_value(ast.literal_eval(s), chk["value"]) for s in (b.left, b.right)):
+                        return True
+        return False
+    if rule == "prints_variable":
+        # A print() that shows a variable (not only text).
+        return any(_names_in(a) for p in _print_calls(tree) for a in p.args)
+    if rule == "prints_after_loop":
+        # A print() after the last top-level loop, text or a value (B5 Find a player: Found or Not found shown once the
+        # search is over); with notInLoop, no print() inside a loop as well.
+        body = tree.body
+        last = max((i for i, s in enumerate(body) if isinstance(s, (ast.While, ast.For))), default=None)
+        if last is None or not any(_print_calls(s) for s in body[last + 1:]):
+            return False
+        return not (chk.get("notInLoop") and any(_print_calls(loop) for loop in _loops(tree)))
+    if rule == "stores_in_array":
+        # A value is stored back into an item of the array `name` (B5: prices[i] = prices[i] + 1).
+        return any(isinstance(n, (ast.Assign, ast.AugAssign)) and any(isinstance(t, ast.Subscript) and isinstance(t.value, ast.Name) and t.value.id == chk["name"]
+                   for t in (n.targets if isinstance(n, ast.Assign) else [n.target])) for n in ast.walk(tree))
+    if rule == "indexes_with_counter":
+        # B5: the array `name` is indexed by the loop's counter (for i in range(…): name[i], or while i < …: name[i]), or a
+        # for-each goes over it (for t in name:) using the item itself. for t in name: name[t] (the item used as an
+        # index, ER 2024) doesn't count.
+        name = chk["name"]
+        def subs(node, ids):
+            return any(isinstance(n, ast.Subscript) and isinstance(n.value, ast.Name) and n.value.id == name and
+                       isinstance(n.slice, ast.Name) and n.slice.id in ids for n in ast.walk(node))
+        for loop in _loops(tree):
+            if isinstance(loop, ast.For) and isinstance(loop.iter, ast.Name) and loop.iter.id == name:
+                if not subs(loop, _names_in(loop.target)):
+                    return True
+                continue
+            counters = _names_in(loop.target) if isinstance(loop, ast.For) else _names_in(loop.test) - {name}
+            if any(subs(s, counters) for s in loop.body):
+                return True
+        return False
     if rule == "has_loop":
         # withInput: a loop with an input() inside it (B6: total += int(input()) on one line counts).
         return any(_contains_input(n) for n in _loops(tree)) if chk.get("withInput") else bool(_loops(tree))
@@ -1085,6 +1215,38 @@ def _errors(runs):
     return sum(1 for r in runs.values() if r[0]["error"])
 
 
+# Text and a number joined with + (B11): Python's TypeError for it, and the helper the rerun uses for every +.
+_CONCAT_FAIL = re.compile(r"can only concatenate str \(not \"(int|float)\"\) to str|unsupported operand type\(s\) for \+: '(int|float)' and 'str'")
+_ADD_PRELUDE = (
+    "def __exam_add(a, b):\n"
+    "    if isinstance(a, str) != isinstance(b, str) and isinstance(a, (str, int, float)) and isinstance(b, (str, int, float)):\n"
+    "        return str(a) + str(b)\n"
+    "    return a + b\n"
+)
+
+
+def _concat_failed(r):
+    e = r.get("error")
+    return bool(e) and e.get("type") == "TypeError" and bool(_CONCAT_FAIL.search(e.get("message") or ""))
+
+
+class _AddToConcat(ast.NodeTransformer):
+    """Every a + b (and x += b) goes through __exam_add: numbers still add, text and a number join as if str() were
+    round the number."""
+    def visit_BinOp(self, node):
+        self.generic_visit(node)
+        if isinstance(node.op, ast.Add):
+            return ast.copy_location(ast.Call(func=ast.Name(id="__exam_add", ctx=ast.Load()), args=[node.left, node.right], keywords=[]), node)
+        return node
+
+    def visit_AugAssign(self, node):
+        self.generic_visit(node)
+        if isinstance(node.op, ast.Add) and isinstance(node.target, ast.Name):
+            call = ast.Call(func=ast.Name(id="__exam_add", ctx=ast.Load()), args=[ast.Name(id=node.target.id, ctx=ast.Load()), node.value], keywords=[])
+            return ast.copy_location(ast.Assign(targets=[ast.Name(id=node.target.id, ctx=ast.Store())], value=call), node)
+        return node
+
+
 def _runs_with_int_fallback(src, question, notes, tree=None):
     # 3. Run every test; if missing int() is what breaks it, rerun as if input() were cast (no penalty).
     runs = _run_all(src, question, tree)
@@ -1093,6 +1255,16 @@ def _runs_with_int_fallback(src, question, notes, tree=None):
         if _errors(int_runs) < _errors(runs):
             runs = int_runs
             notes.append("int")
+    # 3a. Content batch 2 (B11): text joined to a number with + and no str() ("Score: " + score). The exam ignores
+    #     casting, so the answer is rerun with each + joining text and a number as if str() were there; when that runs
+    #     with fewer errors, the marks stand with the note "str-added" (no penalty), as for a missing int().
+    if tree is not None and any(_concat_failed(r[0]) for r in runs.values()):
+        t2 = ast.fix_missing_locations(_AddToConcat().visit(copy.deepcopy(tree)))
+        ssrc = _ADD_PRELUDE + ast.unparse(t2)
+        s_runs = _run_all(ssrc, question, ast.parse(ssrc), int_mode="int" in notes)
+        if _errors(s_runs) < _errors(runs):
+            runs = s_runs
+            notes.append("str-added")
     # 3b. A cast that breaks on a text stop value: rerun without it (decision 34). Kept when it gets past every such
     #     crash without adding an error; any crash of that kind still left makes its points "check yourself" (3c).
     if tree is None:

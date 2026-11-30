@@ -202,49 +202,70 @@ Each pack is listed with its display title (approved, decision 23), the mistakes
 
 ## Combination packs
 
-Same five rungs as C1, with 3 variants of rungs 1–4. Rung 4 steps follow the bullets in order.
+Same five rungs as C1, with 3 variants of rungs 1–4. Rung 4 steps follow the bullets in order. Each pack below lists the mistakes rungs 1–4 must be built around (wrong options, examiner pairs, Parsons distractors, gap answers) and the rung 4 steps. Every listed mistake also needs a rung 5 test answer, as for block packs.
 
 ### C1 Core combination (add variants)
 - B and C variants for rungs 1–4. New contexts: a car park (stop value 0 hours), a charity collection (stop value `"end"`).
 - **New rung 5 question: Concert tickets (6 marks).** A concert has 300 tickets. Write a program that: repeatedly takes as input how many tickets a customer wants; if there are enough tickets left, takes that number away and outputs the number left; otherwise outputs `Not enough tickets`; repeats until there are no tickets left. *MPs: input inside the loop; checks enough tickets (>=); subtracts only when there are enough; outputs remaining; outputs the not-enough message; loop ends when tickets reach 0. Mistake to test: resetting `tickets = 300` inside the loop (2025 6(e)).*
 
 ### C2 Set number of inputs, total and average (B1, B4, B6, B12, B11)
+- **Mistakes to use in rungs 1–4:** input before the loop only, so the same value is added every time (2022 4(c)); `total = 0` inside the loop; the average worked out inside the loop; dividing by a fixed number when the count was input (`/ 7` when the user chose the number of days); the loop running one too few or too many times (`range(1, days)`); the total printed inside the loop.
+- **Rung 4 steps:** (1) ask how many; (2) loop that many times; (3) input inside the loop and add to the total; (4) average after the loop; (5) output both in a message.
+- **Contexts:** a different one for each variant, e.g. a car boot sale, a quiz night, a sponsored walk. Use numbers whose average isn't a whole number in at least one test.
 - **Rung 5:**
   1. **Shop takings (6 marks).** Write a program that: asks the user how many days the shop was open; for each day, takes the takings as input; adds them to a total; after all the days, outputs the total and the average takings per day in a message. *MPs: number of days input; loop runs that many times; takings input inside the loop; total updated; average = total / days after the loop; both output in a message.*
   2. **Long jump (5 marks).** Each athlete has 3 jumps. Write a program that takes the 3 jump distances as input and outputs the total and the best jump. *(adds B16) MPs: loop 3 times; input inside; total; best kept; both output.*
   3. **Reading log (5 marks).** Write a program that takes as input the pages read on each of 7 days and outputs the average, and `Target met` if the average is 20 or more. *MPs: loop 7; input; total; average after the loop; selection on >= 20 with output.*
 
 ### C3 Search a list and count (B5, B2/B3, B6, B11)
+- **Mistakes to use in rungs 1–4:** the counter not used as the index (ER 2024); `for x in arr:` then `arr[x]`; starting at index 1; `count = 0` inside the loop; the result printed inside the loop; `Not found` printed for every item that doesn't match (the search output before the loop ends); a parallel array read at the wrong index.
+- **Given data:** the question supplies the arrays; tests swap in others so hard-coded answers fail, with matches at the first and last index.
+- **Rung 4 steps:** (1) count = 0; (2) loop through every item; (3) the check using the counter as the index; (4) add 1 inside the if; (5) output after the loop.
 - **Rung 5:**
   1. **Late arrivals (5 marks).** The array `arrive` stores the minutes after 8:40 that each of 25 pupils arrived (0 means on time). Write program code that counts how many pupils were late and outputs `Late: ` followed by the count. *MPs: count = 0; loop through all; counter as index; adds 1 when > 0; output in a message after the loop.*
   2. **Stock check (5 marks).** The arrays `items` and `stock` store 8 items and how many of each are in stock. Write program code that outputs the name of every item with fewer than 5 in stock, then the number of items that need ordering. *MPs: loop all 8; checks stock[i] < 5; outputs items[i] (same index); counts; outputs the count after the loop.*
   3. **Age groups (6 marks).** The array `ages` stores the ages of 30 club members. Write program code that counts how many are from 11 to 16 inclusive and outputs the count. *(adds B3) MPs: count set; loop all; index by counter; lower bound; upper bound with the variable repeated; output after the loop.*
 
 ### C4 Write a function and use it (B7, B2/B3, B9)
+- **Mistakes to use in rungs 1–4 (ER 2024, 2025):** no parameter; `input()` overwriting the parameter; `print` instead of `return`; the function defined but never called; the function redefined (or the working copied out) instead of called; the result not stored or used; boundaries wrong in the function's selection; code that should be in the function written outside it.
+- **Tests:** call the function with arguments (including the boundaries) and check the returned value; then run the calling code with input.
+- **Rung 4 steps:** (1) the header with the parameter; (2) the selection inside; (3) the returns; (4) call it with the input; (5) output the result.
 - **Rung 5:**
   1. **Ticket price (6 marks).** Children under 12 pay £4 and everyone else pays £7. (a) Write a function `ticketPrice()` that takes an age as a parameter and returns the price. (b) Write program code that takes an age as input, uses `ticketPrice()` to find the price and outputs it. *MPs: header and parameter; checks < 12; returns 4 / 7; uses return; (b) calls with the input and stores or outputs the result.*
   2. **Grade (6 marks).** Write a function `grade()` that takes a mark out of 100 as a parameter and returns `"Merit"` for 70 to 100, `"Pass"` for 40 to 69, otherwise `"Fail"`. Then write code that uses it for a mark that is input and outputs the grade. *MPs: header/parameter; boundaries at 70 and 40 right; three returns; call with input; output result.*
   3. **Character moves (5 marks).** A character's position `x` must stay between 0 and 100. Write a function `move()` that takes the position and a step as parameters, adds the step, and returns the new position, kept at 0 if it goes below 0 and at 100 if it goes above 100. *(2024 8(b) style) MPs: header with 2 parameters; adds step; clamps low; clamps high; returns.*
 
 ### C5 Check an input is valid (B1, B3, B8, B10)
+- **Mistakes to use in rungs 1–4:** the variable not repeated (`age >= 11 and <= 18`); `>`/`<` shutting out the boundaries; `and` where `or` is needed for an invalid test (and the reverse); asking again only once with an `if` instead of a loop; the input only before the loop; `len(pin) = 4`; `int()` on a PIN (loses a leading 0); the try counter never going up, or the lock-out after the wrong number of tries.
+- **Tests:** boundaries on both sides, several invalid entries in a row, and (for PIN entry) exactly 3 invalid tries.
+- **Rung 4 steps:** (1) input; (2) the validity check; (3) loop while invalid, asking again inside; (4) the output after the loop.
 - **Rung 5:**
   1. **Age entry (5 marks).** Write a program that takes an age as input and keeps asking again until the age is from 11 to 18 inclusive, then outputs `Thank you`. *MPs: input; lower bound; upper bound (variable repeated); loop asks again inside until valid; output after.*
   2. **PIN entry (6 marks).** A PIN must be 4 characters long. The user gets 3 tries. Write a program that takes a PIN as input (as a string); if it is not 4 characters, outputs `Must be 4 characters` and asks again, up to 3 tries in total; outputs `Accepted` if a valid PIN is entered, or `Locked` after 3 invalid tries. *MPs: input as string; length check; message and ask again; counts tries; stops at 3; correct final output.*
   3. **Menu choice (4 marks).** Write a program that keeps asking the user to enter `A`, `B` or `C` until they enter one of them, then outputs `You chose ` and the choice. *MPs: input; check against all three with the variable each time; loop until valid; output in a message.*
 
 ### C6 Find the highest (B1, B8, B16, B11)
+- **Mistakes to use in rungs 1–4 (ER 2024):** `highest` starting at a value that could be wrong (e.g. 100 for a lowest, or 0 when scores can be negative); the name updated outside the `if`, so it isn't the winner's; storing everything in arrays then searching (works but long, so teach the running highest); the stop value counted as a value (0 or -99 becoming the lowest); the result printed inside the loop; `>` vs `>=` on ties (accept either unless the question says).
+- **Tests:** the highest first, last and in the middle; a tie; for lowest, values below the starting value.
+- **Rung 4 steps:** (1) the inputs inside a loop until the stop value; (2) the running highest; (3) the matching name kept with it; (4) the output after the loop.
 - **Rung 5:**
   1. **Quiz teams (6 marks).** Write a program that repeatedly takes as input a team name and its score until the team name `stop` is entered. Then output the name of the team with the highest score and its score in a message. *(2024 9(f) style) MPs: inputs inside the loop; loop until stop; compares score with highest; updates highest and the team name together; output after the loop; in a message with both.*
   2. **Cheapest quote (5 marks).** Write a program that takes 5 quotes for a job as input and outputs the cheapest. *MPs: loop 5; input; running lowest starts right; compares and updates; output after.*
   3. **Hottest day (5 marks).** Write a program that takes a temperature as input for each day until `-99` is entered, then outputs the highest temperature and how many days were entered. *MPs: loop until -99 (not counted); running highest; count; both output.*
 
 ### C7 Quiz with random numbers (B17, B4, B1, B2, B6, B11)
+- **Mistakes to use in rungs 1–4 (2023 5(c)):** random numbers made once, before the loop, so every question is the same; no `import random`; `random(1, 20)` in Python; the answer compared with the wrong value (the first number, or the sum of the wrong numbers); the score reset inside the loop; the score output inside the loop; the input not converted, so `"7" == 7` is never true (casting is ignored in the exam: full marks with the note).
+- **Tests:** `random.randint` returns a fixed sequence the test gives (EM4 rule); off-by-one in the random range isn't penalised (OCR 2023).
+- **Rung 4 steps:** (1) the loop of 10; (2) two random numbers inside it; (3) show the question and take the answer; (4) check and add to the score; (5) the score after the loop.
 - **Rung 5:**
   1. **Adding game (6 marks).** Write a program that asks 10 addition questions. Each uses two random whole numbers from 1 to 20. Take the user's answer as input, output `Correct` or `Wrong`, and keep a score. Output the score at the end. *(2023 5(c) style) MPs: loop 10; two randoms inside the loop; answer input; compared with the sum; score updated when correct; score output after the loop.*
   2. **Dice race (5 marks).** Two players each roll a dice (1 to 6) 5 times. Add up each player's rolls and output who wins, or `Draw`. *MPs: loop 5; two rolls inside; two totals; compared after the loop; three outcomes correct.*
   3. **Spelling test (5 marks).** The array `words` stores 10 words. Write a program that picks 5 words at random, shows each one, asks the user to type it, and outputs the number typed correctly. *MPs: loop 5; random index inside; input; compare; count output.*
 
 ### C8 Search a table (B1, B5, B13, B2, B6, B14, B11)
+- **Mistakes to use in rungs 1–4 (2023 6(f)(ii)):** row and column swapped; a single index on a 2D array; adding the text value without `int()` (casting required here, as 2023 6(f)(ii)); `total = 0` inside the loop; looping over the wrong dimension (the columns instead of the rows); comparing the wrong column with the input; the total printed inside the loop.
+- **Given data:** the table is supplied as a list of lists of strings; tests swap in other tables (match in the first and last row, more than one match, no match).
+- **Rung 4 steps:** (1) input; (2) total = 0 and loop over every row; (3) compare the right column; (4) add the other column converted to an integer; (5) output in a message after the loop.
 - **Rung 5:**
   1. **Club sessions (6 marks).** The 2D array `sessions` stores 7 rows. Column 0 holds the date as a string, and column 1 holds the number of people who came, also as a string. Write a program that takes a date as input and outputs the total number of people on that date in a message. *(2023 6(f)(ii) style) MPs: input; loop through all 7 rows; compares column 0 with the input; adds column 1 converted to an integer; total set to 0 before; output in a message.*
   2. **Sales table (5 marks).** The 2D array `sales` has a row for each of 4 shops and a column for each of 5 days. Write program code that takes a shop number as input and outputs that shop's total sales. *MPs: input used as the row; loop 5 days; adds sales[shop][day]; total starts at 0; output.*

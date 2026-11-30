@@ -1,0 +1,2400 @@
+{
+ "id": "B10",
+ "kind": "block",
+ "status": "live",
+ "title": "Work with text",
+ "display": {
+  "title": "Work with text"
+ },
+ "blocks": [
+  "B10",
+  "B1",
+  "B2",
+  "B11",
+  "B12"
+ ],
+ "pnl": [
+  {
+   "unit": "strings",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "comma-join",
+   "text": "a comma instead of + to join text in an assignment (username = name[0:3], year: two separate values, ER 2024)"
+  },
+  {
+   "id": "print-not-store",
+   "text": "printing the result when the question says to store it"
+  },
+  {
+   "id": "renamed-given",
+   "text": "renaming a variable the question gives or names (user for username, shout for loud)"
+  },
+  {
+   "id": "slice-off-by-one",
+   "text": "word[0:2] for the first 3 letters (or index 1 for the first letter)"
+  },
+  {
+   "id": "len-assign",
+   "text": "len(word) = 4: one = in a comparison"
+  },
+  {
+   "id": "cast-mix",
+   "text": "casting mixed up with text: int() round a PIN (a number has no length), or no int() round a slice before doing maths with it (code[-4:] * 2)"
+  }
+ ],
+ "questions": [
+  {
+   "id": "B10-R1A",
+   "title": "Gamer tag",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A game makes each player a gamer tag from their name.",
+   "bullets": [
+    "takes the player's name as input",
+    "makes a tag from the first 4 letters of the name followed by 99, and stores it in tag",
+    "outputs tag."
+   ],
+   "sayItSimply": "Ask for the name. Take its first 4 letters, join 99 on the end with +, and keep it in tag. Then show tag.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B10",
+    "B1"
+   ],
+   "modelPython": "name = input(\"Name: \")\ntag = name[0:4] + \"99\"\nprint(tag)\n",
+   "modelERL": "name = input(\"Name: \")\ntag = name.left(4) + \"99\"\nprint(tag)",
+   "tests": [
+    {
+     "id": "g1",
+     "inputs": [
+      "Priya"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "tag": "Priy99"
+     }
+    },
+    {
+     "id": "g2",
+     "inputs": [
+      "Marcus"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "tag": "Marc99"
+     }
+    },
+    {
+     "id": "o1",
+     "inputs": [
+      "Priya"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Priy99"
+     ]
+    },
+    {
+     "id": "o2",
+     "inputs": [
+      "Marcus"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Marc99"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the name as input and stores it",
+     "feedback": "Store the name: name = input(\"Name: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B10",
+     "text": "Stores the first 4 letters followed by 99 in tag",
+     "feedback": "The first 4 letters are name[0:4] (it stops before index 4). Join with +: tag = name[0:4] + \"99\".",
+     "check": {
+      "kind": "test",
+      "rule": "var_holds",
+      "tests": [
+       "g1",
+       "g2"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs tag",
+     "feedback": "Show the tag: print(tag).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_value",
+      "name": "tag",
+      "tests": [
+       "o1",
+       "o2"
+      ],
+      "structure": {
+       "rule": "prints_value",
+       "name": "tag"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "name[:4] is the same as name[0:4].",
+    "+ 99 with no quote marks gets the mark (the exam ignores casting), with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "name = input(\"Name: \")\ntag = name[0:4] + \"99\"\nprint(tag)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "name = input(\"Name: \")\ntag = name[:4] + \"99\"\nprint(tag)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "name = input(\"Name: \")\ntag = name[0:3] + \"99\"\nprint(tag)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: name[0:3] is the first 3 letters, not 4 (MP3 follows through)",
+     "mistake": "slice-off-by-one"
+    },
+    {
+     "id": "G2",
+     "code": "name = input(\"Name: \")\ntag = name[0:4] + \"99\"\nprint(\"Your tag:\", tag)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "name = input(\"Name: \")\ntag = name[0:4] + \"99\"\nprint(\"tag\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: \"tag\" in quote marks shows the word tag"
+    },
+    {
+     "id": "C",
+     "code": "name = input(\"Name: \")\ntag = name[0:4], \"99\"\nprint(tag)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "A comma instead of +: tag holds two separate values (MP3 follows through)",
+     "mistake": "comma-join"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "name = input(\"Name: \")",
+        "right": true
+       },
+       {
+        "code": "input(\"Name: \")",
+        "why": "This reads the name but doesn't store it, so it can't be used. Store it: name = input(\"Name: \")."
+       },
+       {
+        "code": "name = \"Name: \"",
+        "why": "This stores the words Name:, not what the player types. Use input()."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "tag = name[0:4] + \"99\"",
+        "right": true
+       },
+       {
+        "code": "tag = name[0:3] + \"99\"",
+        "mistake": "slice-off-by-one",
+        "why": "A slice stops before its second number, so [0:3] gives 3 letters. For 4, write name[0:4]."
+       },
+       {
+        "code": "tag = name[0:4], \"99\"",
+        "mistake": "comma-join",
+        "why": "A comma makes two separate values, not one piece of text. Join with +."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(tag)",
+        "right": true
+       },
+       {
+        "code": "print(\"tag\")",
+        "why": "In quote marks this shows the word tag. Write tag with no quote marks."
+       },
+       {
+        "code": "print(name)",
+        "why": "name is the whole name the player typed. The tag is in tag."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "slice-off-by-one",
+      "reasons": [
+       {
+        "text": "B takes the first 4 letters, name.left(4). A takes name.left(3), only 3 letters.",
+        "right": true
+       },
+       {
+        "text": "A, because counting starts at 0, so 3 is the fourth letter."
+       },
+       {
+        "text": "Both earn it: they both start at the first letter."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A shows the tag. B has tag in quote marks, so it shows the word tag.",
+        "right": true
+       },
+       {
+        "text": "B, because the tag doesn't need a message."
+       },
+       {
+        "text": "Both earn it: they both use print."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B10-R1B",
+   "title": "Initials",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A sign-in screen shows a visitor's initials.",
+   "bullets": [
+    "takes the visitor's first name and last name as input",
+    "joins the first letter of each and stores it in initials",
+    "outputs initials."
+   ],
+   "sayItSimply": "Ask for both names. Take the first letter of each (index 0), join them with +, and keep it in initials. Then show initials.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B10",
+    "B1"
+   ],
+   "modelPython": "first = input(\"First name: \")\nlast = input(\"Last name: \")\ninitials = first[0] + last[0]\nprint(initials)\n",
+   "modelERL": "first = input(\"First name: \")\nlast = input(\"Last name: \")\ninitials = first[0] + last[0]\nprint(initials)",
+   "tests": [
+    {
+     "id": "i1",
+     "inputs": [
+      "Amy",
+      "Khan"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "initials": "AK"
+     }
+    },
+    {
+     "id": "i2",
+     "inputs": [
+      "Tom",
+      "Reed"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "initials": "TR"
+     }
+    },
+    {
+     "id": "o1",
+     "inputs": [
+      "Amy",
+      "Khan"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectCase": [
+      "AK"
+     ]
+    },
+    {
+     "id": "o2",
+     "inputs": [
+      "Tom",
+      "Reed"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectCase": [
+      "TR"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the first name and last name as input and stores them",
+     "feedback": "Store each name: first = input(\"First name: \") and last = input(\"Last name: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 2
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B10",
+     "text": "Stores the first letter of each name, joined, in initials",
+     "feedback": "The first letter is at index 0: initials = first[0] + last[0].",
+     "check": {
+      "kind": "test",
+      "rule": "var_holds",
+      "tests": [
+       "i1",
+       "i2"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs initials",
+     "feedback": "Show the initials: print(initials).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_value",
+      "name": "initials",
+      "tests": [
+       "o1",
+       "o2"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "first[0:1] is the same as first[0].",
+    "Following through, MP3 is judged on the code: a print that shows a variable."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "first = input(\"First name: \")\nlast = input(\"Last name: \")\ninitials = first[0] + last[0]\nprint(initials)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "first = input(\"First name: \")\nlast = input(\"Last name: \")\ninitials = first[0:1] + last[0:1]\nprint(initials)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "first = input(\"First name: \")\nlast = input(\"Last name: \")\ninitials = first[1] + last[1]\nprint(initials)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: index 1 is the second letter (MP3 follows through)",
+     "mistake": "slice-off-by-one"
+    },
+    {
+     "id": "G2",
+     "code": "first = input(\"First name: \")\nlast = input(\"Last name: \")\ninitials = first[0] + last[0]\nprint(\"Initials:\", initials)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "first = input(\"First name: \")\nlast = input(\"Last name: \")\ninitials = first[0] + last[0]\nprint(\"initials\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: shows the word initials"
+    },
+    {
+     "id": "N",
+     "code": "first = input(\"First name: \")\nlast = input(\"Last name: \")\nprint(first[0] + last[0])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Printed, not stored in initials (MP3 follows through)",
+     "mistake": "print-not-store"
+    },
+    {
+     "id": "C",
+     "code": "first = input(\"First name: \")\nlast = input(\"Last name: \")\ninitials = first[0], last[0]\nprint(initials)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "A comma instead of +",
+     "mistake": "comma-join"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "first = input(\"First name: \")\nlast = input(\"Last name: \")",
+        "erl": "first = input(\"First name: \")\nlast = input(\"Last name: \")",
+        "right": true
+       },
+       {
+        "code": "first = input(\"First name: \")\nlast = first",
+        "erl": "first = input(\"First name: \")\nlast = first",
+        "why": "This copies the first name into last. Ask for the last name with its own input()."
+       },
+       {
+        "code": "first = input(\"First name: \")\ninput(\"Last name: \")",
+        "erl": "first = input(\"First name: \")\ninput(\"Last name: \")",
+        "why": "The last name is read but not stored. Store it: last = input(\"Last name: \")."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "initials = first[0] + last[0]",
+        "right": true
+       },
+       {
+        "code": "initials = first[1] + last[1]",
+        "mistake": "slice-off-by-one",
+        "why": "Index 1 is the second letter. The first letter is at index 0."
+       },
+       {
+        "code": "initials = first[0], last[0]",
+        "mistake": "comma-join",
+        "why": "A comma makes two separate values. Join the letters with +."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(initials)",
+        "right": true
+       },
+       {
+        "code": "print(\"initials\")",
+        "why": "In quote marks this shows the word initials. Write initials with no quote marks."
+       },
+       {
+        "code": "print(first + last)",
+        "why": "This shows both whole names joined (AmyKhan), not the initials."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "G1",
+      "b": "P1",
+      "right": "a",
+      "mistake": "slice-off-by-one",
+      "reasons": [
+       {
+        "text": "A takes the first letter of each name (index 0). B uses index 1, the second letter.",
+        "right": true
+       },
+       {
+        "text": "B, because the first letter is letter 1."
+       },
+       {
+        "text": "Both earn it: they both join two letters."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "reasons": [
+       {
+        "text": "B shows the initials. A has initials in quote marks, so it shows the word initials.",
+        "right": true
+       },
+       {
+        "text": "A, because it doesn't need a message."
+       },
+       {
+        "text": "Neither: initials must be shown in upper case."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B10-R1C",
+   "title": "Product code",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A clothes shop makes a code for each product from its name and size.",
+   "bullets": [
+    "takes the product name and the size as input",
+    "makes a code from the first 3 letters of the name in upper case, followed by the size, and stores it in code",
+    "outputs code."
+   ],
+   "sayItSimply": "Ask for the name and the size. Take the first 3 letters, make them upper case, join the size on the end and keep it in code. Then show code.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B10",
+    "B1"
+   ],
+   "modelPython": "product = input(\"Product: \")\nsize = input(\"Size: \")\ncode = product[0:3].upper() + size\nprint(code)\n",
+   "modelERL": "product = input(\"Product: \")\nsize = input(\"Size: \")\ncode = product.left(3).upper + size\nprint(code)",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [
+      "blanket",
+      "L"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "code": "BLAL"
+     }
+    },
+    {
+     "id": "c2",
+     "inputs": [
+      "mug",
+      "S"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "code": "MUGS"
+     }
+    },
+    {
+     "id": "o1",
+     "inputs": [
+      "blanket",
+      "L"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectCase": [
+      "BLAL"
+     ]
+    },
+    {
+     "id": "o2",
+     "inputs": [
+      "mug",
+      "S"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectCase": [
+      "MUGS"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the product name and size as input and stores them",
+     "feedback": "Store each one: product = input(\"Product: \") and size = input(\"Size: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 2
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B10",
+     "text": "Stores the first 3 letters in upper case, followed by the size, in code",
+     "feedback": "Slice, then upper case, then join: code = product[0:3].upper() + size.",
+     "check": {
+      "kind": "test",
+      "rule": "var_holds",
+      "tests": [
+       "c1",
+       "c2"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs code",
+     "feedback": "Show the code: print(code).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_value",
+      "name": "code",
+      "tests": [
+       "o1",
+       "o2"
+      ],
+      "structure": {
+       "rule": "prints_value",
+       "name": "code"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "product.upper()[0:3] is fine (upper case first, then the slice)."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "product = input(\"Product: \")\nsize = input(\"Size: \")\ncode = product[0:3].upper() + size\nprint(code)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "product = input(\"Product: \")\nsize = input(\"Size: \")\ncode = product.upper()[:3] + size\nprint(code)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "product = input(\"Product: \")\nsize = input(\"Size: \")\ncode = product[0:2].upper() + size\nprint(code)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: [0:2] is only 2 letters (MP3 follows through)",
+     "mistake": "slice-off-by-one"
+    },
+    {
+     "id": "G2",
+     "code": "product = input(\"Product: \")\nsize = input(\"Size: \")\ncode = product[0:3].upper() + size\nprint(\"Code:\", code)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "product = input(\"Product: \")\nsize = input(\"Size: \")\ncode = product[0:3].upper() + size\nprint(product)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: shows the product name, not the code"
+    },
+    {
+     "id": "U",
+     "code": "product = input(\"Product: \")\nsize = input(\"Size: \")\ncode = product[0:3] + size\nprint(code)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "No upper case (MP3 follows through)"
+    },
+    {
+     "id": "C",
+     "code": "product = input(\"Product: \")\nsize = input(\"Size: \")\ncode = product[0:3].upper(), size\nprint(code)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "A comma instead of +",
+     "mistake": "comma-join"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "product = input(\"Product: \")\nsize = input(\"Size: \")",
+        "erl": "product = input(\"Product: \")\nsize = input(\"Size: \")",
+        "right": true
+       },
+       {
+        "code": "product = input(\"Product: \")\nsize = product",
+        "erl": "product = input(\"Product: \")\nsize = product",
+        "why": "This copies the product name into size. Ask for the size with its own input()."
+       },
+       {
+        "code": "input(\"Product: \")\ninput(\"Size: \")",
+        "erl": "input(\"Product: \")\ninput(\"Size: \")",
+        "why": "Both are read but neither is stored. Store each in its own variable."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "code = product[0:3].upper() + size",
+        "right": true
+       },
+       {
+        "code": "code = product[0:2].upper() + size",
+        "mistake": "slice-off-by-one",
+        "why": "[0:2] stops before index 2, so it gives 2 letters. For 3, write [0:3]."
+       },
+       {
+        "code": "code = product[0:3].upper(), size",
+        "mistake": "comma-join",
+        "why": "A comma makes two separate values. Join the size on with +."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(code)",
+        "right": true
+       },
+       {
+        "code": "print(product)",
+        "why": "product is the name typed in. The code is in code."
+       },
+       {
+        "code": "print(\"code\")",
+        "why": "In quote marks this shows the word code. Write code with no quote marks."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "slice-off-by-one",
+      "reasons": [
+       {
+        "text": "B takes 3 letters and makes them upper case. A takes product.left(2), only 2 letters.",
+        "right": true
+       },
+       {
+        "text": "A, because upper case must come last."
+       },
+       {
+        "text": "Both earn it: they both use upper."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A shows the code. B shows product, the name that was typed in.",
+        "right": true
+       },
+       {
+        "text": "B, because the product name is more useful."
+       },
+       {
+        "text": "Both earn it: they both show some text."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B10-R2A",
+   "title": "City name",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A weather app shows a city's name in capitals, then how many characters it has.",
+   "blocks": [
+    "B10"
+   ],
+   "rung": 2,
+   "variant": "A",
+   "modelPython": "city = \"Leeds\"\nprint(city.upper())\nprint(len(city))\n",
+   "tests": [],
+   "activity": {
+    "code": "city = \"Leeds\"\nprint(city.upper())\nprint(len(city))\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "What does city.upper give?",
+      "options": [
+       {
+        "text": "LEEDS",
+        "right": true
+       },
+       {
+        "text": "leeds",
+        "why": "That's .lower. .upper makes every letter a capital."
+       },
+       {
+        "text": "Leeds",
+        "why": ".upper changes the letters to capitals: LEEDS."
+       },
+       {
+        "text": "L",
+        "why": ".upper changes the whole text, not just the first letter."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "What is city.length?",
+      "options": [
+       {
+        "text": "5",
+        "right": true
+       },
+       {
+        "text": "4",
+        "mistake": "slice-off-by-one",
+        "why": "4 is the index of the last letter (counting from 0). The length counts every character: 5."
+       },
+       {
+        "text": "6",
+        "why": "Leeds has 5 characters: L, e, e, d, s."
+       },
+       {
+        "text": "Leeds",
+        "why": ".length gives a number: how many characters there are."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What is the last line the program outputs?",
+      "inputs": [],
+      "lastLine": true,
+      "accept": [
+       "5"
+      ],
+      "why": "The last line shows city.length, which is 5."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B10-R2B",
+   "title": "First three letters",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A program takes the first 3 letters of a word.",
+   "blocks": [
+    "B10"
+   ],
+   "rung": 2,
+   "variant": "B",
+   "modelPython": "word = \"Python\"\nfirst = word[0:3]\nprint(first)\n",
+   "tests": [],
+   "activity": {
+    "code": "word = \"Python\"\nfirst = word[0:3]\nprint(first)\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "What is word.left(3)?",
+      "options": [
+       {
+        "text": "Pyt",
+        "right": true
+       },
+       {
+        "text": "Py",
+        "why": "left(3) gives 3 characters: P, y, t."
+       },
+       {
+        "text": "Pyth",
+        "why": "left(3) stops after 3 characters."
+       },
+       {
+        "text": "hon",
+        "why": "That's the last 3 characters, word.right(3)."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "A pupil wants the first 3 letters and writes word[0:2] in Python. What do they get?",
+      "options": [
+       {
+        "text": "Py",
+        "right": true,
+        "mistake": "slice-off-by-one"
+       },
+       {
+        "text": "Pyt",
+        "why": "A Python slice stops before its second number, so [0:2] gives only 2 letters."
+       },
+       {
+        "text": "yt",
+        "why": "[0:2] starts at index 0, the first letter."
+       },
+       {
+        "text": "Nothing: Python stops with an error",
+        "why": "The slice is fine; it just gives 2 letters, not 3."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What exactly does the program output?",
+      "inputs": [],
+      "accept": [
+       "Pyt"
+      ],
+      "why": "first is word.left(3), the first 3 letters: Pyt."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B10-R2C",
+   "title": "Full name",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A form joins a first name and a last name.",
+   "blocks": [
+    "B10"
+   ],
+   "rung": 2,
+   "variant": "C",
+   "modelPython": "first = \"Maya\"\nlast = \"Shah\"\nfull = first + \" \" + last\nprint(full)\n",
+   "tests": [],
+   "activity": {
+    "code": "first = \"Maya\"\nlast = \"Shah\"\nfull = first + \" \" + last\nprint(full)\n",
+    "items": [
+     {
+      "type": "typed",
+      "prompt": "What exactly does the program output?",
+      "inputs": [],
+      "accept": [
+       "Maya Shah"
+      ],
+      "why": "+ joins the three pieces: Maya, a space, then Shah."
+     },
+     {
+      "type": "choice",
+      "prompt": "A pupil writes full = first, \" \", last in Python. What does full hold?",
+      "options": [
+       {
+        "text": "Three separate values, not one piece of text",
+        "right": true,
+        "mistake": "comma-join"
+       },
+       {
+        "text": "Maya Shah",
+        "why": "Commas don't join text in an assignment. They make separate values. Use +."
+       },
+       {
+        "text": "MayaShah",
+        "why": "Commas don't join anything here: full holds three separate values."
+       },
+       {
+        "text": "Nothing: Python stops with an error",
+        "why": "It runs, but full isn't one piece of text: it holds three separate values."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "What is full.length?",
+      "options": [
+       {
+        "text": "9",
+        "right": true
+       },
+       {
+        "text": "8",
+        "why": "The space counts as a character too: 4 + 1 + 4 = 9."
+       },
+       {
+        "text": "2",
+        "why": ".length counts characters, not words."
+       },
+       {
+        "text": "4",
+        "why": "That's the length of Maya on its own."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B10-R3A",
+   "title": "Membership card",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A sports centre prints a code on each membership card.",
+   "bullets": [
+    "takes the member's name and member number as input",
+    "makes the code: the first 3 letters of the name joined to the number",
+    "outputs it, for example Ale5521."
+   ],
+   "sayItSimply": "Fill each gap: take 3 letters, join with +, then show the code.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B10",
+    "B1"
+   ],
+   "modelPython": "name = input(\"Name: \")\nnumber = input(\"Member number: \")\ncard = name[0:3] + number\nprint(card)\n",
+   "modelERL": "name = input(\"Name: \")\nnumber = input(\"Member number: \")\ncard = name.left(3) + number\nprint(card)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "Alexander",
+      "5521"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Ale5521"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "Jo",
+      "1234"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Jo1234"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "complete",
+    "code": "name = input(\"Name: \")\nnumber = input(\"Member number: \")\ncard = name[0:____] ____ number\nprint(____)",
+    "gaps": [
+     {
+      "accept": [
+       "3"
+      ],
+      "why": "A slice stops before its second number, so [0:3] gives the first 3 letters.",
+      "wrong": [
+       {
+        "answer": "2",
+        "mistake": "slice-off-by-one",
+        "why": "[0:2] stops before index 2, so it gives only 2 letters. Write 3."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "+"
+      ],
+      "why": "+ joins two pieces of text into one.",
+      "wrong": [
+       {
+        "answer": ",",
+        "mistake": "comma-join",
+        "why": "A comma makes two separate values, not one piece of text. Join with +."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "card"
+      ],
+      "why": "Show the code, stored in card.",
+      "wrong": [
+       {
+        "answer": "name",
+        "why": "name is the whole name typed in. The code is in card."
+       },
+       {
+        "answer": "\"card\"",
+        "why": "In quote marks this shows the word card. Write card with no quote marks."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "id": "B10-R3B",
+   "title": "Hashtag",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A school's social media page makes a hashtag for each event.",
+   "bullets": [
+    "takes the name of an event as input",
+    "makes a hashtag: # joined to the event name in lower case",
+    "outputs it, for example #sportsday."
+   ],
+   "sayItSimply": "Fill each gap: the # sign as text, the lower case method, then the hashtag.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B10",
+    "B1"
+   ],
+   "modelPython": "event = input(\"Event: \")\ntag = \"#\" + event.lower()\nprint(tag)\n",
+   "modelERL": "event = input(\"Event: \")\ntag = \"#\" + event.lower\nprint(tag)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "SportsDay"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectCase": [
+      "#sportsday"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "Year11Prom"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectCase": [
+      "#year11prom"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "complete",
+    "code": "event = input(\"Event: \")\ntag = ____ + event.____()\nprint(____)",
+    "gaps": [
+     {
+      "accept": [
+       "\"#\"",
+       "'#'"
+      ],
+      "why": "# is text, so it goes in quote marks.",
+      "wrong": [
+       {
+        "answer": "#",
+        "why": "On its own, # starts a comment in Python, so the rest of the line is ignored. Put it in quote marks: \"#\"."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "lower"
+      ],
+      "why": ".lower() makes every letter lower case.",
+      "wrong": [
+       {
+        "answer": "upper",
+        "why": ".upper() makes capitals. The hashtag is in lower case: .lower()."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "tag"
+      ],
+      "why": "Show the hashtag, stored in tag.",
+      "wrong": [
+       {
+        "answer": "event",
+        "why": "event is what was typed, with no # and not in lower case. Show tag."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "id": "B10-R3C",
+   "title": "Phone number",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A contacts app only saves a mobile number that is 11 digits long.",
+   "bullets": [
+    "takes a phone number as input, as text",
+    "outputs Saved if it is 11 characters long, otherwise Must be 11 digits."
+   ],
+   "sayItSimply": "Fill each gap: keep the number as text, count its characters, and compare with 11.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B10",
+    "B2"
+   ],
+   "modelPython": "phone = input(\"Phone number: \")\nif len(phone) == 11:\n    print(\"Saved\")\nelse:\n    print(\"Must be 11 digits\")\n",
+   "modelERL": "phone = input(\"Phone number: \")\nif phone.length == 11 then\n    print(\"Saved\")\nelse\n    print(\"Must be 11 digits\")\nendif",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "07700900123"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Saved"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "0770090"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Must be 11"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "complete",
+    "code": "phone = ____(\"Phone number: \")\nif ____(phone) ____ 11:\n    print(\"Saved\")\nelse:\n    print(\"Must be 11 digits\")",
+    "gaps": [
+     {
+      "accept": [
+       "input"
+      ],
+      "why": "input() gives text, so its length can be counted (and the 0 at the start is kept).",
+      "wrong": [
+       {
+        "answer": "int",
+        "mistake": "cast-mix",
+        "why": "A phone number stays as text: a number has no length, and int() would drop the 0 at the start. Use input()."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "len"
+      ],
+      "why": "len() counts the characters (phone.length in ERL).",
+      "wrong": [
+       {
+        "answer": "length",
+        "why": "In Python it's len(phone). (phone.length is ERL.)"
+       }
+      ]
+     },
+     {
+      "accept": [
+       "=="
+      ],
+      "why": "== compares the length with 11.",
+      "wrong": [
+       {
+        "answer": "=",
+        "mistake": "len-assign",
+        "why": "One = stores a value. To compare, use ==."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "id": "B10-R4A",
+   "title": "Email address",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should output the first 5 letters of surname followed by @school.org, for example Robin@school.org. There is one error in the program.",
+   "blocks": [
+    "B10"
+   ],
+   "rung": 4,
+   "variant": "A",
+   "modelPython": "surname = \"Robinson\"\nstart = surname[0:5]\nprint(start + \"@school.org\")\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Robin@school.org"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "surname = \"Robinson\"\nstart = surname[0:4]\nprint(start + \"@school.org\")",
+    "errors": [
+     {
+      "line": 2,
+      "fix": [
+       "start = surname[0:5]",
+       "start = surname[:5]"
+      ],
+      "mistake": "slice-off-by-one",
+      "why": "A slice stops before its second number, so [0:4] gives 4 letters (Robi). For 5, write surname[0:5]."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 2,
+      "code": "start = surname[1:5]",
+      "why": "This starts at index 1, the second letter, so it misses the R."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B10-R4B",
+   "title": "Match chant",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should store the team name in upper case in chant, then output it with ! after it: ROVERS!. There is one error in the program.",
+   "blocks": [
+    "B10"
+   ],
+   "rung": 4,
+   "variant": "B",
+   "modelPython": "team = \"rovers\"\nchant = team.upper()\nprint(chant + \"!\")\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectCase": [
+      "ROVERS!"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "team = \"rovers\"\nprint(team.upper())\nprint(chant + \"!\")",
+    "errors": [
+     {
+      "line": 2,
+      "fix": [
+       "chant = team.upper()"
+      ],
+      "mistake": "print-not-store",
+      "why": "This shows the name in upper case but doesn't store it, so chant doesn't exist. Store it: chant = team.upper()."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 2,
+      "code": "chant = team",
+      "why": "This stores rovers in lower case. Use team.upper()."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B10-R4C",
+   "title": "Reference code",
+   "marks": 4,
+   "context": "exam",
+   "stem": "A reference code is the first 2 letters of code joined to double the number made by its last 4 digits. For AB1234 it should output AB2468. There are two errors in the program.",
+   "blocks": [
+    "B10",
+    "B12"
+   ],
+   "rung": 4,
+   "variant": "C",
+   "modelPython": "code = \"AB1234\"\nletters = code[0:2]\nnumber = int(code[-4:]) * 2\nref = letters + str(number)\nprint(ref)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "AB2468"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "code = \"AB1234\"\nletters = code[0:2]\nnumber = code[-4:] * 2\nref = letters, str(number)\nprint(ref)",
+    "errors": [
+     {
+      "line": 3,
+      "fix": [
+       "number = int(code[-4:]) * 2"
+      ],
+      "mistake": "cast-mix",
+      "why": "code[-4:] is text (\"1234\"), so * 2 repeats it: 12341234. Turn it into a number first: int(code[-4:]) * 2."
+     },
+     {
+      "line": 4,
+      "fix": [
+       "ref = letters + str(number)"
+      ],
+      "mistake": "comma-join",
+      "why": "A comma makes two separate values, not one piece of text. Join with +: letters + str(number)."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 4,
+      "code": "ref = \"letters\" + str(number)",
+      "why": "In quote marks this is the word letters, not AB."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B10-Q1",
+   "title": "Username",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A username is the first 3 letters of a person's first name joined to their year of birth.",
+   "bullets": [
+    "takes the first name and year of birth as input",
+    "makes the username",
+    "stores it in the variable username",
+    "outputs it."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B10",
+    "B1",
+    "B11"
+   ],
+   "modelPython": "name = input(\"First name: \")\nyear = input(\"Year of birth: \")\nusername = name[0:3] + year\nprint(username)\n",
+   "modelERL": "name = input(\"First name: \")\nyear = input(\"Year of birth: \")\nusername = name.left(3) + year\nprint(username)",
+   "tests": [
+    {
+     "id": "f1",
+     "inputs": [
+      "Samira",
+      "2009"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Sam"
+     ],
+     "expectNotText": [
+      "Sami"
+     ]
+    },
+    {
+     "id": "f2",
+     "inputs": [
+      "Oliver",
+      "2011"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Oli"
+     ],
+     "expectNotText": [
+      "Oliv"
+     ]
+    },
+    {
+     "id": "j1",
+     "inputs": [
+      "Samira",
+      "2009"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "username": "Sam2009"
+     },
+     "expectLine": [
+      "Sam2009"
+     ]
+    },
+    {
+     "id": "j2",
+     "inputs": [
+      "Oliver",
+      "2011"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectVars": {
+      "username": "Oli2011"
+     },
+     "expectLine": [
+      "Oli2011"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the first name and year of birth as input and stores them",
+     "feedback": "Store both: name = input(\"First name: \") and year = input(\"Year of birth: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 2
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B10",
+     "text": "Takes the first 3 letters of the name",
+     "feedback": "A slice stops before its second number: name[0:3] gives 3 letters.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "f1",
+       "f2"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B10",
+     "text": "Joins them to the year with + (the year as text)",
+     "feedback": "Join with +, not a comma: name[0:3] + year (str(year) if year is a number).",
+     "check": {
+      "kind": "test",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "var_holds",
+        "tests": [
+         "j1",
+         "j2"
+        ]
+       },
+       {
+        "rule": "prints_text",
+        "tests": [
+         "j1",
+         "j2"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "adds_terms",
+       "count": 2
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B10",
+     "text": "Stores it in username and outputs it",
+     "feedback": "Store it in username, spelt as the question gives it, then print(username).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "var_holds",
+        "tests": [
+         "j1",
+         "j2"
+        ]
+       },
+       {
+        "rule": "prints_value",
+        "name": "username",
+        "tests": [
+         "j1",
+         "j2"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "uses_name",
+         "name": "username"
+        },
+        {
+         "rule": "prints_value",
+         "name": "username"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "name[:3] is the same as name[0:3].",
+    "year = int(input()) then name[0:3] + year: the exam ignores casting, so it gets the marks, with a note (Python needs str(year)).",
+    "Printing the username without storing it in username loses MP4 only."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "name = input(\"First name: \")\nyear = input(\"Year of birth: \")\nusername = name[0:3] + year\nprint(username)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "first = input(\"First name: \")\nborn = int(input(\"Year: \"))\nusername = first[:3] + str(born)\nprint(\"Username:\", username)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: [:3], the year as a number with str(), and a message"
+    },
+    {
+     "id": "C",
+     "code": "name = input(\"First name: \")\nyear = input(\"Year of birth: \")\nusername = name[0:3], year\nprint(username)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "A comma instead of +: username holds two separate values (MP4 follows through)",
+     "mistake": "comma-join"
+    },
+    {
+     "id": "O",
+     "code": "name = input(\"First name: \")\nyear = input(\"Year of birth: \")\nusername = name[0:2] + year\nprint(username)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "name[0:2] is only 2 letters (MP3 and MP4 follow through)",
+     "mistake": "slice-off-by-one"
+    },
+    {
+     "id": "P",
+     "code": "name = input(\"First name: \")\nyear = input(\"Year of birth: \")\nprint(name[0:3] + year)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Printed but never stored in username",
+     "mistake": "print-not-store"
+    },
+    {
+     "id": "R",
+     "code": "name = input(\"First name: \")\nyear = input(\"Year of birth: \")\nuser = name[0:3] + year\nprint(user)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Stored in user, not username",
+     "mistake": "renamed-given"
+    },
+    {
+     "id": "I",
+     "code": "name = input(\"First name: \")\nyear = int(input(\"Year of birth: \"))\nusername = name[0:3] + year\nprint(username)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "The year as a number joined with +: full marks, with the str() note",
+     "note": "str-added"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B10-Q2",
+   "title": "PIN length",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A PIN must be exactly 4 characters long.",
+   "bullets": [
+    "takes a PIN as input (as a string)",
+    "outputs Valid or Invalid."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B10",
+    "B1",
+    "B2"
+   ],
+   "modelPython": "pin = input(\"Enter your PIN: \")\nif len(pin) == 4:\n    print(\"Valid\")\nelse:\n    print(\"Invalid\")\n",
+   "modelERL": "pin = input(\"Enter your PIN: \")\nif pin.length == 4 then\n    print(\"Valid\")\nelse\n    print(\"Invalid\")\nendif",
+   "tests": [
+    {
+     "id": "p4",
+     "inputs": [
+      "4821"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Valid"
+     ],
+     "expectNotText": [
+      "Invalid"
+     ]
+    },
+    {
+     "id": "p0",
+     "inputs": [
+      "0042"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Valid"
+     ],
+     "expectNotText": [
+      "Invalid"
+     ]
+    },
+    {
+     "id": "p3",
+     "inputs": [
+      "123"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Invalid"
+     ]
+    },
+    {
+     "id": "p5",
+     "inputs": [
+      "12345"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Invalid"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the PIN as input and stores it as a string",
+     "feedback": "Keep the PIN as text, with no int(): pin = input(\"Enter your PIN: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_not_cast"
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B10",
+     "text": "Checks the length is 4 (len(pin) == 4)",
+     "feedback": "Count the characters and compare with ==: if len(pin) == 4:.",
+     "check": {
+      "kind": "test",
+      "rule": "groups",
+      "groups": [
+       [
+        "p4",
+        "p0"
+       ],
+       [
+        "p3",
+        "p5"
+       ]
+      ],
+      "structure": {
+       "rule": "calls_given",
+       "name": "len"
+      }
+     },
+     "followThroughOn": [
+      "MP1"
+     ]
+    },
+    {
+     "id": "MP3",
+     "block": "B2",
+     "text": "Outputs Valid and Invalid correctly",
+     "feedback": "Show Valid when the length is 4, else Invalid.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "p4",
+       "p0",
+       "p3",
+       "p5"
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "shows_text",
+         "text": "Valid"
+        },
+        {
+         "rule": "shows_text",
+         "text": "Invalid"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "len(pin) != 4 with the outputs the other way round is fine.",
+    "int() round the input loses MP1 (a number has no length); MP2 and MP3 follow through, judged on the code.",
+    "len(pin) = 4 (= for ==) is a slip: it loses MP2 once, and the rest is marked as if it were ==."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "pin = input(\"Enter your PIN: \")\nif len(pin) == 4:\n    print(\"Valid\")\nelse:\n    print(\"Invalid\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "pin = input(\"PIN: \")\nif len(pin) != 4:\n    print(\"Invalid\")\nelse:\n    print(\"Valid\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: checks for the wrong length first"
+    },
+    {
+     "id": "L",
+     "code": "pin = input(\"PIN: \")\nif len(pin) = 4:\n    print(\"Valid\")\nelse:\n    print(\"Invalid\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "len(pin) = 4: a slip, repaired and penalised once on MP2",
+     "mistake": "len-assign",
+     "note": "syntax-fixed"
+    },
+    {
+     "id": "N",
+     "code": "pin = int(input(\"PIN: \"))\nif len(pin) == 4:\n    print(\"Valid\")\nelse:\n    print(\"Invalid\")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "int() round the PIN: a number has no length (MP2 and MP3 follow through)",
+     "mistake": "cast-mix"
+    },
+    {
+     "id": "B",
+     "code": "pin = input(\"PIN: \")\nif len(pin) > 4:\n    print(\"Valid\")\nelse:\n    print(\"Invalid\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "> 4, not == 4 (MP3 follows through)"
+    },
+    {
+     "id": "O",
+     "code": "pin = input(\"PIN: \")\nif len(pin) == 4:\n    print(\"Valid\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Valid only: nothing is shown for a wrong PIN"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B10-Q3",
+   "title": "Shout",
+   "marks": 2,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The variable message holds some text.",
+   "bullets": [
+    "stores the text in upper case in the variable loud",
+    "outputs it."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B10",
+    "B11"
+   ],
+   "given": "message = \"time for lunch\"\n",
+   "modelPython": "loud = message.upper()\nprint(loud)\n",
+   "modelERL": "loud = message.upper\nprint(loud)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectVars": {
+      "loud": "TIME FOR LUNCH"
+     },
+     "expectCase": [
+      "TIME FOR LUNCH"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "message = \"go team\"\n",
+     "expectVars": {
+      "loud": "GO TEAM"
+     },
+     "expectCase": [
+      "GO TEAM"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B10",
+     "text": "Stores the text in upper case in loud (stored, not just printed)",
+     "feedback": "Store it: loud = message.upper().",
+     "check": {
+      "kind": "test",
+      "rule": "var_holds",
+      "tests": [
+       "a",
+       "b"
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B11",
+     "text": "Outputs it",
+     "feedback": "Show it: print(loud).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1"
+     ]
+    }
+   ],
+   "guidance": [
+    "message is given (the test swaps in other text); loud must be spelt as the question gives it.",
+    "print(message.upper()) shows the right text but doesn't store it in loud: it loses MP1 only."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "loud = message.upper()\nprint(loud)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "loud = message.upper()\nprint(\"Shout:\", loud)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Correct, written differently: with a message"
+    },
+    {
+     "id": "P",
+     "code": "print(message.upper())\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "Printed but not stored in loud",
+     "mistake": "print-not-store"
+    },
+    {
+     "id": "R",
+     "code": "shout = message.upper()\nprint(shout)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "Stored in shout, not loud",
+     "mistake": "renamed-given"
+    },
+    {
+     "id": "W",
+     "code": "loud = message.upper()\nprint(message)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0
+     },
+     "total": 1,
+     "what": "Shows message, which is still in lower case"
+    },
+    {
+     "id": "L",
+     "code": "loud = message.lower()\nprint(loud)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": ".lower(), not .upper() (MP2 follows through)"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "Username: MP2 (the first 3 letters) is checked by running: the output must have Sam but not Sami. MP3 (joined with +) counts when username holds Sam2009 or Sam2009 is output; following through when the slice is wrong, it is judged on the code (a +). MP4 needs username to hold it and a print that shows username."
+  },
+  {
+   "text": "Username: a comma instead of + loses MP3 only; MP4 follows through (username is used and printed). name[0:2] loses MP2 only. Printing without storing, or storing in user, loses MP4 only."
+  },
+  {
+   "text": "Username: year = int(input()) then name[0:3] + year gets the marks (the exam ignores casting), with the note that Python needs str(year)."
+  },
+  {
+   "text": "PIN length: \"stored as a string\" is marked on the code: no int() or float() round the input(). int() round it loses MP1, and MP2 and MP3 follow through, judged on the code (len() is used; Valid and Invalid are both shown). Valid is matched as a whole word, so Invalid doesn't count as Valid."
+  },
+  {
+   "text": "PIN length: len(pin) = 4 is repaired and penalised once, on MP2 (as other = for == slips are). It's never a Fix error, because the marker repairs it."
+  },
+  {
+   "text": "Shout: upper case is checked with its case (TIME FOR LUNCH, not time for lunch). print(message.upper()) loses MP1 only; storing in shout loses MP1 only; printing message instead of loud loses MP2."
+  },
+  {
+   "text": "Upper and lower case output (Initials, Product code, Hashtag, Match chant, Shout) is checked with its case exactly as written; other text ignores case."
+  },
+  {
+   "text": "The ERL view shows ERL's own forms: name[0:3] as name.left(3), code[-4:] as code.right(4), len(city) as city.length, .upper() as .upper."
+  }
+ ]
+}

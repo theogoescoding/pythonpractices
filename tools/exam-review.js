@@ -51,7 +51,8 @@ const testLine = (t) => {
   if (t.expectText) want.push("shows " + t.expectText.map((x) => "\"" + x + "\"").join(" and "));
   if (t.expectNotText) want.push("doesn't show " + t.expectNotText.map((x) => "\"" + x + "\"").join(" or "));
   if (t.expectOutput) want.push("outputs exactly \"" + t.expectOutput + "\"");
-  if (t.expectLine) want.push("shows " + t.expectLine.map((x) => "\"" + x + "\"").join(" and ") + " on one line (case and spaces ignored)");
+  if (t.expectLine) want.push("shows " + t.expectLine.map((x) => "\"" + x + "\"").join(" and ") + " on one line (case, spaces and colons ignored; a number matched whole)");
+  if (t.expectCase) want.push("shows " + t.expectCase.map((x) => "\"" + x + "\"").join(" and ") + " with its case exactly as written");
   if (t.expectNumbers) want.push("prints " + t.expectNumbers.join(", "));
   if ("expectReturn" in t) want.push("returns " + JSON.stringify(t.expectReturn));
   if (t.expectVars) want.push("leaves " + Object.entries(t.expectVars).map(([k, v]) => k + " = " + JSON.stringify(v)).join(", "));
@@ -86,8 +87,12 @@ function markPointsMd(q) {
     (q.guidance && q.guidance.length ? "\n\n**Marking guidance (shown with the model answer):**\n" + q.guidance.map((g) => "- " + g).join("\n") : "");
 }
 
+// Decision 37: code with a for-each loop is shown in Python in the ERL view, with one line saying why.
+const erlNote = (code) => (Exam.hasForEach(code) ? "_" + Exam.FOREACH_NOTE + "_\n\n" : "");
+
 function modelMd(q) {
-  return "**Model answer (Python):**\n\n" + fence(q.modelPython, "python") + "\n\n**Model answer (OCR Exam Reference Language):**\n\n" + fence(q.modelERL || Exam.toErl(q.modelPython));
+  const erl = q.modelERL || Exam.toErl(q.modelPython);
+  return "**Model answer (Python):**\n\n" + fence(q.modelPython, "python") + "\n\n**Model answer (OCR Exam Reference Language):**\n\n" + erlNote(erl) + fence(erl);
 }
 
 function answersMd(q, marked) {
@@ -118,12 +123,13 @@ function decodeMd(q, pack, marked) {
   const opts = d.bulletToCode.map((item, i) => "**Bullet " + (i + 1) + ":** " + q.bullets[i] + " (mark point " + item.point + ")\n\n" +
     table(["Option, as shown (ERL)", "Python (Show in Python)", "", "Why it doesn't earn the mark"], Exam.sortedOptions(item).map((o) => [
       codeCell(o.erl || (o.code.includes("\n") ? Exam.toErl(o.code) : Exam.toErlLine(o.code))), codeCell(o.code), o.right ? "**right**" : "",
-      o.right ? "" : cell(o.why) + (o.mistake ? " _(named mistake: " + o.mistake + ")_" : "")]))).join("\n\n");
+      o.right ? "" : cell(o.why) + (o.mistake ? " _(named mistake: " + o.mistake + ")_" : "")])) +
+    (item.options.some((o) => !o.erl && Exam.hasForEach(o.code)) ? "\n\n_An option with a for-each loop: " + Exam.FOREACH_NOTE + "_" : "")).join("\n\n");
   const pairs = d.examiner.map((pair, i) => {
     const A = q.testAnswers.find((a) => a.id === pair.a), B = q.testAnswers.find((a) => a.id === pair.b);
     const mp = q.markPoints.find((m) => m.id === pair.point);
     return "**Pair " + (i + 1) + "** (mark point " + pair.point + ": " + mp.text + ")" + (pair.mistake ? " _(named mistake: " + pair.mistake + ")_" : "") +
-      "\n\nAnswer A (test answer " + pair.a + "), as shown in ERL:\n\n" + fence(Exam.toErl(A.code)) + "\n\nAnswer B (test answer " + pair.b + "):\n\n" + fence(Exam.toErl(B.code)) +
+      "\n\nAnswer A (test answer " + pair.a + "), as shown in ERL:\n\n" + erlNote(A.code) + fence(Exam.toErl(A.code)) + "\n\nAnswer B (test answer " + pair.b + "):\n\n" + erlNote(B.code) + fence(Exam.toErl(B.code)) +
       "\n\nThe answer that earns it: **" + pair.right.toUpperCase() + "**. Reasons offered:\n" + Exam.sortedReasons(pair).map((r) => "- " + (r.right ? "**(right)** " : "") + r.text).join("\n");
   }).join("\n\n");
   return paper(q) + "\n\n#### Part 1: Bullet to code\n\n" + opts + "\n\n#### Part 2: Mark it like an examiner\n\n" + pairs +
@@ -144,15 +150,15 @@ function readMd(q, pack, marked) {
       (it.verify ? "\n\n_Checked by running the program: " + (it.verify.optionsAreInputs ? "only the right option, typed in, outputs \"" + it.verify.output + "\"."
         : it.countOf ? "the right option is how many lines show \"" + it.countOf + "\"." : it.lastLine ? "the right option is the last line it outputs." : "the right option is what it outputs.") + "_" : "");
   }).join("\n\n");
-  return "> " + q.stem + "\n\nThe program, as shown (ERL only: this rung has no \"Show in Python\" or \"Say it simply\"):\n\n" + fence(prog) + "\n\nPython behind it:\n\n" + fence(a.code, "python") + "\n\n" + items;
+  return "> " + q.stem + "\n\nThe program, as shown (ERL only: this rung has no \"Show in Python\" or \"Say it simply\"):\n\n" + erlNote(a.code) + fence(prog) + "\n\nPython behind it:\n\n" + fence(a.code, "python") + "\n\n" + items;
 }
 
 function completeMd(q, pack) {
   const f = q.activity;
-  const shown = Exam.toErl(f.code);
+  const shown = Exam.fillErl(f);
   const gaps = f.gaps.map((g, i) => ["Gap " + (i + 1), (g.accept || []).map((x) => "`" + x + "`").join(", "), (g.acceptErl || []).map((x) => "`" + x + "`").join(", ") || "(the same)",
     cell(g.why) + (g.mistake ? " _(named mistake: " + g.mistake + ")_" : ""), (g.wrong || []).map((w) => "`" + w.answer + "`: " + cell(w.why) + (w.mistake ? " _(" + w.mistake + ")_" : "")).join("<br>")]);
-  return paper(q) + "\n\nThe algorithm, as shown (ERL; \"Show in Python\" switches):\n\n" + fence(shown) + "\n\n" +
+  return paper(q) + "\n\nThe algorithm, as shown (ERL; \"Show in Python\" switches):\n\n" + erlNote(f.code) + fence(shown) + "\n\n" +
     table(["Gap", "Accepted (Python)", "Accepted (ERL)", "Feedback when wrong", "Named wrong answers and their feedback"], gaps) +
     "\n\nA mark per gap (" + f.gaps.length + "). Spaces and the case of keywords are ignored; text in quotes must match exactly.\n\n" + modelMd(q) + "\n\n" + testsMd(q) +
     "\n\n_The gate runs the algorithm with every accepted Python answer in turn and checks it passes every test._";
@@ -167,7 +173,7 @@ function fixMd(q, pack, marked) {
   const errs = a.errors.map((e, i) => "- **Error " + (i + 1) + "**: line " + shownN(e.line) + " in ERL (line " + e.line + " in Python)" + (e.mistake ? " _(named mistake: " + e.mistake + ")_" : "") + "\n" +
     "  - Corrected line accepted if it makes the tests pass, for example: " + e.fix.map((x) => "`" + x + "`").join(", ") + "\n  - Feedback: \"" + e.why + "\"").join("\n");
   const wrong = (a.wrongFixes || []).map((w) => "- `" + w.code + "` (line " + w.line + "): " + w.why + " Marker: " + (marked[q.id + "|wrong|" + w.code] ? "fails the tests ✓" : "**passes the tests ✗**")).join("\n");
-  return "> " + q.stem + "\n>\n> [" + q.marks + "]\n\nThe code, as shown (ERL, numbered; \"Show in Python\" switches):\n\n" + fence(prog) + "\n\nIn Python:\n\n" + fence(py, "python") +
+  return "> " + q.stem + "\n>\n> [" + q.marks + "]\n\nThe code, as shown (ERL, numbered; \"Show in Python\" switches):\n\n" + erlNote(a.code) + fence(prog) + "\n\nIn Python:\n\n" + fence(py, "python") +
     "\n\nFor each error the student picks a line number and types the corrected line in Python: a mark for the line, a mark for a correction that works (put in at the line's indent, every other error put right, the tests run).\n\n" +
     errs + "\n\n**With every correction (the model program):**\n\n" + fence(q.modelPython, "python") + "\n\n" + testsMd(q) +
     "\n\n**Checked by the marker:** with every correction the tests pass: " + (marked[q.id + "|fixed"] ? "✓" : "✗") + "; as given they fail: " + (marked[q.id + "|given"] ? "✓" : "✗") +
@@ -184,7 +190,7 @@ function skeletonMd(q, pack, marked) {
 function fillMd(q, pack, marked) {
   const f = q.activity;
   const ans = Exam.gapAnswers(f, q.modelPython) || [];
-  return paper(q) + "\n\nThe program with its gaps, as shown (ERL; \"Show in Python\" switches):\n\n" + fence(Exam.toErl(f.code)) + "\n\nIn Python:\n\n" + fence(f.code, "python") +
+  return paper(q) + "\n\nThe program with its gaps, as shown (ERL; \"Show in Python\" switches):\n\n" + erlNote(f.code) + fence(Exam.fillErl(f)) + "\n\nIn Python:\n\n" + fence(f.code, "python") +
     "\n\n" + table(["Gap", "Accepted", "Show answer puts in"], f.gaps.map((g, i) => ["Gap " + (i + 1), g.accept ? g.accept.map((x) => "`" + x + "`").join(", ") : "pattern `" + g.acceptPattern + "`", "`" + (ans[i] || "") + "`"])) +
     "\n\nA mark per gap, and one for the completed program working on " + f.tests.join(" and ") + ".\n\n" + modelMd(q) + "\n\n" + testsMd(q) + "\n\n" + answersMd(q, marked);
 }

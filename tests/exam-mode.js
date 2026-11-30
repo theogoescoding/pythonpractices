@@ -646,6 +646,55 @@ console.log("Marker rules (EM4)");
     { code: "x = int(input())\nif x => 1 and x =< 10:\n    print(\"OK\")\n", question: qb, check: { rule: "groups", groups: [["one", "in"], ["lo", "hi"]] } }]);
   check(rep[0].passed && rep[0].notes.join() === "missing-variable" && rep[1].passed && rep[1].notes.join() === "syntax-fixed",
     "repairs: the missing variable is put back (note missing-variable); => and =< become >= and <= (note syntax-fixed)");
+
+  // Content batch 2 (B5, B10, B11, B12): the new rules, each with an answer that passes and ones that fail.
+  const r2 = [];
+  const add2 = (what, q, chk, pass, fail) => {
+    r2.push({ what: what + ": passes", code: pass, question: q, check: chk, want: true });
+    for (const f of [].concat(fail)) r2.push({ what: what + ": fails " + JSON.stringify(f.slice(0, 60)), code: f, question: q, check: chk, want: false });
+  };
+  const qa = Q([T("m", {})], "temps = [18, 21, 25]\n");
+  add2("indexes_with_counter: temps[i] with the for loop's counter", qa, { rule: "indexes_with_counter", name: "temps" },
+    "for i in range(len(temps)):\n    print(temps[i])\n", ["for t in temps:\n    print(temps[t])\n", "for i in range(3):\n    print(temps[1])\n", "for i in range(3):\n    print(temps)\n"]);
+  add2("indexes_with_counter: a for-each item", qa, { rule: "indexes_with_counter", name: "temps" }, "for t in temps:\n    print(t)\n", "for t in [1, 2]:\n    print(t)\n");
+  add2("indexes_with_counter: a while loop's counter", qa, { rule: "indexes_with_counter", name: "temps" },
+    "i = 0\nwhile i < len(temps):\n    print(temps[i])\n    i += 1\n", "i = 0\nwhile i < 3:\n    print(temps[0])\n    i += 1\n");
+  add2("compares_bound atLeast: > 20, >= 21 and 20 < x are \"at least 21\"", qa, { rule: "compares_bound", atLeast: 21 },
+    "for t in temps:\n    if 20 < t:\n        print(t)\n", ["for t in temps:\n    if t >= 20:\n        print(t)\n", "for t in temps:\n    if t > 21:\n        print(t)\n"]);
+  add2("compares_bound atMost with of: one item is compared, not the whole array", qa, { rule: "compares_bound", atMost: 14, of: "temps" },
+    "for i in range(3):\n    if temps[i] < 15:\n        print(temps[i])\n", ["for i in range(3):\n    if temps < 15:\n        print(temps[i])\n", "for i in range(3):\n    if temps[i] <= 15:\n        print(i)\n"]);
+  const qi = Q([T("p", { inputs: ["0042"], spare: ["9"] })]);
+  add2("input_not_cast: the input is kept as text", qi, { rule: "input_not_cast" }, "pin = input()\nprint(len(pin))\n", ["pin = int(input())\nprint(pin)\n", "print(len(\"0042\"))\n"]);
+  add2("adds_terms: three values added together", qi, { rule: "adds_terms", count: 3 }, "a = 1\nb = 2\nc = 3\nprint((a + b + c) / 3)\n", "a = 1\nb = 2\nprint(a + b)\n");
+  add2("adds_terms: a total built up in a loop", qi, { rule: "adds_terms", count: 3 }, "t = 0\nfor i in range(3):\n    t = t + i\n", "t = 0\nfor i in range(3):\n    t = i\n");
+  add2("assigns_op: cost worked out with * 15", qi, { rule: "assigns_op", name: "cost", op: "*", value: 15 }, "area = 4\ncost = 15 * area\n",
+    ["area = 4\ncost = area + 15\n", "area = 4\ntotal = area * 15\n"]);
+  add2("prints_variable: a print that shows a variable", qi, { rule: "prints_variable" }, "x = 3\nprint(\"x is\", x)\n", "x = 3\nprint(\"x\")\n");
+  add2("stores_in_array: a value stored back in an item", qa, { rule: "stores_in_array", name: "temps" }, "for i in range(3):\n    temps[i] += 1\n",
+    ["for t in temps:\n    t = t + 1\n", "for i in range(3):\n    print(temps[i] + 1)\n"]);
+  add2("prints_after_loop notInLoop: shown once, after the loop", qa, { rule: "prints_after_loop", notInLoop: true },
+    "f = False\nfor t in temps:\n    if t == 21:\n        f = True\nif f:\n    print(\"Found\")\n", ["for t in temps:\n    if t == 21:\n        print(\"Found\")\n", "for t in temps:\n    print(t)\nprint(\"Done\")\n"]);
+  // Text checks: expectLine ignores colons and needs a number whole; expectCase keeps the case.
+  add2("expectLine: colons ignored, a number matched whole (5 or 5.0, not 5.375 or 53)", Q([T("l", { expectLine: ["Bags: 5"] })]), { rule: "prints_text", tests: ["l"] },
+    "print(\"Bags\", 5.0)\n", ["print(\"Bags:\", 5.375)\n", "print(\"Bags:\", 53)\n", "print(\"Bags:\")\nprint(5)\n"]);
+  add2("expectCase: upper case must be upper case", Q([T("u", { expectCase: ["GO TEAM"] })]), { rule: "prints_text", tests: ["u"] }, "print(\"GO  TEAM\")\n", "print(\"go team\")\n");
+  const rr2 = runMarker(r2);
+  r2.forEach((j, i) => check(rr2[i].passed === j.want, j.what + " (got " + rr2[i].passed + ")"));
+  // The batch 2 repairs: text + number is run again with str() added (note str-added); "a x b" is a * b, outside strings
+  // and never next to a keyword (note syntax-fixed).
+  const qsc = Q([T("s", { expectLine: ["Score 7"] })], "score = 7\n");
+  const qx = Q([T("x", { expectText: ["60"] })]);
+  const qk = Q([T("k", { expectText: ["36", "42"] })], "temps = [18, 21]\n");
+  const sx = runMarker([{ code: "print(\"Score \" + score)\n", question: qsc, check: { rule: "prints_text", tests: ["s"] } },
+    { code: "total = \"Score \"\ntotal += score\nprint(total)\n", question: qsc, check: { rule: "prints_text", tests: ["s"] } },
+    { code: "print(\"Score \" + scor)\n", question: qsc, check: { rule: "prints_text", tests: ["s"] } },
+    { code: "cost = 4 x 15\nprint(cost)\n", question: qx, check: { rule: "prints_text", tests: ["x"] } },
+    { code: "print(\"4 x 15\")\nprint(4 * 15)\n", question: qx, check: { rule: "prints_text", tests: ["x"] } },
+    { code: "for x in temps\n    print(x * 2)\n", question: qk, check: { rule: "prints_text", tests: ["k"] } }]);
+  check(sx[0].passed && sx[0].notes.includes("str-added") && sx[1].passed && sx[1].notes.includes("str-added") && !sx[2].passed && !sx[2].notes.includes("str-added"),
+    "repair (batch 2): \"Score \" + score and += with a number are run again with str() added (note str-added); a misspelt name isn't");
+  check(sx[3].passed && sx[3].notes.includes("syntax-fixed") && sx[4].passed && !sx[4].notes.length && sx[5].passed && sx[5].notes.includes("syntax-fixed"),
+    "repair (batch 2): 4 x 15 becomes 4 * 15 (note syntax-fixed); \"4 x 15\" in quotes is untouched; for x in … isn't changed when another slip is repaired");
 }
 
 // ---------- 5. The page's own logic (exam.js) ----------
@@ -688,7 +737,28 @@ check(Exam.toErl("if a == \"yes\" and b:\n    x = 1\nelif c:\n    x = 2\nelse:\n
   "ERL view: if/elseif/else/endif and AND");
 check(Exam.toErlLine("while minutes != 0:") === "while minutes != 0" && Exam.toErlLine("print(total)") === "print(total)", "ERL view of a single Parsons line");
 check(Exam.toErlLine("for i in range(1, 11):") === "for i = 1 to 10" && Exam.toErlLine("for i in range(3):") === "for i = 0 to 2" && Exam.toErlLine("for i in range(n):") === "for i = 0 to n - 1" &&
-  Exam.toErlLine("for i in range(1, len(a)):") === "for i = 1 to len(a) - 1", "ERL view of a for loop: inclusive ends worked out for numbers (range(1, 11) is 1 to 10, decision 24), \"- 1\" kept for a variable");
+  Exam.toErlLine("for i in range(1, len(a)):") === "for i = 1 to a.length - 1", "ERL view of a for loop: inclusive ends worked out for numbers (range(1, 11) is 1 to 10, decision 24), \"- 1\" kept for a variable (len(a) is a.length, batch 2)");
+// Content batch 2 (B10, B12): ERL's own maths and string forms, outside quoted text.
+check(Exam.toErlLine("boxes = eggs // 6") === "boxes = eggs DIV 6" && Exam.toErlLine("if n % 2 == 0:") === "if n MOD 2 == 0 then" && Exam.toErlLine("area = side ** 2") === "area = side ^ 2" &&
+  Exam.toErlLine("print(\"50% off\")") === "print(\"50% off\")" && Exam.toErlLine("n = len(word)") === "n = word.length" && Exam.toErlLine("loud = message.upper()") === "loud = message.upper" &&
+  Exam.toErlLine("first = name[0:3]") === "first = name.left(3)" && Exam.toErlLine("start = name[:3]") === "start = name.left(3)" && Exam.toErlLine("last = code[-4:]") === "last = code.right(4)" &&
+  Exam.toErlLine("mid = word[2:5]") === "mid = word.substring(2, 3)" && Exam.toErlLine("print(temps[i])") === "print(temps[i])",
+  "ERL view (batch 2): // is DIV, % is MOD, ** is ^, len(x) is x.length, .upper() is .upper, slices are left/right/substring; quoted text untouched");
+check(Exam.toErlLine("for i in range(len(waits) + 1):") === "for i = 0 to waits.length" && Exam.toErlLine("for i in range(n + 1):") === "for i = 0 to n" &&
+  Exam.toErlLine("for i in range(len(temps)):") === "for i = 0 to temps.length - 1",
+  "ERL view (batch 2, B5): an end of x + 1 is shown as x (one past the end), not x + 1 - 1");
+// Decision 37: f-strings in ERL; a for-each loop shown in Python (with the note); a Complete gap that takes text isn't
+// wrapped in str().
+check(Exam.toErlLine("print(f\"Due in {minutes} minutes\")") === "print(\"Due in \" + str(minutes) + \" minutes\")" &&
+  Exam.toErlLine("print(f\"Left over: {sweets % 8}\")") === "print(\"Left over: \" + str(sweets MOD 8))" && Exam.toErlLine("print(\"chef\")") === "print(\"chef\")",
+  "ERL view (decision 37): an f-string is text joined with + and str() (expressions converted too); other text untouched");
+check(Exam.toErl("for t in temps:\n    if t > 20:\n        print(t)") === "for t in temps:\n    if t > 20:\n        print(t)" && Exam.hasForEach("x = 1\nfor t in temps:\n    print(t)") &&
+  !Exam.hasForEach("for i in range(len(temps)):\n    print(temps[i])") && Exam.toErlLine("for size in sizes:") === "for size in sizes:" && Exam.toErlLine("if size >= 9:") === "if size >= 9 then" &&
+  Exam.numberedLines("for t in temps:\n    print(t)", false).length === 2 && /no for-each/.test(Exam.FOREACH_NOTE),
+  "ERL view (decision 37): code with a for-each loop stays in Python, line for line (no next), and gets the note; range loops are still converted");
+check(Exam.fillErl({ code: "print(\"Delayed by\", ____, ____)", gaps: [{ accept: ["minutes"] }, { accept: ["\"minutes\""] }] }) === "print(\"Delayed by \" + str(____) + \" \" + ____)" &&
+  Exam.fillErl({ code: "x = ____", gaps: [{ accept: ["0"] }] }) === "x = ____",
+  "ERL view (decision 37): a Complete gap that takes text is shown as text (no str() round it), with its space kept");
 const att = [
   { questionId: "C1-Q1", rung: 5, attempt: 1, first: true, total: 3, max: 6, recorded: true },
   { questionId: "C1-Q1", rung: 5, attempt: 2, first: false, total: 6, max: 6, recorded: true },
