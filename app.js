@@ -2843,14 +2843,15 @@ if (typeof document !== "undefined" && document.getElementById("task")) Store.wh
   });
 
   // ---------- Start up ----------
-  const loadJson = (file) => fetch(file).then((r) => { if (!r.ok) throw new Error(file); return r.json(); });
+  const loadJson = (file, opts) => fetch(file, opts).then((r) => { if (!r.ok) throw new Error(file); return r.json(); });
   Promise.all([
     loadJson("tasks.json"),
     loadJson("templates.json").catch(() => []), // without templates, practice still works from the task bank
     loadJson("misconceptions.json").catch(() => []), // without it, failures just don't show a misconception's explanation
     loadJson("glossary.json").catch(() => null), // without it, task text and hints just aren't linked to the glossary
     // An assignment's Exam Mode questions (EM3b). Without it, only the assignment's bank tasks are shown.
-    inAssignment && !preview ? loadJson("exam-mode.json").catch(() => null) : null,
+    // Versioned (exam.js DATA_URL) and checked with the server (no-cache), so a push that changes the packs isn't served from the cache.
+    inAssignment && !preview && self.ExamMode ? loadJson(self.ExamMode.DATA_URL, { cache: "no-cache" }).catch(() => null) : null,
   ])
     .then(async ([data, tpls, mis, gloss, exam]) => {
       glossary = gloss && self.Glossary ? self.Glossary.compile(gloss) : null;

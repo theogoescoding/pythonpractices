@@ -189,7 +189,7 @@ Store.whenReady(function () {
     $("assignments").hidden = !list.length;
     if (list.length && !examPacks && !examLoading && X) {
       examLoading = true;
-      fetch("exam-mode.json").then((r) => r.json()).then((d) => { examPacks = d.packs; renderAssignments(student); }).catch(() => { /* the server's exam_done only */ });
+      fetch(X.DATA_URL, { cache: "no-cache" }).then((r) => r.json()).then((d) => { examPacks = d.packs; renderAssignments(student); }).catch(() => { /* the server's exam_done only */ });
     }
     const ex = (X && Store.readJson(X.STORAGE_PREFIX + student.id)) || {};
     $("assignment-list").innerHTML = list.map((a) => {

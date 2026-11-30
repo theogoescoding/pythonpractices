@@ -714,7 +714,7 @@
   let exOverview = null;    // teacher-api exam_overview's reply
   let exSort = { key: "name", dir: 1 };
   async function loadExamData() {
-    if (!exData) exData = await fetch("exam-mode.json").then((x) => x.json()).catch(() => null);
+    if (!exData) exData = await fetch(EX.DATA_URL, { cache: "no-cache" }).then((x) => x.json()).catch(() => null); // versioned, and checked with the server (exam.js DATA_URL)
     return exData;
   }
   const exPacks = () => (exData && exData.packs) || [];

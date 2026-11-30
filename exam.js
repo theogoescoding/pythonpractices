@@ -13,6 +13,14 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
+  // Which build of exam-mode.json this file goes with: a short hash of it, written here by tools/build-exam-mode.js (don't
+  // edit it by hand). Every page fetches DATA_URL (exam.html, the assignment and home pages, the teacher view), so a push
+  // that changes the packs is a new address and no browser keeps serving the old pack list from its cache. They fetch it
+  // with cache: "no-cache" as well: GitHub Pages lets browsers keep this file (with its version) for 10 minutes, so the
+  // browser checks with the server each time (a small "not changed" reply when it hasn't).
+  const DATA_VERSION = "bb248a01c1";
+  const DATA_URL = "exam-mode.json?v=" + DATA_VERSION;
+
   // The mark-point rules exam_marker.py knows (its _rule). A rule not in this list is an error in exam-mode.json.
   // EM4 added the block packs' general rules (exam_marker.py's header says what each does).
   const RULES = ["input_stored", "accumulates", "accumulates_in_loop", "if_tests_input_var", "loop_contains_input_and_work",
@@ -642,7 +650,7 @@
     return (local || []).concat((server || []).filter((a) => !have.has(a.id))).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   }
 
-  return { RULES, MARKER_MISTAKES, NOTE_TEXT, numbersIn, sortedOptions, markBullets, sortedReasons, markExaminer, gapRight, checkGaps, gapWhy, completeAnswers, fillCode, runPasses,
+  return { DATA_VERSION, DATA_URL, RULES, MARKER_MISTAKES, NOTE_TEXT, numbersIn, sortedOptions, markBullets, sortedReasons, markExaminer, gapRight, checkGaps, gapWhy, completeAnswers, fillCode, runPasses,
     toErl, toErlLine, toErlMapped, numberedLines, splitArgs, squash,
     RUNG_SETS, kindOf, rungsOf, rungName, rungNameOf, isLive, livePacks, packOfQuestion, questionOf, questionsAt, doneCount, pickVariant, poolShown, stepsTotalOf,
     normTyped, typedRight, readOptions, markRead, withLine, fixPlan, markFix, fixedCode,
@@ -1916,7 +1924,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
   }
 
   // ---------- Start ----------
-  fetch("exam-mode.json").then((r) => { if (!r.ok) throw new Error("exam-mode.json"); return r.json(); }).then((j) => {
+  fetch(X.DATA_URL, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("exam-mode.json"); return r.json(); }).then((j) => {
     data = j;
     for (const b of data.blocks) blockById[b.id] = b;
     pack = visiblePacks()[0] || null;

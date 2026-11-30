@@ -61,6 +61,24 @@ console.log("exam-packs/ -> exam-mode.json");
 {
   const built = require(path.join(ROOT, "tools", "build-exam-mode.js")).build();
   check(built === fs.readFileSync(path.join(ROOT, "exam-mode.json"), "utf8"), "exam-mode.json is what exam-packs/ builds (run node tools/build-exam-mode.js)");
+
+  // Cache-busting: exam.js carries the built file's version, and every page fetches exam-mode.json?v=<version>.
+  const B = require(path.join(ROOT, "tools", "build-exam-mode.js"));
+  const EMv = require(path.join(ROOT, "exam.js"));
+  const version = B.versionOf(fs.readFileSync(path.join(ROOT, "exam-mode.json"), "utf8"));
+  check(/^[0-9a-f]{10}$/.test(version) && EMv.DATA_VERSION === version && EMv.DATA_URL === "exam-mode.json?v=" + version,
+    "cache-busting: exam.js DATA_VERSION is exam-mode.json's version (" + version + ") and DATA_URL is exam-mode.json?v=<it> (run node tools/build-exam-mode.js)");
+  check(B.versionOf(built + " ") !== version && B.withVersion('  const DATA_VERSION = "abc";', version) === '  const DATA_VERSION = "' + version + '";',
+    "cache-busting: a changed exam-mode.json gets a new version, and the build writes it into exam.js's DATA_VERSION line");
+  const src = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+  const bare = ["exam.js", "home.js", "app.js", "teacher.js", "worker.js", "teacher-data.js", "homework.js"].filter((f) => /["'`]exam-mode\.json["'`?]/.test(src(f).replace(/\/\/.*$/gm, "").replace(/throw new Error\("exam-mode\.json"\)/g, "").replace(/const DATA_URL = "exam-mode\.json\?v=" \+ DATA_VERSION;/, "")));
+  const NC = ', \\{ cache: "no-cache" \\}\\)';
+  check(!bare.length && new RegExp("fetch\\(X\\.DATA_URL" + NC).test(src("exam.js")) && new RegExp("fetch\\(X\\.DATA_URL" + NC).test(src("home.js")) &&
+    new RegExp("loadJson\\(self\\.ExamMode\\.DATA_URL" + NC).test(src("app.js")) && /const loadJson = \(file, opts\) => fetch\(file, opts\)/.test(src("app.js")) &&
+    new RegExp("fetch\\(EX\\.DATA_URL" + NC).test(src("teacher.js")) && !/exam-mode/.test(src("worker.js")),
+    "cache-busting: exam.html, the home page, the assignment page and the teacher view all fetch exam.js DATA_URL with cache: \"no-cache\" (checked with the server each time), and nothing fetches exam-mode.json without the version (the worker doesn't load it)" + (bare.length ? " — bare in " + bare.join(", ") : ""));
+  const loads = ["exam.js", "home.js", "app.js", "teacher.js"].map((f) => src(f).replace(/\/\/.*$/gm, "")).join("\n").match(/(fetch|loadJson)\((X|EX|self\.ExamMode)\.DATA_URL[^)]*\)/g) || [];
+  check(loads.length === 4 && loads.every((m) => /, \{ cache: "no-cache" \}\)$/.test(m)), "cache-busting: all 4 loads of exam-mode.json use cache: \"no-cache\" " + JSON.stringify(loads));
 }
 
 // ---------- 1. The data ----------
@@ -760,7 +778,7 @@ check(["rd-", "fx-"].every((p) => new RegExp('actionsHtml\\(S\\.st, \\{ prefix: 
     /const assignmentIsComplete = \(\) => assignmentComplete\(assignmentTasks\.map\(\(x\) => x\.id\), work\.tried, examProgress\(\)\)/.test(aj) &&
     /asgCtx \? \{ assignmentId: asgCtx\.id \} : \{\}/.test(pageSrc) && /const assignmentHref = \(aid\) => "practice\.html\?assignment=" \+ encodeURIComponent\(aid\)/.test(pageSrc),
     "assignments (EM3b): the card opens the assignment page, which links each Exam Mode question to exam.html#asg/<assignment>/<question> (its tries carry the assignment's id) and counts it towards completion; Exam Mode comes back to it");
-  check(/loadJson\("exam-mode\.json"\)/.test(aj) && /resolveAssignmentTasks\(\);\s*if \(!assignment \|\| !assignmentOrder\.length\)/.test(aj) && /renderExamOnly\(\)/.test(aj),
+  check(/loadJson\(self\.ExamMode\.DATA_URL, \{ cache: "no-cache" \}\)/.test(aj) && /resolveAssignmentTasks\(\);\s*if \(!assignment \|\| !assignmentOrder\.length\)/.test(aj) && /renderExamOnly\(\)/.test(aj),
     "assignment page (EM3b): an assignment with only Exam Mode questions lists them, rather than saying it has no tasks");
 }
 const tile = fs.readFileSync(path.join(ROOT, "app.html"), "utf8");
