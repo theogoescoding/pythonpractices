@@ -16,22 +16,25 @@
   {
    "unit": "loops-condition",
    "levels": [
-    4,
-    6,
-    9
+    8,
+    9,
+    10
    ]
   },
   {
    "unit": "selection",
    "levels": [
-    5,
-    6
+    8,
+    9,
+    10
    ]
   },
   {
    "unit": "maths",
    "levels": [
-    4
+    8,
+    9,
+    10
    ]
   }
  ],

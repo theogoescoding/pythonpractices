@@ -344,3 +344,7 @@ Changes:
 - **B8 Chatbot Fix:** error 2 is tagged "named mistake: undefined"; remove the tag.
 - **B6 examiner-pair reasons** mention `+=` / `-=` where the ERL view shows `total = total + money`; word the reasons to match what's shown.
 - **B1 Postcode:** the prompt check ignores case and a missing trailing space.
+- **Done and approved (30 Nov 2026):** all decision 35 changes made; B1, B2, B4, B6 and B8 are live (7 packs). Marker agreement 1180/1180 across all packs; gate 2823/2823.
+  - New marker options: `repeat_count` by products, `update_in_if` atLeast, `prints_nothing`, `shows_text` withInputVar, and the named `stop-zero-gt` mistake.
+  - The review tool no longer prints "undefined" for untagged errors.
+  - The Postcode prompt check also ignores a missing colon.

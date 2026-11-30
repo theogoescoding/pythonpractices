@@ -57,8 +57,13 @@
 
   // { secured, score (null until secured), passes (level 10 passes counted), timesAt100, floor, lastPass }
   function score(attempts, unit, now) {
+    return fromPassTimes((attempts || []).filter((a) => isTopPass(a, unit)).map((a) => Date.parse(a.at)), now);
+  }
+  // The same rule from the times of the top passes (ms), whatever counts as one: a unit's level 10 passes (score above),
+  // or an Exam Mode pack's rung 5 questions at 80% or more first time (exam.js packSecured, EM5). Same result shape.
+  function fromPassTimes(passTimes, now) {
     const at = now == null ? Date.now() : typeof now === "number" ? now : Date.parse(now);
-    const passes = (attempts || []).filter((a) => isTopPass(a, unit)).map((a) => Date.parse(a.at)).filter((t) => Number.isFinite(t) && t <= at).sort((x, y) => x - y);
+    const passes = (passTimes || []).filter((t) => Number.isFinite(t) && t <= at).sort((x, y) => x - y);
     let times = 0;
     let last = null;
     passes.forEach((t, i) => {
@@ -257,7 +262,7 @@
     return { overall: board("total"), improving: board("gain") };
   }
 
-  return { DAY_MS, WEEK_MS, DROP_PER_WEEK, keepByDate, studentDate, studentNote, PASSES_TO_SECURE, FLOOR_START, FLOOR_STEP, FLOOR_CAP, BANDS, band, levelBand, unitColour, isTopPass, score,
+  return { DAY_MS, WEEK_MS, DROP_PER_WEEK, keepByDate, studentDate, studentNote, PASSES_TO_SECURE, FLOOR_START, FLOOR_STEP, FLOOR_CAP, BANDS, band, levelBand, unitColour, isTopPass, score, fromPassTimes,
     SECURED_POINTS_PER_PERCENT, LEVEL_POINTS_PER_LEVEL, UNIT_POINTS_MAX, IMPROVING_DAYS, securedPoints, levelPoints, unitPoints, placedNow, PLACEMENT_TO_DO, placementToDo, levelText, levelAt, studentPoints,
     maxPoints, normalised, ranked, boards,
     STARS_MAX, RESECURE_POINTS, RESECURE_BONUS_MAX, stars, resecureBonus, starsText, starsHtml,

@@ -799,10 +799,15 @@
     .map(([id, s]) => ({ id, nickname: s.name, recs: ((data.exam || {})[id] || []) }));
   const EXAM_EXPORT_COLUMNS = ["section", "student", "pack", "rung_reached", "first_attempt_pct", "best_pct", "full_questions_tried", "paste_flagged",
     "question", "question_title", "mark_point", "mark_point_text", "missed", "of_students", "missed_pct", "always_true",
-    "homework_due", "homework_tasks", "done", "complete", "exam_mode_tasks_done"];
-  // One CSV with three sections, the same numbers as the Reports page and the Exam Mode page:
-  //   pack_score: one row per student and pack (rung reached, first-attempt and best % on the full questions, the full
-  //     questions tried, how many answers were paste-flagged; paste flags count towards no score);
+    "homework_due", "homework_tasks", "done", "complete", "exam_mode_tasks_done",
+    // EM5: rung_reached is now the highest rung passed; pack_passed (rung 5 passed), the pack's secured score and band
+    // (exam.js packSecured), and a mixed_set row per student with their mixed-set average.
+    "pack_passed", "secured_pct", "secured_band", "mixed_set_pct", "mixed_set_questions"];
+  // One CSV with four sections, the same numbers as the Reports page and the Exam Mode page:
+  //   pack_score: one row per student and pack (the highest rung passed, passed or not, the secured score and band,
+  //     first-attempt and best % on the full questions, the full questions tried, how many answers were paste-flagged;
+  //     paste flags count towards no score);
+  //   mixed_set (EM5): one row per student, their mixed-set average and how many mixed-set questions it is from;
   //   mark_point: the most-missed mark points of each full question (from first attempts);
   //   homework: each homework with the Exam Mode section, one row per student (homework.js's progress, the rule the
   //     server's homework report uses; exam_mode_tasks_done: how many of the done tasks were Exam Mode answers).
@@ -815,8 +820,10 @@
     o.students.forEach((s) => packs.forEach((p) => {
       const c = s.packs[p.id];
       rows.push({ section: "pack_score", student: s.nickname, pack: p.id, rung_reached: c.reached, first_attempt_pct: c.first_pct == null ? "" : c.first_pct,
-        best_pct: c.best_pct == null ? "" : c.best_pct, full_questions_tried: c.full_tried, paste_flagged: c.paste_flagged });
+        best_pct: c.best_pct == null ? "" : c.best_pct, full_questions_tried: c.full_tried, paste_flagged: c.paste_flagged,
+        pack_passed: c.passed ? "yes" : "no", secured_pct: c.secured == null ? "" : c.secured, secured_band: c.band || "" });
     }));
+    o.students.forEach((s) => rows.push({ section: "mixed_set", student: s.nickname, mixed_set_pct: s.mixed_pct == null ? "" : s.mixed_pct, mixed_set_questions: s.mixed_count }));
     for (const m of o.missed) {
       const q = packs.flatMap((p) => p.questions).find((x) => x.id === m.question_id);
       for (const pt of m.points) {

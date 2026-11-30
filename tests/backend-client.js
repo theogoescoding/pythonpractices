@@ -1115,10 +1115,13 @@ const attempt = (Store, sid, extra) => Store.logAttempt(sid, Object.assign({ kin
     //    after "always true"), Ben (C1-Q1 6/6 with one point self-checked), Cy (nothing).
     const ov = await ES.overview(sb, deps, O, CLA);
     const ada = ov.students.find((s) => s.nickname === "Ada").packs.C1, ben = ov.students.find((s) => s.nickname === "Ben").packs.C1, cy = ov.students.find((s) => s.nickname === "Cy").packs.C1;
-    check(ov.students.map((s) => s.nickname).join() === "Ada,Ben,Cy" && ada.reached === 5 && ada.started && ada.first_pct === 83 && ada.best_pct === 100 && ada.full_tried === 2 &&
-      ben.reached === 5 && ben.first_pct === 100 && !cy.started && cy.reached === 0 && cy.first_pct === null &&
-      ov.average.C1.reached === 3.3 && ov.average.C1.first_pct === 92 && ov.average.C1.best_pct === 100 && ov.average.C1.students === 3 && ov.switch.on === true,
-      "exam_overview: each student's rung reached (the landing card's rule) and first and best % on the full questions (Ada 83% then 100%); the class average row (rung 3.3, first 92%, best 100%)");
+    // EM5: reached is the highest rung PASSED (3 completions at 80%): Ada has 2 full questions and Ben 1, so neither has
+    // passed one yet; tried keeps EM1b's highest rung tried (5).
+    check(ov.students.map((s) => s.nickname).join() === "Ada,Ben,Cy" && ada.tried === 5 && ada.reached === 0 && !ada.passed && ada.started && ada.first_pct === 83 && ada.best_pct === 100 && ada.full_tried === 2 &&
+      ben.tried === 5 && ben.reached === 0 && ben.first_pct === 100 && !cy.started && cy.reached === 0 && cy.first_pct === null && ada.secured === null &&
+      ov.average.C1.reached === 0 && ov.average.C1.passed === 0 && ov.average.C1.first_pct === 92 && ov.average.C1.best_pct === 100 && ov.average.C1.students === 3 && ov.switch.on === true &&
+      ov.students.every((s) => s.mixed_pct === null) && ov.mixed_average === null,
+      "exam_overview: each student's highest rung tried and passed (EM5: none passed yet), first and best % on the full questions (Ada 83% then 100%), no secured score or mixed sets yet; the class average row");
     const q1 = ov.missed.find((m) => m.question_id === "C1-Q1"), q2 = ov.missed.find((m) => m.question_id === "C1-Q2");
     check(q1.students === 2 && q1.points[0].pct === 50 && ["BP5", "BP6"].includes(q1.points[0].id) && q1.points.filter((p) => p.missed).length === 2 && q1.always_true === 0 &&
       q2.students === 1 && q2.points.every((p) => p.missed === 0) && q2.always_true === 0,
@@ -1311,9 +1314,41 @@ const attempt = (Store, sid, extra) => Store.logAttempt(sid, Object.assign({ kin
       pasteFlags: {}, homework: [hw] };
     const csv = TD.examExportCsv(tdData, data.packs, X, Homework);
     const lines = csv.trim().split(/\r?\n/);
-    check(lines[0] === TD.EXAM_EXPORT_COLUMNS.join(",") && lines.some((l) => /^pack_score,Ann,C1,5,83,83,1,0,/.test(l)) && lines.some((l) => /^pack_score,Bea,C1,5,,,1,1,/.test(l)) &&
+    // EM5: rung_reached is the highest rung passed (none yet: one full question each), pack_passed, the secured score and
+    // band (none yet), and a mixed_set row per student.
+    check(lines[0] === TD.EXAM_EXPORT_COLUMNS.join(",") && lines.some((l) => /^pack_score,Ann,C1,0,83,83,1,0,.*,no,,,,$/.test(l)) && lines.some((l) => /^pack_score,Bea,C1,0,,,1,1,.*,no,,,,$/.test(l)) &&
+      lines.filter((l) => /^mixed_set,(Ann|Bea),/.test(l)).length === 2 &&
       lines.some((l) => /^mark_point,,C1,,,,,,C1-Q1,Strike Zone bowling,BP2,/.test(l)) && lines.filter((l) => /^homework,/.test(l)).length === 2 && !/print\(|SECRET|student_code/.test(csv),
-      "Export: an Exam Mode CSV with the columns " + TD.EXAM_EXPORT_COLUMNS.length + " (pack scores per student, most-missed mark points, Exam Mode homework results); paste flags count towards no score; no code");
+      "Export: an Exam Mode CSV with the columns " + TD.EXAM_EXPORT_COLUMNS.length + " (pack scores per student with rungs passed and the secured score, each student's mixed-set average, most-missed mark points, Exam Mode homework results); paste flags count towards no score; no code");
+
+    // EM5 (migration 0022): a visit and a mixed set's answer are saved and come back; the teacher's overview counts the
+    // mixed set separately (mixed_pct) and leaves it out of rungs passed; homework counts it as a task.
+    {
+      const mixedRow = row("B2-Q1", 5, all1(3), { visit: "v-em5-a", set: "mixed" });
+      mixedRow.pack_id = "B2";
+      const visitRow = row("C1-Q3", 5, all1(6), { visit: "v-em5-b" });
+      const rr = await ES.addAttempts(sb, ANN, [mixedRow, visitRow, Object.assign({}, visitRow, { record_id: "x-em5-bad", rung: 4, step: 1, set_kind: "mixed" })], {});
+      const mine = (await ES.forStudent(sb, ANN)).attempts.map((r) => X.fromServerRow(r));
+      const ovm = await ES.overview(sb, { Sharing, ExamMode: X, data }, O, CL, Date.now());
+      const annRep = (await HS.report(sb, hwDeps, O, made.homework[0].id)).students.find((s) => s.student_name === "Ann");
+      check(rr.saved === 2 && rr.rejected.length === 1 && rr.rejected[0].reason === "bad set_kind" && mine.some((r) => r.set === "mixed" && r.visit === "v-em5-a") && mine.some((r) => r.visit === "v-em5-b" && !r.set) &&
+        ovm.students.find((s) => s.nickname === "Ann").mixed_pct === 100 && ovm.students.find((s) => s.nickname === "Ann").packs.B2.reached === 0 && annRep.done === 2,
+        "EM5: visit_id and set_kind are saved and come back (a mixed set's answer only on a full question); the overview has the mixed-set average, the mixed set isn't a rung passed, and it counts as a homework task");
+      // A server without migration 0022: the two columns are missing. Rows save without them, and reading still works.
+      const tbl = (name, err) => (name === "exam_attempts" ? err : null);
+      const old = { t: sb.t, rpc: sb.rpc, from: (name) => {
+        const q = sb.from(name);
+        const sel = q.select.bind(q), ups = q.upsert.bind(q);
+        q.select = (cols) => { if (tbl(name, true) && /visit_id|set_kind/.test(String(cols || ""))) q.run = () => ({ data: null, error: { code: "42703", message: "column exam_attempts.visit_id does not exist" } }); return sel(cols); };
+        q.upsert = (rows, o) => { if (tbl(name, true) && rows.some((r) => "visit_id" in r || "set_kind" in r)) q.run = () => ({ data: null, error: { code: "PGRST204", message: "Could not find the 'set_kind' column of 'exam_attempts'" } }); return ups(rows, o); };
+        return q;
+      } };
+      const before = T.exam_attempts.length;
+      const r0 = await ES.addAttempts(old, BEA, [Object.assign(row("C1-Q2", 5, all1(6), { visit: "v-em5-c" }), { record_id: "x-em5-old" })], {});
+      const oldOwn = await ES.forStudent(old, BEA), oldOv = await ES.overview(old, { Sharing, ExamMode: X, data }, O, CL, Date.now());
+      check(r0.saved === 1 && T.exam_attempts.length === before + 1 && !("visit_id" in T.exam_attempts[T.exam_attempts.length - 1]) && oldOwn.attempts.length > 0 && oldOv.students.length === 2,
+        "EM5 before migration 0022: rows are saved without visit_id and set_kind, and the student's and teacher's reads still work (no Exam Mode work goes missing)");
+    }
 
     // EM3b (decision 29): an assignment's Exam Mode items show, open the right question, and count towards completion.
     // The cause: the assignment page (practice.html?assignment=, where the home card before exam-mode.json loaded and

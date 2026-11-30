@@ -23,11 +23,18 @@
   const TUTORIAL_SEEN = "exam_tutorial_seen";
   const EVENT_TYPES = [MODEL_SEEN, TUTORIAL_SEEN];
   const KEYS = ["record_id", "timestamp", "pack_id", "question_id", "rung", "step", "attempt_number", "first", "points", "total", "max",
-    "auto_total", "auto_max", "notes", "help_used", "paste_flag", "student_code", "assignment_id"];
-  // What a student gets back of their own rows (no code), and what a teacher's overview reads.
-  const OWN_COLUMNS = "record_id, timestamp, pack_id, question_id, rung, step, attempt_number, first, points, total, max, auto_total, auto_max, notes, help_used, paste_flag, assignment_id";
+    "auto_total", "auto_max", "notes", "help_used", "paste_flag", "student_code", "assignment_id", "visit_id", "set_kind"];
+  // What a student gets back of their own rows (no code), and what a teacher's overview reads. EM5 (migration 0022)
+  // added visit_id (which time through, for passing rungs) and set_kind ("mixed" for a mixed set's answer); a server
+  // without 0022 reads and saves rows without them (newColumns), so nothing breaks before the migration is run.
+  const BASE_COLUMNS = "record_id, timestamp, pack_id, question_id, rung, step, attempt_number, first, points, total, max, auto_total, auto_max, notes, help_used, paste_flag, assignment_id";
+  const EM5_COLUMNS = ["visit_id", "set_kind"];
+  const ownColumns = (em5) => BASE_COLUMNS + (em5 ? ", " + EM5_COLUMNS.join(", ") : "");
+  const OWN_COLUMNS = ownColumns(true);
   const OVERVIEW_COLUMNS = "student_id, " + OWN_COLUMNS;
   const DETAIL_COLUMNS = OWN_COLUMNS + ", student_code, code_deleted_at";
+  const VISIT_ID = /^v-[a-z0-9-]{1,40}$/;
+  const SET_KINDS = ["mixed"];
   const MESSAGES = {
     setting: "Choose On, Off or the stage's default.",
     oldServer: "Exam Mode's class switch needs the newest version of the server (migration 0021). It will work once the server has been updated.",
@@ -39,6 +46,13 @@
   }
   // A server without migration 0021: no exam_attempts table, or no classes.exam_mode column.
   const noExam = (e) => !!e && (e.code === "42P01" || e.code === "42703" || e.code === "PGRST204" || e.code === "PGRST205" || /exam_attempts|exam_mode/.test(e.message || ""));
+  // A server with 0021 but without 0022: exam_attempts has no visit_id or set_kind column.
+  const noEm5 = (e) => !!e && (e.code === "42703" || e.code === "PGRST204") && /visit_id|set_kind/.test(e.message || "");
+  // Whether exam_attempts has EM5's columns (true on a server without the table at all: the callers find that out).
+  async function newColumns(sb) {
+    const r = await sb.from("exam_attempts").select(EM5_COLUMNS.join(", ")).range(0, 0);
+    return !noEm5(r.error);
+  }
   async function all(query, what) {
     const out = [];
     for (let from = 0; ; from += PAGE) {
@@ -86,6 +100,9 @@
     if (r.paste_flag != null && typeof r.paste_flag !== "boolean") return "bad paste_flag";
     if (r.student_code != null && typeof r.student_code !== "string") return "bad student_code";
     if (r.assignment_id != null && (typeof r.assignment_id !== "string" || !UUID.test(r.assignment_id))) return "bad assignment_id";
+    if (r.visit_id != null && (typeof r.visit_id !== "string" || !VISIT_ID.test(r.visit_id))) return "bad visit_id";
+    // A mixed set's answer is always a full question (EM5: mixed sets use the rung 5 pools).
+    if (r.set_kind != null && (!SET_KINDS.includes(r.set_kind) || r.rung !== 5)) return "bad set_kind";
     return null;
   }
 
@@ -103,6 +120,8 @@
       if (typeof r.student_code === "string" && r.student_code && r.total < r.max) r.student_code = clip(r.student_code);
       else delete r.student_code;
       if (r.assignment_id == null) delete r.assignment_id;
+      if (r.visit_id == null) delete r.visit_id;
+      if (r.set_kind == null) delete r.set_kind;
       ok.push(r);
     }
     return { ok, rejected };
@@ -143,6 +162,8 @@
       r.code_hash = r.student_code && opts && opts.hash ? await opts.hash(r.student_code) : null;
     }
     if (!ok.length) return { saved: 0, rejected };
+    // Before migration 0022 the rows are saved without EM5's two fields (the page keeps them in the browser meanwhile).
+    if (ok.some((r) => EM5_COLUMNS.some((k) => k in r)) && !(await newColumns(sb))) for (const r of ok) for (const k of EM5_COLUMNS) delete r[k];
     const insert = (rs) => sb.from("exam_attempts").upsert(rs, { onConflict: "student_id,record_id", ignoreDuplicates: true }).select("record_id");
     const isDataError = (e) => /^(22|23)/.test(e.code || "");
     const batch = await insert(ok);
@@ -162,10 +183,11 @@
   // Their own rows only (no code), the questions whose model answer they've opened, and whether they've seen the
   // tutorial: Exam Mode on another computer shows the same landing cards and My exam scores.
   async function forStudent(sb, sid) {
-    const r = await sb.from("exam_attempts").select(OWN_COLUMNS).eq("student_id", sid).order("id").range(0, 0);
+    const cols = ownColumns(await newColumns(sb));
+    const r = await sb.from("exam_attempts").select(cols).eq("student_id", sid).order("id").range(0, 0);
     if (r.error && noExam(r.error)) return { attempts: [], model_seen: [], tutorial_seen: false };
     const own = OWN_COLUMNS.split(", ");
-    const attempts = (await all(() => sb.from("exam_attempts").select(OWN_COLUMNS).eq("student_id", sid).order("id"), "exam attempts"))
+    const attempts = (await all(() => sb.from("exam_attempts").select(cols).eq("student_id", sid).order("id"), "exam attempts"))
       .map((r) => Object.fromEntries(own.map((k) => [k, r[k] === undefined ? null : r[k]]))); // only these columns, whatever comes back
     const events = data(await sb.from("events").select("record_type, task_id, timestamp").eq("student_id", sid).in("record_type", EVENT_TYPES), "exam events") || [];
     const seen = await modelSeenTimes(sb, sid);
@@ -252,7 +274,8 @@
     let rows = [];
     if (ids.length) {
       const probe = await sb.from("exam_attempts").select("id").in("student_id", ids).range(0, 0);
-      if (!(probe.error && noExam(probe.error))) rows = await all(() => sb.from("exam_attempts").select(OVERVIEW_COLUMNS).in("student_id", ids).order("id"), "exam attempts");
+      const cols = "student_id, " + ownColumns(await newColumns(sb));
+      if (!(probe.error && noExam(probe.error))) rows = await all(() => sb.from("exam_attempts").select(cols).in("student_id", ids).order("id"), "exam attempts");
     }
     const X = deps.ExamMode;
     return students.map((s) => ({ id: s.id, nickname: s.nickname,
@@ -269,7 +292,7 @@
     const students = await classRecords(sb, deps, cls.id);
     // EM4 (decision 32): live packs only. A draft pack is for the teacher's Preview, which saves nothing.
     const packs = deps.ExamMode.livePacks(deps.data.packs);
-    const o = deps.ExamMode.classOverview(packs, students.map((s) => ({ nickname: s.nickname, recs: s.recs })));
+    const o = deps.ExamMode.classOverview(packs, students.map((s) => ({ nickname: s.nickname, recs: s.recs })), now);
     const leaderboard = deps.ExamMode.examBoards(students.map((s) => ({ nickname: s.nickname, recs: s.recs })), now);
     return Object.assign({ class_name: cls.name, switch: sw, packs: packs.map((p) => ({ id: p.id })) }, o, { leaderboard });
   }
@@ -291,13 +314,14 @@
     const s = data(await sb.from("students").select("id, class_id, nickname").eq("id", studentId).eq("class_id", cls.id).maybeSingle(), "student");
     if (!s) throw new deps.Sharing.Problem(404, deps.Sharing.MESSAGES.notFound);
     const probe = await sb.from("exam_attempts").select("id").eq("student_id", s.id).range(0, 0);
-    const rows = probe.error && noExam(probe.error) ? [] : await all(() => sb.from("exam_attempts").select(DETAIL_COLUMNS).eq("student_id", s.id).order("id"), "exam attempts");
+    const cols = ownColumns(await newColumns(sb)) + ", student_code, code_deleted_at";
+    const rows = probe.error && noExam(probe.error) ? [] : await all(() => sb.from("exam_attempts").select(cols).eq("student_id", s.id).order("id"), "exam attempts");
     rows.sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
-    return { class_name: cls.name, nickname: s.nickname, attempts: rows.map((r) => ({ at: new Date(r.timestamp).toISOString(), pack_id: r.pack_id, question_id: r.question_id,
+    return { class_name: cls.name, nickname: s.nickname, attempts: rows.map((r) => ({ at: new Date(r.timestamp).toISOString(), pack_id: r.pack_id, question_id: r.question_id, mixed: r.set_kind === "mixed",
       rung: r.rung, step: r.step == null ? null : r.step, attempt_number: r.attempt_number, first: !!r.first, total: r.total, max: r.max, points: r.points || [],
       notes: r.notes || [], help_used: !!r.help_used, paste_flag: !!r.paste_flag, code: r.student_code == null ? null : r.student_code, code_cleared: r.code_deleted_at != null })) };
   }
 
-  return { MESSAGES, MODEL_SEEN, TUTORIAL_SEEN, EVENT_TYPES, MAX_ROWS_PER_BATCH, noExam, rowProblem, checkRows, addAttempts, forStudent, classSetting,
+  return { MESSAGES, MODEL_SEEN, TUTORIAL_SEEN, EVENT_TYPES, MAX_ROWS_PER_BATCH, noExam, noEm5, newColumns, rowProblem, checkRows, addAttempts, forStudent, classSetting,
     examModeForStudent, setExamMode, overview, studentBoards, classRecords, studentDetail, withExamDone };
 });

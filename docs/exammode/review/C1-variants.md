@@ -2,7 +2,7 @@
 
 _Made by `node tools/exam-review.js` from `exam-packs/C1.json`, with the marker run on every test answer. Don't edit by hand: change the pack file, rebuild, and run the script again._
 
-Pack fingerprint: `0219e06a13f1`
+Pack fingerprint: `5b660695fe7c`
 
 **Status:** live (students see it). **Kind:** combination pack, rungs 1 Decode, 2 Skeleton, 3 Fill the gaps, 4 One bullet at a time, 5 Full question.
 

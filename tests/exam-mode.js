@@ -713,16 +713,17 @@ const some = Exam.packProgress(C1, [
   { questionId: "C1-Q0", rung: 2, total: 1, max: 1, recorded: true },
   { questionId: "C1-Q0", rung: 3, total: 5, max: 5, recorded: true }, // an EM1 record: rung 3 was the café then, so it doesn't count
 ]);
-check(some.reached === 2 && some.started && some.next === "#pack/C1/fill", "landing: rung reached 2; Continue goes to the first rung not tried (records from before EM1b's contexts don't count)");
+check(some.tried === 2 && some.reached === 0 && some.started && some.next === "#pack/C1/fill",
+  "landing: rung tried 2, no rung passed yet (EM5: reached is the highest rung passed); EM1b's Continue goes to the first rung not tried (records from before EM1b's contexts don't count)");
 const viaB = Exam.packProgress(C1, [{ questionId: "C1-R1B", rung: 1, step: 1, total: 4, max: 4, recorded: true }, { questionId: "C1-R2C", rung: 2, total: 1, max: 1, recorded: true }]);
-check(viaB.reached === 2 && viaB.next === "#pack/C1/fill", "landing: variants B and C count for rung reached (still the highest rung tried, decision 26)");
+check(viaB.tried === 2 && viaB.next === "#pack/C1/fill", "landing: variants B and C count for the rung tried (decision 26)");
 const all = Exam.packProgress(C1, [
   ...[1, 2, 3, 4].map((n) => ({ questionId: Exam.questionsAt(C1, n)[0].id, rung: n, total: 1, max: 1, recorded: true })),
   { questionId: "C1-Q1", rung: 5, first: true, total: 3, max: 6, recorded: true },
   { questionId: "C1-Q1", rung: 5, first: false, total: 6, max: 6, recorded: true },
   { questionId: "C1-Q2", rung: 5, first: true, total: 5, max: 6, recorded: false },
 ]);
-check(all.reached === 5 && all.first.total === 3 && all.first.max === 6 && all.best.total === 6 && all.fullTried === 1 && all.fullCount === 3 && all.next === "#q/C1-Q2",
+check(all.tried === 5 && all.first.total === 3 && all.first.max === 6 && all.best.total === 6 && all.fullTried === 1 && all.fullCount === 3 && all.next === "#q/C1-Q2",
   "landing: rung 5 reached, first 3/6 and best 6/6 on the one full question recorded; Continue goes to the first not tried");
 const B3 = data.packs.find((p) => p.id === "B3");
 check(Exam.packProgress(B3, []).next === "#pack/B3/spot" && Exam.packProgress(B3, [{ questionId: "B3-R1A", rung: 1, step: 1, total: 3, max: 3, recorded: true }]).next === "#pack/B3/read",
@@ -779,7 +780,7 @@ check(Exam.rungName(B3, 2) === "Read the ERL" && Exam.rungName(C1, 2) === "Skele
     /const packs = exPacks\(\)\.filter\(\(p\) => !EX\.isLive\(p\)\)\.concat\(exPacks\(\)\.filter\(\(p\) => EX\.isLive\(p\)\)\)/.test(tj) && /Draft<\/span>/.test(tj) && /Live<\/span>/.test(tj),
     "teacher view: a Preview list on the Exam Mode page of every pack, drafts first then live, each labelled with its status and opening exam.html?preview=<pack> in a frame");
   check(/const packs = deps\.ExamMode\.livePacks\(deps\.data\.packs\)/.test(fs.readFileSync(path.join(ROOT, "supabase", "functions", "_shared", "exam-server.js"), "utf8")) &&
-    /const packs = exLivePacks\(\);/.test(tj) && /TD\.examExportCsv\(data, exLivePacks\(\), EX, HW\)/.test(tj),
+    /const g = exGrouped\(exLivePacks\(\)\.map\(\(p\) => p\.id\)\);/.test(tj) && /TD\.examExportCsv\(data, exLivePacks\(\), EX, HW\)/.test(tj),
     "the teacher's numbers (overview, Reports, export) count live packs only");
 }
 // Homework (decision 30): one task per rung for a block pack too (rung 1 when both parts are done, rungs 2-4 one record).
@@ -941,6 +942,154 @@ check(Exam.examModeOn("gcse", null) && !Exam.examModeOn("ks3", null) && !Exam.ex
 const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
 check((css.match(/--exam:/g) || []).length === 3 && (css.match(/--on-exam:/g) || []).length === 3 && (css.match(/--exam-ink:/g) || []).length === 3,
   "styles.css: the Exam Mode accent tokens are in all three theme blocks");
+// ---------- EM5: passing rungs, secured scores, nudges, the "not done yet" warning, mixed sets ----------
+console.log("EM5: progress, revisiting, mixed sets and warnings");
+{
+  const Sec = require(path.join(ROOT, "secured.js"));
+  const HW = require(path.join(ROOT, "homework.js"));
+  const Curr = require(path.join(ROOT, "curriculum.js"));
+  const P = (id) => data.packs.find((p) => p.id === id);
+  const B2 = P("B2"), C1p = P("C1");
+  let t0 = Date.parse("2026-11-02T09:00:00Z");
+  const R = (qid, rung, total, max, o) => Object.assign({ id: "x-" + (t0 += 60000).toString(36), at: new Date(t0).toISOString(), questionId: qid, rung, total, max, recorded: true, first: false }, o || {});
+  // ----- 1. Passing a rung: 3 completions at 80%, help as half, paste flags left out -----
+  const v = (n) => "v-t" + n;
+  const three = [R("B2-R2A", 2, 3, 3, { visit: v(1) }), R("B2-R2B", 2, 2, 3, { visit: v(2) }), R("B2-R2C", 2, 3, 3, { visit: v(3) })]; // 8/9 = 89%
+  check(Exam.rungStatus(B2, 2, three).passed && !Exam.rungStatus(B2, 2, three.slice(0, 2)).passed && Exam.rungStatusText(Exam.rungStatus(B2, 2, three.slice(0, 2))) === "2 of 3 done, 83% so far" &&
+    Exam.rungStatusText(Exam.rungStatus(B2, 2, three)) === "Passed" && Exam.rungStatusText(Exam.rungStatus(B2, 2, [])) === "Not started",
+    "rung pass: 3 completions at 80% or more passes (89%); 2 don't (\"2 of 3 done, 83% so far\")");
+  const low = [R("B2-R2A", 2, 3, 3, { visit: v(4) }), R("B2-R2B", 2, 2, 3, { visit: v(5) }), R("B2-R2C", 2, 2, 3, { visit: v(6) })]; // 7/9 = 78%
+  check(!Exam.rungStatus(B2, 2, low).passed && Exam.rungStatus(B2, 2, low).pct === 78, "rung pass: 78% across 3 completions doesn't pass");
+  const helped = [R("B2-R2A", 2, 3, 3, { visit: v(7), help: true }), R("B2-R2B", 2, 3, 3, { visit: v(8) }), R("B2-R2C", 2, 3, 3, { visit: v(9) })];
+  const helped4 = helped.concat([R("B2-R2A", 2, 3, 3, { visit: v(10) })]);
+  check(!Exam.rungStatus(B2, 2, helped).passed && Exam.rungStatus(B2, 2, helped).done === 2.5 && Exam.rungStatusText(Exam.rungStatus(B2, 2, helped)) === "2½ of 3 done, 100% so far" &&
+    Exam.rungStatus(B2, 2, helped4).passed, "rung pass: a completion with \"Say it simply\" counts as half (2½ of 3), so it takes a fourth to pass");
+  const pasted = [R("B2-R2A", 2, 3, 3, { visit: v(11) }), R("B2-R2B", 2, 3, 3, { visit: v(12), pasteFlag: true }), R("B2-R2C", 2, 3, 3, { visit: v(13) })];
+  check(!Exam.rungStatus(B2, 2, pasted).passed && Exam.rungStatus(B2, 2, pasted).completions === 2, "rung pass: a paste-flagged completion doesn't count at all (decision 16)");
+  const retried = [R("B2-R2A", 2, 0, 3, { visit: v(14) }), R("B2-R2A", 2, 3, 3, { visit: v(14) }), R("B2-R2B", 2, 3, 3, { visit: v(15) }), R("B2-R2C", 2, 3, 3, { visit: v(16) })];
+  check(!Exam.rungStatus(B2, 2, retried).passed && Exam.rungStatus(B2, 2, retried).completions === 3 && Exam.rungStatus(B2, 2, retried).pct === 67,
+    "rung pass: each completion's first check counts; a retry in the same visit doesn't (0/3 then 3/3 counts as 0/3)");
+  const old = [R("B2-R2A", 2, 3, 3, { first: true }), R("B2-R2A", 2, 1, 3, { first: false }), R("B2-R2B", 2, 3, 3, { first: true }), R("B2-R2C", 2, 3, 3, { first: true })];
+  check(Exam.rungStatus(B2, 2, old).passed && Exam.rungStatus(B2, 2, old).completions === 3, "rung pass: records from before EM5 (no visit): each question's first attempt is its one completion");
+  const r1 = [R("B2-R1A", 1, 3, 3, { visit: v(17), step: 1 }), R("B2-R1B", 1, 3, 3, { visit: v(18), step: 1 }), R("B2-R1B", 1, 4, 4, { visit: v(18), step: 2 })];
+  check(Exam.rungStatus(B2, 1, r1).completions === 1, "rung pass: a rung 1 completion needs both its parts");
+  const thenBad = three.concat([R("B2-R2A", 2, 0, 3, { visit: v(19) }), R("B2-R2B", 2, 0, 3, { visit: v(20) })]);
+  check(Exam.rungStatus(B2, 2, thenBad).passed, "rung pass: once passed, a rung stays passed");
+  const mixedOnly = [1, 2, 3].map((i) => R("B2-Q" + i, 5, 3, 3, { visit: v(30 + i), set: "mixed" }));
+  check(!Exam.rungStatus(B2, 5, mixedOnly).passed && Exam.rungStatus(B2, 5, mixedOnly).completions === 0 && !Exam.packProgress(B2, mixedOnly).started,
+    "rung pass: mixed-set answers aren't rung progress (decision 11)");
+  // Pack status: reached is the highest rung passed; passed is rung 5; Continue goes to the first rung not passed.
+  const full = [1, 2, 3].map((i) => R("B2-Q" + i, 5, 3, 3, { visit: v(40 + i) }));
+  const st = Exam.packStatus(B2, three.concat(full), { now: t0 });
+  check(st.reached === 5 && st.passed && st.firstUnpassed === 1 && st.next === "#pack/B2/spot" && Exam.packStatusText(st) === "Passed" &&
+    Exam.packStatusText(Exam.packStatus(B2, three, { now: t0 })) === "Rung 2 passed" && Exam.packStatusText(Exam.packStatus(B2, [], {})) === "Not started yet",
+    "pack status: \"Rung 2 passed\", \"Passed\" when rung 5 is passed; Continue goes to the first rung not passed");
+  // ----- 2. Secured: secured.js's rule with Exam Mode top passes (the same cases as secured.js's own tests) -----
+  const DAY = 86400000, start = Date.parse("2026-10-01T09:00:00Z");
+  const top = (d, o) => Object.assign({ id: "x-s" + d, at: new Date(start + d * DAY).toISOString(), questionId: "B2-Q" + (1 + (d % 3)), rung: 5, total: 3, max: 3, recorded: true, first: false, visit: "v-s" + d }, o || {});
+  const unitTop = (d) => ({ kind: "attempt", result: "pass", hints: 0, unit: "u", phase: "endless", at: new Date(start + d * DAY).toISOString() });
+  const same = (days, at) => { const a = Exam.packSecured(B2, days.map((d) => top(d)), start + at * DAY), b = Sec.score(days.map(unitTop), "u", start + at * DAY);
+    return a.secured === b.secured && a.score === b.score && a.floor === b.floor && a.timesAt100 === b.timesAt100; };
+  check([[[0], 3], [[0, 1], 3], [[0, 1], 8], [[0, 1], 15], [[0, 1], 60], [[0, 1, 30], 31], [[0, 1, 30], 45], [[0, 1, 3], 9]].every(([d, at]) => same(d, at)),
+    "secured: the same score, floor and returns as secured.js's own rule for the same pass times (two to secure; 10 a week; the floor; a return to 100%)");
+  const s1 = Exam.packSecured(B2, [top(0), top(1)], start + 2 * DAY), s2 = Exam.packSecured(B2, [top(0), top(1)], start + 15 * DAY), s3 = Exam.packSecured(B2, [top(0), top(1), top(30)], start + 31 * DAY);
+  check(!Exam.packSecured(B2, [top(0)], start + DAY).secured && s1.score === 100 && s1.band === "Secured" && s2.score === 80 && s2.band === "Fading" && s3.score === 100 && s3.floor === 60,
+    "secured: two top passes make 100% (Secured); it fades 10 points a week (80% Fading after two weeks); one more top pass brings it back to 100%, floor 60%");
+  check(!Exam.packSecured(B2, [top(0), top(1, { total: 2 })], start + 2 * DAY).secured && !Exam.packSecured(B2, [top(0), top(1, { help: true })], start + 2 * DAY).secured &&
+    !Exam.packSecured(B2, [top(0), top(1, { pasteFlag: true })], start + 2 * DAY).secured && Exam.packSecured(B2, [top(0), top(1, { set: "mixed" })], start + 2 * DAY).secured &&
+    !Exam.packSecured(B2, [top(0), top(0, { id: "x-retry", at: new Date(start + DAY).toISOString() })], start + 2 * DAY).secured,
+    "secured: a top pass is 80% or more first time (2/3 isn't), with no \"Say it simply\" and no paste flag; a mixed set's counts; a retry in the same visit doesn't");
+  const revisit = Exam.packStatus(B2, three.concat([top(0), top(1)]), { now: start + 15 * DAY });
+  check(revisit.revisit && /^#q\/B2-Q/.test(revisit.next) && !Exam.packStatus(B2, [top(0), top(1)], { now: start + 2 * DAY }).revisit,
+    "revisit: under 100% the card says Revisit and Continue goes to rung 5 (the question done least)");
+  // ----- 3. Nudges and the "not done yet" warning -----
+  check(Exam.startHighNudge(Exam.packStatus(B2, three, {}), 3).rung === 1 && /You haven't passed rung 1 yet/.test(Exam.startHighNudge(Exam.packStatus(B2, three, {}), 3).text) &&
+    Exam.startHighNudge(Exam.packStatus(B2, three, {}), 1) === null && Exam.startHighNudge({ firstUnpassed: null }, 5) === null,
+    "nudge, starting high: opening a rung above the first not passed says so (no block); not on that rung or below");
+  check(Exam.lowNudge(3, 1, 3).rung === 2 && Exam.lowNudge(3, 1, 3).text === "Try rung 2 first." && Exam.lowNudge(3, 2, 4) === null && Exam.lowNudge(1, 0, 3).rung === null,
+    "nudge, doing badly: a first try under 50% suggests rung N - 1 (none below rung 1); 50% doesn't");
+  const B3p = P("B3");
+  const w = (units) => Exam.pnlWarnings(B3p, units, Curr);
+  check(w({}).length === 2 && w({}).map((x) => x.text).join(" | ") === "You haven't done Selection level 8 yet. You can still try this pack. | You haven't done Range checks level 7 yet. You can still try this pack." &&
+    w({ selection: { level: 8 }, "validation-range": { level: 7 } }).length === 0 && w({ selection: { level: 7 }, "validation-range": { level: 9 } }).length === 1 &&
+    w({ selection: { level: 9, placement: { status: "pending" } }, "validation-range": { level: 9 } }).length === 1,
+    "\"not done yet\": a unit not started, below the level, or its placement not done, warns with the unit and level; reaching the level clears it");
+  // The map (Theo, after EM5): each pnl entry starts at the first level where students WRITE the construct, so its first
+  // level has write tasks in that unit (file handling has none: its whole-lines level 8 stands in), and every level
+  // listed is one of them. Blocks (base.json) and packs alike.
+  const T = require(path.join(ROOT, "tasks.json"));
+  const tasksAll = Array.isArray(T) ? T : T.tasks;
+  const writes = (unit, level) => tasksAll.some((x) => x.unit === unit && x.level === level && ["write", "scratch"].includes(x.type));
+  const pnlOk = (e) => (e.unit === "file-handling" ? e.levels.join() === "8" : e.levels[0] >= 7 && e.levels.every((l) => writes(e.unit, l)));
+  const entries = data.blocks.map((b) => [b.id, b.pnl]).concat(data.packs.map((p) => ["pack " + p.id, p.pnl]));
+  const badPnl = entries.filter(([, pnl]) => !(Array.isArray(pnl) && pnl.length && pnl.every((e) => Curr.UNITS.some((u) => u.id === e.unit) && e.levels.length && pnlOk(e)))).map(([id]) => id);
+  check(!badPnl.length, "every block's and pack's pnl names a Pythons and Ladders unit, starting at a level where students write the construct (levels 7-10; file handling, with no write tasks, 8)" +
+    (badPnl.length ? " — " + badPnl.join(", ") : ""));
+  check(data.packs.every((p) => p.kind !== "block" || JSON.stringify(p.pnl) === JSON.stringify(data.blocks.find((b) => b.id === p.blocks[0]).pnl)),
+    "a block pack's pnl is its block's");
+  // ----- 4. The landing page: Blocks in teaching order, then Putting blocks together; Next up -----
+  const live = Exam.livePacks(data.packs);
+  const sec = Exam.landingSections(data, live, []);
+  const bo = sec.blocks.map((p) => p.blocks[0]);
+  check(bo.every((b, i) => i === 0 || data.teachingOrder.indexOf(b) > data.teachingOrder.indexOf(bo[i - 1])) && sec.combinations.every((p) => p.kind === "combination") &&
+    sec.nextUp === sec.blocks[0].id && Exam.landingSections(data, live, full.concat([1, 2, 3].map((i) => R("B1-Q" + i, 5, 2, 2, { visit: v(50 + i) })))).nextUp === "B4",
+    "landing: Blocks in teaching order, then Putting blocks together; Next up is the first pack not passed");
+  // ----- 5. Mixed sets: which questions -----
+  const all17 = data.blocks.map((b) => b.id);
+  const cand = Exam.mixedCandidates(data, ["B1", "B2"]);
+  check(cand.every((c) => ["B1", "B2"].includes(c.pack.id)) && cand.length === 6, "mixed: only the chosen blocks' packs (and combination packs whose blocks are all chosen)");
+  const withC1 = Exam.mixedCandidates(data, ["B1", "B8", "B2", "B6", "B11"]);
+  check(withC1.some((c) => c.pack.id === "C1"), "mixed: a combination pack counts once every one of its blocks is chosen");
+  const noCore = Exam.pickMixed(data, ["B1", "B2"], 5, [], {}, () => 0.1);
+  check(noCore.addedCore && noCore.questions.length === 5 && noCore.questions.some((q) => /^C1-/.test(q)), "mixed: chosen blocks that don't cover C1 still get a C1 question, and the set says so");
+  let coreEvery = true;
+  for (let i = 0; i < 200; i++) { const p = Exam.pickMixed(data, all17, 3, [], {}); if (!p.questions.some((q) => /^C1-/.test(q)) || p.addedCore) coreEvery = false; }
+  check(coreEvery, "mixed: at least one core-combination question in every set (200 random sets of 3 from every block)");
+  const draftData = Object.assign({}, data, { packs: data.packs.map((p) => (p.id === "B4" ? Object.assign({}, p, { status: "draft" }) : p)) });
+  check(!Exam.pickMixed(draftData, all17, 8, [], {}).questions.some((q) => /^B4-/.test(q)) && !Exam.mixedCandidates(draftData, ["B4"]).length, "mixed: draft packs are left out");
+  const doneB1 = { "B1-Q1": 1, "B1-Q2": 1, "B2-Q1": 2 };
+  // B1, B2 and the added C1: six questions not done yet, then B1-Q1 and B1-Q2 (done once), then B2-Q1 (twice).
+  const least = Exam.pickMixed(data, ["B1", "B2"], 5, [], doneB1, () => 0.5), least8 = Exam.pickMixed(data, ["B1", "B2"], 8, [], doneB1, () => 0.5);
+  check(!least.questions.some((q) => doneB1[q]) && least8.questions.slice(0, 6).every((q) => !doneB1[q]) && least8.questions.slice(6).sort().join() === "B1-Q1,B1-Q2" && !least8.questions.includes("B2-Q1"),
+    "mixed: the least-done questions come first (questions done before come only after every one not done yet, the least done of them first)");
+  // Tier weighting: three made-up block packs, one of each tier, one question each; the first pick over 3000 sets.
+  const mk = (id, tier) => ({ id, kind: "block", status: "live", blocks: [id], questions: [{ id: id + "-Q1", rung: 5 }] });
+  const tierData = { blocks: [{ id: "T1", tier: 1 }, { id: "T2", tier: 2 }, { id: "T3", tier: 3 }], packs: [mk("T1", 1), mk("T2", 2), mk("T3", 3)] };
+  const firsts = { T1: 0, T2: 0, T3: 0 };
+  for (let i = 0; i < 3000; i++) firsts[Exam.pickMixed(tierData, ["T1", "T2", "T3"], 1, [], {}).questions[0].slice(0, 2)]++;
+  check(firsts.T1 > firsts.T2 && firsts.T2 > firsts.T3 && firsts.T3 > 0, "mixed: tier 1 comes up more often than tier 2, and tier 2 more than tier 3 (" + JSON.stringify(firsts) + ")");
+  // ----- 6. What a mixed set counts towards: leaderboard, homework, secured, not rung progress -----
+  const mx = R("B2-Q1", 5, 3, 3, { visit: v(60), set: "mixed", first: true, points: [{ id: "MP1", awarded: 1, how: "auto" }, { id: "MP2", awarded: 1, how: "auto" }, { id: "MP3", awarded: 1, how: "auto" }] });
+  const hw = { units: ["exam-mode"], created_at: new Date(t0 - DAY).toISOString(), due_on: "2099-01-01", task_count: 3 };
+  check(Exam.countedFirsts([mx]).length === 1 && HW.examTasks(hw, [mx], () => 1).counted.length === 1 && Exam.topPassTimes(B2, [mx]).length === 1 &&
+    Exam.rungStatus(B2, 5, [mx]).completions === 0, "a mixed-set answer counts for the leaderboard, homework (a task) and the pack's secured score, not rung progress");
+  const ms = Exam.mixedScore([Object.assign({}, mx, { setId: "m-1" }), R("B1-Q1", 5, 1, 2, { set: "mixed", setId: "m-1", visit: v(61) }), R("B1-Q1", 5, 2, 2, { set: "mixed", setId: "m-1", visit: v(61) })], "m-1");
+  check(ms.total === 4 && ms.max === 5 && ms.answered === 2, "mixed: the set's score adds each question's first try in it (4/5)");
+  const ov = Exam.classOverview([B2], [{ nickname: "A", recs: three.concat(full, [mx]) }, { nickname: "B", recs: [] }], t0);
+  check(ov.students[0].packs.B2.passed && ov.students[0].packs.B2.reached === 5 && ov.students[0].packs.B2.secured === 100 && ov.students[0].packs.B2.band === "Secured" &&
+    ov.students[0].mixed_pct === 100 && ov.students[0].mixed_count === 1 && ov.students[1].mixed_pct === null && ov.average.B2.passed === 1 && ov.mixed_average === 100,
+    "teacher numbers: passed, the highest rung passed, the secured score and band, and each student's mixed-set average (the same rule as the student's card)");
+  // ----- 7. Records and the server (migration 0022) -----
+  const row = Exam.toServerRow(Object.assign({}, mx, { points: mx.points }), "B2");
+  const back = Exam.fromServerRow(Object.assign({}, row, { timestamp: mx.at }));
+  check(row.visit_id === v(60) && row.set_kind === "mixed" && back.visit === v(60) && back.set === "mixed" && !("set_kind" in Exam.toServerRow(three[0], "B2")),
+    "records: the visit and a mixed set's \"mixed\" go to the server (visit_id, set_kind) and come back");
+  const ES = require(path.join(ROOT, "supabase", "functions", "_shared", "exam-server.js"));
+  const good = Object.assign({}, row);
+  check(ES.rowProblem(good) === null && ES.rowProblem(Object.assign({}, good, { set_kind: "other" })) === "bad set_kind" && ES.rowProblem(Object.assign({}, good, { rung: 3, set_kind: "mixed" })) === "bad set_kind" &&
+    ES.rowProblem(Object.assign({}, good, { visit_id: "nope" })) === "bad visit_id" && ES.noEm5({ code: "42703", message: "column exam_attempts.visit_id does not exist" }) && !ES.noEm5({ code: "42P01", message: "x" }),
+    "server: visit_id and set_kind are checked (a mixed set's answer is always a full question); a server without 0022 is told apart from one without Exam Mode");
+  const mig = fs.readFileSync(path.join(ROOT, "supabase", "migrations", "0022_exam_mixed.sql"), "utf8").replace(/--.*$/gm, "");
+  check(/add column visit_id text/.test(mig) && /add column set_kind text check \(set_kind = 'mixed'\)/.test(mig) && /check \(set_kind is null or rung = 5\)/.test(mig) && !/\b(drop|delete|update|rename)\b/i.test(mig),
+    "migration 0022 adds only: visit_id, set_kind ('mixed', full questions only)");
+  // ----- 8. The pages -----
+  const eh = fs.readFileSync(path.join(ROOT, "exam.html"), "utf8"), ej = fs.readFileSync(path.join(ROOT, "exam.js"), "utf8");
+  check(/<a href="#mixed" data-section="mixed">Mixed sets<\/a>/.test(eh) && /id="em-nudges"/.test(eh) && eh.indexOf("secured.js") > 0 && eh.indexOf("secured.js") < eh.indexOf('src="exam.js"') &&
+    /keepVisit = true; route\(\); \}\); \/\/ EM5: the same time through/.test(ej) && /Blocks this question used: /.test(ej) && /"Putting blocks together"/.test(ej) && /em-next-label">Next up/.test(ej) &&
+    /\(st\.revisit \? "Revisit" : st\.started \? "Continue" : "Start"\)/.test(ej),
+    "pages: Mixed sets in the navigation, the nudge area, secured.js before exam.js; Retry keeps the visit; blocks named after marking; two landing sections, Next up and Revisit");
+}
+
 // The review docs (EM4 section 5) are made from the pack files, so they never drift from the data.
 {
   const rv = require(path.join(ROOT, "tools", "exam-review.js"));

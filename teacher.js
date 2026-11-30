@@ -815,12 +815,24 @@
     drawExamOverview();
   }
 
-  // One pack's cell: the rung reached and the full-question scores, as on the student's landing card.
+  // One pack's cell (EM5): passed, or the highest rung passed ("Rung 3 passed"), the secured band once secured, and the
+  // full-question scores, as on the student's landing card (exam.js packStatus and packSecured, the same rule).
+  const exPassText = (c) => (c.passed ? "<strong>Passed</strong>" : c.reached ? "Rung " + c.reached + " passed" : "No rung passed");
+  const exBand = (c) => (c.secured != null ? '<br><span class="ex-band">' + c.secured + "% · " + esc(c.band || "") + "</span>" : "");
   const exCell = (c, packId) => (!c || !c.started ? '<span class="small">Not started</span>'
-    : "Rung " + c.reached + " of 5" + (c.reached ? ' <span class="small">(' + esc(exRungName(packId, c.reached)) + ")</span>" : "") + "<br>" +
+    : exPassText(c) + (c.reached && !c.passed ? ' <span class="small">(' + esc(exRungName(packId, c.reached)) + ")</span>" : "") + exBand(c) + "<br>" +
       (c.first_pct == null ? '<span class="small">No full question yet</span>' : "First " + c.first_pct + "% · Best " + c.best_pct + "%"));
-  const exAverageCell = (a) => (!a || a.reached == null ? "–" : "Rung " + a.reached + " of 5<br>" +
+  const exAverageCell = (a) => (!a || a.reached == null ? "–" : "Rung " + a.reached + " passed on average" + (a.passed != null ? "<br>" + a.passed + " of " + a.students + " passed" : "") + "<br>" +
     (a.first_pct == null ? '<span class="small">No full question yet</span>' : "First " + a.first_pct + "% · Best " + a.best_pct + "%"));
+  // The packs in the landing page's order (EM5): Blocks in teaching order, then Putting blocks together.
+  function exGrouped(ids) {
+    const packs = ids.map((id) => exPacks().find((p) => p.id === id)).filter(Boolean);
+    const s = EX.landingSections(exData || { teachingOrder: [] }, packs, []);
+    const blocks = s.blocks.map((p) => p.id), together = s.combinations.map((p) => p.id);
+    const rest = ids.filter((id) => !blocks.includes(id) && !together.includes(id));
+    return { blocks: blocks.concat(rest), together };
+  }
+  const exMixedCell = (s) => (s.mixed_pct == null ? '<span class="small">None yet</span>' : s.mixed_pct + "%" + ' <span class="small">(' + s.mixed_count + " question" + (s.mixed_count === 1 ? "" : "s") + ")</span>");
   // The most-missed mark points (teacher-api exam_overview's missed: exam.js classOverview), per full question. The Exam
   // Mode page and the Misconceptions page's "Exam Mode" choice (EM3b) both draw it with this.
   function examMissedHtml(missed) {
@@ -853,18 +865,27 @@
   }
   function drawExamOverview() {
     const r = exOverview;
-    const packs = r.packs.map((p) => p.id);
+    // EM5: grouped like the student's landing page, with a Mixed sets column; the table scrolls sideways on a phone.
+    const g = exGrouped(r.packs.map((p) => p.id));
+    const packs = g.blocks.concat(g.together);
+    const rank = (c) => (c.passed ? 6 : c.reached) * 1000 + (c.secured == null ? 0 : c.secured) * 2 + (c.best_pct == null ? -1 : c.best_pct) / 100;
     const cols = [{ key: "name", label: "Student", cmp: (a, b) => a.nickname.localeCompare(b.nickname) }].concat(packs.map((id) => ({ key: "pack:" + id, label: exPackName(id),
-      cmp: (a, b) => (a.packs[id].reached - b.packs[id].reached) || ((a.packs[id].best_pct == null ? -1 : a.packs[id].best_pct) - (b.packs[id].best_pct == null ? -1 : b.packs[id].best_pct)) })));
+      cmp: (a, b) => rank(a.packs[id]) - rank(b.packs[id]) })),
+      [{ key: "mixed", label: "Mixed sets", cmp: (a, b) => (a.mixed_pct == null ? -1 : a.mixed_pct) - (b.mixed_pct == null ? -1 : b.mixed_pct) }]);
     const col = cols.find((c) => c.key === exSort.key) || cols[0];
     const rows = r.students.slice().sort((a, b) => exSort.dir * col.cmp(a, b) || a.nickname.localeCompare(b.nickname));
     const head = cols.map((c) => '<th scope="col"' + (c.key === exSort.key ? ' aria-sort="' + (exSort.dir === 1 ? "ascending" : "descending") + '"' : "") +
       '><button type="button" data-ex-sort="' + esc(c.key) + '">' + esc(c.label) + "</button></th>").join("");
+    const group = '<tr class="ex-group"><td></td>' + (g.blocks.length ? '<th scope="colgroup" colspan="' + g.blocks.length + '">Blocks</th>' : "") +
+      (g.together.length ? '<th scope="colgroup" colspan="' + g.together.length + '">Putting blocks together</th>' : "") + "<td></td></tr>";
     $("ex-packs").innerHTML = !rows.length ? '<p class="small">No students in this class yet.</p>' :
-      '<div class="table-wrap"><table class="ex-table"><thead><tr>' + head + "</tr></thead><tbody>" + rows.map((s) =>
+      '<p class="small">A rung is passed at 80% or more first time across 3 goes; a pack is passed when rung 5 is. The band is the pack\'s secured score (two full questions at 80% or more first time), as on the student\'s card. Scroll sideways to see every pack.</p>' +
+      '<div class="table-wrap"><table class="ex-table ex-grid"><thead>' + group + "<tr>" + head + "</tr></thead><tbody>" + rows.map((s) =>
         '<tr><th scope="row"><button type="button" class="ex-name" data-ex-student="' + esc(s.nickname) + '">' + esc(s.nickname) + "</button></th>" +
-        packs.map((id) => '<td data-label="' + esc(exPackName(id)) + '">' + exCell(s.packs[id], id) + "</td>").join("") + "</tr>").join("") + "</tbody>" +
-      '<tfoot><tr><th scope="row">Class average</th>' + packs.map((id) => '<td data-label="' + esc(exPackName(id)) + '">' + exAverageCell(r.average[id]) + "</td>").join("") + "</tr></tfoot></table></div>";
+        packs.map((id) => '<td data-label="' + esc(exPackName(id)) + '">' + exCell(s.packs[id], id) + "</td>").join("") +
+        '<td data-label="Mixed sets">' + exMixedCell(s) + "</td></tr>").join("") + "</tbody>" +
+      '<tfoot><tr><th scope="row">Class average</th>' + packs.map((id) => '<td data-label="' + esc(exPackName(id)) + '">' + exAverageCell(r.average[id]) + "</td>").join("") +
+      '<td data-label="Mixed sets">' + (r.mixed_average == null ? "–" : r.mixed_average + "%") + "</td></tr></tfoot></table></div>";
 
     // The Exam leaderboard (EM3): what the class's students see in Exam Mode.
     $("ex-board").innerHTML = r.leaderboard ? examBoardsHtml(r.leaderboard) : '<p class="small">The Exam leaderboard needs the newest version of the server.</p>';
@@ -918,7 +939,7 @@
       return '<li class="ex-attempt"><p><strong>' + esc(exQuestionName(a.question_id)) + "</strong> · Rung " + a.rung + ": " + esc(exRungName(a.pack_id, a.rung)) +
         (a.step != null ? " (" + (a.rung === 1 ? "part " : "step ") + a.step + ")" : "") + " · " + (a.first ? "First attempt" : "Try " + a.attempt_number) +
         " · <strong>" + a.total + "/" + a.max + '</strong> · <span class="small">' + esc(when(a.at)) + "</span>" +
-        (a.help_used ? ' · <span class="small">used "Say it simply"</span>' : "") + (a.paste_flag ? ' · <span class="flag flag-alert">' + esc(TD.PASTE_FLAGGED) + "</span>" : "") + "</p>" +
+        (a.mixed ? ' · <span class="small">in a mixed set</span>' : "") + (a.help_used ? ' · <span class="small">used "Say it simply"</span>' : "") + (a.paste_flag ? ' · <span class="flag flag-alert">' + esc(TD.PASTE_FLAGGED) + "</span>" : "") + "</p>" +
         '<ul class="ex-points">' + a.points.map((p) => "<li>" + mark(p) + esc(label(p.id)) + ' <span class="small">(' + (p.status === "auto" ? "marked automatically" : "checked by the student") + ")</span></li>").join("") + "</ul>" +
         (a.notes.length ? '<p class="small">Notes: ' + esc(a.notes.join(", ")) + "</p>" : "") +
         (a.code != null ? '<pre class="review-code" tabindex="0" aria-label="' + esc(nickname + "'s code") + '">' + esc(a.code) + "</pre>"
@@ -1065,15 +1086,16 @@
   // EM3: Exam Mode's numbers for the class (exam.js classOverview, the same rule as the Exam Mode page's).
   function renderExamReport(data) {
     if (!exData) { $("rp-exam").innerHTML = '<p class="small">Loading…</p>'; loadExamData().then(() => { if (page() === "reports") renderExamReport(collect()); }); return; }
-    const packs = exLivePacks();
+    const g = exGrouped(exLivePacks().map((p) => p.id));
+    const packs = g.blocks.concat(g.together).map((id) => exLivePacks().find((p) => p.id === id));
     const o = EX.classOverview(packs, TD.examStudents(data));
-    if (!o.students.some((s) => packs.some((p) => s.packs[p.id].started))) { $("rp-exam").innerHTML = '<p class="small">No Exam Mode work yet.</p>'; return; }
-    const cell = (c) => (!c.started ? '<span class="small">Not started</span>' : "Rung " + c.reached + " of 5<br>" +
-      (c.first_pct == null ? '<span class="small">No full question yet</span>' : "First " + c.first_pct + "% · Best " + c.best_pct + "%") +
-      (c.paste_flagged ? ' <span class="flag flag-alert">' + esc(TD.PASTE_FLAGGED) + "</span>" : ""));
-    $("rp-exam").innerHTML = "<h4>Scores and rung reached</h4>" +
-      '<div class="table-wrap"><table class="ex-table"><thead><tr><th scope="col">Student</th>' + packs.map((p) => '<th scope="col">' + esc(exPackName(p.id)) + "</th>").join("") +
-      "</tr></thead><tbody>" + o.students.map((s) => '<tr><th scope="row">' + esc(s.nickname) + "</th>" + packs.map((p) => "<td>" + cell(s.packs[p.id]) + "</td>").join("") + "</tr>").join("") +
+    if (!o.students.some((s) => packs.some((p) => s.packs[p.id].started) || s.mixed_count)) { $("rp-exam").innerHTML = '<p class="small">No Exam Mode work yet.</p>'; return; }
+    // EM5: "Rung 3 passed" (the highest rung passed), Passed, and the secured band, as on the Exam Mode page.
+    const cell = (c, id) => exCell(c, id) + (c.started && c.paste_flagged ? ' <span class="flag flag-alert">' + esc(TD.PASTE_FLAGGED) + "</span>" : "");
+    $("rp-exam").innerHTML = "<h4>Scores, rungs passed and secured scores</h4>" +
+      '<div class="table-wrap"><table class="ex-table ex-grid"><thead><tr><th scope="col">Student</th>' + packs.map((p) => '<th scope="col">' + esc(exPackName(p.id)) + "</th>").join("") +
+      '<th scope="col">Mixed sets</th></tr></thead><tbody>' + o.students.map((s) => '<tr><th scope="row">' + esc(s.nickname) + "</th>" + packs.map((p) => "<td>" + cell(s.packs[p.id], p.id) + "</td>").join("") +
+      "<td>" + exMixedCell(s) + "</td></tr>").join("") +
       "</tbody></table></div><h4>Most-missed mark points</h4>" + o.missed.map((m) => {
         const q = exQuestion(m.question_id);
         return '<p><strong>' + esc(exQuestionName(m.question_id)) + "</strong> " + (!m.students ? '<span class="small">No first attempts yet.</span>' :
@@ -1601,7 +1623,7 @@
       build: () => { const data = collect(); return data ? [{ name: "python-practice-workshop-" + today() + ".csv", text: workshopCsv(data) }] : null; } },
     // EM3: Exam Mode (teacher-data.js examExportCsv: the same numbers as the Reports page and the Exam Mode page).
     "export-exam": { title: "Exam Mode (CSV)",
-      text: "Three sections, one row each: every student's rung reached and first-attempt and best scores in each pack (pack_score); the mark points the class missed most on its first attempts (mark_point); and each homework with the Exam Mode section, per student (homework). Paste-flagged answers count towards no score. No codes or PINs.",
+      text: "Four sections, one row each: every student's highest rung passed, whether they passed the pack, its secured score and band, and first-attempt and best scores in each pack (pack_score); each student's mixed-set average (mixed_set); the mark points the class missed most on its first attempts (mark_point); and each homework with the Exam Mode section, per student (homework). Paste-flagged answers count towards no score. No codes or PINs.",
       build: () => { const data = collect(); return data && exData ? [{ name: "python-practice-exam-mode-" + today() + ".csv", text: TD.examExportCsv(data, exLivePacks(), EX, HW) }] : null; } },
   };
 

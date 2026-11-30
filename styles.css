@@ -1207,5 +1207,22 @@ a.assignment-task:hover { border-color: var(--text); }
 .ex-attempt { padding: .5rem 0; border-bottom: 1px solid var(--border); }
 .ex-attempt p { margin: .25rem 0; }
 .ex-points { list-style: none; padding: 0; margin: .25rem 0; }
+/* EM5: rung passing, Next up, nudges and the "not done yet" warning, mixed sets, and the teacher's grid (24 packs) */
+.em-pack-card.em-next { border-width: 3px; border-color: var(--exam-ink); box-shadow: 0 0 0 3px var(--exam) inset; }
+.em-next-label { display: inline-block; background: var(--exam); color: var(--on-exam); border-radius: 999px; padding: .05rem .6rem; font-weight: 700; font-size: .9rem; }
+.em-pack-status strong { color: var(--exam-ink); }
+.em-rung-status { display: inline-block; font-size: .9rem; border: 1px solid var(--exam-ink); border-radius: 999px; padding: 0 .5rem; margin-left: .25rem; }
+.em-rung-passed { background: var(--exam); color: var(--on-exam); border-color: var(--exam); font-weight: 700; }
+.em-nudges:empty { display: none; }
+.em-nudge, .em-warning { border: 2px solid var(--exam-ink); border-left-width: 6px; border-radius: 8px; padding: .5rem .75rem; margin: .5rem 0; background: var(--card); }
+.em-mixed-blocks { list-style: none; padding: 0; columns: 2 16rem; }
+.em-mixed-blocks li { break-inside: avoid; margin: .2rem 0; }
+.em-mixed-shortcuts button { margin: 0 .4rem .4rem 0; }
+.em-blocks-used { border-left: 4px solid var(--exam-ink); padding: .25rem .75rem; }
+.em-mixed-score { font-size: 1.2rem; }
+.ex-grid th, .ex-grid td { min-width: 9.5rem; }
+.ex-grid th:first-child { min-width: 8rem; position: sticky; left: 0; background: var(--card); z-index: 1; }
+.ex-grid .ex-group th { text-align: center; background: var(--code-bg); }
+.ex-band { display: inline-block; font-size: .85rem; border: 1px solid var(--border); border-radius: 999px; padding: 0 .45rem; }
 .em-scores { border-collapse: collapse; width: 100%; }
 .em-scores th, .em-scores td { border: 1px solid var(--border); padding: .35rem .6rem; text-align: left; }

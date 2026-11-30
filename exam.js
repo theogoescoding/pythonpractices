@@ -18,7 +18,7 @@
   // that changes the packs is a new address and no browser keeps serving the old pack list from its cache. They fetch it
   // with cache: "no-cache" as well: GitHub Pages lets browsers keep this file (with its version) for 10 minutes, so the
   // browser checks with the server each time (a small "not changed" reply when it hasn't).
-  const DATA_VERSION = "2e8847c4c8";
+  const DATA_VERSION = "dff523e2f4";
   const DATA_URL = "exam-mode.json?v=" + DATA_VERSION;
 
   // The mark-point rules exam_marker.py knows (its _rule). A rule not in this list is an error in exam-mode.json.
@@ -382,15 +382,19 @@
   const fixedCode = (act) => act.errors.reduce((c, e) => withLine(c, e.line, e.fix[0]), act.code);
 
   // ---------- The landing page: one card per pack (EM1b, decision 21) ----------
-  // Rung reached = the highest rung tried, on any of its variants (rung 5: any full question). First attempt and best =
-  // the full questions tried, added up. next = where Continue goes: the first rung not tried yet, then the first full
-  // question not tried yet, then the pack page.
+  // EM5 (decisions 10 and 14): rung reached = the highest rung PASSED (rungStatus below); tried = the highest rung tried
+  // (EM1b's rule, kept for the teacher's detail). First attempt and best = the full questions tried, added up, as before.
+  // next = EM1b's Continue (the first rung not tried yet, then the first full question not tried yet, then the pack
+  // page); packStatus has EM5's Continue (the first rung not passed, or Revisit). Mixed sets (EM5) aren't a rung, so
+  // they never count here.
   function packProgress(pack, attempts) {
-    const rec = (attempts || []).filter((a) => a.recorded !== false);
+    const rec = (attempts || []).filter((a) => a.recorded !== false && !isMixed(a));
     const full = fullQuestionsOf(pack);
     const tried = (rung) => rec.some((a) => a.rung === rung && questionsAt(pack, rung).some((q) => q.id === a.questionId));
+    let triedTo = 0;
+    for (let r = 1; r <= 5; r++) if (tried(r)) triedTo = r;
     let reached = 0;
-    for (let r = 1; r <= 5; r++) if (tried(r)) reached = r;
+    for (let r = 1; r <= 5; r++) if (rungStatus(pack, r, rec).passed) reached = r;
     const rows = scoreSummary(rec).filter((r) => r.rung === 5 && full.some((q) => q.id === r.questionId));
     // A paste-flagged score (null) adds nothing (EM3).
     const add = (k) => rows.filter((r) => r[k]).reduce((s, r) => ({ total: s.total + r[k].total, max: s.max + r[k].max }), { total: 0, max: 0 });
@@ -400,9 +404,207 @@
     const firstQ = full.find((q) => !rec.some((a) => a.rung === 5 && a.questionId === q.id));
     if (firstRung) next = "#pack/" + pack.id + "/" + rungsOf(pack)[firstRung - 1].key;
     else if (firstQ) next = "#q/" + firstQ.id;
-    return { reached, started: rec.some((a) => pack.questions.some((q) => q.id === a.questionId)), fullTried: rows.length, fullCount: full.length,
+    return { reached, tried: triedTo, passed: reached === 5, started: rec.some((a) => pack.questions.some((q) => q.id === a.questionId)), fullTried: rows.length, fullCount: full.length,
       first: scored("first") ? add("first") : null, best: scored("best") ? add("best") : null, next,
       pasteFlagged: rec.filter((a) => a.pasteFlag && pack.questions.some((q) => q.id === a.questionId)).length };
+  }
+
+  // ---------- Passing a rung (EM5; decisions 10, 14 and 16) ----------
+  // A rung is passed when the first-attempt marks of its last 3 completions reach 80%. A completion is one time through
+  // a rung 1-4 variant (every part of it: rung 1's two parts, a combination pack's rung 4 steps) or one full question:
+  // the records of one visit (rec.visit, EM5), each part's first check counting. A record from before EM5 has no visit:
+  // its first attempt (rec.first) is that question's one completion. A completion with "Say it simply" used counts as
+  // half (so more are needed to make 3); a paste-flagged one doesn't count at all; a mixed-set answer isn't a rung.
+  // Once passed, a rung stays passed (a later window under 80% doesn't take it away).
+  const PASS_PCT = 80;
+  const PASS_COMPLETIONS = 3;
+  const HELP_WEIGHT = 0.5;
+  const LOW_PCT = 50;                 // a first attempt under this suggests the rung below (decision 10)
+  const MIXED_SET = "mixed";          // rec.set for a mixed-set answer (EM5, decision 11)
+  const CORE_PACK = "C1";             // the core combination: at least one in every mixed set (decision 19)
+  const isMixed = (r) => !!r && r.set === MIXED_SET;
+  const byTime = (a, b) => Date.parse(a.at) - Date.parse(b.at) || (a.attempt || 0) - (b.attempt || 0);
+  // The parts one time through a question needs: rung 1 its two parts, a combination pack's rung 4 its steps, else one.
+  const partsOfQuestion = (q) => (q.rung === 1 ? [1, 2] : q.rung === 4 && q.activity && q.activity.steps ? q.activity.steps.map((s) => s.n) : [null]);
+  // Completions of questions qs, oldest first: [{ questionId, visit, t, total, max, help, mixed }]. opts.mixed: count
+  // mixed-set answers too (a pack's secured score); opts.onlyMixed: only them (the teacher's mixed-set average).
+  function completionsOf(qs, recs, opts) {
+    const o = opts || {};
+    const byQ = new Map(qs.map((q) => [q.id, q]));
+    const groups = new Map();
+    for (const r of recs || []) {
+      if (!r || r.recorded === false || !byQ.has(r.questionId) || r.rung !== byQ.get(r.questionId).rung) continue;
+      if (isMixed(r) ? !(o.mixed || o.onlyMixed) : o.onlyMixed) continue;
+      const key = r.visit ? r.questionId + "|" + r.visit : r.first ? r.questionId + "|first" : null;
+      if (!key) continue; // a retry from before EM5: not a time through of its own
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(r);
+    }
+    const out = [];
+    for (const list of groups.values()) {
+      list.sort(byTime);
+      const q = byQ.get(list[0].questionId);
+      const parts = partsOfQuestion(q);
+      const firstOf = new Map();
+      for (const r of list) {
+        const part = parts.length > 1 ? r.step : null;
+        if (parts.includes(part) && !firstOf.has(part)) firstOf.set(part, r);
+      }
+      if (firstOf.size < parts.length) continue; // not finished
+      const rs = [...firstOf.values()];
+      if (rs.some((r) => r.pasteFlag)) continue; // decision 16: a paste-flagged answer doesn't count
+      out.push({ questionId: q.id, visit: list[0].visit || null, t: Math.max(...rs.map((r) => Date.parse(r.at))),
+        total: rs.reduce((s, r) => s + (Number(r.total) || 0), 0), max: rs.reduce((s, r) => s + (Number(r.max) || 0), 0),
+        help: rs.some((r) => r.help), mixed: rs.some(isMixed) });
+    }
+    return out.sort((a, b) => a.t - b.t);
+  }
+  // -> { passed, done (0-3, halves for help), pct (the current window's %, or null), needed: 3, completions }
+  function rungStatus(pack, n, recs) {
+    const comps = completionsOf(questionsAt(pack, n), recs);
+    const windowTo = (i) => {
+      let w = 0, t = 0, m = 0;
+      for (let j = i; j >= 0 && w < PASS_COMPLETIONS; j--) { w += comps[j].help ? HELP_WEIGHT : 1; t += comps[j].total; m += comps[j].max; }
+      return { done: w, ok: m > 0 && (100 * t) / m >= PASS_PCT, pct: m ? Math.round((100 * t) / m) : null };
+    };
+    const passed = comps.some((c, i) => { const w = windowTo(i); return w.done >= PASS_COMPLETIONS && w.ok; });
+    const last = comps.length ? windowTo(comps.length - 1) : { done: 0, pct: null };
+    return { passed, done: Math.min(PASS_COMPLETIONS, last.done), pct: last.pct, needed: PASS_COMPLETIONS, completions: comps.length };
+  }
+  // "2 of 3 done, 85% so far" (decision 10), "Passed", or "Not started"; a half shows as ½.
+  const halves = (x) => (Math.floor(x) || (x % 1 ? "" : "0")) + (x % 1 ? "½" : "");
+  const rungStatusText = (st) => (st.passed ? "Passed" : !st.completions ? "Not started" : halves(st.done) + " of " + st.needed + " done, " + st.pct + "% so far");
+
+  // ---------- A pack's secured score (EM5, decision 21: secured.js's rule) ----------
+  // A top pass is a full question of the pack (in the pack or a mixed set) at 80% or more first time through, with no
+  // "Say it simply" and no paste flag. Two secure it at 100%; it fades 10 points a week to its floor; one more brings it
+  // back. secured.js is loaded beside this file (the pages, teacher-api) or required (Node).
+  const securedLib = () => (typeof self !== "undefined" && self.Secured) || (typeof globalThis !== "undefined" && globalThis.Secured) ||
+    (typeof require === "function" ? require("./secured.js") : null);
+  const topPassTimes = (pack, recs) => completionsOf(fullQuestionsOf(pack), recs, { mixed: true })
+    .filter((c) => !c.help && c.max > 0 && (100 * c.total) / c.max >= PASS_PCT).map((c) => c.t);
+  function packSecured(pack, recs, now) {
+    const S = securedLib();
+    const sec = S.fromPassTimes(topPassTimes(pack, recs), now);
+    return Object.assign(sec, { band: sec.secured ? S.band(sec.score).label : null });
+  }
+
+  // ---------- A pack's status on the landing page and the teacher's grid (EM5) ----------
+  // -> { rungs: [rungStatus 1-5], reached (highest rung passed), passed (rung 5 passed), firstUnpassed (1-5, or null),
+  //      secured (packSecured), revisit (secured and under 100%), started, next (where Continue goes) }
+  // Continue: Revisit goes to rung 5's question done least (decision 32); otherwise the first rung not passed (rung 5:
+  // its question done least); a pack passed but not secured yet, rung 5; a secured pack at 100%, the pack page.
+  function packStatus(pack, recs, opts) {
+    const o = opts || {};
+    const rungs = [1, 2, 3, 4, 5].map((n) => rungStatus(pack, n, recs));
+    let reached = 0;
+    rungs.forEach((s, i) => { if (s.passed) reached = i + 1; });
+    const unpassed = rungs.findIndex((s) => !s.passed);
+    const firstUnpassed = unpassed < 0 ? null : unpassed + 1;
+    const secured = packSecured(pack, recs, o.now);
+    const revisit = !!(secured.secured && secured.score < 100);
+    const rung5 = "#q/" + ((poolShown(pack, recs, o.visits)[0] || fullQuestionsOf(pack)[0]) || { id: "" }).id;
+    const next = revisit ? rung5 : firstUnpassed && firstUnpassed < 5 ? "#pack/" + pack.id + "/" + rungsOf(pack)[firstUnpassed - 1].key
+      : firstUnpassed === 5 || !secured.secured ? rung5 : "#pack/" + pack.id;
+    const started = (recs || []).some((r) => r.recorded !== false && !isMixed(r) && pack.questions.some((q) => q.id === r.questionId));
+    return { rungs, reached, passed: rungs[4].passed, firstUnpassed, secured, revisit, started, next };
+  }
+  // "Passed", "Rung 3 passed", "No rung passed yet" or "Not started yet".
+  const packStatusText = (st) => (st.passed ? "Passed" : st.reached ? "Rung " + st.reached + " passed" : st.started ? "No rung passed yet" : "Not started yet");
+
+  // ---------- Nudges (EM5, decision 10). No blocks: every rung stays open. ----------
+  // Starting high: opening a rung above the first one not passed.
+  const startHighNudge = (status, n) => (status.firstUnpassed && n > status.firstUnpassed
+    ? { rung: status.firstUnpassed, text: "You haven't passed rung " + status.firstUnpassed + " yet. It might help to start there." } : null);
+  // Doing badly: a first attempt (a completion) under 50% on rung n suggests rung n − 1 (if there is one).
+  const lowNudge = (n, total, max) => (max > 0 && (100 * total) / max < LOW_PCT ? { rung: n > 1 ? n - 1 : null, text: n > 1 ? "Try rung " + (n - 1) + " first." : "Have another look at the Pythons and Ladders level below." } : null);
+
+  // ---------- "Not done yet" warning (EM5, decision 1) ----------
+  // A pack's pnl ([{ unit, levels }]): the Pythons and Ladders unit and level where its construct is first taught (the
+  // first of levels). units: the student's main-site progress (Store.loadProgress(id).units: { unit: { level,
+  // placement } }). A unit not started, or whose placement isn't done, hasn't reached any level.
+  // -> [{ unit, level, title, text }] for each one not reached. Curriculum gives the unit titles (else the unit id).
+  function pnlWarnings(pack, units, Curriculum) {
+    const out = [];
+    for (const e of (pack && pack.pnl) || []) {
+      const level = Math.min(...(e.levels || [1]));
+      const st = (units || {})[e.unit];
+      const placed = st && !(st.placement && ["pending", "in-progress"].includes(st.placement.status));
+      if (placed && Number(st.level) >= level) continue;
+      const u = Curriculum && Curriculum.UNITS ? Curriculum.UNITS.find((x) => x.id === e.unit) : null;
+      const title = (u && u.title) || e.unit;
+      out.push({ unit: e.unit, level, title, text: "You haven't done " + title + " level " + level + " yet. You can still try this pack." });
+    }
+    return out;
+  }
+
+  // ---------- The landing page's sections (EM5) ----------
+  // Blocks: the block packs in teaching order; Putting blocks together: the combination packs (C1-C8) in pack order.
+  // Next up: the first pack, in that order, that isn't passed.
+  function landingSections(data, packs, recs) {
+    const blockPacks = (data.teachingOrder || []).map((b) => packs.find((p) => kindOf(p) === "block" && p.blocks[0] === b)).filter(Boolean);
+    const combos = packs.filter((p) => kindOf(p) === "combination");
+    const order = blockPacks.concat(combos);
+    const next = order.find((p) => !rungStatus(p, 5, recs).passed) || null;
+    return { blocks: blockPacks, combinations: combos, nextUp: next ? next.id : null };
+  }
+
+  // ---------- Mixed sets (EM5; decisions 11 and 19) ----------
+  // The rung 5 questions a set can use for the chosen blocks: each chosen block's own live pack, and every live
+  // combination pack whose blocks are all chosen. -> [{ q, pack }]
+  function mixedCandidates(data, chosen) {
+    const set = new Set(chosen || []);
+    const out = [];
+    for (const p of livePacks(data.packs)) {
+      const ok = kindOf(p) === "block" ? set.has(p.blocks[0]) : p.blocks.every((b) => set.has(b));
+      if (ok) for (const q of fullQuestionsOf(p)) out.push({ q, pack: p });
+    }
+    return out;
+  }
+  const TIER_WEIGHT = { 1: 3, 2: 2, 3: 1 }; // tier 1 comes up more often than tier 2, and tier 2 more than tier 3
+  // A set of `size` questions: the least-done first (doneCount, decision 32), and among those a random pick weighted
+  // by tier (a block pack its block's tier, a combination pack its blocks' lowest). At least one core-combination (C1)
+  // question every time: added (and said so, addedCore) when the chosen blocks don't cover C1. rand: () => 0-1.
+  // -> { questions: [question ids], addedCore, short (fewer questions than asked for) }
+  function pickMixed(data, chosen, size, recs, visits, rand) {
+    const rnd = rand || Math.random;
+    const tierOfBlock = (id) => ((data.blocks || []).find((b) => b.id === id) || {}).tier || 3;
+    const weight = (c) => TIER_WEIGHT[kindOf(c.pack) === "block" ? tierOfBlock(c.pack.blocks[0]) : Math.min(...c.pack.blocks.map(tierOfBlock))] || 1;
+    let pool = mixedCandidates(data, chosen);
+    const core = livePacks(data.packs).find((p) => p.id === CORE_PACK) || null;
+    const coverCore = pool.some((c) => c.pack.id === CORE_PACK);
+    if (core && !coverCore) pool = pool.concat(fullQuestionsOf(core).map((q) => ({ q, pack: core })));
+    const done = (c) => doneCount(c.q, recs, visits);
+    const picked = [];
+    const left = pool.slice();
+    while (picked.length < size && left.length) {
+      const least = Math.min(...left.map(done));
+      const tier = left.filter((c) => done(c) === least);
+      let x = rnd() * tier.reduce((s, c) => s + weight(c), 0);
+      let choice = tier[tier.length - 1];
+      for (const c of tier) { x -= weight(c); if (x < 0) { choice = c; break; } }
+      picked.push(choice);
+      left.splice(left.indexOf(choice), 1);
+    }
+    if (core && picked.length && !picked.some((c) => c.pack.id === CORE_PACK)) {
+      const coreLeft = left.filter((c) => c.pack.id === CORE_PACK).sort((a, b) => done(a) - done(b))[0];
+      if (coreLeft) picked[picked.length - 1] = coreLeft;
+    }
+    return { questions: picked.map((c) => c.q.id), addedCore: !!core && !coverCore && picked.some((c) => c.pack.id === CORE_PACK), short: picked.length < size };
+  }
+  // A mixed set's score at the end: each question's first try in the set, added up. -> { total, max }
+  function mixedScore(recs, setId) {
+    const firsts = new Map();
+    for (const r of (recs || []).filter((x) => x.recorded !== false && isMixed(x) && x.setId === setId).sort(byTime)) if (!firsts.has(r.questionId)) firsts.set(r.questionId, r);
+    const list = [...firsts.values()];
+    // A paste-flagged answer counts nothing (decision 16).
+    return { total: list.reduce((s, r) => s + (r.pasteFlag ? 0 : Number(r.total) || 0), 0), max: list.reduce((s, r) => s + (Number(r.max) || 0), 0), answered: list.length };
+  }
+  // A student's mixed-set average (the teacher's page): their mixed-set questions' first tries, as a %. -> { pct, count }
+  function mixedAverage(packs, recs) {
+    const comps = completionsOf((packs || []).flatMap(fullQuestionsOf), recs, { onlyMixed: true });
+    const max = comps.reduce((s, c) => s + c.max, 0);
+    return { pct: max ? Math.round((100 * comps.reduce((s, c) => s + c.total, 0)) / max) : null, count: comps.length };
   }
 
   // ---------- A class's Exam Mode numbers (EM2's teacher page, EM3's reports and export) ----------
@@ -416,16 +618,22 @@
   //     from each student's first attempt (none if that attempt was paste-flagged), most missed first;
   //   help: [{ pack_id, question_id, rungs, attempts, self_pct, help_pct }] per question with attempts.
   const pctOf = (n, d) => (d ? Math.round((100 * n) / d) : null);
-  function classOverview(packs, students) {
+  // EM5: reached is the highest rung PASSED, passed is rung 5 passed, tried the highest rung tried; secured is the pack's
+  // secured score and band (packSecured: the same rule the student's landing card uses); each student has mixed_pct and
+  // mixed_count (their mixed-set questions' first tries). now: for the secured score (default now).
+  function classOverview(packs, students, now) {
     const byTime = (a, b) => Date.parse(a.at) - Date.parse(b.at);
     const out = students.map((s) => {
       const packsOut = {};
       for (const p of packs) {
         const g = packProgress(p, s.recs);
-        packsOut[p.id] = { reached: g.reached, started: g.started, full_tried: g.fullTried, full_count: g.fullCount,
-          first_pct: g.first ? pctOf(g.first.total, g.first.max) : null, best_pct: g.best ? pctOf(g.best.total, g.best.max) : null, paste_flagged: g.pasteFlagged };
+        const sec = packSecured(p, s.recs, now);
+        packsOut[p.id] = { reached: g.reached, passed: g.passed, tried: g.tried, started: g.started, full_tried: g.fullTried, full_count: g.fullCount,
+          first_pct: g.first ? pctOf(g.first.total, g.first.max) : null, best_pct: g.best ? pctOf(g.best.total, g.best.max) : null, paste_flagged: g.pasteFlagged,
+          secured: sec.secured ? sec.score : null, band: sec.band };
       }
-      return { nickname: s.nickname, packs: packsOut };
+      const mx = mixedAverage(packs, s.recs);
+      return { nickname: s.nickname, packs: packsOut, mixed_pct: mx.pct, mixed_count: mx.count };
     });
     const mean = (list) => (list.length ? Math.round((10 * list.reduce((a, b) => a + b, 0)) / list.length) / 10 : null);
     const average = {};
@@ -433,7 +641,7 @@
       const cells = out.map((s) => s.packs[p.id]);
       const firsts = cells.filter((c) => c.first_pct != null), bests = cells.filter((c) => c.best_pct != null);
       average[p.id] = { reached: mean(cells.map((c) => c.reached)), first_pct: firsts.length ? Math.round(mean(firsts.map((c) => c.first_pct))) : null,
-        best_pct: bests.length ? Math.round(mean(bests.map((c) => c.best_pct))) : null, students: cells.length };
+        best_pct: bests.length ? Math.round(mean(bests.map((c) => c.best_pct))) : null, students: cells.length, passed: cells.filter((c) => c.passed).length };
     }
     const missed = [];
     for (const p of packs) {
@@ -461,7 +669,8 @@
           self_pct: pctOf(pts.filter((x) => x.how !== "auto").length, pts.length), help_pct: pctOf(mine.filter((r) => r.help).length, mine.length) });
       }
     }
-    return { students: out, average, missed, help };
+    const mixedList = out.filter((s) => s.mixed_pct != null);
+    return { students: out, average, missed, help, mixed_average: mixedList.length ? Math.round(mean(mixedList.map((s) => s.mixed_pct))) : null };
   }
 
   // ---------- The Exam Mode leaderboard (EM3; decisions 8, 9, 14, 16) ----------
@@ -601,6 +810,9 @@
       notes: (rec.notes || []).filter((n) => /^[a-z0-9-]{1,40}$/.test(n)).slice(0, 10), help_used: !!rec.help, paste_flag: !!rec.pasteFlag };
     if (typeof code === "string" && code && row.total < row.max) row.student_code = code;
     if (rec.assignmentId) row.assignment_id = rec.assignmentId; // an attempt on a class assignment (EM3)
+    // EM5 (migration 0022): which time through it was (rung passing counts a visit's first checks), and a mixed set's.
+    if (typeof rec.visit === "string" && /^v-[a-z0-9-]{1,40}$/.test(rec.visit)) row.visit_id = rec.visit;
+    if (isMixed(rec)) row.set_kind = MIXED_SET;
     return row;
   }
   // A row from student-api get_exam_progress -> a record as this page keeps it (rung 4: stepsTotal, the steps it has).
@@ -612,6 +824,8 @@
     if (r.step != null) rec.step = r.step;
     if (r.rung === 4 && stepsTotal) rec.stepsTotal = stepsTotal;
     if (r.assignment_id) rec.assignmentId = r.assignment_id;
+    if (r.visit_id) rec.visit = r.visit_id;
+    if (r.set_kind === MIXED_SET) rec.set = MIXED_SET;
     return rec;
   }
   // Every Exam Mode question an assignment can hold, in the picker's order: for each live pack (a draft pack is for the
@@ -680,7 +894,10 @@
     examModeOn, ALWAYS_TRUE_NOTE, toServerRow, fromServerRow, mergeRecords,
     freshStep, afterCheck, afterShow, stepRecorded, nextEnabled, nextFillsIn, triesNote, needsAnotherLook, shownId, gapAnswers, addedLines,
     classOverview, countedFirsts, examBoards, improvedText, BOARD_MIN_QUESTIONS, assignableQuestions, rungOfQuestion,
-    itemParts, assignmentItemDone, assignmentItems, examDoneIds };
+    itemParts, assignmentItemDone, assignmentItems, examDoneIds,
+    // EM5
+    PASS_PCT, PASS_COMPLETIONS, HELP_WEIGHT, LOW_PCT, MIXED_SET, CORE_PACK, TIER_WEIGHT, isMixed, completionsOf, rungStatus, rungStatusText, packSecured, topPassTimes,
+    packStatus, packStatusText, startHighNudge, lowNudge, pnlWarnings, landingSections, mixedCandidates, pickMixed, mixedScore, mixedAverage };
 });
 
 // ===================== Browser page (exam.html only) =====================
@@ -737,10 +954,13 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
   const newId = () => "x-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
   // One time through a rung or question, counted on its first check (EM4): the next visit to that rung gets the variant
   // done least, and rung 5 shows the questions done least. thisVisit is emptied each time the page changes (route).
+  // EM5: each visit has its own id (thisVisit[q.id]), saved on its records (rec.visit), so a rung's completions are told
+  // apart from retries: a completion is a visit's first checks (X.completionsOf). Retry on a full question keeps the visit.
   let thisVisit = {};
+  let keepVisit = false;
   function visit(q) {
     if (thisVisit[q.id]) return;
-    thisVisit[q.id] = true;
+    thisVisit[q.id] = "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
     saved.visits[q.id] = (saved.visits[q.id] || 0) + 1;
     persist();
   }
@@ -749,13 +969,50 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const prior = saved.attempts.filter((a) => a.questionId === entry.questionId && a.rung === entry.rung && (entry.step == null || a.step === entry.step));
     const owner = packOf(entry.questionId);
     const r = Object.assign({ id: newId(), at: new Date().toISOString(), attempt: prior.length + 1, first: prior.length === 0, recorded: true, packId: owner ? owner.id : pack.id },
-      asgCtx ? { assignmentId: asgCtx.id } : {}, entry);
+      typeof thisVisit[entry.questionId] === "string" ? { visit: thisVisit[entry.questionId] } : {}, asgCtx ? { assignmentId: asgCtx.id } : {}, entry);
     saved.attempts.push(r);
     persist();
     // A full question with "check yourself" points waits until they are checked (or the student leaves the question).
     if (r.points.some((p) => p.how === "unsure")) hold(r, code); else send(r, code);
+    lowNudgeAfter(r);
     return r;
   }
+
+  // ---------- Nudges and the "not done yet" warning (EM5; decisions 1 and 10) ----------
+  // Shown above the page (#em-nudges), emptied on every new page. No blocks: every rung stays open.
+  const nudgeBox = () => $("em-nudges");
+  const pnlLink = (w) => '<a href="practice.html?unit=' + encodeURIComponent(w.unit) + '">' + esc(w.title) + " level " + w.level + "</a>";
+  function showNudge(html) { const b = nudgeBox(); if (b && html) b.insertAdjacentHTML("beforeend", '<p class="em-nudge">' + html + "</p>"); }
+  // Doing badly: the first time through a rung (one completion) under 50% suggests the rung below and the matching
+  // Pythons and Ladders level. Once per visit; not in a mixed set (it isn't a rung) or the teacher's Preview.
+  let nudgedVisit = {};
+  function lowNudgeAfter(r) {
+    if (preview || X.isMixed(r) || !r.visit || nudgedVisit[r.visit]) return;
+    const q = questionById(r.questionId), p = packOf(r.questionId);
+    if (!q || !p) return;
+    const c = X.completionsOf([q], saved.attempts).find((x) => x.visit === r.visit);
+    if (!c) return; // not finished yet (rung 1's second part, rung 4's other steps)
+    nudgedVisit[r.visit] = true;
+    const n = X.lowNudge(q.rung, c.total, c.max);
+    if (!n) return;
+    const e = (p.pnl || [])[0];
+    const pl = e ? X.pnlWarnings(p, {}, self.Curriculum)[0] : null;
+    showNudge(esc(n.text) + (n.rung ? ' <a href="#pack/' + esc(p.id) + "/" + X.rungsOf(p)[n.rung - 1].key + '">Go to rung ' + n.rung + ": " + esc(X.rungName(p, n.rung)) + "</a>." : "") +
+      (pl ? " You could also practise " + pnlLink(pl) + " in Pythons and Ladders." : ""));
+  }
+  // Starting high: opening rung n above the first rung not passed.
+  function startHighNudgeFor(p, n) {
+    if (preview || asgCtx) return;
+    const st = X.packStatus(p, saved.attempts, { visits: saved.visits });
+    const nu = X.startHighNudge(st, n);
+    if (!nu) return;
+    const href = nu.rung < 5 ? "#pack/" + p.id + "/" + X.rungsOf(p)[nu.rung - 1].key : "#pack/" + p.id;
+    showNudge(esc(nu.text) + ' <a href="' + esc(href) + '">Go to rung ' + nu.rung + ": " + esc(X.rungName(p, nu.rung)) + "</a>");
+  }
+  // The pack page's "not done yet" warning: the main site's own progress (this browser's copy, which backend mode keeps
+  // up to date) for each Pythons and Ladders level the pack needs.
+  const pnlWarningsHtml = (p) => (preview ? "" : X.pnlWarnings(p, Store.loadProgress(student.id).units, self.Curriculum).map((w) =>
+    '<p class="em-warning">You haven\'t done ' + pnlLink(w) + " yet. You can still try this pack.</p>").join(""));
 
   // ---------- The server (backend mode, EM2) ----------
   // Each recorded attempt goes into backend.js's outbox (sent after each try, and again until it arrives), as a row of
@@ -1025,6 +1282,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     // The navigation shows where the student is: Blocks, My exam scores, or Packs (the landing page, a pack's rungs and
     // its full questions). The tutorial is none of them.
     const section = /^#blocks/.test(location.hash) ? "blocks" : /^#scores/.test(location.hash) ? "scores" : /^#leaderboard/.test(location.hash) ? "leaderboard"
+      : /^#mixed/.test(location.hash) ? "mixed"
       : /^#(tutorial|asg\/)/.test(location.hash) ? "" : "pack";
     document.querySelectorAll(".exam-nav a").forEach((a) => {
       if (a.dataset.section === section) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -1038,7 +1296,10 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     helpUsed = false;
     pasteFlagged = false;
     showPython = false; // each page starts in ERL, as the exam does
-    thisVisit = {};
+    if (!keepVisit) thisVisit = {}; // EM5: Retry on a full question is the same visit (the same time through)
+    keepVisit = false;
+    mixedCtx = null;
+    if (nudgeBox()) nudgeBox().innerHTML = "";
     decodeState = parsons = fillAnswers = stepsState = readState = fixState = null; // each visit to a rung starts afresh (EM4)
     stepsCode = "";
     const h = location.hash || (preview ? "#pack/" + previewId : "#home");
@@ -1059,8 +1320,10 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     else if (h === "#leaderboard") showLeaderboard();
     else if (h === "#blocks") showBlocks();
     else if (h === "#scores") showScores();
+    else if (!preview && h === "#mixed") showMixedSetup();
+    else if (!preview && (m = /^#mixed\/(\d+|end)$/.exec(h))) showMixed(m[1]);
     else if ((m = /^#pack\/([\w-]+)\/([a-z]+)(?:\/([A-Z]))?$/.exec(h)) && visiblePack(m[1])) showRungKey(visiblePack(m[1]), m[2], m[3]);
-    else if (q5 && q5.rung === 5 && visiblePack(packOf(q5.id).id)) { pack = packOf(q5.id); showQuestion(q5); }
+    else if (q5 && q5.rung === 5 && visiblePack(packOf(q5.id).id)) { pack = packOf(q5.id); showQuestion(q5); startHighNudgeFor(pack, 5); }
     else if ((m = /^#pack\/([\w-]+)$/.exec(h)) && visiblePack(m[1])) { pack = visiblePack(m[1]); showPack(); }
     else showHome();
     focusHeading();
@@ -1073,6 +1336,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const q = variant ? X.questionsAt(p, r.n).find((x) => x.variant === variant) : X.pickVariant(p, r.n, saved.attempts, saved.visits);
     if (!q) { showPack(); return; }
     showRung(q);
+    startHighNudgeFor(p, r.n);
   }
   // A rung 1-4 question, drawn by its rung's page (EM4: a block pack's rungs use the same pages where they can).
   function showRung(q) {
@@ -1104,18 +1368,33 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
 
   // The landing page (decision 21, mirroring the main site): one card per pack, with the rung reached, the first-attempt
   // and best score on its full questions, and Continue.
+  // EM5: two sections (Blocks in teaching order, then Putting blocks together), "Next up" (the first pack not passed),
+  // each card's rung passed and progress on the next rung, its secured score, and Revisit when that is under 100%.
   function showHome() {
+    const packs = visiblePacks();
+    const sec = X.landingSections(data, packs, saved.attempts);
+    const score = (s) => s.total + "/" + s.max;
+    const card = (p) => {
+      const st = X.packStatus(p, saved.attempts, { visits: saved.visits });
+      const g = X.packProgress(p, saved.attempts);
+      const cur = st.firstUnpassed ? st.rungs[st.firstUnpassed - 1] : null;
+      const next = p.id === sec.nextUp;
+      return '<li class="em-pack-card' + (next ? " em-next" : "") + (st.passed ? " em-passed" : "") + '">' + (next ? '<p class="em-next-label">Next up</p>' : "") +
+        "<h4>Pack " + esc(p.id) + ": " + esc(packTitle(p)) + "</h4>" +
+        '<p class="small">Blocks: ' + p.blocks.map((b) => esc(blockTitle(b))).join(", ") + ".</p>" +
+        '<p class="em-pack-status"><strong>' + esc(X.packStatusText(st)) + "</strong>" +
+        (cur && cur.completions ? " · Rung " + st.firstUnpassed + " (" + esc(X.rungName(p, st.firstUnpassed)) + "): " + esc(X.rungStatusText(cur)) : "") + "</p>" +
+        (st.secured.secured ? '<p class="em-secured">Secured score: ' + st.secured.score + "% · " + esc(st.secured.band) + (st.revisit ? ' <span class="flag">Revisit</span>' : "") + "</p>" : "") +
+        "<p>" + (g.first ? "Full questions: first attempt " + score(g.first) + ", best " + score(g.best) + " (" + g.fullTried + " of " + g.fullCount + " tried)" : "Full questions: not tried yet") + "</p>" +
+        '<p class="em-pack-actions"><a class="em-continue" href="' + esc(st.next) + '">' + (st.revisit ? "Revisit" : st.started ? "Continue" : "Start") + '</a> <a href="#pack/' + esc(p.id) + '">All rungs</a></p></li>';
+    };
+    const list = (id, title, ps, empty) => '<h3 id="' + id + '">' + esc(title) + "</h3>" +
+      (ps.length ? '<ul class="em-packs" aria-labelledby="' + id + '">' + ps.map(card).join("") + "</ul>" : '<p class="small">' + esc(empty) + "</p>");
     setView('<h2>Exam Mode</h2><p>Practise OCR J277 Paper 2 programming questions, marked point by point like the real exam.</p>' +
-      '<p class="small"><a href="#tutorial">How Exam Mode works</a></p>' +
-      '<h3 id="packs-h">Packs</h3><ul class="em-packs" aria-labelledby="packs-h">' + visiblePacks().map((p) => {
-        const g = X.packProgress(p, saved.attempts);
-        const score = (s) => s.total + "/" + s.max;
-        return '<li class="em-pack-card"><h4>Pack ' + esc(p.id) + ": " + esc(packTitle(p)) + "</h4>" +
-          '<p class="small">Blocks: ' + p.blocks.map((b) => esc(blockTitle(b))).join(", ") + ".</p>" +
-          "<p>" + (g.reached ? "Rung reached: " + g.reached + " of 5 (" + esc(X.rungName(p, g.reached)) + ")" : "Not started yet") + "</p>" +
-          "<p>" + (g.first ? "Full questions: first attempt " + score(g.first) + ", best " + score(g.best) + " (" + g.fullTried + " of " + g.fullCount + " tried)" : "Full questions: not tried yet") + "</p>" +
-          '<p class="em-pack-actions"><a class="em-continue" href="' + esc(g.next) + '">' + (g.started ? "Continue" : "Start") + '</a> <a href="#pack/' + esc(p.id) + '">All rungs</a></p></li>';
-      }).join("") + "</ul>", "");
+      '<p class="small"><a href="#tutorial">How Exam Mode works</a> · <a href="#mixed">Mixed sets</a>: questions from the blocks you choose, as in the exam.</p>' +
+      '<p class="small">A rung is passed when you score 80% or more first time across 3 goes at it. A pack is passed when you pass rung 5.</p>' +
+      list("blocks-h", "Blocks", sec.blocks, "No block packs yet.") +
+      list("together-h", "Putting blocks together", sec.combinations, "No packs yet."), "");
   }
 
   // Blocks: the 17, in teaching order, each plain job first (decision 23), with the packs that practise it.
@@ -1138,17 +1417,22 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const shown = X.poolShown(pack, saved.attempts, saved.visits);
     const others = fullQuestions().filter((q) => !shown.includes(q));
     const fullItem = (q) => '<li><a href="#q/' + esc(q.id) + '">' + esc(q.title) + "</a> [" + q.marks + '] <span class="small">Best: ' + best(q.id, 5) + "</span></li>";
+    const st = X.packStatus(pack, saved.attempts, { visits: saved.visits });
+    const rungLine = (n) => ' <span class="em-rung-status' + (st.rungs[n - 1].passed ? " em-rung-passed" : "") + '">' + esc(X.rungStatusText(st.rungs[n - 1])) + "</span>";
     setView("<h2>Pack " + esc(pack.id) + ": " + esc(packTitle(pack)) + "</h2>" + (preview && !X.isLive(pack) ? '<p class="small"><span class="flag">Draft</span> Students can\'t see this pack yet.</p>' : "") +
+      pnlWarningsHtml(pack) +
       '<p class="small">Blocks: ' + pack.blocks.map((b) => esc(blockTitle(b))).join(", ") + ".</p>" +
+      '<p class="em-pack-status"><strong>' + esc(X.packStatusText(st)) + "</strong>" +
+      (st.secured.secured ? " · Secured score: " + st.secured.score + "% · " + esc(st.secured.band) + (st.revisit ? ' <span class="flag">Revisit</span>' : "") : "") + "</p>" +
       '<ol class="em-rungs">' +
       R.slice(0, 4).map((r) => {
         const q = X.pickVariant(pack, r.n, saved.attempts, saved.visits);
         const list = X.questionsAt(pack, r.n);
-        return '<li><a href="#pack/' + esc(pack.id) + "/" + r.key + '"><strong>Rung ' + r.n + ": " + esc(r.name) + "</strong></a> – " + esc(q.title) + ". " + esc(r.what) +
+        return '<li><a href="#pack/' + esc(pack.id) + "/" + r.key + '"><strong>Rung ' + r.n + ": " + esc(r.name) + "</strong></a> – " + esc(q.title) + ". " + esc(r.what) + rungLine(r.n) +
           ' <span class="small">Best: ' + best(q.id, r.n) + "</span>" +
           (preview && list.length > 1 ? '<br><span class="small">Every version: ' + list.map((v) => '<a href="#pack/' + esc(pack.id) + "/" + r.key + "/" + esc(v.variant) + '">' + esc(v.variant) + " – " + esc(v.title) + "</a>").join(" · ") + "</span>" : "") + "</li>";
       }).join("") +
-      "<li><strong>Rung 5: " + (pack.kind === "block" ? "Write" : "Full questions") + "</strong> – " + esc(R[4].what) + "<ul>" + shown.map(fullItem).join("") + "</ul>" +
+      "<li><strong>Rung 5: " + (pack.kind === "block" ? "Write" : "Full questions") + "</strong> – " + esc(R[4].what) + rungLine(5) + "<ul>" + shown.map(fullItem).join("") + "</ul>" +
       (others.length ? '<p class="small">More questions in this pack:</p><ul class="small">' + others.map(fullItem).join("") + "</ul>" : "") +
       "</li></ol>", "Pack " + pack.id);
   }
@@ -1792,9 +2076,16 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
 
   // Rung 5: a full question, as in the exam. Editor only (no Run, decision 12). Marked by exam_marker.py on Submit.
   const drafts = {};
+  // mixedCtx (EM5): the mixed set this question is in ({ set, n }): its heading, records (rec.set "mixed", its setId),
+  // the blocks named only after marking, and Move on to the set's next question. null for a pack's full question.
+  let mixedCtx = null;
   function showQuestion(q) {
     const seen = !!saved.modelSeen[q.id];
-    setView('<h2>' + esc(q.title) + "</h2>" + paperHtml(q) +
+    const mx = mixedCtx;
+    setView((mx ? '<p class="small em-count">Mixed set: question ' + mx.n + " of " + mx.set.questions.length + "</p>" : "") + '<h2>' + esc(q.title) + "</h2>" +
+      (mx && mx.n === 1 && mx.set.addedCore ? '<p class="em-note">The blocks you chose don\'t cover the core combination (input, a loop, a check, a total and an output), so a core-combination question has been added: every set has at least one.</p>' : "") +
+      (mx && mx.n === 1 && mx.set.short ? '<p class="em-note">There aren\'t ' + mx.set.size + " questions for those blocks yet, so this set has " + mx.set.questions.length + ".</p>" : "") +
+      paperHtml(q) +
       (seen ? '<p class="notice">You have seen the model answer, so these tries are practice only and aren\'t recorded.</p>' : "") +
       editorHtml(drafts[q.id] || "") + '<p><button type="button" class="primary" id="submit-btn">Submit</button></p><div id="em-result" aria-live="polite"></div>', q.title);
     wireEditor((v) => { drafts[q.id] = v; }, pasteHandler(q.id, 5));
@@ -1816,16 +2107,19 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const points = r.points.map((p) => Object.assign({ id: p.id, awarded: p.awarded, how: p.status === "unsure" ? "unsure" : "auto" }, p.misconception ? { misconception: p.misconception } : {}));
     // The always-true loop test (decision 21) is recorded as a note too, so the teacher's page can count it (EM2).
     const notes = r.notes.concat(r.points.some((p) => p.misconception === "always-true-or") ? [X.ALWAYS_TRUE_NOTE] : []);
-    const rec = practice ? null : record({ questionId: q.id, rung: 5, total: r.total, autoTotal: r.total, max: r.max, points, help: false, notes, pasteFlag: pasteFlagged,
-      seconds: Math.round((Date.now() - viewStarted) / 1000) }, code);
+    const rec = practice ? null : record(Object.assign({ questionId: q.id, rung: 5, total: r.total, autoTotal: r.total, max: r.max, points, help: false, notes, pasteFlag: pasteFlagged,
+      seconds: Math.round((Date.now() - viewStarted) / 1000) }, mixedCtx ? { set: X.MIXED_SET, setId: mixedCtx.set.id } : {}), code);
     showMarks(q, r, rec);
   }
   function showMarks(q, r, rec) {
     const res = $("em-result");
     const byId = Object.fromEntries(q.markPoints.map((m) => [m.id, m]));
     const total = () => r.points.reduce((s, p) => s + (p.awarded || 0), 0);
+    const mx = mixedCtx;
     const draw = () => {
       res.innerHTML = '<h3 tabindex="-1">Your mark: ' + total() + "/" + r.max + "</h3>" +
+        // A mixed set names the blocks only after marking (decision 11).
+        (mx ? '<p class="em-blocks-used">Blocks this question used: ' + packOf(q.id).blocks.map((b) => esc(blockTitle(b))).join(", ") + ".</p>" : "") +
         r.notes.filter((n) => X.NOTE_TEXT[n]).map((n) => '<p class="em-note">' + esc(X.NOTE_TEXT[n]) + "</p>").join("") +
         '<ul class="em-points">' + r.points.map((p) => {
           const m = byId[p.id];
@@ -1856,7 +2150,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
         draw();
         res.querySelector("h3").focus();
       }));
-      $("retry-btn").addEventListener("click", () => { route(); });
+      $("retry-btn").addEventListener("click", () => { keepVisit = true; route(); }); // EM5: the same time through
       $("model-btn").addEventListener("click", () => {
         releaseHeld(); // this attempt was made before the model answer: it still counts
         saved.modelSeen[q.id] = true;
@@ -1871,12 +2165,84 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
       });
       // Move on (EM4): the pool's question done least, other than this one; when this was the last of them, the pack.
       $("next-btn").addEventListener("click", () => {
+        if (mx) { location.hash = mx.n < mx.set.questions.length ? "#mixed/" + (mx.n + 1) : "#mixed/end"; return; }
         const nextQ = X.poolShown(pack, saved.attempts, saved.visits).find((x) => x.id !== q.id);
         go(nextQ ? "#q/" + nextQ.id : "#pack/" + pack.id);
       });
     };
     draw();
     res.querySelector("h3").focus();
+  }
+
+  // ---------- Mixed sets (EM5; decisions 11 and 19) ----------
+  // The student ticks blocks ("All tier 1" and "All" shortcuts) and a size (3, 5 or 8). The questions come from the rung
+  // 5 pools of those blocks' packs and the combination packs they cover, at least one core combination, tier 1 more
+  // often, the least done first (X.pickMixed). No Run, no timer, no block named until after marking; Retry, the model
+  // answer and Move on as for any full question. Counts for the leaderboard, homework and the pack's secured score, but
+  // not rung progress. The set in progress is kept in this browser (saved.mixed), so it carries on after a reload.
+  const MIXED_SIZES = [3, 5, 8];
+  function showMixedSetup() {
+    const live = X.livePacks(data.packs);
+    const hasQuestions = (b) => live.some((p) => X.kindOf(p) === "block" && p.blocks[0] === b);
+    const cur = saved.mixed && !saved.mixed.done ? saved.mixed : null;
+    const last = (saved.mixed && saved.mixed.chosen) || data.teachingOrder.filter((b) => (blockById[b] || {}).tier === 1);
+    setView("<h2>Mixed sets</h2><p>Exam-style questions from the blocks you choose, mixed up as in the exam. The blocks aren't named until each question is marked. There's no Run button and no timer.</p>" +
+      (cur ? '<p class="notice">You have a set in progress: <a href="#mixed/' + Math.min(cur.questions.length, cur.reached || 1) + '">carry on (question ' + Math.min(cur.questions.length, cur.reached || 1) + " of " + cur.questions.length + ")</a>, or start a new one below.</p>" : "") +
+      '<form id="mixed-form" novalidate><fieldset><legend>Blocks</legend>' +
+      '<p class="em-mixed-shortcuts"><button type="button" class="secondary" id="mx-tier1">All tier 1</button> <button type="button" class="secondary" id="mx-all">All</button> <button type="button" class="secondary" id="mx-none">None</button></p>' +
+      '<ul class="em-mixed-blocks">' + data.teachingOrder.map((id) => {
+        const b = blockById[id];
+        return '<li><label class="em-check"><input type="checkbox" name="block" value="' + esc(id) + '" data-tier="' + b.tier + '"' + (last.includes(id) ? " checked" : "") + "> " +
+          esc(b.display.title) + ' <span class="small">(tier ' + b.tier + (hasQuestions(id) ? "" : ", no questions of its own yet") + ")</span></label></li>";
+      }).join("") + "</ul></fieldset>" +
+      '<fieldset><legend>How many questions?</legend>' + MIXED_SIZES.map((n) => '<label class="em-check"><input type="radio" name="size" value="' + n + '"' + (n === ((saved.mixed && saved.mixed.size) || 5) ? " checked" : "") + "> " + n + "</label>").join(" ") + "</fieldset>" +
+      '<p><button type="submit" class="primary">Start the set</button></p><p id="mixed-msg" role="alert" class="problem" hidden></p></form>' +
+      '<p class="small">Every set has at least one core-combination question (input, a loop, a check, a total and an output), as in the last question of every Paper 2. Tier 1 blocks come up more often, and questions you\'ve done least come first. A mixed set counts for the leaderboard, homework and each pack\'s secured score, but not for passing rungs.</p>', "Mixed sets");
+    const boxes = () => [...app.querySelectorAll('input[name="block"]')];
+    $("mx-tier1").addEventListener("click", () => boxes().forEach((c) => { c.checked = c.dataset.tier === "1"; }));
+    $("mx-all").addEventListener("click", () => boxes().forEach((c) => { c.checked = true; }));
+    $("mx-none").addEventListener("click", () => boxes().forEach((c) => { c.checked = false; }));
+    $("mixed-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const chosen = boxes().filter((c) => c.checked).map((c) => c.value);
+      const size = Number((app.querySelector('input[name="size"]:checked') || {}).value) || 5;
+      const msg = $("mixed-msg");
+      if (!chosen.length) { msg.textContent = "Tick at least one block."; msg.hidden = false; return; }
+      const pick = X.pickMixed(data, chosen, size, saved.attempts, saved.visits);
+      if (!pick.questions.length) { msg.textContent = "There are no questions for those blocks yet. Tick some more."; msg.hidden = false; return; }
+      saved.mixed = { id: "m-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), chosen, size,
+        questions: pick.questions, addedCore: pick.addedCore, short: pick.short, reached: 1, done: false };
+      persist();
+      location.hash = "#mixed/1";
+    });
+  }
+  function showMixed(which) {
+    const set = saved.mixed;
+    if (!set || !set.questions || !set.questions.length) { showMixedSetup(); return; }
+    if (which === "end") { showMixedEnd(set); return; }
+    const n = Math.max(1, Math.min(set.questions.length, Number(which)));
+    const q = questionById(set.questions[n - 1]);
+    if (!q) { showMixedEnd(set); return; }
+    set.reached = Math.max(set.reached || 1, n);
+    persist();
+    pack = packOf(q.id);
+    mixedCtx = { set, n };
+    showQuestion(q);
+  }
+  // The end: the set's score (each question's first try in it) and the blocks each question used.
+  function showMixedEnd(set) {
+    set.done = true;
+    persist();
+    const s = X.mixedScore(saved.attempts, set.id);
+    const firstIn = (qid) => saved.attempts.filter((r) => r.recorded !== false && X.isMixed(r) && r.setId === set.id && r.questionId === qid).sort((a, b) => Date.parse(a.at) - Date.parse(b.at))[0];
+    setView("<h2>Mixed set: your score</h2>" + (s.answered ? '<p class="em-mixed-score"><strong>' + s.total + " out of " + s.max + "</strong> (" + Math.round((100 * s.total) / s.max) + "%), first tries only.</p>" : "<p>You didn't answer any of this set's questions.</p>") +
+      '<div class="table-wrap"><table class="em-scores"><caption class="visually-hidden">Each question in the set</caption><thead><tr><th scope="col">Question</th><th scope="col">First try</th><th scope="col">Blocks it used</th></tr></thead><tbody>' +
+      set.questions.map((qid) => {
+        const q = questionById(qid), p = packOf(qid), r = firstIn(qid);
+        return '<tr><th scope="row">' + esc(q ? q.title : qid) + "</th><td>" + (r ? (r.pasteFlag ? PASTE_FLAGGED : r.total + "/" + r.max) : "Not answered") + "</td><td>" +
+          (p ? p.blocks.map((b) => esc(blockTitle(b))).join(", ") : "") + "</td></tr>";
+      }).join("") + "</tbody></table></div>" +
+      '<p><a class="em-continue" href="#mixed">Start another set</a> <a href="#home">Back to the packs</a></p>', "Mixed set score");
   }
 
   // My exam scores: each question's first-attempt score and best score. A paste-flagged answer counts towards no score

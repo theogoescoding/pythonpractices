@@ -30,6 +30,7 @@
     <nav class="wrap exam-nav" aria-label="Exam Mode">
       <a href="#home" data-section="pack">Packs</a>
       <a href="#blocks" data-section="blocks">Blocks</a>
+      <a href="#mixed" data-section="mixed">Mixed sets</a>
       <a href="#scores" data-section="scores">My exam scores</a>
       <!-- Backend mode only (EM3): the class's Exam leaderboard. exam.js shows it. -->
       <a href="#leaderboard" data-section="leaderboard" id="exam-board-link" hidden>Exam leaderboard</a>
@@ -37,6 +38,8 @@
   </header>
 
   <main id="exam-main" class="wrap exam-main" tabindex="-1">
+    <!-- EM5 (decision 10): nudges (start lower; a first try under 50%), emptied on each new page. Never a block. -->
+    <div id="em-nudges" class="em-nudges" aria-live="polite"></div>
     <section id="exam-app" class="task-card exam-card" aria-live="off">
       <p class="loading">Loading Exam Mode…</p>
     </section>
@@ -50,6 +53,8 @@
   <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js"></script>
   <script src="checker.js"></script>
   <script src="curriculum.js"></script>
+  <!-- EM5: a pack's secured score uses the main site's rule (exam.js packSecured). -->
+  <script src="secured.js"></script>
   <script src="task-view.js"></script>
   <script src="paste-flag.js"></script>
   <!-- app.js for the editor's own keys (editorEnter, editorTab). Its practice page only starts on practice.html. -->

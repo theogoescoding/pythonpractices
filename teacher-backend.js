@@ -26,6 +26,8 @@
   // Exam Mode's rows (migration 0021, EM3: reports, the export, the Leaderboards page and the Assignments page). No code.
   const EXAM_COLUMNS = "id, student_id, record_id, timestamp, pack_id, question_id, rung, step, attempt_number, first, points, total, max, auto_total, auto_max, " +
     "notes, help_used, paste_flag, assignment_id";
+  // EM5 (migration 0022): which time through (rungs passed) and mixed sets. Asked for when the server has them.
+  const EXAM_COLUMNS_EM5 = EXAM_COLUMNS + ", visit_id, set_kind";
   const HOMEWORK_COLUMNS = "id, class_id, task_count, due_on, units, created_at";
 
   const $ = (id) => document.getElementById(id);
@@ -312,7 +314,8 @@
         .catch((e) => { if (noAssignments(e)) return []; throw e; });
       // Exam Mode's rows and the class's homework (EM3): a server without migration 0021 (or 0018) has none, and the class
       // still loads.
-      const examQuery = all(inClass("exam_attempts", EXAM_COLUMNS)).catch(() => []);
+      // A server without migration 0022 has no visit_id or set_kind: the rows are read without them.
+      const examQuery = all(inClass("exam_attempts", EXAM_COLUMNS_EM5)).catch(() => all(inClass("exam_attempts", EXAM_COLUMNS))).catch(() => []);
       const homeworkQuery = all(() => sb.from("homework").select(HOMEWORK_COLUMNS).eq("class_id", current.id).order("due_on").order("id")).catch(() => []);
       const [st, progress, attempts, events, assignments, examRows, homework] = await Promise.all([
         all(() => sb.from("students").select("id, nickname, created_at, imported, locked_until").eq("class_id", current.id).order("created_at").order("id")),

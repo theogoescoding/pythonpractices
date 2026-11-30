@@ -16,14 +16,17 @@
   {
    "unit": "loops-condition",
    "levels": [
-    4
+    8,
+    9,
+    10
    ]
   },
   {
    "unit": "lists",
    "levels": [
-    4,
-    8
+    8,
+    9,
+    10
    ]
   }
  ],
