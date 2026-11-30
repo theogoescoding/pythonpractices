@@ -252,7 +252,7 @@ for (const q of questions.filter((x) => x.markPoints)) {
 const jobs = [];
 for (const q of questions.filter((x) => x.markPoints)) {
   jobs.push({ kind: "model", q, code: q.modelPython, question: q });
-  jobs.push({ kind: "modelTests", q, code: q.modelPython, question: q, runTests: q.tests.map((t) => t.id) });
+  if (q.tests.length) jobs.push({ kind: "modelTests", q, code: q.modelPython, question: q, runTests: q.tests.map((t) => t.id) }); // B1's code-only questions have none
   for (const a of q.testAnswers) jobs.push({ kind: "answer", q, a, code: a.code, question: q });
   for (const x of q.extraChecks || []) jobs.push({ kind: "extra", q, x, code: x.code, question: q });
 }
@@ -342,8 +342,9 @@ jobs.forEach((j, i) => {
   if (j.kind === "complete") check(Object.values(r).every((x) => x.ok), j.q.id + " Complete with " + j.what + ": the algorithm passes its tests");
   if (j.kind === "fix") check(Object.values(r).every((x) => x.ok) === j.want, j.q.id + " Fix " + j.what + ": " + (j.want ? "passes" : "fails") + " its tests");
   if (j.kind === "skeleton") check(Object.values(r).every((x) => x.ok), j.q.id + " skeleton: the lines in order pass t1 and t2");
-  const out = (x) => Exam.normTyped(x.r.output);
-  if (j.kind === "read") check(!r.r.error && j.it.accept.some((a) => Exam.normTyped(a) === out(r)), j.q.id + " Read item " + (j.i + 1) + ": the program's output for " + JSON.stringify(j.inputs) + " is an accepted answer (" + JSON.stringify(r.r.output) + ")");
+  // The answer the item takes from the run: the whole output, its last line (lastLine) or a count of lines (countOf).
+  const out = (x) => Exam.normTyped(j.it ? Exam.readShown(j.it, x.r.output) : x.r.output);
+  if (j.kind === "read") check(!r.r.error && j.it.accept.some((a) => Exam.normTyped(a) === out(r)), j.q.id + " Read item " + (j.i + 1) + ": the program's output for " + JSON.stringify(j.inputs) + " gives an accepted answer (" + JSON.stringify(r.r.output) + (j.it.lastLine ? ", its last line" : j.it.countOf ? ", lines with " + JSON.stringify(j.it.countOf) : "") + ")");
   if (j.kind === "readOption") check((out(r) === Exam.normTyped(j.it.verify.output)) === !!j.o.right, j.q.id + " Read item " + (j.i + 1) + ": input " + j.o.text + (j.o.right ? " gives " : " doesn't give ") + j.it.verify.output);
   if (j.kind === "readOutput") check(out(r) === Exam.normTyped(j.it.options.find((o) => o.right).text), j.q.id + " Read item " + (j.i + 1) + ": the right option is the program's output (" + JSON.stringify(r.r.output) + ")");
 });
@@ -564,8 +565,82 @@ console.log("Marker rules (EM4)");
   // all, and the structure a check falls back on when it follows through.
   add("all: every check must pass", qb, { rule: "all", checks: [{ rule: "if_tests_input_var" }, { rule: "prints_text", tests: ["in"] }] },
     "x = int(input())\nif x > 0:\n    print(x)\n", "x = int(input())\nprint(x)\n");
+  // Content batch 1 (B1, B2, B4, B6, B8): the new general rules, each with an answer that passes and one that fails.
+  const q1 = Q([T("ly", { inputs: ["Leeds", "York"], spare: ["Hull"], expectLine: ["Leeds to York"] })]);
+  add("expectLine: the text on one line, case and spaces ignored", q1, { rule: "prints_text", tests: ["ly"] },
+    "a = input()\nb = input()\nprint(a + \"to\" + b)\n", ["a = input()\nb = input()\nprint(a)\nprint(\"to\")\nprint(b)\n", "a = input()\nb = input()\nprint(b, \"to\", a)\n"]);
+  add("input_stored nth: the first input() stored", q1, { rule: "input_stored", nth: 1 }, "a = input()\nb = input()\n", ["input()\nb = input()\n", "input(\"A\") = a\nb = input()\n"]);
+  add("input_stored nth 2, distinctVars: the second input() in a variable of its own", q1, { rule: "input_stored", nth: 2, distinctVars: true },
+    "a = input()\nb = input()\n", ["a = input()\na = input()\n", "a = input()\nprint(input())\n"]);
+  add("input_stored names: a line written the wrong way round doesn't store", qn, { rule: "input_stored", names: ["memberNum"] }, "memberNum = input()\n", "input(\"Number: \") = memberNum\n");
+  add("shows_text: the prompt in input() or in a print()", qn, { rule: "shows_text", text: "Enter your postcode" },
+    "postcode = input(\"Enter your postcode: \")\n", ["postcode = input(\"Postcode: \")\n", "postcode = input()\n"]);
+  add("shows_text: a print() before input() counts", qn, { rule: "shows_text", text: "Enter your postcode" }, "print(\"Enter your postcode: \")\npostcode = input()\n", "print(\"Hello\")\n");
+  add("has_loop", qc, { rule: "has_loop" }, loop(4), "t = input()\nprint(t)\n");
+  add("has_loop withInput: a one-line total += int(input())", qc, { rule: "has_loop", withInput: true }, "t = 0\nfor i in range(4):\n    t += int(input())\n", "t = int(input())\nfor i in range(4):\n    print(t)\n");
+  add("any: one of the checks", qc, { rule: "any", checks: [{ rule: "range_count", count: 4 }, { rule: "repeat_count", tests: ["lap"], count: 4 }] },
+    "i = 0\nwhile i < 4:\n    print(input())\n    i += 1\n", loop(3));
+  add("range_count: a for over range(…) with numbers that runs n times", qc, { rule: "range_count", count: 4 }, "for i in range(1, 5):\n    pass\n",
+    ["for i in range(1, 4):\n    pass\n", "for i in range(n):\n    pass\n"]);
+  add("prints_in_loop: a value read from input() printed inside a loop", qc, { rule: "prints_in_loop" }, "x = input()\nwhile x != \"0\":\n    print(x)\n    x = input()\n",
+    "x = input()\nfor i in range(3):\n    print(i)\n");
+  add("counter_used_in_loop: the loop counter in a print inside the loop", qc, { rule: "counter_used_in_loop" }, "n = 7\nfor i in range(1, 13):\n    print(n * i)\n",
+    "n = 7\nfor i in range(1, 13):\n    print(n)\n");
+  add("init_before_loop: set to 0 before the loop, used in it, not reset inside", qc, { rule: "init_before_loop", value: 0 },
+    "total = 0\nfor i in range(4):\n    total = total + int(input())\nprint(total)\n", ["for i in range(4):\n    total = 0\n    total = total + int(input())\n", "total = 0\nfor i in range(4):\n    total = 0\n    total += int(input())\n"]);
+  add("init_before_loop atLeast 2: total and count (a, b = 0, 0 counts)", qc, { rule: "init_before_loop", value: 0, atLeast: 2 },
+    "total, weeks = 0, 0\nwhile total < 10:\n    total += int(input())\n    weeks += 1\n", "total = 0\nwhile total < 10:\n    total += int(input())\n");
+  const qm = Q([T("m", {})], "marks = [50, 20, 70]\n");
+  add("loops_over: every item of the array", qm, { rule: "loops_over", name: "marks", length: 3 },
+    "for m in marks:\n    print(m)\n", ["for i in range(1, 3):\n    print(marks[i])\n", "for i in range(2):\n    print(marks[i])\n"]);
+  add("loops_over: range(len(…)), range(n) and while i < len(…)", qm, { rule: "loops_over", name: "marks", length: 3 },
+    "i = 0\nwhile i < len(marks):\n    print(marks[i])\n    i += 1\n", "i = 1\nwhile i < 2:\n    i += 1\n");
+  add("repeat_count by either: inputs taken or lines output", qc, { rule: "repeat_count", by: "either", count: 4, tests: ["lap"] },
+    "t = input()\nfor i in range(4):\n    print(t)\n", "for i in range(3):\n    t = input()\n    print(t)\n");
+  add("update_in_if op add: a count going up inside an if", qm, { rule: "update_in_if", op: "add" },
+    "c = 0\nfor m in marks:\n    if m >= 50:\n        c = c + 1\n", ["c = 0\nfor m in marks:\n    if m >= 50:\n        c = c\n", "c = 0\nfor m in marks:\n    c += 1\n"]);
+  const qs2 = Q([T("s", { inputs: ["3", "7"], spare: ["1"] })], "secret = 7\n");
+  add("loop_test_compares name: the while test uses the variable", qs2, { rule: "loop_test_compares", name: "secret" },
+    "g = int(input())\nwhile g != secret:\n    g = int(input())\n", "g = int(input())\nwhile g != 7:\n    g = int(input())\n");
+  add("loop_test_compares: while True with an if … break counts", qs2, { rule: "loop_test_compares", value: 0 },
+    "while True:\n    x = int(input())\n    if x == 0:\n        break\n", "while True:\n    x = int(input())\n    if x == 0:\n        print(x)\n");
+  const qcodes = Q([T("c", {})], "code1 = \"A\"\ncode2 = \"A\"\n");
+  add("compares other: one variable with the other", qcodes, { rule: "compares", name: "code1", other: "code2" },
+    "if code2 != code1:\n    print(1)\n", "if code1 == \"A\":\n    print(1)\n");
+  // Batch 1 review (decision 35): products counted, "at least n", a test that shows nothing, a print showing an input
+  // value with a word, and while x > 0 named when the stop value is 0.
+  const qt = Q([T("tt", { inputs: ["7"], spare: ["3"], expectNumbers: [7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84] })]);
+  add("repeat_count by products: a heading line doesn't count, an extra time round does", qt, { rule: "repeat_count", by: "products", count: 12, tests: ["tt"] },
+    "n = int(input())\nprint(\"Times table for\", n)\nfor i in range(1, 13):\n    print(n, \"x\", i, \"=\", n * i)\nprint(\"Done\")\n",
+    ["n = int(input())\nfor i in range(1, 14):\n    print(n * i)\n", "n = int(input())\nfor i in range(1, 12):\n    print(n * i)\n"]);
+  add("repeat_count by products: 7 x 0 to 7 x 11 is still 12 times round", qt, { rule: "repeat_count", by: "products", count: 12, tests: ["tt"] },
+    "n = int(input())\nfor i in range(12):\n    print(n, \"x\", i, \"=\", n * i)\n", "n = int(input())\nprint(n)\n");
+  add("update_in_if atLeast: the if tests at least 50", qm, { rule: "update_in_if", op: "add", atLeast: 50 },
+    "c = 0\nfor m in marks:\n    if 49 < m:\n        c += 1\n", ["c = 0\nfor m in marks:\n    if m > 50:\n        c += 1\n", "c = 0\nfor m in marks:\n    if m >= 5:\n        c += 1\n"]);
+  add("prints_nothing: the test shows nothing", qm, { rule: "prints_nothing", tests: ["m"] }, "c = len(marks)\n", ["print(len(marks))\n", "c = marks[9]\n"]);
+  add("shows_text withInputVar: a print showing an input value with the word", q1, { rule: "shows_text", text: "to", withInputVar: true },
+    "s = input()\ns = input()\nprint(s, \"to\", s)\n", ["s = input()\nprint(\"Going to York\")\n", "s = input()\nprint(s, \"total\")\n"]);
+  const qz = Q([T("z", { inputs: ["3", "0"], spare: ["5"] })]);
+  add("failIf stop-zero-gt: while x > 0 when the stop value is 0", qz, { rule: "finishes_on_stop", tests: ["z"], spareUnused: true, failIf: ["stop-zero-gt"] },
+    "x = int(input())\nwhile x != 0:\n    x = int(input())\n", ["x = int(input())\nwhile x > 0:\n    x = int(input())\n", "x = int(input())\nwhile 0 < x:\n    x = int(input())\n", "x = int(input())\nwhile x >= 1:\n    x = int(input())\n"]);
   const rr = runMarker(rj);
   rj.forEach((j, i) => check(rr[i].passed === j.want, j.what + " (got " + rr[i].passed + ")"));
+  // The wrong-way-round repair (batch 1): turned round so the rest can be marked, noted as its own mistake (not a syntax
+  // slip), and only the variable that line should have stored isn't counted as stored.
+  const wq = { id: "ww", marks: 2, tests: [T("t", { inputs: ["Ann", "42"], spare: ["x"], expectText: ["Ann 42"] })], markPoints: [
+    { id: "MP1", block: "B1", text: "", feedback: "f1", check: { rule: "input_stored", names: ["name"] }, misconceptions: { "wrong-way-round": "turned" } },
+    { id: "MP2", block: "B11", text: "", feedback: "f2", check: { rule: "prints_text", tests: ["t"] } }] };
+  const [ww] = runMarker([{ code: "input(\"Name: \") = name\nage = input(\"Age: \")\nprint(name, age)\n", question: wq }]);
+  check(ww.notes.join() === "wrong-way-round" && ww.points[0].awarded === 0 && ww.points[0].misconception === "wrong-way-round" && ww.points[0].feedback === "turned" && ww.points[1].awarded === 1,
+    "repair: input(\"…\") = name is turned round (note wrong-way-round, not syntax-fixed), loses only the mark that names name, with its own feedback line");
+  // Batch 1 page logic: a Read item's answer from a run (the last line, or a count of lines), and the ERL view of a
+  // print with several values (a space between each) and of += (ERL has none).
+  check(Exam.readShown({ lastLine: true }, "a\nb\n\n") === "b" && Exam.readShown({ countOf: "Ticket" }, "Ticket 1\nTicket 2\nPrinted 2") === "2" && Exam.readShown({}, "x\ny") === "x\ny",
+    "readShown: the last line (lastLine), the lines containing a text (countOf), else the whole output");
+  check(Exam.toErlLine("print(n, \"x\", i, \"=\", n * i)") === "print(str(n) + \" x \" + str(i) + \" = \" + str(n * i))" && Exam.toErlLine("print(a, b)") === "print(str(a) + \" \" + str(b))" &&
+    Exam.toErlLine("print(\"Tickets left:\", t)") === "print(\"Tickets left: \" + str(t))",
+    "ERL view: print with several values keeps a space between each (print(n, \"x\", i) is str(n) + \" x \" + str(i))");
+  check(Exam.toErlLine("total += x") === "total = total + x" && Exam.toErlLine("count -= 2 * n") === "count = count - (2 * n)", "ERL view: += and -= are written out (total = total + x)");
   // The repairs: x >= 1 and <= 10 becomes x >= 1 and x <= 10; => becomes >=; neither changes code Python can read.
   const rep = runMarker([{ code: "x = int(input())\nif x >= 1 and <= 10:\n    print(\"OK\")\n", question: qb, check: { rule: "groups", groups: [["one", "in"], ["lo", "hi"]] } },
     { code: "x = int(input())\nif x => 1 and x =< 10:\n    print(\"OK\")\n", question: qb, check: { rule: "groups", groups: [["one", "in"], ["lo", "hi"]] } }]);
@@ -670,11 +745,14 @@ check(Exam.rungName(B3, 2) === "Read the ERL" && Exam.rungName(C1, 2) === "Skele
   check(Exam.doneCount(C1.questions.find((q) => q.id === "C1-R1"), [{ questionId: "C1-R1", rung: 2, recorded: true }], {}) === 0, "variants: a record on another rung doesn't count");
 }
 // Pack status (decision 32): drafts hidden from students and from everything that counts; shown in the teacher's Preview.
-// Decision 34 approved B3, so both packs are live; a draft is tried here by making B3 one again.
+// Decision 34 approved B3 and decision 35 batch 1 (B1, B2, B4, B6, B8), so every pack is live; a draft is tried here by
+// making B3 one again.
 {
-  check(B3.status === "live" && C1.status === "live" && Exam.livePacks(data.packs).map((p) => p.id).join() === "C1,B3", "status: C1 and B3 are both live (B3 approved in decision 34)");
+  const liveIds = Exam.livePacks(data.packs).map((p) => p.id);
+  check(B3.status === "live" && C1.status === "live" && ["C1", "B1", "B2", "B4", "B6", "B8", "B3"].every((id) => liveIds.includes(id)),
+    "status: C1, B3 (decision 34) and batch 1's B1, B2, B4, B6 and B8 (decision 35) are live (" + liveIds.join(", ") + ")");
   const withDraft = data.packs.map((p) => (p.id === "B3" ? Object.assign({}, p, { status: "draft" }) : p));
-  check(Exam.livePacks(withDraft).map((p) => p.id).join() === "C1" && Exam.assignableQuestions(withDraft).every((x) => x.packId === "C1") &&
+  check(!Exam.livePacks(withDraft).some((p) => p.id === "B3") && Exam.assignableQuestions(withDraft).every((x) => x.packId !== "B3") &&
     Exam.itemParts(withDraft, "B3-R1A").length === 0 && Exam.rungOfQuestion(withDraft, "B3-Q1") === 0,
     "a draft pack's questions can't be set as assignments or counted as homework");
   const asg = Exam.assignableQuestions(data.packs);
@@ -866,10 +944,13 @@ check((css.match(/--exam:/g) || []).length === 3 && (css.match(/--on-exam:/g) ||
 // The review docs (EM4 section 5) are made from the pack files, so they never drift from the data.
 {
   const rv = require(path.join(ROOT, "tools", "exam-review.js"));
-  for (const [file, id] of [["B3.md", "B3"], ["C1-variants.md", "C1"]]) {
-    const p = path.join(ROOT, "docs", "exammode", "review", file);
-    check(fs.existsSync(p) && rv.docIsCurrent(fs.readFileSync(p, "utf8"), data.packs.find((x) => x.id === id)),
-      "docs/exammode/review/" + file + " was made from the pack as it is now (its fingerprint matches; else run node tools/exam-review.js)");
+  // Every pack has its review doc (C1: C1-variants.md; every block pack: <id>.md).
+  for (const pack of data.packs) {
+    for (const { file } of rv.docsFor(pack.id)) {
+      const p = path.join(ROOT, "docs", "exammode", "review", file);
+      check(fs.existsSync(p) && rv.docIsCurrent(fs.readFileSync(p, "utf8"), pack),
+        "docs/exammode/review/" + file + " was made from the pack as it is now (its fingerprint matches; else run node tools/exam-review.js " + pack.id + ")");
+    }
   }
 }
 

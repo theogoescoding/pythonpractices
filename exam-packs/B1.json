@@ -1,0 +1,2208 @@
+{
+ "id": "B1",
+ "kind": "block",
+ "status": "live",
+ "title": "Store what the user types",
+ "display": {
+  "title": "Store what the user types"
+ },
+ "blocks": [
+  "B1",
+  "B11"
+ ],
+ "pnl": [
+  {
+   "unit": "variables",
+   "levels": [
+    1,
+    2,
+    3
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "wrong-way-round",
+   "text": "input(\"â€¦\") = age: the assignment the wrong way round (OCR 2025 6(a)(i))"
+  },
+  {
+   "id": "quotes-round-variable",
+   "text": "quote marks round a variable name, so the name is shown or used as text, not the value"
+  },
+  {
+   "id": "print-not-store",
+   "text": "printing instead of storing (ER 2024)"
+  },
+  {
+   "id": "changed-identifier",
+   "text": "changing a given identifier: member num or membernum for memberNum (ER 2024)"
+  },
+  {
+   "id": "input-as-name",
+   "text": "input used as a variable name"
+  }
+ ],
+ "questions": [
+  {
+   "id": "B1-R1A",
+   "title": "Pizza order",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A takeaway's ordering screen asks for the customer's name and the pizza they want.",
+   "bullets": [
+    "takes the customer's name as input and stores it in the variable customerName",
+    "takes the pizza they want as input and stores it in the variable pizza",
+    "outputs both in one message, for example Sam ordered margherita."
+   ],
+   "sayItSimply": "Ask for a name and keep it in customerName. Ask which pizza and keep it in pizza. Then show one line such as Sam ordered margherita.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B11"
+   ],
+   "modelPython": "customerName = input(\"Enter your name: \")\npizza = input(\"Which pizza? \")\nprint(customerName, \"ordered\", pizza)\n",
+   "modelERL": "customerName = input(\"Enter your name: \")\npizza = input(\"Which pizza? \")\nprint(str(customerName) + \" ordered \" + str(pizza))",
+   "tests": [
+    {
+     "id": "sam",
+     "inputs": [
+      "Sam",
+      "margherita"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectLine": [
+      "Sam ordered margherita"
+     ]
+    },
+    {
+     "id": "priya",
+     "inputs": [
+      "Priya",
+      "pepperoni"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectLine": [
+      "Priya ordered pepperoni"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Inputs the customer's name and stores it in customerName",
+     "feedback": "Store the name in customerName, spelt exactly as the question gives it: customerName = input(\"Enter your name: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "names": [
+       "customerName"
+      ]
+     },
+     "misconceptions": {
+      "wrong-way-round": "The variable goes on the left of the =: customerName = input(\"Enter your name: \"). Written the other way round, Python can't read it and it doesn't get the mark."
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B1",
+     "text": "Inputs the pizza and stores it in pizza",
+     "feedback": "Store the pizza in its own variable, pizza: pizza = input(\"Which pizza? \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "names": [
+       "pizza"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs the name and the pizza in one message (Sam ordered margherita)",
+     "feedback": "Show both values in one message, with the variables outside the quote marks: print(customerName, \"ordered\", pizza).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "sam",
+       "priya"
+      ]
+     }
+    }
+   ],
+   "guidance": [
+    "The variable names are given: renaming one (customer_name, name) loses its mark.",
+    "print(customerName + \" ordered \" + pizza) and an f-string are both fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "customerName = input(\"Enter your name: \")\npizza = input(\"Which pizza? \")\nprint(customerName, \"ordered\", pizza)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "customerName = input(\"Name: \")\npizza = input(\"Pizza: \")\nprint(customerName, \"ordered\", pizza)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP1"
+    },
+    {
+     "id": "P1",
+     "code": "input(\"Name: \") = customerName\npizza = input(\"Pizza: \")\nprint(customerName, \"ordered\", pizza)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: input(\"Name: \") = customerName (the wrong way round)",
+     "mistake": "wrong-way-round",
+     "misconception": {
+      "MP1": "wrong-way-round"
+     }
+    },
+    {
+     "id": "G2",
+     "code": "customerName = input(\"Your name: \")\npizza = input(\"Your pizza: \")\nprint(customerName + \" ordered \" + pizza)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "customerName = input(\"Your name: \")\npizza = input(\"Your pizza: \")\nprint(\"customerName ordered pizza\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: the variable names inside the quote marks, so the words are shown, not the values",
+     "mistake": "quotes-round-variable"
+    },
+    {
+     "id": "I",
+     "code": "customerName = input(\"Name: \")\ninput = input(\"Pizza: \")\nprint(customerName, \"ordered\", input)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "input used as the variable name for the pizza (the message still works)",
+     "mistake": "input-as-name"
+    },
+    {
+     "id": "R",
+     "code": "name = input(\"Name: \")\npizza = input(\"Pizza: \")\nprint(name, \"ordered\", pizza)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "customerName changed to name",
+     "mistake": "changed-identifier"
+    }
+   ],
+   "extraChecks": [
+    {
+     "what": "pizza f-string",
+     "code": "customerName = input()\npizza = input()\nprint(f\"{customerName} ordered {pizza}\")\n",
+     "total": 3,
+     "note": "Claude's sanity check: an f-string is a correct answer."
+    }
+   ],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "customerName = input(\"Enter your name: \")",
+        "right": true
+       },
+       {
+        "code": "input(\"Enter your name: \") = customerName",
+        "mistake": "wrong-way-round",
+        "why": "This is the wrong way round. The variable goes on the left of the =, and what the user types goes into it."
+       },
+       {
+        "code": "print(\"Enter your name: \")",
+        "mistake": "print-not-store",
+        "why": "This shows the question, but nothing waits for an answer or stores it."
+       },
+       {
+        "code": "customer name = input(\"Enter your name: \")",
+        "mistake": "changed-identifier",
+        "why": "A variable name can't have a space in it, and the question gives the name customerName. Use it exactly."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "pizza = input(\"Which pizza? \")",
+        "right": true
+       },
+       {
+        "code": "input = input(\"Which pizza? \")",
+        "mistake": "input-as-name",
+        "why": "input is Python's command for reading what the user types. Using it as a variable breaks the next input(), and the question asks for pizza."
+       },
+       {
+        "code": "pizza == input(\"Which pizza? \")",
+        "why": "== compares two values. Use one = to store the answer in pizza."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(customerName, \"ordered\", pizza)",
+        "right": true
+       },
+       {
+        "code": "print(\"customerName ordered pizza\")",
+        "mistake": "quotes-round-variable",
+        "why": "Everything is inside the quote marks, so it shows the words customerName and pizza, not what the user typed."
+       },
+       {
+        "code": "print(customerName, pizza)",
+        "why": "This shows both values but leaves out ordered, so it isn't the message the question asks for."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "G1",
+      "b": "P1",
+      "right": "a",
+      "mistake": "wrong-way-round",
+      "reasons": [
+       {
+        "text": "A stores the name in customerName. B is the wrong way round: the variable must go on the left of the =.",
+        "right": true
+       },
+       {
+        "text": "B, because the question is asked before the variable is named."
+       },
+       {
+        "text": "Both earn it: they use the same variable name."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "mistake": "quotes-round-variable",
+      "reasons": [
+       {
+        "text": "B shows the values the user typed. A has the variable names inside the quote marks, so it always shows customerName ordered pizza.",
+        "right": true
+       },
+       {
+        "text": "A, because it is all one piece of text."
+       },
+       {
+        "text": "Neither: you must use commas, not +."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B1-R1B",
+   "title": "Karate grading",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A karate club records each student's new belt after a grading.",
+   "bullets": [
+    "takes the student's name as input and stores it in the variable studentName",
+    "takes their new belt colour as input and stores it in the variable belt",
+    "outputs both in one message, for example Mia has a yellow belt."
+   ],
+   "sayItSimply": "Ask for the student's name and keep it in studentName. Ask for the belt colour and keep it in belt. Then show one line such as Mia has a yellow belt.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B11"
+   ],
+   "modelPython": "studentName = input(\"Enter the student's name: \")\nbelt = input(\"Enter the new belt colour: \")\nprint(studentName, \"has a\", belt, \"belt\")\n",
+   "modelERL": "studentName = input(\"Enter the student's name: \")\nbelt = input(\"Enter the new belt colour: \")\nprint(str(studentName) + \" has a \" + str(belt) + \" belt\")",
+   "tests": [
+    {
+     "id": "mia",
+     "inputs": [
+      "Mia",
+      "yellow"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectLine": [
+      "Mia has a yellow belt"
+     ]
+    },
+    {
+     "id": "raj",
+     "inputs": [
+      "Raj",
+      "green"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectLine": [
+      "Raj has a green belt"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Inputs the student's name and stores it in studentName",
+     "feedback": "Store the name in studentName: studentName = input(\"Enter the student's name: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "names": [
+       "studentName"
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B1",
+     "text": "Inputs the belt colour and stores it in belt",
+     "feedback": "Store the colour in belt, with the variable on the left of the =: belt = input(\"Enter the new belt colour: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "names": [
+       "belt"
+      ]
+     },
+     "misconceptions": {
+      "wrong-way-round": "The variable goes on the left of the =: belt = input(\"Enter the new belt colour: \"). Written the other way round, Python can't read it and it doesn't get the mark."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs the name and the belt colour in one message (Mia has a yellow belt)",
+     "feedback": "Show both values in one message, outside the quote marks: print(studentName, \"has a\", belt, \"belt\").",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "mia",
+       "raj"
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "has a"
+      }
+     },
+     "followThroughOn": [
+      "MP1"
+     ]
+    }
+   ],
+   "guidance": [
+    "The message mark follows through when the name wasn't stored: the message is marked on the code (it shows has a)."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "studentName = input(\"Enter the student's name: \")\nbelt = input(\"Enter the new belt colour: \")\nprint(studentName, \"has a\", belt, \"belt\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "studentName = input(\"Name: \")\nbelt = input(\"Belt: \")\nprint(studentName, \"has a\", belt, \"belt\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "studentName = input(\"Name: \")\ninput(\"Belt: \") = belt\nprint(studentName, \"has a\", belt, \"belt\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: input(\"Belt: \") = belt (the wrong way round)",
+     "mistake": "wrong-way-round",
+     "misconception": {
+      "MP2": "wrong-way-round"
+     }
+    },
+    {
+     "id": "G2",
+     "code": "studentName = input(\"Student: \")\nbelt = input(\"Colour: \")\nprint(studentName + \" has a \" + belt + \" belt\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP1"
+    },
+    {
+     "id": "P2",
+     "code": "print(input(\"Student: \"))\nbelt = input(\"Colour: \")\nprint(studentName + \" has a \" + belt + \" belt\")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: print(input(...)) shows the name but doesn't store it (the message follows through)",
+     "mistake": "print-not-store"
+    },
+    {
+     "id": "C",
+     "code": "studentName = input(\"Name: \")\nbelt = input(\"Belt: \")\nprint(studentname, \"has a\", belt, \"belt\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "studentname (small n) in the message: not the given name, so Python stops",
+     "mistake": "changed-identifier"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "studentName = input(\"Enter the student's name: \")",
+        "right": true
+       },
+       {
+        "code": "studentName = \"Enter the student's name: \"",
+        "why": "This stores the question's own words, not what the user types. Use input()."
+       },
+       {
+        "code": "print(input(\"Enter the student's name: \"))",
+        "mistake": "print-not-store",
+        "why": "This shows the name straight back but doesn't store it, so studentName has nothing in it."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "belt = input(\"Enter the new belt colour: \")",
+        "right": true
+       },
+       {
+        "code": "input(\"Enter the new belt colour: \") = belt",
+        "mistake": "wrong-way-round",
+        "why": "This is the wrong way round. The variable goes on the left of the =."
+       },
+       {
+        "code": "belt = print(\"Enter the new belt colour: \")",
+        "mistake": "print-not-store",
+        "why": "print() only shows text. It doesn't read what the user types, so belt holds nothing."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(studentName, \"has a\", belt, \"belt\")",
+        "right": true
+       },
+       {
+        "code": "print(\"studentName has a belt belt\")",
+        "mistake": "quotes-round-variable",
+        "why": "The variable names are inside the quote marks, so the words are shown instead of the name and colour."
+       },
+       {
+        "code": "print(studentname, \"has a\", belt, \"belt\")",
+        "mistake": "changed-identifier",
+        "why": "studentname isn't studentName: Python treats capital and small letters as different, so it stops with an error."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "G1",
+      "b": "P1",
+      "right": "a",
+      "mistake": "wrong-way-round",
+      "reasons": [
+       {
+        "text": "A stores the colour in belt. In B the variable is on the right of the =, so Python can't read it and the colour isn't stored.",
+        "right": true
+       },
+       {
+        "text": "B, because the prompt should come first."
+       },
+       {
+        "text": "Both earn it: they both mention belt."
+       }
+      ]
+     },
+     {
+      "point": "MP1",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "mistake": "print-not-store",
+      "reasons": [
+       {
+        "text": "B stores the name in studentName. A only shows the name again, so it isn't stored.",
+        "right": true
+       },
+       {
+        "text": "A, because the name is shown to the user straight away."
+       },
+       {
+        "text": "Neither: the name must be stored with int()."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B1-R1C",
+   "title": "Ice rink skates",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "An ice rink hires out skates. The desk asks each skater for their name and shoe size.",
+   "bullets": [
+    "takes the skater's name as input and stores it in the variable skaterName",
+    "takes their shoe size as input and stores it in the variable shoeSize",
+    "outputs both in one message, for example Skates size 5 for Leo."
+   ],
+   "sayItSimply": "Ask for a name and keep it in skaterName. Ask for a shoe size and keep it in shoeSize. Then show one line such as Skates size 5 for Leo.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B11"
+   ],
+   "modelPython": "skaterName = input(\"Enter your name: \")\nshoeSize = int(input(\"Enter your shoe size: \"))\nprint(\"Skates size\", shoeSize, \"for\", skaterName)\n",
+   "modelERL": "skaterName = input(\"Enter your name: \")\nshoeSize = input(\"Enter your shoe size: \")\nprint(\"Skates size \" + str(shoeSize) + \" for \" + str(skaterName))",
+   "tests": [
+    {
+     "id": "leo",
+     "inputs": [
+      "Leo",
+      "5"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectLine": [
+      "Skates size 5 for Leo"
+     ]
+    },
+    {
+     "id": "ava",
+     "inputs": [
+      "Ava",
+      "3"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectLine": [
+      "Skates size 3 for Ava"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Inputs the skater's name and stores it in skaterName",
+     "feedback": "Store the name in skaterName, spelt exactly as given: skaterName = input(\"Enter your name: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "names": [
+       "skaterName"
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B1",
+     "text": "Inputs the shoe size and stores it in shoeSize",
+     "feedback": "Store the size in shoeSize: shoeSize = int(input(\"Enter your shoe size: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "names": [
+       "shoeSize"
+      ]
+     },
+     "misconceptions": {
+      "wrong-way-round": "The variable goes on the left of the =: shoeSize = input(\"Enter your shoe size: \"). Written the other way round, Python can't read it and it doesn't get the mark."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs the size and the name in one message (Skates size 5 for Leo)",
+     "feedback": "Show the values in one message, outside the quote marks: print(\"Skates size\", shoeSize, \"for\", skaterName).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "leo",
+       "ava"
+      ]
+     }
+    }
+   ],
+   "guidance": [
+    "Ignore a missing int(): the shoe size doesn't need to be a number here."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "skaterName = input(\"Enter your name: \")\nshoeSize = int(input(\"Enter your shoe size: \"))\nprint(\"Skates size\", shoeSize, \"for\", skaterName)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "skaterName = input(\"Name: \")\nshoeSize = int(input(\"Shoe size: \"))\nprint(\"Skates size\", shoeSize, \"for\", skaterName)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "skaterName = input(\"Name: \")\ninput = int(input(\"Shoe size: \"))\nprint(\"Skates size\", input, \"for\", skaterName)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: input used as the variable for the size",
+     "mistake": "input-as-name"
+    },
+    {
+     "id": "G2",
+     "code": "skaterName = input(\"Skater: \")\nshoeSize = input(\"Size: \")\nprint(\"Skates size \" + shoeSize + \" for \" + skaterName)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3 (no int() needed)"
+    },
+    {
+     "id": "P2",
+     "code": "skaterName = input(\"Skater: \")\nshoeSize = input(\"Size: \")\nprint(\"Skates size shoeSize for skaterName\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: the variable names inside the quote marks",
+     "mistake": "quotes-round-variable"
+    },
+    {
+     "id": "W",
+     "code": "skaterName = input(\"Name: \")\nint(input(\"Shoe size: \")) = shoeSize\nprint(\"Skates size\", shoeSize, \"for\", skaterName)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "int(input(\"Shoe size: \")) = shoeSize (the wrong way round)",
+     "mistake": "wrong-way-round",
+     "misconception": {
+      "MP2": "wrong-way-round"
+     }
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "skaterName = input(\"Enter your name: \")",
+        "right": true
+       },
+       {
+        "code": "skater_name = input(\"Enter your name: \")",
+        "mistake": "changed-identifier",
+        "why": "The question gives the name skaterName. skater_name is a different variable, so it doesn't get the mark."
+       },
+       {
+        "code": "\"skaterName\" = input(\"Enter your name: \")",
+        "mistake": "quotes-round-variable",
+        "why": "In quote marks, skaterName is text, not a variable, and Python can't store anything in text."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "shoeSize = int(input(\"Enter your shoe size: \"))",
+        "right": true
+       },
+       {
+        "code": "int(input(\"Enter your shoe size: \")) = shoeSize",
+        "mistake": "wrong-way-round",
+        "why": "This is the wrong way round. The variable goes on the left: shoeSize = int(input(...))."
+       },
+       {
+        "code": "input = int(input(\"Enter your shoe size: \"))",
+        "mistake": "input-as-name",
+        "why": "input is Python's command for reading what the user types. Don't use it as a variable: the question asks for shoeSize."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(\"Skates size\", shoeSize, \"for\", skaterName)",
+        "right": true
+       },
+       {
+        "code": "print(\"Skates size shoeSize for skaterName\")",
+        "mistake": "quotes-round-variable",
+        "why": "Everything is inside the quote marks, so the words shoeSize and skaterName are shown, not the size and the name."
+       },
+       {
+        "code": "print(shoeSize, skaterName)",
+        "why": "This shows the two values but none of the message, so it doesn't say Skates size â€¦ for â€¦."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "input-as-name",
+      "reasons": [
+       {
+        "text": "B stores the size in shoeSize. A stores it in a variable called input, which isn't the name asked for and breaks any later input().",
+        "right": true
+       },
+       {
+        "text": "A, because input is a good name for something the user typed."
+       },
+       {
+        "text": "Both earn it: the size is stored either way."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "mistake": "quotes-round-variable",
+      "reasons": [
+       {
+        "text": "A shows the size and the name the user typed. B puts the variable names inside the quote marks, so it always shows the same words.",
+        "right": true
+       },
+       {
+        "text": "B, because it has fewer quote marks to get wrong."
+       },
+       {
+        "text": "Neither: shoeSize must be turned into a number first."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B1-R2A",
+   "title": "Bike hire",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A bike hire shop's program asks for the rider's name and the bike they want.",
+   "blocks": [
+    "B1"
+   ],
+   "rung": 2,
+   "variant": "A",
+   "modelPython": "rider = input(\"Enter your name: \")\nbike = input(\"Which bike? \")\nprint(rider + \" has the \" + bike + \" bike\")\n",
+   "tests": [],
+   "activity": {
+    "code": "rider = input(\"Enter your name: \")\nbike = input(\"Which bike? \")\nprint(rider + \" has the \" + bike + \" bike\")\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "Which variable holds the bike the user chooses?",
+      "options": [
+       {
+        "text": "bike",
+        "right": true
+       },
+       {
+        "text": "rider",
+        "why": "rider holds the name, the first thing the user types (line 1)."
+       },
+       {
+        "text": "Which bike? ",
+        "why": "That's the prompt: the text shown before the user types. It isn't stored."
+       },
+       {
+        "text": "input",
+        "mistake": "input-as-name",
+        "why": "input is the command that reads what the user types. It isn't a variable here."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "What does line 2 do?",
+      "options": [
+       {
+        "text": "Shows Which bike? and stores what the user types in bike",
+        "right": true
+       },
+       {
+        "text": "Stores the words Which bike? in bike",
+        "why": "The words in brackets are the prompt. What gets stored is what the user types."
+       },
+       {
+        "text": "Outputs the value of bike",
+        "why": "Line 2 reads a value. Line 3 is the one that outputs."
+       },
+       {
+        "text": "Stores what the user types without showing anything",
+        "why": "The text in the brackets is shown first, as a prompt."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "The user enters Jo, then red. What does the program output?",
+      "inputs": [
+       "Jo",
+       "red"
+      ],
+      "accept": [
+       "Jo has the red bike"
+      ],
+      "why": "rider holds Jo and bike holds red. Line 3 joins them with the text in quotes: Jo has the red bike."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B1-R2B",
+   "title": "Choir sign-up",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A school choir's sign-up program asks for a name and an age.",
+   "blocks": [
+    "B1"
+   ],
+   "rung": 2,
+   "variant": "B",
+   "modelPython": "singer = input(\"Enter your name: \")\ninput(\"Enter your age: \")\nprint(\"Welcome to the choir, \" + singer)\n",
+   "tests": [],
+   "activity": {
+    "code": "singer = input(\"Enter your name: \")\ninput(\"Enter your age: \")\nprint(\"Welcome to the choir, \" + singer)\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "What happens to the age the user types on line 2?",
+      "options": [
+       {
+        "text": "It isn't stored, so the program can't use it later",
+        "right": true,
+        "mistake": "print-not-store"
+       },
+       {
+        "text": "It is stored in singer",
+        "why": "singer only stores the answer to line 1, the name."
+       },
+       {
+        "text": "It is stored in a variable called age",
+        "why": "There's no age = on line 2, so nothing stores the answer."
+       },
+       {
+        "text": "It is shown on the screen",
+        "why": "input() shows the prompt in brackets, not the answer typed."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "Which variable holds the name the user types?",
+      "options": [
+       {
+        "text": "singer",
+        "right": true
+       },
+       {
+        "text": "name",
+        "why": "There's no variable called name. Line 1 stores the answer in singer."
+       },
+       {
+        "text": "Enter your name: ",
+        "why": "That's the prompt shown to the user, not a variable."
+       },
+       {
+        "text": "choir",
+        "why": "choir is only part of the text in quotes on line 3."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "The user enters Ruby, then 15. What does the program output?",
+      "inputs": [
+       "Ruby",
+       "15"
+      ],
+      "accept": [
+       "Welcome to the choir, Ruby"
+      ],
+      "why": "Line 3 joins the text in quotes to singer, which holds Ruby. The age isn't used, because it was never stored."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B1-R2C",
+   "title": "Racing game",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A racing game asks for the player's name and the level they want to play.",
+   "blocks": [
+    "B1",
+    "B11"
+   ],
+   "rung": 2,
+   "variant": "C",
+   "modelPython": "playerName = input(\"Enter your name: \")\nlevel = input(\"Choose a level: \")\nprint(\"playerName is on level \" + level)\n",
+   "tests": [],
+   "activity": {
+    "code": "playerName = input(\"Enter your name: \")\nlevel = input(\"Choose a level: \")\nprint(\"playerName is on level \" + level)\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "Which line stores the level the player chooses?",
+      "options": [
+       {
+        "text": "Line 2",
+        "right": true
+       },
+       {
+        "text": "Line 1",
+        "why": "Line 1 stores the player's name in playerName."
+       },
+       {
+        "text": "Line 3",
+        "why": "Line 3 outputs a message. It doesn't store anything."
+       },
+       {
+        "text": "None of them",
+        "why": "Line 2 stores what the user types in level."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "The program should show the player's name, but it doesn't. Why?",
+      "options": [
+       {
+        "text": "playerName is inside the quote marks, so the word playerName is shown",
+        "right": true,
+        "mistake": "quotes-round-variable"
+       },
+       {
+        "text": "playerName was never stored",
+        "why": "Line 1 stores it. The problem is on line 3."
+       },
+       {
+        "text": "+ can't join two pieces of text",
+        "why": "+ joins text. That's how level gets into the message."
+       },
+       {
+        "text": "level should come first",
+        "why": "The order is fine. The name is missing because it is inside the quotes."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "The user enters Zara, then 3. What does the program output?",
+      "inputs": [
+       "Zara",
+       "3"
+      ],
+      "accept": [
+       "playerName is on level 3"
+      ],
+      "why": "playerName is inside the quote marks, so it is shown as the word playerName. level is outside, so its value, 3, is shown."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B1-R3A",
+   "title": "Dentist check-in",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A dentist's check-in screen asks for the patient's name and their appointment time.",
+   "bullets": [
+    "takes the name as input and stores it in the variable patientName",
+    "takes the time as input and stores it in the variable apptTime",
+    "outputs both in one message, for example Ali, your appointment is at 10:30."
+   ],
+   "sayItSimply": "Fill each gap so the name is kept in patientName, the time in apptTime, and the message shows both.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B1",
+    "B11"
+   ],
+   "modelPython": "patientName = input(\"Enter your name: \")\napptTime = input(\"Enter your appointment time: \")\nprint(patientName + \", your appointment is at \" + apptTime)\n",
+   "modelERL": "patientName = input(\"Enter your name: \")\napptTime = input(\"Enter your appointment time: \")\nprint(patientName + \", your appointment is at \" + apptTime)",
+   "tests": [
+    {
+     "id": "ali",
+     "inputs": [
+      "Ali",
+      "10:30"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Ali, your appointment is at 10:30"
+     ]
+    },
+    {
+     "id": "bea",
+     "inputs": [
+      "Bea",
+      "2pm"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Bea, your appointment is at 2pm"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "complete",
+    "code": "____ = input(\"Enter your name: \")\napptTime = ____(\"Enter your appointment time: \")\nprint(patientName + \", your appointment is at \" + ____)",
+    "gaps": [
+     {
+      "accept": [
+       "patientName"
+      ],
+      "why": "The question gives the variable's name: patientName. Use it exactly.",
+      "wrong": [
+       {
+        "answer": "patient name",
+        "mistake": "changed-identifier",
+        "why": "A variable name can't have a space, and the question gives patientName. Write it exactly."
+       },
+       {
+        "answer": "\"patientName\"",
+        "mistake": "quotes-round-variable",
+        "why": "In quote marks it's text, not a variable. Write patientName with no quote marks."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "input"
+      ],
+      "why": "input() shows the prompt and reads what the user types.",
+      "wrong": [
+       {
+        "answer": "print",
+        "mistake": "print-not-store",
+        "why": "print() only shows the prompt. It doesn't read what the user types, so apptTime would be empty. Use input."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "apptTime"
+      ],
+      "why": "The time is stored in apptTime, so the message uses apptTime, outside the quote marks.",
+      "wrong": [
+       {
+        "answer": "\"apptTime\"",
+        "mistake": "quotes-round-variable",
+        "why": "In quote marks, the word apptTime is shown, not the time. Leave the quote marks off."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "ali",
+     "bea"
+    ]
+   }
+  },
+  {
+   "id": "B1-R3B",
+   "title": "Campsite booking",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A campsite's booking program asks for the guest's surname and the number of nights they are staying.",
+   "bullets": [
+    "takes the surname as input and stores it in the variable surname",
+    "takes the number of nights as input and stores it in the variable nights",
+    "outputs a message such as Booking for Khan: 3 nights."
+   ],
+   "sayItSimply": "Fill each gap so the surname is kept in surname, the number of nights in nights, and the message shows both.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B1",
+    "B11"
+   ],
+   "modelPython": "surname = input(\"Enter your surname: \")\nnights = input(\"How many nights? \")\nprint(\"Booking for \" + surname + \": \" + nights + \" nights\")\n",
+   "modelERL": "surname = input(\"Enter your surname: \")\nnights = input(\"How many nights? \")\nprint(\"Booking for \" + surname + \": \" + nights + \" nights\")",
+   "tests": [
+    {
+     "id": "khan",
+     "inputs": [
+      "Khan",
+      "3"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Booking for Khan: 3 nights"
+     ]
+    },
+    {
+     "id": "ng",
+     "inputs": [
+      "Ng",
+      "7"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Booking for Ng: 7 nights"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "complete",
+    "code": "surname ____ input(\"Enter your surname: \")\n____ = input(\"How many nights? \")\nprint(\"Booking for \" + ____ + \": \" + nights + \" nights\")",
+    "gaps": [
+     {
+      "accept": [
+       "="
+      ],
+      "why": "One = stores what the user types in surname.",
+      "wrong": [
+       {
+        "answer": "==",
+        "why": "== compares two values. To store the answer, use one =."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "nights"
+      ],
+      "why": "The question asks for the number of nights to be stored in nights.",
+      "wrong": [
+       {
+        "answer": "input",
+        "mistake": "input-as-name",
+        "why": "input is Python's command for reading what the user types. Don't use it as a variable: write nights."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "surname"
+      ],
+      "why": "The message shows the surname, so write the variable surname, outside the quote marks.",
+      "wrong": [
+       {
+        "answer": "\"surname\"",
+        "mistake": "quotes-round-variable",
+        "why": "In quote marks, the word surname is shown, not the guest's surname. Leave the quote marks off."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "khan",
+     "ng"
+    ]
+   }
+  },
+  {
+   "id": "B1-R3C",
+   "title": "Vet appointment",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A vet's reception screen asks for a pet's name and what kind of animal it is.",
+   "bullets": [
+    "takes the pet's name as input and stores it in the variable petName",
+    "takes the kind of animal as input and stores it in the variable animal",
+    "outputs a message such as Thank you. Biscuit the rabbit is booked in."
+   ],
+   "sayItSimply": "Fill each gap so the pet's name and the animal are both read in and stored, and the message shows them.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B1",
+    "B11"
+   ],
+   "modelPython": "petName = input(\"Enter your pet's name: \")\nanimal = input(\"What kind of animal is it? \")\nprint(\"Thank you. \" + petName + \" the \" + animal + \" is booked in.\")\n",
+   "modelERL": "petName = input(\"Enter your pet's name: \")\nanimal = input(\"What kind of animal is it? \")\nprint(\"Thank you. \" + petName + \" the \" + animal + \" is booked in.\")",
+   "tests": [
+    {
+     "id": "biscuit",
+     "inputs": [
+      "Biscuit",
+      "rabbit"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Thank you. Biscuit the rabbit is booked in."
+     ]
+    },
+    {
+     "id": "rex",
+     "inputs": [
+      "Rex",
+      "dog"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Rex the dog is booked in"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "complete",
+    "code": "petName = ____(\"Enter your pet's name: \")\nanimal = input(\"What kind of animal is it? \")\n____(\"Thank you. \" + petName + \" the \" + ____ + \" is booked in.\")",
+    "gaps": [
+     {
+      "accept": [
+       "input"
+      ],
+      "why": "input() shows the prompt and stores what the user types in petName.",
+      "wrong": [
+       {
+        "answer": "print",
+        "mistake": "print-not-store",
+        "why": "print() shows the prompt but doesn't read an answer, so petName would hold nothing. Use input."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "print"
+      ],
+      "why": "This line shows the message, so it needs print.",
+      "wrong": [
+       {
+        "answer": "input",
+        "why": "input() waits for the user to type something. To show a message, use print."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "animal"
+      ],
+      "why": "The kind of animal is stored in animal, so write animal outside the quote marks.",
+      "wrong": [
+       {
+        "answer": "\"animal\"",
+        "mistake": "quotes-round-variable",
+        "why": "In quote marks, the word animal is shown, not rabbit or dog. Leave the quote marks off."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "biscuit",
+     "rex"
+    ]
+   }
+  },
+  {
+   "id": "B1-R4A",
+   "title": "Bakery order",
+   "marks": 2,
+   "context": "exam",
+   "stem": "A bakery's order screen should store the cake in cake and the number wanted in amount, then output a message such as You ordered 6 lemon cupcakes. There is one error in the program.",
+   "blocks": [
+    "B1"
+   ],
+   "rung": 4,
+   "variant": "A",
+   "modelPython": "cake = input(\"Which cake? \")\namount = input(\"How many? \")\nprint(\"You ordered \" + amount + \" \" + cake + \" cupcakes\")\n",
+   "tests": [
+    {
+     "id": "lemon",
+     "inputs": [
+      "lemon",
+      "6"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "You ordered 6 lemon cupcakes"
+     ]
+    },
+    {
+     "id": "choc",
+     "inputs": [
+      "chocolate",
+      "12"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "You ordered 12 chocolate cupcakes"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "cake = input(\"Which cake? \")\ninput(\"How many? \") = amount\nprint(\"You ordered \" + amount + \" \" + cake + \" cupcakes\")",
+    "errors": [
+     {
+      "line": 2,
+      "fix": [
+       "amount = input(\"How many? \")"
+      ],
+      "mistake": "wrong-way-round",
+      "why": "The variable goes on the left of the =: amount = input(\"How many? \"). The other way round, Python can't read the line."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 2,
+      "code": "amount == input(\"How many? \")",
+      "why": "== compares two values. It doesn't store anything: use one =."
+     }
+    ],
+    "tests": [
+     "lemon",
+     "choc"
+    ]
+   }
+  },
+  {
+   "id": "B1-R4B",
+   "title": "Dance class",
+   "marks": 2,
+   "context": "exam",
+   "stem": "A dance school's program should store a dancer's name in dancerName and the style in style, then output a message such as Lia is booked for ballet. There is one error in the program.",
+   "blocks": [
+    "B1",
+    "B11"
+   ],
+   "rung": 4,
+   "variant": "B",
+   "modelPython": "dancerName = input(\"Enter your name: \")\nstyle = input(\"Which dance style? \")\nprint(dancerName + \" is booked for \" + style)\n",
+   "tests": [
+    {
+     "id": "lia",
+     "inputs": [
+      "Lia",
+      "ballet"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Lia is booked for ballet"
+     ]
+    },
+    {
+     "id": "tom",
+     "inputs": [
+      "Tom",
+      "tap"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Tom is booked for tap"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "dancerName = input(\"Enter your name: \")\nstyle = input(\"Which dance style? \")\nprint(dancerName + \" is booked for \" + \"style\")",
+    "errors": [
+     {
+      "line": 3,
+      "fix": [
+       "print(dancerName + \" is booked for \" + style)"
+      ],
+      "mistake": "quotes-round-variable",
+      "why": "\"style\" in quote marks shows the word style. Take the quote marks off so the value of style is shown."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 3,
+      "code": "print(\"dancerName is booked for style\")",
+      "why": "Now both names are inside the quote marks, so neither value is shown."
+     }
+    ],
+    "tests": [
+     "lia",
+     "tom"
+    ]
+   }
+  },
+  {
+   "id": "B1-R4C",
+   "title": "MOT booking",
+   "marks": 4,
+   "context": "exam",
+   "stem": "A garage's booking screen should store the car's registration in carReg and the date in bookDate, then output a message such as MOT booked for AB12 CDE on 3 May. There are two errors in the program.",
+   "blocks": [
+    "B1",
+    "B11"
+   ],
+   "rung": 4,
+   "variant": "C",
+   "modelPython": "carReg = input(\"Enter the car registration: \")\nbookDate = input(\"Enter the date: \")\nprint(\"MOT booked for \" + carReg + \" on \" + bookDate)\n",
+   "tests": [
+    {
+     "id": "ab12",
+     "inputs": [
+      "AB12 CDE",
+      "3 May"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "MOT booked for AB12 CDE on 3 May"
+     ]
+    },
+    {
+     "id": "yx70",
+     "inputs": [
+      "YX70 KLM",
+      "21 June"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "MOT booked for YX70 KLM on 21 June"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "input = input(\"Enter the car registration: \")\nprint(\"Enter the date: \")\nprint(\"MOT booked for \" + carReg + \" on \" + bookDate)",
+    "errors": [
+     {
+      "line": 1,
+      "fix": [
+       "carReg = input(\"Enter the car registration: \")"
+      ],
+      "mistake": "input-as-name",
+      "why": "The registration must be stored in carReg. Storing it in a variable called input also breaks the next input()."
+     },
+     {
+      "line": 2,
+      "fix": [
+       "bookDate = input(\"Enter the date: \")"
+      ],
+      "mistake": "print-not-store",
+      "why": "print() shows the question but doesn't read or store the date. Use bookDate = input(\"Enter the date: \")."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 2,
+      "code": "print(input(\"Enter the date: \"))",
+      "why": "This shows the date straight back, but it still isn't stored in bookDate, so line 3 can't use it."
+     }
+    ],
+    "tests": [
+     "ab12",
+     "yx70"
+    ]
+   }
+  },
+  {
+   "id": "B1-Q1",
+   "title": "Gym sign-in",
+   "marks": 2,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "A gym's sign-in screen asks for a member's name and their membership number.",
+   "bullets": [
+    "takes the member's name as input and stores it in the variable memberName",
+    "takes the membership number as input and stores it in the variable memberNum."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B1"
+   ],
+   "modelPython": "memberName = input(\"Enter your name: \")\nmemberNum = input(\"Enter your membership number: \")\n",
+   "modelERL": "memberName = input(\"Enter your name: \")\nmemberNum = input(\"Enter your membership number: \")",
+   "tests": [],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the member's name as input and stores it in memberName",
+     "feedback": "Store the name in memberName, spelt exactly as the question gives it: memberName = input(\"Enter your name: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "names": [
+       "memberName"
+      ]
+     },
+     "misconceptions": {
+      "wrong-way-round": "The variable goes on the left of the =: memberName = input(\"Enter your name: \"). Written the other way round, Python can't read it and it doesn't get the mark."
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B1",
+     "text": "Takes the membership number as input and stores it in memberNum",
+     "feedback": "Store the number in memberNum, spelt exactly as given (not membernum or member_num): memberNum = input(\"Enter your membership number: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "names": [
+       "memberNum"
+      ]
+     },
+     "misconceptions": {
+      "wrong-way-round": "The variable goes on the left of the =: memberNum = input(\"Enter your membership number: \"). Written the other way round, Python can't read it and it doesn't get the mark."
+     }
+    }
+   ],
+   "guidance": [
+    "The identifiers are given: memberNum must be memberNum (ER 2024). membernum, member_num or memberNumber lose MP2.",
+    "Ignore int() round the number, or no int().",
+    "The prompts can say anything."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "memberName = input(\"Enter your name: \")\nmemberNum = input(\"Enter your membership number: \")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "memberName = str(input(\"Name: \"))\nmemberNum = int(input(\"Membership number: \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Correct, written differently: str() and int() round the inputs"
+    },
+    {
+     "id": "W",
+     "code": "input(\"Enter your name: \") = memberName\nmemberNum = input(\"Enter your membership number: \")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "input(\"Enter your name: \") = memberName (the wrong way round, 2025 6(a)(i) style)",
+     "mistake": "wrong-way-round",
+     "misconception": {
+      "MP1": "wrong-way-round"
+     }
+    },
+    {
+     "id": "C",
+     "code": "memberName = input(\"Name: \")\nmembernum = input(\"Membership number: \")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0
+     },
+     "total": 1,
+     "what": "membernum for memberNum (a changed identifier)",
+     "mistake": "changed-identifier"
+    },
+    {
+     "id": "P",
+     "code": "memberName = input(\"Name: \")\nprint(\"Enter your membership number: \")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0
+     },
+     "total": 1,
+     "what": "The number's prompt printed, but nothing is read or stored",
+     "mistake": "print-not-store"
+    },
+    {
+     "id": "I",
+     "code": "input = input(\"Enter your name: \")\nmemberNum = input(\"Enter your membership number: \")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "input used as the variable for the name: MP1 lost; the second line is right as written, so MP2 is given",
+     "mistake": "input-as-name"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B1-Q2",
+   "title": "Train journey",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A train app asks for the station a journey starts at and the station it ends at.",
+   "bullets": [
+    "takes both stations as input and stores them in two separate variables",
+    "outputs both stations in one message, for example Leeds to York."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B1",
+    "B11"
+   ],
+   "modelPython": "start = input(\"Enter the start station: \")\nend = input(\"Enter the end station: \")\nprint(start, \"to\", end)\n",
+   "modelERL": "start = input(\"Enter the start station: \")\nend = input(\"Enter the end station: \")\nprint(str(start) + \" to \" + str(end))",
+   "tests": [
+    {
+     "id": "leeds",
+     "inputs": [
+      "Leeds",
+      "York"
+     ],
+     "spare": [
+      "Hull"
+     ],
+     "expectLine": [
+      "Leeds to York"
+     ]
+    },
+    {
+     "id": "bath",
+     "inputs": [
+      "Bath",
+      "Exeter"
+     ],
+     "spare": [
+      "Hull"
+     ],
+     "expectLine": [
+      "Bath to Exeter"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the start station as input and stores it",
+     "feedback": "Store the first station in a variable: start = input(\"Enter the start station: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "nth": 1
+     },
+     "misconceptions": {
+      "wrong-way-round": "The variable goes on the left of the =: start = input(\"Enter the start station: \"). Written the other way round, Python can't read it and it doesn't get the mark."
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B1",
+     "text": "Takes the end station as input and stores it in a different variable",
+     "feedback": "Store the second station in its own variable, so the first isn't lost: end = input(\"Enter the end station: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "nth": 2,
+      "distinctVars": true
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs both stations in one message, with to between them",
+     "feedback": "Show both stations in one message, with the variables outside the quote marks: print(start, \"to\", end).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "leeds",
+       "bath"
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "to",
+       "withInputVar": true
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "One message: both stations on one line of output, start first, with to between. Spaces are ignored (LeedstoYork is accepted).",
+    "Any variable names, as long as they are different.",
+    "One variable for both stations loses MP2 only: MP3 follows through, judged on the code (an output that uses the variable(s) with to between)."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "start = input(\"Enter the start station: \")\nend = input(\"Enter the end station: \")\nprint(start, \"to\", end)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A1",
+     "code": "start = input(\"Start: \")\nfinish = input(\"End: \")\nprint(start + \" to \" + finish)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: + to join"
+    },
+    {
+     "id": "A2",
+     "code": "fromStation = input(\"From: \")\ntoStation = input(\"To: \")\nprint(f\"{fromStation} to {toStation}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: an f-string"
+    },
+    {
+     "id": "Q",
+     "code": "start = input(\"Start: \")\nend = input(\"End: \")\nprint(\"start to end\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "The variable names inside the quote marks: it shows start to end",
+     "mistake": "quotes-round-variable"
+    },
+    {
+     "id": "N",
+     "code": "start = input(\"Start: \")\nend = input(\"End: \")\nprint(start, end)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Both stations shown, but without to between them"
+    },
+    {
+     "id": "W",
+     "code": "input(\"Start station: \") = start\nend = input(\"End station: \")\nprint(start + \" to \" + end)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "input(\"Start station: \") = start (the wrong way round)",
+     "mistake": "wrong-way-round",
+     "misconception": {
+      "MP1": "wrong-way-round"
+     }
+    },
+    {
+     "id": "S",
+     "code": "station = input(\"Start: \")\nstation = input(\"End: \")\nprint(station, \"to\", station)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Both stations stored in the same variable, so the start station is lost: MP2 only (MP3 follows through, judged on the code)"
+    }
+   ],
+   "extraChecks": [
+    {
+     "what": "train stations on two lines",
+     "code": "start = input()\nend = input()\nprint(start)\nprint(\"to\")\nprint(end)\n",
+     "total": 2,
+     "note": "Claude's sanity check: three separate lines isn't one message, so MP3 is lost."
+    }
+   ],
+   "rung": 5
+  },
+  {
+   "id": "B1-Q3",
+   "title": "Postcode",
+   "marks": 2,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "A delivery company's website asks customers for their postcode.",
+   "bullets": [
+    "shows the prompt Enter your postcode: ",
+    "stores what the user types in the variable postcode."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B1"
+   ],
+   "modelPython": "postcode = input(\"Enter your postcode: \")\n",
+   "modelERL": "postcode = input(\"Enter your postcode: \")",
+   "tests": [],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Shows the prompt Enter your postcode: when asking",
+     "feedback": "Show the prompt the question gives, inside the input(): input(\"Enter your postcode: \").",
+     "check": {
+      "kind": "code",
+      "rule": "shows_text",
+      "text": "Enter your postcode"
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B1",
+     "text": "Stores what the user types in postcode",
+     "feedback": "Store the answer in postcode, with the variable on the left of the =: postcode = input(\"Enter your postcode: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "names": [
+       "postcode"
+      ]
+     },
+     "misconceptions": {
+      "wrong-way-round": "The variable goes on the left of the =: postcode = input(\"Enter your postcode: \"). Written the other way round, Python can't read it and it doesn't get the mark."
+     }
+    }
+   ],
+   "guidance": [
+    "The prompt can be shown inside input() or by a print() just before it.",
+    "The prompt check ignores case and a missing colon or trailing space (enter your postcode is fine).",
+    "A different prompt (Postcode: ) loses MP1.",
+    "The postcode is text: int() would stop Python on a real postcode, so don't add it."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "postcode = input(\"Enter your postcode: \")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "print(\"Enter your postcode: \")\npostcode = input()\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Correct, written differently: the prompt printed first, then input()"
+    },
+    {
+     "id": "P",
+     "code": "print(input(\"Enter your postcode: \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0
+     },
+     "total": 1,
+     "what": "print(input(...)): the prompt is shown, but the postcode is printed, not stored",
+     "mistake": "print-not-store"
+    },
+    {
+     "id": "W",
+     "code": "input(\"Enter your postcode: \") = postcode\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0
+     },
+     "total": 1,
+     "what": "input(\"Enter your postcode: \") = postcode (the wrong way round)",
+     "mistake": "wrong-way-round",
+     "misconception": {
+      "MP2": "wrong-way-round"
+     }
+    },
+    {
+     "id": "I",
+     "code": "input = input(\"Enter your postcode: \")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0
+     },
+     "total": 1,
+     "what": "Stored in a variable called input",
+     "mistake": "input-as-name"
+    },
+    {
+     "id": "D",
+     "code": "postcode = input(\"Postcode: \")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "A different prompt from the one the question gives"
+    },
+    {
+     "id": "L",
+     "code": "postcode = input(\"enter your postcode\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "The prompt in small letters, with no colon or space at the end: still the question's prompt (decision 35)"
+    },
+    {
+     "id": "C",
+     "code": "postCode = input(\"Enter your postcode: \")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0
+     },
+     "total": 1,
+     "what": "postCode for postcode (a changed identifier)",
+     "mistake": "changed-identifier"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "input(\"â€¦\") = name (the wrong way round): Python can't read it, so the marker turns the line round to mark the rest. The answer loses only the mark for the variable that line should have stored, with its own feedback line. It isn't also penalised as a syntax slip."
+  },
+  {
+   "text": "A space in a given name (member num = input()): Python can't read it, so the whole answer goes to \"check yourself\" (decision 5's strict path). The rung 5 test answer for a changed identifier uses membernum instead, which Python can read and which loses MP2."
+  },
+  {
+   "text": "input used as a variable name (input = input(\"â€¦\")) loses the mark for the variable it should have been stored in. A later line such as memberNum = input(\"â€¦\") still gets its mark: it is right as an examiner reads it, though real Python would stop there."
+  },
+  {
+   "text": "Postcode: the prompt can be shown inside input() or by a print() just before it; both get MP1. The check ignores case and a missing colon or trailing space (enter your postcode is fine; decision 35); a different prompt (Postcode: ) doesn't get it. Marked on the code, not by running it."
+  },
+  {
+   "text": "Gym sign-in and Postcode are marked on the code alone (no tests): the variable names and prompts are what the marks are for."
+  },
+  {
+   "text": "\"One message\" (Train journey and every Spot it message): the stations, start first, with to between them, on one line of the output. Case and spaces are ignored, so LeedstoYork gets the mark; the stations on separate lines, the wrong way round, or without to, don't."
+  },
+  {
+   "text": "Train journey: both stations stored in the same variable loses MP2 only (decided in the batch 1 review). MP3 follows through, judged on the code: a print() that uses the variable(s) read from input with the word to between them."
+  },
+  {
+   "text": "Karate grading: print(input(...)) for the name loses MP1; the message mark follows through (marked on the code: it shows has a), so the same slip isn't counted twice."
+  },
+  {
+   "text": "Read the ERL, Complete and Fix work as in B3: no \"Show in Python\" or \"Say it simply\" on Read the ERL; a gap or typed answer ignores spaces and the case of keywords; a working correction on the wrong line still gets the correction mark."
+  }
+ ]
+}

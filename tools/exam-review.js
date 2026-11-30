@@ -3,7 +3,7 @@
 // variants and Concert tickets), for Theo to read before a pack goes live. Made from exam-mode.json (built from
 // exam-packs/), with the marker run on every test answer, so a doc never drifts from the data: each doc carries the
 // pack's fingerprint, which tests/exam-mode.js checks against the pack as it is now.
-// With no ids: every pack that has a review doc (B3, and C1's variants).
+// With no ids: every pack (each block pack's <id>.md, and C1's variants; content batches add their packs).
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -13,7 +13,8 @@ const { spawnSync } = require("child_process");
 const ROOT = path.join(__dirname, "..");
 const Exam = require(path.join(ROOT, "exam.js"));
 const OUT_DIR = path.join(ROOT, "docs", "exammode", "review");
-const DOCS = { B3: [{ file: "B3.md", opts: {} }], C1: [{ file: "C1-variants.md", opts: { variants: true } }] };
+// The review docs a pack has: C1's are its EM4 additions (C1-variants.md); every other pack has <id>.md.
+const docsFor = (id) => (id === "C1" ? [{ file: "C1-variants.md", opts: { variants: true } }] : [{ file: id + ".md", opts: {} }]);
 
 const fingerprint = (pack) => crypto.createHash("sha256").update(JSON.stringify(pack)).digest("hex").slice(0, 12);
 const FINGERPRINT_LINE = (pack) => "Pack fingerprint: `" + fingerprint(pack) + "`";
@@ -50,6 +51,7 @@ const testLine = (t) => {
   if (t.expectText) want.push("shows " + t.expectText.map((x) => "\"" + x + "\"").join(" and "));
   if (t.expectNotText) want.push("doesn't show " + t.expectNotText.map((x) => "\"" + x + "\"").join(" or "));
   if (t.expectOutput) want.push("outputs exactly \"" + t.expectOutput + "\"");
+  if (t.expectLine) want.push("shows " + t.expectLine.map((x) => "\"" + x + "\"").join(" and ") + " on one line (case and spaces ignored)");
   if (t.expectNumbers) want.push("prints " + t.expectNumbers.join(", "));
   if ("expectReturn" in t) want.push("returns " + JSON.stringify(t.expectReturn));
   if (t.expectVars) want.push("leaves " + Object.entries(t.expectVars).map(([k, v]) => k + " = " + JSON.stringify(v)).join(", "));
@@ -132,14 +134,15 @@ function readMd(q, pack, marked) {
   const a = q.activity;
   const prog = Exam.numberedLines(a.code, false).map((l) => String(l.n).padStart(2) + "  " + l.text).join("\n");
   const items = a.items.map((it, i) => {
-    const head = "**" + (i + 1) + ". " + it.prompt + "**" + (it.inputs ? " (the program is run with " + it.inputs.map((x) => "`" + x + "`").join(", ") + ")" : "");
+    const head = "**" + (i + 1) + ". " + it.prompt + "**" + (it.inputs && it.inputs.length ? " (the program is run with " + it.inputs.map((x) => "`" + x + "`").join(", ") + ")" : it.inputs ? " (the program needs no input)" : "");
     if (it.type === "typed") {
       const r = marked[q.id + "|read|" + i];
       return head + " _(typed)_\n\n- Accepted: " + it.accept.map((x) => "\"" + x + "\"").join(", ") + " (spaces at the ends, case and runs of spaces ignored)\n- Feedback when wrong: \"" + it.why + "\"" +
-        (r ? "\n- The program really outputs: \"" + r.trim() + "\"" : "");
+        (r ? "\n- The program really outputs: \"" + r.trim().replace(/\n/g, " / ") + "\"" + (it.lastLine ? " (the answer is its last line: \"" + Exam.readShown(it, r).trim() + "\")" : it.countOf ? " (the answer is how many lines show \"" + it.countOf + "\": " + Exam.readShown(it, r) + ")" : "") : "");
     }
     return head + " _(multiple choice)_\n\n" + table(["Option", "", "Reason shown when picked"], Exam.readOptions(it).map((o) => [cell(o.text), o.right ? "**right**" : "", o.right ? "" : cell(o.why) + (o.mistake ? " _(named mistake: " + o.mistake + ")_" : "")])) +
-      (it.verify ? "\n\n_Checked by running the program: " + (it.verify.optionsAreInputs ? "only the right option, typed in, outputs \"" + it.verify.output + "\"." : "the right option is what it outputs.") + "_" : "");
+      (it.verify ? "\n\n_Checked by running the program: " + (it.verify.optionsAreInputs ? "only the right option, typed in, outputs \"" + it.verify.output + "\"."
+        : it.countOf ? "the right option is how many lines show \"" + it.countOf + "\"." : it.lastLine ? "the right option is the last line it outputs." : "the right option is what it outputs.") + "_" : "");
   }).join("\n\n");
   return "> " + q.stem + "\n\nThe program, as shown (ERL only: this rung has no \"Show in Python\" or \"Say it simply\"):\n\n" + fence(prog) + "\n\nPython behind it:\n\n" + fence(a.code, "python") + "\n\n" + items;
 }
@@ -161,7 +164,7 @@ function fixMd(q, pack, marked) {
   const prog = erlLines.map((l) => String(l.n).padStart(2) + "  " + l.text).join("\n");
   const py = Exam.numberedLines(a.code, true).map((l) => String(l.n).padStart(2) + "  " + l.text).join("\n");
   const shownN = (pyLine) => (erlLines.find((l) => l.py === pyLine) || {}).n;
-  const errs = a.errors.map((e, i) => "- **Error " + (i + 1) + "**: line " + shownN(e.line) + " in ERL (line " + e.line + " in Python) _(named mistake: " + e.mistake + ")_\n" +
+  const errs = a.errors.map((e, i) => "- **Error " + (i + 1) + "**: line " + shownN(e.line) + " in ERL (line " + e.line + " in Python)" + (e.mistake ? " _(named mistake: " + e.mistake + ")_" : "") + "\n" +
     "  - Corrected line accepted if it makes the tests pass, for example: " + e.fix.map((x) => "`" + x + "`").join(", ") + "\n  - Feedback: \"" + e.why + "\"").join("\n");
   const wrong = (a.wrongFixes || []).map((w) => "- `" + w.code + "` (line " + w.line + "): " + w.why + " Marker: " + (marked[q.id + "|wrong|" + w.code] ? "fails the tests ✓" : "**passes the tests ✗**")).join("\n");
   return "> " + q.stem + "\n>\n> [" + q.marks + "]\n\nThe code, as shown (ERL, numbered; \"Show in Python\" switches):\n\n" + fence(prog) + "\n\nIn Python:\n\n" + fence(py, "python") +
@@ -280,11 +283,11 @@ if (require.main === module) {
   const data = JSON.parse(fs.readFileSync(path.join(ROOT, "exam-mode.json"), "utf8"));
   const ids = process.argv.slice(2).filter((a) => !a.startsWith("-"));
   fs.mkdirSync(OUT_DIR, { recursive: true });
-  for (const id of ids.length ? ids : Object.keys(DOCS)) {
-    for (const d of DOCS[id] || [{ file: id + ".md", opts: {} }]) {
+  for (const id of ids.length ? ids : data.packs.map((p) => p.id)) {
+    for (const d of docsFor(id)) {
       fs.writeFileSync(path.join(OUT_DIR, d.file), reviewDoc(data, id, d.opts, null));
       console.log("Wrote docs/exammode/review/" + d.file);
     }
   }
 }
-module.exports = { reviewDoc, fingerprint, docIsCurrent, DOCS };
+module.exports = { reviewDoc, fingerprint, docIsCurrent, docsFor };

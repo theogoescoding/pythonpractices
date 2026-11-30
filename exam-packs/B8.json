@@ -1,0 +1,2742 @@
+{
+ "id": "B8",
+ "kind": "block",
+ "status": "live",
+ "title": "Keep asking until a stop value",
+ "display": {
+  "title": "Keep asking until a stop value"
+ },
+ "blocks": [
+  "B8",
+  "B1",
+  "B2",
+  "B6"
+ ],
+ "pnl": [
+  {
+   "unit": "loops-condition",
+   "levels": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "input-before-loop",
+   "text": "input only before the loop, so it never asks again and never stops (OCR 2022 5(e))"
+  },
+  {
+   "id": "reset-in-loop",
+   "text": "resetting the variable inside the loop (OCR 2025 6(e))"
+  },
+  {
+   "id": "stop-zero-gt",
+   "text": "while x > 0 when the stop value is 0: accepted only where the question rules out negatives (OCR 2022 5(e))"
+  },
+  {
+   "id": "always-true-or",
+   "text": "the always-true x != \"a\" or x != \"b\" test"
+  },
+  {
+   "id": "condition-wrong-way",
+   "text": "the loop condition the wrong way round (while x == 0)"
+  }
+ ],
+ "questions": [
+  {
+   "id": "B8-R1A",
+   "title": "Door code",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A door entry system only opens when the code 4321 is entered.",
+   "bullets": [
+    "takes a code as input",
+    "keeps asking again until the code is 4321",
+    "outputs Door open after the loop."
+   ],
+   "sayItSimply": "Ask for a code. While it isn't 4321, ask again. When it is right, show Door open once.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B8",
+    "B1"
+   ],
+   "modelPython": "code = input(\"Enter the code: \")\nwhile code != \"4321\":\n    code = input(\"Enter the code: \")\nprint(\"Door open\")\n",
+   "modelERL": "code = input(\"Enter the code: \")\nwhile code != \"4321\"\n    code = input(\"Enter the code: \")\nendwhile\nprint(\"Door open\")",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "1111",
+      "2468",
+      "4321"
+     ],
+     "spare": [
+      "0000"
+     ],
+     "expectText": [
+      "Door open"
+     ]
+    },
+    {
+     "id": "first",
+     "inputs": [
+      "4321"
+     ],
+     "spare": [
+      "0000"
+     ],
+     "expectText": [
+      "Door open"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the code as input and stores it",
+     "feedback": "Store the code: code = input(\"Enter the code: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B8",
+     "text": "Keeps asking again, inside the loop, until the code is 4321",
+     "feedback": "Loop while the code is wrong, and ask again inside the loop: while code != \"4321\": then code = input(â€¦) indented.",
+     "check": {
+      "kind": "test",
+      "rule": "finishes_on_stop",
+      "tests": [
+       "a",
+       "first"
+      ],
+      "spareUnused": true
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs Door open once, after the loop",
+     "feedback": "Show Door open after the loop has finished (not indented), so it appears once.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "a",
+         "first"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "door open",
+        "count": 1,
+        "tests": [
+         "a"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Door open"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "code can be text (\"4321\") or a number (int(input()) with 4321): both are fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "code = input(\"Enter the code: \")\nwhile code != \"4321\":\n    code = input(\"Enter the code: \")\nprint(\"Door open\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "code = input(\"Code: \")\nwhile code != \"4321\":\n    print(\"Wrong code\")\n    code = input(\"Code: \")\nprint(\"Door open\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "code = input(\"Code: \")\nwhile code != \"4321\":\n    print(\"Wrong code\")\nprint(\"Door open\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: nothing inside the loop asks again, so it never stops (MP3 follows through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "G2",
+     "code": "code = int(input(\"Code: \"))\nwhile code != 4321:\n    code = int(input(\"Code: \"))\nprint(\"Door open\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3 (the code as a number)"
+    },
+    {
+     "id": "P2",
+     "code": "code = int(input(\"Code: \"))\nwhile code != 4321:\n    code = int(input(\"Code: \"))\n    print(\"Door open\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: Door open inside the loop, so it shows after wrong codes too"
+    },
+    {
+     "id": "W",
+     "code": "code = input(\"Code: \")\nwhile code == \"4321\":\n    code = input(\"Code: \")\nprint(\"Door open\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "while code == \"4321\": the loop condition the wrong way round (MP3 follows through)",
+     "mistake": "condition-wrong-way"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "code = input(\"Enter the code: \")",
+        "right": true
+       },
+       {
+        "code": "code = \"4321\"",
+        "why": "This stores the right code without asking, so the door always opens."
+       },
+       {
+        "code": "print(\"Enter the code: \")",
+        "why": "This shows the question but never reads the code."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "while code != \"4321\":\n    code = input(\"Enter the code: \")",
+        "erl": "while code != \"4321\"\n    code = input(\"Enter the code: \")\nendwhile",
+        "right": true
+       },
+       {
+        "code": "while code != \"4321\":\n    print(\"Wrong code\")",
+        "erl": "while code != \"4321\"\n    print(\"Wrong code\")\nendwhile",
+        "mistake": "input-before-loop",
+        "why": "Nothing inside the loop asks again, so code never changes and the loop never stops."
+       },
+       {
+        "code": "while code == \"4321\":\n    code = input(\"Enter the code: \")",
+        "erl": "while code == \"4321\"\n    code = input(\"Enter the code: \")\nendwhile",
+        "mistake": "condition-wrong-way",
+        "why": "This is the wrong way round: it repeats while the code is right. Repeat while it is wrong: !=."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    code = input(\"Enter the code: \")\nprint(\"Door open\")",
+        "erl": "    code = input(\"Enter the code: \")\nendwhile\nprint(\"Door open\")",
+        "right": true
+       },
+       {
+        "code": "    code = input(\"Enter the code: \")\n    print(\"Door open\")",
+        "erl": "    code = input(\"Enter the code: \")\n    print(\"Door open\")\nendwhile",
+        "why": "Inside the loop, Door open is shown after wrong codes too. Put it after the loop."
+       },
+       {
+        "code": "    code = input(\"Enter the code: \")\nprint(\"Wrong code\")",
+        "erl": "    code = input(\"Enter the code: \")\nendwhile\nprint(\"Wrong code\")",
+        "why": "After the loop the code is right, so the message is Door open."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "G1",
+      "b": "P1",
+      "right": "a",
+      "mistake": "input-before-loop",
+      "reasons": [
+       {
+        "text": "A asks for the code again inside the loop, so it stops once 4321 is typed. B never asks again, so it never stops.",
+        "right": true
+       },
+       {
+        "text": "B, because the code was already asked for before the loop."
+       },
+       {
+        "text": "Both earn it: they both test code != \"4321\"."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "reasons": [
+       {
+        "text": "B shows Door open once, after the loop. A shows it inside the loop, after every wrong code.",
+        "right": true
+       },
+       {
+        "text": "A, because the user sees a message each time."
+       },
+       {
+        "text": "Both earn it: they both show Door open."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B8-R1B",
+   "title": "Lift",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A lift goes to floors 1 to 10. Its control panel keeps taking floor numbers until 0 is entered.",
+   "bullets": [
+    "takes a floor number as input, and again each time round the loop",
+    "repeats until 0 is entered",
+    "outputs Going to floor followed by the number, for each floor."
+   ],
+   "sayItSimply": "Ask for a floor. While it isn't 0, show Going to floor and the number, then ask again.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B8",
+    "B1"
+   ],
+   "modelPython": "floor = int(input(\"Floor (0 to stop): \"))\nwhile floor != 0:\n    print(\"Going to floor\", floor)\n    floor = int(input(\"Floor (0 to stop): \"))\n",
+   "modelERL": "floor = input(\"Floor (0 to stop): \")\nwhile floor != 0\n    print(\"Going to floor \" + str(floor))\n    floor = input(\"Floor (0 to stop): \")\nendwhile",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "3",
+      "7",
+      "1",
+      "0"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectText": [
+      "Going to floor 3",
+      "Going to floor 7",
+      "Going to floor 1"
+     ],
+     "expectNotText": [
+      "floor 0"
+     ]
+    },
+    {
+     "id": "zero",
+     "inputs": [
+      "0"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectNotText": [
+      "Going to floor"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes a floor number as input, and again inside the loop",
+     "feedback": "Ask for the next floor inside the loop, at the end of it, so the loop can stop.",
+     "check": {
+      "kind": "code",
+      "rule": "loop_contains_input_and_work"
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B8",
+     "text": "Repeats until 0 is entered",
+     "feedback": "Loop while the floor isn't 0: while floor != 0:.",
+     "check": {
+      "kind": "test",
+      "rule": "finishes_on_stop",
+      "tests": [
+       "a",
+       "zero"
+      ],
+      "spareUnused": true,
+      "failIf": [
+       "stop-zero-gt"
+      ],
+      "structure": {
+       "rule": "loop_test_compares",
+       "value": 0
+      }
+     },
+     "followThroughOn": [
+      "MP1"
+     ],
+     "misconceptions": {
+      "stop-zero-gt": "The question says until 0 is entered, so test for 0 itself: while floor != 0:. An examiner doesn't accept > 0 for this, even when negative numbers can't happen."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs Going to floor and the number for each floor",
+     "feedback": "Inside the loop, show the message with the floor outside the quote marks: print(\"Going to floor\", floor).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "zero"
+      ],
+      "structure": {
+       "rule": "prints_in_loop"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "while floor > 0 loses MP2 (decision 35): the question says until 0 is entered, so the loop must test for 0, even though the floors are never negative."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "floor = int(input(\"Floor (0 to stop): \"))\nwhile floor != 0:\n    print(\"Going to floor\", floor)\n    floor = int(input(\"Floor (0 to stop): \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "floor = int(input(\"Floor: \"))\nwhile floor != 0:\n    print(\"Going to floor\", floor)\n    floor = int(input(\"Floor: \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP1"
+    },
+    {
+     "id": "P1",
+     "code": "floor = int(input(\"Floor: \"))\nwhile floor != 0:\n    print(\"Going to floor\", floor)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: the floor asked only before the loop, so it never stops (MP2 and MP3 follow through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "G2",
+     "code": "floor = int(input(\"Which floor? \"))\nwhile floor != 0:\n    print(\"Going to floor \" + str(floor))\n    floor = int(input(\"Which floor? \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP2"
+    },
+    {
+     "id": "P2",
+     "code": "floor = int(input(\"Which floor? \"))\nwhile floor == 0:\n    print(\"Going to floor \" + str(floor))\n    floor = int(input(\"Which floor? \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: while floor == 0, the condition the wrong way round (MP3 follows through)",
+     "mistake": "condition-wrong-way"
+    },
+    {
+     "id": "Z",
+     "code": "floor = int(input(\"Floor: \"))\nwhile floor > 0:\n    print(\"Going to floor\", floor)\n    floor = int(input(\"Floor: \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "while floor > 0: loses MP2 even though the floors are never negative, because the question says until 0 is entered (decision 35); MP3 follows through",
+     "mistake": "stop-zero-gt",
+     "misconception": {
+      "MP2": "stop-zero-gt"
+     }
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "while floor != 0:\n    print(\"Going to floor\", floor)\n    floor = int(input(\"Floor (0 to stop): \"))",
+        "erl": "while floor != 0\n    print(\"Going to floor \" + str(floor))\n    floor = input(\"Floor (0 to stop): \")\nendwhile",
+        "right": true
+       },
+       {
+        "code": "while floor != 0:\n    print(\"Going to floor\", floor)",
+        "erl": "while floor != 0\n    print(\"Going to floor \" + str(floor))\nendwhile",
+        "mistake": "input-before-loop",
+        "why": "Nothing inside the loop asks for the next floor, so floor never changes and the loop never stops."
+       },
+       {
+        "code": "while floor != 0:\n    floor = int(input(\"Floor (0 to stop): \"))\n    floor = 0",
+        "erl": "while floor != 0\n    floor = input(\"Floor (0 to stop): \")\n    floor = 0\nendwhile",
+        "mistake": "reset-in-loop",
+        "why": "floor = 0 inside the loop throws the floor away, so the loop always stops after one go."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "while floor != 0:",
+        "right": true
+       },
+       {
+        "code": "while floor == 0:",
+        "mistake": "condition-wrong-way",
+        "why": "This is the wrong way round: it repeats only while the floor is 0. Repeat while it isn't: !=."
+       },
+       {
+        "code": "while floor != \"0\":",
+        "why": "floor holds a number (int()), and a number never equals the text \"0\", so the loop never stops."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    print(\"Going to floor\", floor)",
+        "right": true
+       },
+       {
+        "code": "    print(\"Going to floor floor\")",
+        "why": "floor is inside the quote marks, so the word floor is shown, not the number."
+       },
+       {
+        "code": "    print(\"Going to floor\")",
+        "why": "This doesn't say which floor."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "input-before-loop",
+      "reasons": [
+       {
+        "text": "B asks for the next floor inside the loop. A only asks once, before the loop, so it keeps going to the same floor for ever.",
+        "right": true
+       },
+       {
+        "text": "A, because the floor is asked for once at the start."
+       },
+       {
+        "text": "Both earn it: they both use input()."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "mistake": "condition-wrong-way",
+      "reasons": [
+       {
+        "text": "A repeats while the floor isn't 0, so 0 stops it. B is the wrong way round: it repeats only while the floor is 0.",
+        "right": true
+       },
+       {
+        "text": "B, because 0 is the stop value."
+       },
+       {
+        "text": "Neither: you must use while floor > 0."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B8-R1C",
+   "title": "Coin counter",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A coin-counting machine takes coins one at a time. Each coin's value is entered in pence, and 0 means there are no more coins.",
+   "bullets": [
+    "sets a total to 0, then takes a coin value as input",
+    "keeps adding the coin to the total and asking for the next coin until 0 is entered",
+    "outputs the total after the loop."
+   ],
+   "sayItSimply": "Start the total at 0 and ask for a coin. While it isn't 0, add it on and ask for the next one. At the end, show the total.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B8",
+    "B6",
+    "B1"
+   ],
+   "modelPython": "total = 0\ncoin = int(input(\"Coin (0 to stop): \"))\nwhile coin != 0:\n    total = total + coin\n    coin = int(input(\"Coin (0 to stop): \"))\nprint(\"Total:\", total)\n",
+   "modelERL": "total = 0\ncoin = input(\"Coin (0 to stop): \")\nwhile coin != 0\n    total = total + coin\n    coin = input(\"Coin (0 to stop): \")\nendwhile\nprint(\"Total: \" + str(total))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "20",
+      "50",
+      "10",
+      "0"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectNumbers": [
+      80
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "0"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [
+      "200",
+      "1",
+      "0"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectNumbers": [
+      201
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the total to 0 before the loop",
+     "feedback": "Set total = 0 once, before the loop, so the coins add up.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B8",
+     "text": "Adds each coin and asks for the next one inside the loop, stopping on 0",
+     "feedback": "Inside while coin != 0:, add the coin to the total, then ask for the next coin.",
+     "check": {
+      "kind": "test+code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "accumulates_in_loop"
+       },
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "a",
+         "b",
+         "c"
+        ],
+        "spareUnused": true
+       }
+      ],
+      "failIf": [
+       "stop-zero-gt"
+      ]
+     },
+     "misconceptions": {
+      "stop-zero-gt": "The question says until 0 is entered, so test for 0 itself: while coin != 0:. An examiner doesn't accept > 0 for this, even when negative numbers can't happen."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total after the loop has finished: print(\"Total:\", total).",
+     "check": {
+      "kind": "test+code",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "total += coin is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\ncoin = int(input(\"Coin (0 to stop): \"))\nwhile coin != 0:\n    total = total + coin\n    coin = int(input(\"Coin (0 to stop): \"))\nprint(\"Total:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "total = 0\ncoin = int(input(\"Coin: \"))\nwhile coin != 0:\n    total = total + coin\n    coin = int(input(\"Coin: \"))\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP1"
+    },
+    {
+     "id": "P1",
+     "code": "total = 0\ncoin = int(input(\"Coin: \"))\nwhile coin != 0:\n    total = 0\n    total = total + coin\n    coin = int(input(\"Coin: \"))\nprint(total)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: total = 0 inside the loop, so only the last coin is left (MP3 follows through)",
+     "mistake": "reset-in-loop"
+    },
+    {
+     "id": "G2",
+     "code": "total = 0\ncoin = int(input(\"Coin value: \"))\nwhile coin != 0:\n    total += coin\n    coin = int(input(\"Coin value: \"))\nprint(\"Total:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP2"
+    },
+    {
+     "id": "P2",
+     "code": "total = 0\ncoin = int(input(\"Coin value: \"))\nwhile coin != 0:\n    total += coin\nprint(\"Total:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: the next coin is never asked for, so the loop never stops (MP3 follows through)",
+     "mistake": "input-before-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "total = 0\ncoin = int(input(\"Coin (0 to stop): \"))",
+        "erl": "total = 0\ncoin = input(\"Coin (0 to stop): \")",
+        "right": true
+       },
+       {
+        "code": "coin = int(input(\"Coin (0 to stop): \"))\nwhile coin != 0:\n    total = 0",
+        "erl": "coin = input(\"Coin (0 to stop): \")\nwhile coin != 0\n    total = 0",
+        "mistake": "reset-in-loop",
+        "why": "total = 0 inside the loop wipes the total for every coin, so only the last coin is left."
+       },
+       {
+        "code": "total = coin\ncoin = int(input(\"Coin (0 to stop): \"))",
+        "erl": "total = coin\ncoin = input(\"Coin (0 to stop): \")",
+        "why": "coin has no value yet on the first line. Start the total at 0."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "while coin != 0:\n    total = total + coin\n    coin = int(input(\"Coin (0 to stop): \"))",
+        "erl": "while coin != 0\n    total = total + coin\n    coin = input(\"Coin (0 to stop): \")\nendwhile",
+        "right": true
+       },
+       {
+        "code": "while coin != 0:\n    total = total + coin",
+        "erl": "while coin != 0\n    total = total + coin\nendwhile",
+        "mistake": "input-before-loop",
+        "why": "The next coin is never asked for, so coin never changes and the loop never stops."
+       },
+       {
+        "code": "while coin == 0:\n    total = total + coin\n    coin = int(input(\"Coin (0 to stop): \"))",
+        "erl": "while coin == 0\n    total = total + coin\n    coin = input(\"Coin (0 to stop): \")\nendwhile",
+        "mistake": "condition-wrong-way",
+        "why": "This is the wrong way round: it only repeats while the coin is 0. Repeat while it isn't: !=."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    coin = int(input(\"Coin (0 to stop): \"))\nprint(\"Total:\", total)",
+        "erl": "    coin = input(\"Coin (0 to stop): \")\nendwhile\nprint(\"Total: \" + str(total))",
+        "right": true
+       },
+       {
+        "code": "    coin = int(input(\"Coin (0 to stop): \"))\n    print(\"Total:\", total)",
+        "erl": "    coin = input(\"Coin (0 to stop): \")\n    print(\"Total: \" + str(total))\nendwhile",
+        "why": "Inside the loop, the total is shown after every coin, not once at the end."
+       },
+       {
+        "code": "    coin = int(input(\"Coin (0 to stop): \"))\nprint(\"Total:\", coin)",
+        "erl": "    coin = input(\"Coin (0 to stop): \")\nendwhile\nprint(\"Total: \" + str(coin))",
+        "why": "After the loop, coin is 0 (the stop value). Show total."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "G1",
+      "b": "P1",
+      "right": "a",
+      "mistake": "reset-in-loop",
+      "reasons": [
+       {
+        "text": "A sets the total to 0 once, before the loop. B sets it back to 0 for every coin, so only the last coin is counted.",
+        "right": true
+       },
+       {
+        "text": "B, because each coin should start from 0."
+       },
+       {
+        "text": "Both earn it: they both write total = 0."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "mistake": "input-before-loop",
+      "reasons": [
+       {
+        "text": "B asks for the next coin inside the loop, so 0 can stop it. A never asks again, so it adds the first coin for ever.",
+        "right": true
+       },
+       {
+        "text": "A, because it is shorter."
+       },
+       {
+        "text": "Both earn it: they both add the coin to the total."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B8-R2A",
+   "title": "Name badges",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A conference prints a name badge for each guest until stop is typed.",
+   "blocks": [
+    "B8"
+   ],
+   "rung": 2,
+   "variant": "A",
+   "modelPython": "name = input(\"Name (or stop): \")\nwhile name != \"stop\":\n    print(\"Badge for\", name)\n    name = input(\"Name (or stop): \")\nprint(\"All badges printed\")\n",
+   "tests": [],
+   "activity": {
+    "code": "name = input(\"Name (or stop): \")\nwhile name != \"stop\":\n    print(\"Badge for\", name)\n    name = input(\"Name (or stop): \")\nprint(\"All badges printed\")\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "The user types Ali, Bo, stop, Cy. How many badges are printed?",
+      "inputs": [
+       "Ali",
+       "Bo",
+       "stop",
+       "Cy"
+      ],
+      "countOf": "Badge for",
+      "verify": {
+       "output": true
+      },
+      "options": [
+       {
+        "text": "2",
+        "right": true
+       },
+       {
+        "text": "3",
+        "why": "stop ends the loop, so Cy is never read."
+       },
+       {
+        "text": "4",
+        "why": "stop isn't a guest, and Cy is never read."
+       },
+       {
+        "text": "1",
+        "why": "Line 4 asks again each time, so Bo gets a badge too."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "What stops the loop?",
+      "options": [
+       {
+        "text": "The user typing stop",
+        "right": true
+       },
+       {
+        "text": "Nothing: it never stops",
+        "mistake": "input-before-loop",
+        "why": "Line 4 asks for a new name each time, so stop can be typed and end the loop."
+       },
+       {
+        "text": "Printing All badges printed",
+        "why": "Line 5 runs after the loop has stopped."
+       },
+       {
+        "text": "Running out of names after 3 guests",
+        "why": "There's no limit: it keeps asking until stop is typed."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "The user types stop, then Ali. What does the program output?",
+      "inputs": [
+       "stop",
+       "Ali"
+      ],
+      "accept": [
+       "All badges printed"
+      ],
+      "why": "The first name is stop, so name != \"stop\" is false straight away and the loop never runs. Only line 5 is shown."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B8-R2B",
+   "title": "Bus passengers",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A bus driver's app adds up the passengers getting on at each stop. The number getting on is never negative, and 0 means the end of the route.",
+   "blocks": [
+    "B8",
+    "B6"
+   ],
+   "rung": 2,
+   "variant": "B",
+   "modelPython": "passengers = int(input(\"Passengers getting on: \"))\ntotal = 0\nwhile passengers != 0:\n    total = total + passengers\n    passengers = int(input(\"Passengers getting on: \"))\nprint(\"Total:\", total)\n",
+   "tests": [],
+   "activity": {
+    "code": "passengers = int(input(\"Passengers getting on: \"))\ntotal = 0\nwhile passengers != 0:\n    total = total + passengers\n    passengers = int(input(\"Passengers getting on: \"))\nprint(\"Total:\", total)\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "A pupil writes line 3 as while passengers > 0 instead. Why would an examiner not accept it?",
+      "options": [
+       {
+        "text": "The question says until 0 is entered, so the loop must test for 0 itself: != 0",
+        "right": true,
+        "mistake": "stop-zero-gt"
+       },
+       {
+        "text": "> 0 would never let the loop stop",
+        "why": "0 > 0 is false, so 0 would stop it. The examiner wants the loop to test for the stop value, 0, itself: != 0."
+       },
+       {
+        "text": "Passengers can be negative, so > 0 would stop too soon",
+        "why": "No negative number is ever entered here. Even so, the question says until 0, so the test must be != 0."
+       },
+       {
+        "text": "An examiner would accept it: it works for these numbers",
+        "why": "It works here, but it doesn't test for the stop value. When the question says until 0 is entered, the mark needs != 0."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "The user enters 5, 3, then 0. What is the last line output?",
+      "inputs": [
+       "5",
+       "3",
+       "0"
+      ],
+      "lastLine": true,
+      "verify": {
+       "output": true
+      },
+      "options": [
+       {
+        "text": "Total: 8",
+        "right": true
+       },
+       {
+        "text": "Total: 3",
+        "mistake": "reset-in-loop",
+        "why": "total is set to 0 once, before the loop, so it keeps adding: 5 + 3."
+       },
+       {
+        "text": "Total: 0",
+        "why": "5 != 0 is true, so the loop runs and adds 5 and then 3."
+       },
+       {
+        "text": "Total: 5",
+        "why": "Line 5 asks again inside the loop, so the 3 is added too."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "The user enters 0, then 4. What does the program output?",
+      "inputs": [
+       "0",
+       "4"
+      ],
+      "accept": [
+       "Total: 0"
+      ],
+      "why": "0 != 0 is false, so the loop never runs and total stays 0. The 4 is never read."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B8-R2C",
+   "title": "Treasure hunt",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A treasure hunt game keeps asking until the player types left or right.",
+   "blocks": [
+    "B8",
+    "B3"
+   ],
+   "rung": 2,
+   "variant": "C",
+   "modelPython": "way = input(\"Which way? \")\nwhile way != \"left\" and way != \"right\":\n    print(\"Type left or right\")\n    way = input(\"Which way? \")\nprint(\"Off you go\")\n",
+   "tests": [],
+   "activity": {
+    "code": "way = input(\"Which way? \")\nwhile way != \"left\" and way != \"right\":\n    print(\"Type left or right\")\n    way = input(\"Which way? \")\nprint(\"Off you go\")\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "Why does line 2 use and, not or?",
+      "options": [
+       {
+        "text": "With or, the test is always true, because way can't be left and right at once",
+        "right": true,
+        "mistake": "always-true-or"
+       },
+       {
+        "text": "and is quicker for Python to check",
+        "why": "Speed isn't the reason. With or, way != \"left\" or way != \"right\" is always true, so the loop would never stop."
+       },
+       {
+        "text": "or isn't allowed in a while loop",
+        "why": "or is allowed. Here it would make the test always true."
+       },
+       {
+        "text": "It makes no difference",
+        "why": "With or, typing left still leaves way != \"right\" true, so it would keep asking."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "The player types up, down, then right. How many times is Type left or right shown?",
+      "inputs": [
+       "up",
+       "down",
+       "right"
+      ],
+      "countOf": "Type left or right",
+      "verify": {
+       "output": true
+      },
+      "options": [
+       {
+        "text": "2",
+        "right": true
+       },
+       {
+        "text": "3",
+        "why": "right stops the loop, so the message isn't shown a third time."
+       },
+       {
+        "text": "1",
+        "why": "Both up and down are wrong, so the message is shown for each."
+       },
+       {
+        "text": "0",
+        "why": "up isn't left or right, so the loop runs."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "The player types left. What does the program output?",
+      "inputs": [
+       "left"
+      ],
+      "accept": [
+       "Off you go"
+      ],
+      "why": "left makes way != \"left\" false, so the test is false and the loop doesn't run. Line 5 shows Off you go."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B8-R3A",
+   "title": "Market stall",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A market stall's till adds up the prices of the items a customer buys. 0 is entered when there are no more items.",
+   "bullets": [
+    "takes a price as input",
+    "keeps adding the price to the total and asking for the next price until 0 is entered",
+    "outputs the total after the loop."
+   ],
+   "sayItSimply": "Fill each gap so the loop stops on 0, the next price is read inside the loop, and the total is shown at the end.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B8",
+    "B6",
+    "B1"
+   ],
+   "modelPython": "total = 0\nprice = float(input(\"Price (0 to finish): \"))\nwhile price != 0:\n    total = total + price\n    price = float(input(\"Price (0 to finish): \"))\nprint(\"Total:\", total)\n",
+   "modelERL": "total = 0\nprice = input(\"Price (0 to finish): \")\nwhile price != 0\n    total = total + price\n    price = input(\"Price (0 to finish): \")\nendwhile\nprint(\"Total: \" + str(total))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "2.5",
+      "4",
+      "1.5",
+      "0"
+     ],
+     "spare": [
+      "9"
+     ],
+     "expectNumbers": [
+      8
+     ]
+    },
+    {
+     "id": "none",
+     "inputs": [
+      "0"
+     ],
+     "spare": [
+      "9"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "complete",
+    "code": "total = 0\nprice = float(input(\"Price (0 to finish): \"))\nwhile price ____ 0:\n    total = total + price\n    ____ = float(input(\"Price (0 to finish): \"))\nprint(\"Total:\", ____)",
+    "gaps": [
+     {
+      "accept": [
+       "!="
+      ],
+      "why": "Keep going while the price isn't 0: !=.",
+      "wrong": [
+       {
+        "answer": "==",
+        "mistake": "condition-wrong-way",
+        "why": "This is the wrong way round: it would only repeat while the price is 0. Write !=."
+       },
+       {
+        "answer": ">",
+        "mistake": "stop-zero-gt",
+        "why": "Use != 0: the question says until 0 is entered."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "price"
+      ],
+      "why": "Read the next price into price, so the loop test sees it.",
+      "wrong": [
+       {
+        "answer": "total",
+        "why": "That would overwrite the total, and price would never change, so the loop would never stop."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "total"
+      ],
+      "why": "Show the total after the loop.",
+      "wrong": [
+       {
+        "answer": "price",
+        "why": "After the loop price is 0, the stop value. Show total."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a",
+     "none"
+    ]
+   }
+  },
+  {
+   "id": "B8-R3B",
+   "title": "Escape room",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "An escape room's lock opens when the code word mango is typed.",
+   "bullets": [
+    "takes a code word as input",
+    "outputs Locked and asks again until the word is mango",
+    "outputs Unlocked after the loop."
+   ],
+   "sayItSimply": "Fill each gap so the loop keeps going while the word is wrong, asks again inside the loop, and shows Unlocked at the end.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B8",
+    "B1"
+   ],
+   "modelPython": "guess = input(\"Code word: \")\nwhile guess != \"mango\":\n    print(\"Locked\")\n    guess = input(\"Code word: \")\nprint(\"Unlocked\")\n",
+   "modelERL": "guess = input(\"Code word: \")\nwhile guess != \"mango\"\n    print(\"Locked\")\n    guess = input(\"Code word: \")\nendwhile\nprint(\"Unlocked\")",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "apple",
+      "kiwi",
+      "mango"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Locked",
+      "Unlocked"
+     ]
+    },
+    {
+     "id": "first",
+     "inputs": [
+      "mango"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Unlocked"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "complete",
+    "code": "guess = input(\"Code word: \")\nwhile guess ____ \"mango\":\n    print(\"Locked\")\n    guess = ____(\"Code word: \")\nprint(____)",
+    "gaps": [
+     {
+      "accept": [
+       "!="
+      ],
+      "why": "Repeat while the word is wrong: !=.",
+      "wrong": [
+       {
+        "answer": "==",
+        "mistake": "condition-wrong-way",
+        "why": "This is the wrong way round: it would repeat only while the word is right. Write !=."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "input"
+      ],
+      "why": "Ask for the word again inside the loop, so the player can get it right.",
+      "wrong": [
+       {
+        "answer": "print",
+        "mistake": "input-before-loop",
+        "why": "print() doesn't read a new word, so guess never changes and the loop never stops."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "\"Unlocked\"",
+       "'Unlocked'"
+      ],
+      "why": "After the loop the word is right, so show \"Unlocked\".",
+      "wrong": [
+       {
+        "answer": "\"Locked\"",
+        "why": "After the loop the word is mango, so the lock is open: \"Unlocked\"."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a",
+     "first"
+    ]
+   }
+  },
+  {
+   "id": "B8-R3C",
+   "title": "Bean bag toss",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A bean bag game counts how many throws a player makes. A score can be 0, so -1 is entered to stop.",
+   "bullets": [
+    "takes a score as input",
+    "adds 1 to the number of throws and asks again until -1 is entered",
+    "outputs the number of throws after the loop."
+   ],
+   "sayItSimply": "Fill each gap so the count starts at 0, goes up by 1 for each score, and the loop stops on -1.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B8",
+    "B6",
+    "B1"
+   ],
+   "modelPython": "throws = 0\nscore = int(input(\"Score (-1 to stop): \"))\nwhile score != -1:\n    throws = throws + 1\n    score = int(input(\"Score (-1 to stop): \"))\nprint(\"Throws:\", throws)\n",
+   "modelERL": "throws = 0\nscore = input(\"Score (-1 to stop): \")\nwhile score != -1\n    throws = throws + 1\n    score = input(\"Score (-1 to stop): \")\nendwhile\nprint(\"Throws: \" + str(throws))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "5",
+      "0",
+      "3",
+      "-1"
+     ],
+     "spare": [
+      "7"
+     ],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "none",
+     "inputs": [
+      "-1"
+     ],
+     "spare": [
+      "7"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "complete",
+    "code": "throws = ____\nscore = int(input(\"Score (-1 to stop): \"))\nwhile score ____ -1:\n    throws = ____\n    score = int(input(\"Score (-1 to stop): \"))\nprint(\"Throws:\", throws)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ],
+      "why": "No throws have been made yet, so start at 0.",
+      "wrong": [
+       {
+        "answer": "1",
+        "why": "Starting at 1 makes the count one too many. Start at 0."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "!="
+      ],
+      "why": "Keep going while the score isn't -1: !=.",
+      "wrong": [
+       {
+        "answer": "==",
+        "mistake": "condition-wrong-way",
+        "why": "This is the wrong way round: it would only repeat while the score is -1. Write !=."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "throws + 1",
+       "1 + throws"
+      ],
+      "why": "Add 1 to the number of throws: throws + 1.",
+      "wrong": [
+       {
+        "answer": "0",
+        "mistake": "reset-in-loop",
+        "why": "throws = 0 sets the count back to 0 every throw. Write throws + 1."
+       },
+       {
+        "answer": "throws",
+        "why": "throws = throws leaves the count the same. Write throws + 1."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a",
+     "none"
+    ]
+   }
+  },
+  {
+   "id": "B8-R4A",
+   "title": "Ticket scanner",
+   "marks": 2,
+   "context": "exam",
+   "stem": "A theatre's ticket scanner should keep scanning tickets until end is typed, showing Ticket â€¦ checked for each, then Scanning finished. There is one error in the program.",
+   "blocks": [
+    "B8"
+   ],
+   "rung": 4,
+   "variant": "A",
+   "modelPython": "ticket = input(\"Scan ticket (end to stop): \")\nwhile ticket != \"end\":\n    print(\"Ticket\", ticket, \"checked\")\n    ticket = input(\"Scan ticket (end to stop): \")\nprint(\"Scanning finished\")\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "A12",
+      "B7",
+      "end"
+     ],
+     "spare": [
+      "C1"
+     ],
+     "expectText": [
+      "Ticket A12 checked",
+      "Ticket B7 checked",
+      "Scanning finished"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "ticket = input(\"Scan ticket (end to stop): \")\nwhile ticket != \"end\":\n    print(\"Ticket\", ticket, \"checked\")\n    print(\"Scan ticket (end to stop): \")\nprint(\"Scanning finished\")",
+    "errors": [
+     {
+      "line": 4,
+      "fix": [
+       "ticket = input(\"Scan ticket (end to stop): \")"
+      ],
+      "mistake": "input-before-loop",
+      "why": "print() only shows the question. Nothing reads the next ticket, so ticket never changes and the loop never stops."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 4,
+      "code": "input(\"Scan ticket (end to stop): \")",
+      "why": "This reads the next ticket but doesn't store it in ticket, so the loop still never stops."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B8-R4B",
+   "title": "Delivery van",
+   "marks": 2,
+   "context": "exam",
+   "stem": "A delivery driver types in the miles driven on each trip, and 0 at the end of the day. This program should output the total miles. There is one error in the program.",
+   "blocks": [
+    "B8",
+    "B6"
+   ],
+   "rung": 4,
+   "variant": "B",
+   "modelPython": "total = 0\nmiles = float(input(\"Miles driven (0 to stop): \"))\nwhile miles != 0:\n    total = total + miles\n    miles = float(input(\"Miles driven (0 to stop): \"))\nprint(\"Total miles:\", total)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "12.5",
+      "30",
+      "7.5",
+      "0"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      50
+     ]
+    }
+   ],
+   "activity": {
+    "code": "total = 0\nmiles = float(input(\"Miles driven (0 to stop): \"))\nwhile miles != 0:\n    total = 0 + miles\n    miles = float(input(\"Miles driven (0 to stop): \"))\nprint(\"Total miles:\", total)",
+    "errors": [
+     {
+      "line": 4,
+      "fix": [
+       "total = total + miles",
+       "total += miles"
+      ],
+      "mistake": "reset-in-loop",
+      "why": "total = 0 + miles starts the total again from 0 every trip, so only the last trip is left. Write total = total + miles."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 4,
+      "code": "total = miles + miles",
+      "why": "This doubles the latest trip and still throws the earlier ones away."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B8-R4C",
+   "title": "Chatbot",
+   "marks": 4,
+   "context": "exam",
+   "stem": "A chatbot should reply Tell me more to every message until the user types bye, then say Goodbye. There are two errors in the program.",
+   "blocks": [
+    "B8"
+   ],
+   "rung": 4,
+   "variant": "C",
+   "modelPython": "message = input(\"You: \")\nwhile message != \"bye\":\n    print(\"Bot: Tell me more\")\n    message = input(\"You: \")\nprint(\"Bot: Goodbye\")\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "hello",
+      "how are you",
+      "bye"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Tell me more",
+      "Goodbye"
+     ]
+    },
+    {
+     "id": "bye",
+     "inputs": [
+      "bye"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Goodbye"
+     ],
+     "expectNotText": [
+      "Tell me more"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "message = input(\"You: \")\nwhile message == \"bye\":\n    print(\"Bot: Tell me more\")\n    message = input\nprint(\"Bot: Goodbye\")",
+    "errors": [
+     {
+      "line": 2,
+      "fix": [
+       "while message != \"bye\":"
+      ],
+      "mistake": "condition-wrong-way",
+      "why": "This is the wrong way round: it only repeats while the message is bye. Repeat while it isn't: !=."
+     },
+     {
+      "line": 4,
+      "fix": [
+       "message = input(\"You: \")"
+      ],
+      "why": "input without brackets isn't run, so no new message is read and the loop never stops. Write input(\"You: \")."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 2,
+      "code": "while message != \"bye\" or message != \"Bye\":",
+      "why": "This test is always true, because message can't be bye and Bye at once, so it never stops."
+     }
+    ],
+    "tests": [
+     "a",
+     "bye"
+    ]
+   }
+  },
+  {
+   "id": "B8-Q1",
+   "title": "Password",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A website asks for a password before letting you in.",
+   "bullets": [
+    "keeps asking the user for a password until they enter letmein",
+    "then outputs Welcome."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B8",
+    "B1"
+   ],
+   "modelPython": "password = input(\"Enter the password: \")\nwhile password != \"letmein\":\n    password = input(\"Enter the password: \")\nprint(\"Welcome\")\n",
+   "modelERL": "password = input(\"Enter the password: \")\nwhile password != \"letmein\"\n    password = input(\"Enter the password: \")\nendwhile\nprint(\"Welcome\")",
+   "expectedWords": [
+    "letmein"
+   ],
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "abc",
+      "123",
+      "letmein"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Welcome"
+     ]
+    },
+    {
+     "id": "first",
+     "inputs": [
+      "letmein"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Welcome"
+     ]
+    },
+    {
+     "id": "case",
+     "inputs": [
+      "LETMEIN",
+      "letme",
+      "letmein"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Welcome"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the password as input and stores it",
+     "feedback": "Store the password: password = input(\"Enter the password: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B8",
+     "text": "Repeats until the password is letmein, asking again inside the loop",
+     "feedback": "Loop while the password is wrong, and ask again inside the loop: while password != \"letmein\": then password = input(â€¦).",
+     "check": {
+      "kind": "test",
+      "rule": "finishes_on_stop",
+      "tests": [
+       "a",
+       "first",
+       "case"
+      ],
+      "spareUnused": true
+     },
+     "misconceptions": {
+      "always-true-or": "Your loop never stops: x != \"a\" or x != \"b\" is always true, because x can't be both at once. Use and, or a single != test."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs Welcome once, after the loop",
+     "feedback": "Show Welcome after the loop has finished (not indented), so it appears once, when the password is right.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "a",
+         "first"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "welcome",
+        "count": 1,
+        "tests": [
+         "a"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Welcome"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "letmein with no quote marks: penalised once, on MP2.",
+    "A while True loop with if â€¦ break is fine.",
+    "Welcome follows through when the loop is wrong (marked on the code)."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "password = input(\"Enter the password: \")\nwhile password != \"letmein\":\n    password = input(\"Enter the password: \")\nprint(\"Welcome\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "while True:\n    pw = input(\"Password: \")\n    if pw == \"letmein\":\n        break\n    print(\"Wrong, try again\")\nprint(\"Welcome\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: while True with break, and a message for a wrong try"
+    },
+    {
+     "id": "I",
+     "code": "password = input(\"Password: \")\nwhile password != \"letmein\":\n    print(\"Wrong password\")\nprint(\"Welcome\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Asks only before the loop (2022 5(e)): it never asks again and never stops (MP3 follows through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "O",
+     "code": "password = input(\"Password: \")\nwhile password != \"letmein\" or password != \"LETMEIN\":\n    password = input(\"Password: \")\nprint(\"Welcome\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "!= â€¦ or != â€¦: always true, so it never stops (MP3 follows through)",
+     "mistake": "always-true-or",
+     "misconception": {
+      "MP2": "always-true-or"
+     }
+    },
+    {
+     "id": "C",
+     "code": "password = input(\"Password: \")\nwhile password == \"letmein\":\n    password = input(\"Password: \")\nprint(\"Welcome\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "while password == \"letmein\": the condition the wrong way round (MP3 follows through)",
+     "mistake": "condition-wrong-way"
+    },
+    {
+     "id": "W",
+     "code": "password = input(\"Password: \")\nwhile password != \"letmein\":\n    password = input(\"Password: \")\n    print(\"Welcome\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Welcome inside the loop: shown after wrong tries too, and not at all if the first try is right"
+    },
+    {
+     "id": "Q",
+     "code": "password = input(\"Password: \")\nwhile password != letmein:\n    password = input(\"Password: \")\nprint(\"Welcome\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "letmein with no quote marks (penalised once, on MP2)",
+     "note": "quotes-fixed"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B8-Q2",
+   "title": "Guess the number",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "The secret number is stored in the variable secret.",
+   "bullets": [
+    "repeatedly takes a guess as input until the guess equals secret",
+    "outputs Too high or Too low after each wrong guess",
+    "outputs Correct at the end."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B8",
+    "B1",
+    "B2"
+   ],
+   "given": "secret = 7\n",
+   "modelPython": "guess = int(input(\"Guess: \"))\nwhile guess != secret:\n    if guess > secret:\n        print(\"Too high\")\n    else:\n        print(\"Too low\")\n    guess = int(input(\"Guess: \"))\nprint(\"Correct\")\n",
+   "modelERL": "guess = input(\"Guess: \")\nwhile guess != secret\n    if guess > secret then\n        print(\"Too high\")\n    else\n        print(\"Too low\")\n    endif\n    guess = input(\"Guess: \")\nendwhile\nprint(\"Correct\")",
+   "tests": [
+    {
+     "id": "mix",
+     "inputs": [
+      "3",
+      "9",
+      "7"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Too low",
+      "Too high",
+      "Correct"
+     ]
+    },
+    {
+     "id": "first",
+     "inputs": [
+      "7"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Correct"
+     ],
+     "expectNotText": [
+      "Too"
+     ]
+    },
+    {
+     "id": "hi",
+     "inputs": [
+      "9",
+      "7"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Too high"
+     ],
+     "expectNotText": [
+      "Too low"
+     ]
+    },
+    {
+     "id": "lo",
+     "inputs": [
+      "3",
+      "7"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Too low"
+     ],
+     "expectNotText": [
+      "Too high"
+     ]
+    },
+    {
+     "id": "other",
+     "inputs": [
+      "20",
+      "15"
+     ],
+     "spare": [
+      "1"
+     ],
+     "given": "secret = 15\n",
+     "expectText": [
+      "Too high",
+      "Correct"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes a guess as input inside the loop",
+     "feedback": "Ask for the next guess inside the loop, so the player can keep guessing.",
+     "check": {
+      "kind": "code",
+      "rule": "loop_contains_input_and_work"
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B8",
+     "text": "The loop ends when the guess equals secret",
+     "feedback": "Loop while the guess isn't the secret number: while guess != secret:. Compare with secret, not a number you type.",
+     "check": {
+      "kind": "test",
+      "rule": "finishes_on_stop",
+      "tests": [
+       "mix",
+       "first",
+       "other"
+      ],
+      "spareUnused": true,
+      "structure": {
+       "rule": "loop_test_compares",
+       "name": "secret"
+      }
+     },
+     "followThroughOn": [
+      "MP1"
+     ]
+    },
+    {
+     "id": "MP3",
+     "block": "B2",
+     "text": "Outputs Too high or Too low correctly after each wrong guess",
+     "feedback": "Inside the loop: if guess > secret: print(\"Too high\"), else: print(\"Too low\").",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "hi",
+       "lo",
+       "other"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B2",
+     "text": "Outputs Correct when the guess is right",
+     "feedback": "After the loop, show Correct: print(\"Correct\").",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "first"
+      ]
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "secret is given: a test changes it to 15, so an answer that compares with 7 loses MP2.",
+    "while True with break, and elif, are fine.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "guess = int(input(\"Guess: \"))\nwhile guess != secret:\n    if guess > secret:\n        print(\"Too high\")\n    else:\n        print(\"Too low\")\n    guess = int(input(\"Guess: \"))\nprint(\"Correct\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "while True:\n    guess = int(input(\"Guess: \"))\n    if guess == secret:\n        print(\"Correct\")\n        break\n    elif guess < secret:\n        print(\"Too low\")\n    else:\n        print(\"Too high\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: while True with break, and elif"
+    },
+    {
+     "id": "I",
+     "code": "guess = int(input(\"Guess: \"))\nwhile guess != secret:\n    if guess > secret:\n        print(\"Too high\")\n    else:\n        print(\"Too low\")\nprint(\"Correct\")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Asks only before the loop: never asks again (MP2 and MP3 follow through, marked on the code)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "H",
+     "code": "guess = int(input(\"Guess: \"))\nwhile guess != 7:\n    if guess > secret:\n        print(\"Too high\")\n    else:\n        print(\"Too low\")\n    guess = int(input(\"Guess: \"))\nprint(\"Correct\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Compares with 7, not secret: wrong when secret changes (MP3 follows through)"
+    },
+    {
+     "id": "C",
+     "code": "guess = int(input(\"Guess: \"))\nwhile guess == secret:\n    if guess > secret:\n        print(\"Too high\")\n    else:\n        print(\"Too low\")\n    guess = int(input(\"Guess: \"))\nprint(\"Correct\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "while guess == secret: the condition the wrong way round (MP3 and MP4 follow through)",
+     "mistake": "condition-wrong-way"
+    },
+    {
+     "id": "S",
+     "code": "guess = int(input(\"Guess: \"))\nwhile guess != secret:\n    if guess > secret:\n        print(\"Too low\")\n    else:\n        print(\"Too high\")\n    guess = int(input(\"Guess: \"))\nprint(\"Correct\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Too high and Too low the wrong way round"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B8-Q3",
+   "title": "Savings",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A student saves some money each week.",
+   "bullets": [
+    "repeatedly takes the amount saved this week as input and adds it to a total, until the total is 100 or more",
+    "then outputs the number of weeks it took."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B8",
+    "B6",
+    "B1"
+   ],
+   "modelPython": "total = 0\nweeks = 0\nwhile total < 100:\n    saved = float(input(\"Saved this week: \"))\n    total = total + saved\n    weeks = weeks + 1\nprint(\"Weeks:\", weeks)\n",
+   "modelERL": "total = 0\nweeks = 0\nwhile total < 100\n    saved = input(\"Saved this week: \")\n    total = total + saved\n    weeks = weeks + 1\nendwhile\nprint(\"Weeks: \" + str(weeks))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "30",
+      "25",
+      "45"
+     ],
+     "spare": [
+      "10"
+     ],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "60",
+      "50"
+     ],
+     "spare": [
+      "10"
+     ],
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [
+      "150"
+     ],
+     "spare": [
+      "10"
+     ],
+     "expectNumbers": [
+      1
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "The total and the week count both start at 0, before the loop",
+     "feedback": "Set total = 0 and weeks = 0 once, before the loop (not inside it).",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0,
+      "atLeast": 2
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B6",
+     "text": "Inside the loop: takes the amount as input, adds it to the total and adds 1 to the weeks",
+     "feedback": "Inside the loop, read the amount, then total = total + saved and weeks = weeks + 1.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "loop_contains_input_and_work"
+       },
+       {
+        "rule": "accumulates_in_loop",
+        "atLeast": 2
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Repeats until the total is 100 or more",
+     "feedback": "Loop while the total is under 100: while total < 100:. A total of exactly 100 stops it.",
+     "check": {
+      "kind": "test",
+      "rule": "finishes_on_stop",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ],
+      "spareUnused": true,
+      "structure": {
+       "rule": "loop_test_compares",
+       "value": 100
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the number of weeks, after the loop",
+     "feedback": "Show the number of weeks once, after the loop: print(\"Weeks:\", weeks).",
+     "check": {
+      "kind": "test+code",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The brief's mark points are reordered: MP2 is adding the input and counting the weeks inside the loop, MP3 the loop test.",
+    "100 or more: exactly 100 stops the loop; while total <= 100 loses MP3.",
+    "total = 0 inside the loop (2025 6(e)) loses MP1; MP3 and MP4 follow through."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nweeks = 0\nwhile total < 100:\n    saved = float(input(\"Saved this week: \"))\n    total = total + saved\n    weeks = weeks + 1\nprint(\"Weeks:\", weeks)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "total = 0\nweeks = 0\nwhile True:\n    total += float(input(\"Saved: \"))\n    weeks += 1\n    if total >= 100:\n        break\nprint(f\"It took {weeks} weeks\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: while True with break, +=, and an f-string"
+    },
+    {
+     "id": "R",
+     "code": "total = 0\nweeks = 0\nwhile total < 100:\n    total = 0\n    saved = float(input(\"Saved: \"))\n    total = total + saved\n    weeks = weeks + 1\nprint(weeks)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "total = 0 inside the loop (2025 6(e)): the total never builds up (MP3 and MP4 follow through)",
+     "mistake": "reset-in-loop"
+    },
+    {
+     "id": "B",
+     "code": "total = 0\nweeks = 0\nwhile total <= 100:\n    saved = float(input(\"Saved: \"))\n    total = total + saved\n    weeks = weeks + 1\nprint(weeks)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "while total <= 100: a total of exactly 100 doesn't stop it (MP4 follows through)"
+    },
+    {
+     "id": "I",
+     "code": "total = 0\nweeks = 0\nsaved = float(input(\"Saved: \"))\nwhile total < 100:\n    total = total + saved\n    weeks = weeks + 1\nprint(weeks)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Asks only before the loop, so the same amount is added every week (MP3 and MP4 follow through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "C",
+     "code": "total = 0\nweeks = 0\nwhile total >= 100:\n    saved = float(input(\"Saved: \"))\n    total = total + saved\n    weeks = weeks + 1\nprint(weeks)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "while total >= 100: the condition the wrong way round, so the loop never runs (MP4 follows through)",
+     "mistake": "condition-wrong-way"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B8-Q4",
+   "title": "Thermostat",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A heating system is controlled by changes in temperature. Each change is a whole number: positive to warm up and negative to cool down.",
+   "bullets": [
+    "repeatedly takes a change in temperature as input until 0 is entered",
+    "outputs Heating up for a positive change or Cooling down for a negative change."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B8",
+    "B1",
+    "B2"
+   ],
+   "modelPython": "change = int(input(\"Change (0 to stop): \"))\nwhile change != 0:\n    if change > 0:\n        print(\"Heating up\")\n    else:\n        print(\"Cooling down\")\n    change = int(input(\"Change (0 to stop): \"))\n",
+   "modelERL": "change = input(\"Change (0 to stop): \")\nwhile change != 0\n    if change > 0 then\n        print(\"Heating up\")\n    else\n        print(\"Cooling down\")\n    endif\n    change = input(\"Change (0 to stop): \")\nendwhile",
+   "tests": [
+    {
+     "id": "mix",
+     "inputs": [
+      "2",
+      "-3",
+      "1",
+      "0"
+     ],
+     "spare": [
+      "5"
+     ]
+    },
+    {
+     "id": "neg",
+     "inputs": [
+      "-1",
+      "-2",
+      "0"
+     ],
+     "spare": [
+      "5"
+     ]
+    },
+    {
+     "id": "zero",
+     "inputs": [
+      "0"
+     ],
+     "spare": [
+      "5"
+     ]
+    },
+    {
+     "id": "up",
+     "inputs": [
+      "4",
+      "0"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectText": [
+      "Heating up"
+     ],
+     "expectNotText": [
+      "Cooling"
+     ]
+    },
+    {
+     "id": "down",
+     "inputs": [
+      "-4",
+      "0"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectText": [
+      "Cooling down"
+     ],
+     "expectNotText": [
+      "Heating"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes each change as input, inside the loop",
+     "feedback": "Ask for the next change inside the loop, at the end of it, so 0 can stop it.",
+     "check": {
+      "kind": "code",
+      "rule": "loop_contains_input_and_work"
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B8",
+     "text": "Stops when 0 is entered, and only then (a negative change doesn't stop it)",
+     "feedback": "Loop while the change isn't 0: while change != 0:. > 0 would stop on the first negative change.",
+     "check": {
+      "kind": "test",
+      "rule": "finishes_on_stop",
+      "tests": [
+       "mix",
+       "neg",
+       "zero"
+      ],
+      "spareUnused": true,
+      "failIf": [
+       "stop-zero-gt"
+      ],
+      "structure": {
+       "rule": "loop_test_compares",
+       "value": 0
+      }
+     },
+     "followThroughOn": [
+      "MP1"
+     ],
+     "misconceptions": {
+      "stop-zero-gt": "The question says until 0 is entered, so test for 0 itself: while change != 0:. An examiner doesn't accept > 0 for this, even when negative numbers can't happen."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B2",
+     "text": "Outputs Heating up or Cooling down correctly",
+     "feedback": "Inside the loop: if change > 0: print(\"Heating up\"), else: print(\"Cooling down\").",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "up",
+       "down"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "Not in the brief: added so while x > 0 and while x == 0 (stop value 0) have a rung 5 test answer (kept in the batch 1 review). while change > 0 loses MP2 (decision 35).",
+    "elif change < 0 for Cooling down is fine.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "change = int(input(\"Change (0 to stop): \"))\nwhile change != 0:\n    if change > 0:\n        print(\"Heating up\")\n    else:\n        print(\"Cooling down\")\n    change = int(input(\"Change (0 to stop): \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "while True:\n    change = int(input(\"Change: \"))\n    if change == 0:\n        break\n    elif change > 0:\n        print(\"Heating up\")\n    else:\n        print(\"Cooling down\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: while True with break, and elif"
+    },
+    {
+     "id": "G",
+     "code": "change = int(input(\"Change: \"))\nwhile change > 0:\n    if change > 0:\n        print(\"Heating up\")\n    else:\n        print(\"Cooling down\")\n    change = int(input(\"Change: \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "while change > 0: the first negative change stops it (2022 5(e)); MP3 follows through",
+     "mistake": "stop-zero-gt",
+     "misconception": {
+      "MP2": "stop-zero-gt"
+     }
+    },
+    {
+     "id": "C",
+     "code": "change = int(input(\"Change: \"))\nwhile change == 0:\n    if change > 0:\n        print(\"Heating up\")\n    else:\n        print(\"Cooling down\")\n    change = int(input(\"Change: \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "while change == 0: the condition the wrong way round (MP3 follows through)",
+     "mistake": "condition-wrong-way"
+    },
+    {
+     "id": "I",
+     "code": "change = int(input(\"Change: \"))\nwhile change != 0:\n    if change > 0:\n        print(\"Heating up\")\n    else:\n        print(\"Cooling down\")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Asks only before the loop: never asks again (MP2 and MP3 follow through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "N",
+     "code": "change = int(input(\"Change: \"))\nwhile change != 0:\n    print(\"Heating up\")\n    change = int(input(\"Change: \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "No check: Heating up every time, even for a negative change"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "Thermostat is a fourth rung 5 question that isn't in the brief (kept in the batch 1 review). None of the brief's three questions has a stop value of 0, so it gives while x > 0 and while x == 0 a rung 5 test answer."
+  },
+  {
+   "text": "Stop value 0, one rule everywhere (decision 35, OCR 2022 5(e)): while x > 0 loses the stop mark whenever the question says until 0 is entered, even when negatives can't happen (Lift, Coin counter, Thermostat; the marker names it, stop-zero-gt, with its own feedback line). Read the ERL, Bus passengers asks why != 0 is the right test, and Complete, Market stall accepts only !=."
+  },
+  {
+   "text": "Input only before the loop (2022 5(e)): it never asks again, so it loses the \"asks again inside the loop\" mark (or, in Password and the door code, the loop mark). The loop test and output marks follow through, marked on the code."
+  },
+  {
+   "text": "The always-true != â€¦ or != â€¦ test (Password) loses the loop mark with its own feedback line (\"Your loop never stopsâ€¦\"); Welcome follows through."
+  },
+  {
+   "text": "The loop condition the wrong way round (while x == 0) loses the stop mark; the output marks follow through."
+  },
+  {
+   "text": "Resetting the total inside the loop (Savings, 2025 6(e); Coin counter) loses the \"starts at 0 before the loop\" mark; the stop and output marks follow through."
+  },
+  {
+   "text": "Password: Welcome must appear once, after the loop. Inside the loop it shows after wrong tries (and not at all if the first try is right), so MP3 is lost. letmein with no quote marks is penalised once, on MP2."
+  },
+  {
+   "text": "Guess the number: a test changes secret to 15, so a loop that compares with 7 loses MP2. Correct (MP4) is checked with a first guess that is right, so it follows through when the loop test is wrong."
+  },
+  {
+   "text": "Savings: the brief's mark points are reordered so the follow-through works. MP2 is now the input, adding and counting inside the loop, and MP3 the loop test (until 100 or more, so exactly 100 stops it)."
+  },
+  {
+   "text": "Read the ERL, Complete and Fix work as in B3. Complete, Market stall: gap 1 accepts != only; > gets \"Use != 0: the question says until 0 is entered.\" (decision 35)."
+  }
+ ]
+}

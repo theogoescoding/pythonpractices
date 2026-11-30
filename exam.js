@@ -18,7 +18,7 @@
   // that changes the packs is a new address and no browser keeps serving the old pack list from its cache. They fetch it
   // with cache: "no-cache" as well: GitHub Pages lets browsers keep this file (with its version) for 10 minutes, so the
   // browser checks with the server each time (a small "not changed" reply when it hasn't).
-  const DATA_VERSION = "bb248a01c1";
+  const DATA_VERSION = "2e8847c4c8";
   const DATA_URL = "exam-mode.json?v=" + DATA_VERSION;
 
   // The mark-point rules exam_marker.py knows (its _rule). A rule not in this list is an error in exam-mode.json.
@@ -26,9 +26,11 @@
   const RULES = ["input_stored", "accumulates", "accumulates_in_loop", "if_tests_input_var", "loop_contains_input_and_work",
     "finishes_on_stop", "spare_unused", "prints_number", "prints_expected_once_after_loop",
     "all", "passes_tests", "prints_text", "prints_expected", "groups", "prints_value", "var_holds", "uses_name", "compares", "defines_function",
-    "param_not_input", "returns", "calls_given", "file_contains", "call_in_loop", "randint_range", "repeat_count", "loop_test_compares", "update_in_if"];
+    "param_not_input", "returns", "calls_given", "file_contains", "call_in_loop", "randint_range", "repeat_count", "loop_test_compares", "update_in_if",
+    // Content batch 1 (B1, B2, B4, B6, B8).
+    "shows_text", "prints_nothing", "has_loop", "any", "prints_in_loop", "range_count", "counter_used_in_loop", "init_before_loop", "loops_over"];
   // The mistakes the marker can name (exam_marker.py _MISCONCEPTIONS), for a mark point's misconceptions and a check's failIf.
-  const MARKER_MISTAKES = ["always-true-or", "or-constant", "missing-variable"];
+  const MARKER_MISTAKES = ["always-true-or", "or-constant", "missing-variable", "wrong-way-round", "stop-zero-gt"];
 
   // What each of the marker's notes tells the student (the int() note is decision 3's wording).
   const NOTE_TEXT = {
@@ -141,10 +143,19 @@
     if (pr) {
       const args = splitArgs(pr[1]).map((a) => a.trim()).filter(Boolean);
       if (args.length > 1) {
-        s = "print(" + args.map((a, i) => {
-          if (isText(a)) return i < args.length - 1 && !/\s(['"])$/.test(a) ? a.slice(0, -1) + " " + a.slice(-1) : a;
-          return "str(" + a + ")";
-        }).join(" + ") + ")";
+        // print(a, b) puts a space between its values, so the ERL join keeps one between every pair: at the end of a
+        // text, else at the start of the next text, else as " " between two values (batch 1: print(n, "x", i)).
+        const out = [];
+        args.forEach((a, i) => {
+          let p = isText(a) ? a : "str(" + a + ")";
+          if (i > 0 && !isText(args[i - 1])) {
+            if (!isText(a)) out.push('" "');
+            else if (!/^(['"])\s/.test(a)) p = p[0] + " " + p.slice(1);
+          }
+          if (isText(a) && i < args.length - 1 && !/\s(['"])$/.test(p)) p = p.slice(0, -1) + " " + p.slice(-1);
+          out.push(p);
+        });
+        s = "print(" + out.join(" + ") + ")";
       }
     }
     return outsideStrings(s, (p) => p.replace(/\band\b/g, "AND").replace(/\bor\b/g, "OR").replace(/\bnot\b/g, "NOT")
@@ -165,6 +176,8 @@
       return a.length === 1 ? "for " + m[1] + " = 0 to " + last(a[0]) : "for " + m[1] + " = " + a[0] + " to " + last(a[1]);
     }
     if ((m = /^def\s+(.*):$/.exec(t))) return "function " + m[1];
+    // ERL has no += (batch 1): total += x shows as total = total + x.
+    if ((m = /^([A-Za-z_]\w*(?:\[[^\]]*\])?)\s*([+\-*/])=\s*(.+)$/.exec(t))) return erlExpr(m[1] + " = " + m[1] + " " + m[2] + " " + (/^[\w.]+$|^\(.*\)$/.test(m[3].trim()) ? m[3].trim() : "(" + m[3].trim() + ")"));
     return erlExpr(t);
   }
   // EM4: each ERL line with the Python line it shows (py, 1-based), or null for the end lines ERL adds (endif, endwhile,
@@ -308,6 +321,15 @@
   // answers after trimming the spaces at its ends, ignoring case and treating a run of spaces as one.
   const normTyped = (s) => String(s == null ? "" : s).trim().replace(/\s+/g, " ").toLowerCase();
   const typedRight = (item, given) => !!normTyped(given) && (item.accept || []).some((a) => normTyped(a) === normTyped(given));
+  // What a Read the ERL item's answer is, from the program's output (checked by tests/exam-mode.js against a real run):
+  // the whole output; its last line (lastLine, batch 1: a loop prints several lines); or how many lines contain a text
+  // (countOf: "How many times is … shown?").
+  function readShown(item, output) {
+    const lines = String(output == null ? "" : output).split("\n").filter((l) => l.trim());
+    if (item.lastLine) return lines.length ? lines[lines.length - 1] : "";
+    if (item.countOf) return String(lines.filter((l) => normTyped(l).includes(normTyped(item.countOf))).length);
+    return String(output == null ? "" : output);
+  }
   const readOptions = (item) => item.options.slice().sort((a, b) => a.text.localeCompare(b.text, "en", { numeric: true }));
   function markRead(act, answers) {
     const points = act.items.map((item, i) => {
@@ -653,7 +675,7 @@
   return { DATA_VERSION, DATA_URL, RULES, MARKER_MISTAKES, NOTE_TEXT, numbersIn, sortedOptions, markBullets, sortedReasons, markExaminer, gapRight, checkGaps, gapWhy, completeAnswers, fillCode, runPasses,
     toErl, toErlLine, toErlMapped, numberedLines, splitArgs, squash,
     RUNG_SETS, kindOf, rungsOf, rungName, rungNameOf, isLive, livePacks, packOfQuestion, questionOf, questionsAt, doneCount, pickVariant, poolShown, stepsTotalOf,
-    normTyped, typedRight, readOptions, markRead, withLine, fixPlan, markFix, fixedCode,
+    normTyped, typedRight, readShown, readOptions, markRead, withLine, fixPlan, markFix, fixedCode,
     scoreSummary, packProgress, fullQuestionsOf, TUTORIAL, STORAGE_PREFIX, RUNG_NAMES, RUNG_KEYS,
     examModeOn, ALWAYS_TRUE_NOTE, toServerRow, fromServerRow, mergeRecords,
     freshStep, afterCheck, afterShow, stepRecorded, nextEnabled, nextFillsIn, triesNote, needsAnotherLook, shownId, gapAnswers, addedLines,

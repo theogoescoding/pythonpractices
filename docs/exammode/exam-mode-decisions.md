@@ -328,3 +328,19 @@ Claude checked both review docs against the content plan and OCR's marking rules
 - **C1-R1B bullet 3:** replace the `for i = 0 to 0 - 1` / `range(0)` option with a clearer count loop (`for i = 1 to 10`: "repeats 10 times, but the question says until 0 is entered").
 - **Concert tickets:** add test answers for input only before the loop (asks once, never again: loses MP1, as it isn't inside the loop) and `while tickets >= 0` (never stops when the tickets run out: loses MP6).
 - Then approve B3 and C1 (C1 variants stay live).
+- **Done (29 Nov 2026):** all five changes made; B3 live, C1 variants live. Gate 1100/1100; C1 302/302 (original 148 unchanged), B3 164/164.
+  - The gate now checks that no two rung 1 options look the same in ERL.
+  - ERL `for` ends are worked out from `range()` (C1-R1's `range(10)` shows `for i = 0 to 9`).
+  - **New marker rule:** a cast round `input()` that crashes on the stop word checked by the `while` is rerun without the casts, with a new note ("check for the stop word first, then convert"). Points it can't decide go to "check yourself". The rule is narrowed so always-true loops aren't excused.
+  - Concert tickets: input only before the loop scores 5/6, losing MP1 (MP2, MP4 and MP6 follow through, judged on code); `while tickets >= 0` scores 5/6, losing MP6.
+
+## 35. Batch 1 review (30 Nov 2026)
+Claude checked the B1, B2, B4, B6 and B8 review docs. Most judgement calls agreed: Thermostat kept; Postcode print-then-input gets the prompt mark; Lap times written out loses only the loop mark; B2's one-mistake-one-mark calls; B4 exact repeat counts (no tolerance unless a mark-scheme note allows it); B6 Seats left as 4 marks.
+Changes:
+- **B1 Train journey:** one variable for both stations loses MP2 only; MP3 follows through on the code.
+- **B4 Times table:** a heading line doesn't cost MP2; count only the product lines.
+- **B6 Passes:** a count never printed loses MP4 only; MP3 judged on the code.
+- **Stop value 0, one rule everywhere:** `while x > 0` loses the stop mark whenever the question says "until 0 is entered", even when negatives can't happen (OCR 2022 5(e) car park; C1 already does this). Replaces the content plan's "accepted where the question rules out negatives". Affects B8 Lift (test answer Z), Read the ERL Bus passengers (rewrite around != 0) and Complete Market stall (gap 1 accepts != only).
+- **B8 Chatbot Fix:** error 2 is tagged "named mistake: undefined"; remove the tag.
+- **B6 examiner-pair reasons** mention `+=` / `-=` where the ERL view shows `total = total + money`; word the reasons to match what's shown.
+- **B1 Postcode:** the prompt check ignores case and a missing trailing space.

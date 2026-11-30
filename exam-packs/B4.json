@@ -1,0 +1,2462 @@
+{
+ "id": "B4",
+ "kind": "block",
+ "status": "live",
+ "title": "Repeat a set number of times",
+ "display": {
+  "title": "Repeat a set number of times"
+ },
+ "blocks": [
+  "B4",
+  "B1",
+  "B2"
+ ],
+ "pnl": [
+  {
+   "unit": "loops-count",
+   "levels": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "input-before-loop",
+   "text": "input before the loop only, so the same value is used every time (OCR 2022 4(c))"
+  },
+  {
+   "id": "counter-never-changes",
+   "text": "a while loop whose counter never changes, so it never stops"
+  },
+  {
+   "id": "range-off-by-one",
+   "text": "range(1, 5) for 5 times: it runs 4 times"
+  },
+  {
+   "id": "written-out",
+   "text": "the lines written out instead of a loop: gets the repeat mark if all are done (2023 5(c)), but not the loop mark"
+  }
+ ],
+ "questions": [
+  {
+   "id": "B4-R1A",
+   "title": "Darts practice",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A darts player throws 5 darts in a practice round.",
+   "bullets": [
+    "uses a loop that repeats 5 times",
+    "takes the score for each dart as input",
+    "outputs each score."
+   ],
+   "sayItSimply": "Repeat 5 times: ask for a dart's score, then show it.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B4",
+    "B1"
+   ],
+   "modelPython": "for dart in range(5):\n    score = int(input(\"Score: \"))\n    print(score)\n",
+   "modelERL": "for dart = 0 to 4\n    score = input(\"Score: \")\n    print(score)\nnext dart",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "20",
+      "5",
+      "60",
+      "1",
+      "18"
+     ],
+     "spare": [
+      "9"
+     ],
+     "expectNumbers": [
+      20,
+      5,
+      60,
+      1,
+      18
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "50",
+      "25",
+      "0",
+      "7",
+      "40"
+     ],
+     "spare": [
+      "9"
+     ],
+     "expectNumbers": [
+      50,
+      25,
+      0,
+      7,
+      40
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Uses a loop that repeats 5 times",
+     "feedback": "Use a loop that runs exactly 5 times: for dart in range(5):. range(5) gives 0, 1, 2, 3, 4.",
+     "check": {
+      "kind": "test+code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop"
+       },
+       {
+        "rule": "any",
+        "checks": [
+         {
+          "rule": "range_count",
+          "count": 5
+         },
+         {
+          "rule": "repeat_count",
+          "by": "inputs",
+          "count": 5,
+          "tests": [
+           "a"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B1",
+     "text": "Takes each score as input inside the loop",
+     "feedback": "Ask for the score inside the loop (indented under the for), so each dart gets its own score.",
+     "check": {
+      "kind": "code",
+      "rule": "loop_contains_input_and_work"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B4",
+     "text": "Outputs each score",
+     "feedback": "Show the score each time round the loop: print(score), indented under the for.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_in_loop"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "A while loop with a counter that goes up to 5 is fine.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "for dart in range(5):\n    score = int(input(\"Score: \"))\n    print(score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "for dart in range(5):\n    score = int(input(\"Dart score: \"))\n    print(score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "score = int(input(\"Dart score: \"))\nfor dart in range(5):\n    print(score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: the score asked once, before the loop, so the same score is shown 5 times (MP3 follows through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "G2",
+     "code": "for dart in range(5):\n    score = input(\"Score: \")\n    print(\"Dart\", dart + 1, \"scored\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP1"
+    },
+    {
+     "id": "P2",
+     "code": "for dart in range(1, 5):\n    score = input(\"Score: \")\n    print(\"Dart\", dart, \"scored\", score)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: range(1, 5) runs 4 times (MP3 follows through)",
+     "mistake": "range-off-by-one"
+    },
+    {
+     "id": "W",
+     "code": "dart = 0\nwhile dart < 5:\n    score = int(input(\"Score: \"))\n    print(score)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "A while loop whose counter never changes, so it never stops",
+     "mistake": "counter-never-changes"
+    },
+    {
+     "id": "A",
+     "code": "dart = 1\nwhile dart <= 5:\n    score = int(input(\"Score: \"))\n    print(score)\n    dart = dart + 1\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: a while loop with a counter"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "for dart in range(5):",
+        "right": true
+       },
+       {
+        "code": "for dart in range(1, 5):",
+        "mistake": "range-off-by-one",
+        "why": "range(1, 5) gives 1, 2, 3 and 4: only 4 darts. Use range(5), or range(1, 6)."
+       },
+       {
+        "code": "for dart in range(6):",
+        "why": "range(6) gives 0 to 5: that's 6 darts, one too many."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "for dart in range(5):\n    score = int(input(\"Score: \"))",
+        "erl": "for dart = 0 to 4\n    score = input(\"Score: \")",
+        "right": true
+       },
+       {
+        "code": "score = int(input(\"Score: \"))\nfor dart in range(5):",
+        "erl": "score = input(\"Score: \")\nfor dart = 0 to 4",
+        "mistake": "input-before-loop",
+        "why": "The score is asked once, before the loop, so every dart would show the same score. Ask inside the loop."
+       },
+       {
+        "code": "for dart in range(5):\n    score = 0",
+        "erl": "for dart = 0 to 4\n    score = 0",
+        "why": "This sets score to 0 each time instead of asking for it."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    print(score)",
+        "right": true
+       },
+       {
+        "code": "    print(dart)",
+        "why": "dart is the loop counter (0 to 4), not the score that was typed in."
+       },
+       {
+        "code": "    print(\"score\")",
+        "why": "In quote marks this shows the word score, not the number. Leave the quote marks off."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "G1",
+      "b": "P1",
+      "right": "a",
+      "mistake": "input-before-loop",
+      "reasons": [
+       {
+        "text": "A asks for a score inside the loop, once for each dart. B asks once, before the loop, so it shows the same score 5 times.",
+        "right": true
+       },
+       {
+        "text": "B, because asking once is quicker."
+       },
+       {
+        "text": "Both earn it: they both use input()."
+       }
+      ]
+     },
+     {
+      "point": "MP1",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "mistake": "range-off-by-one",
+      "reasons": [
+       {
+        "text": "B's range(5) runs 5 times. A's range(1, 5) gives 1, 2, 3, 4: only 4 darts.",
+        "right": true
+       },
+       {
+        "text": "A, because darts are numbered from 1."
+       },
+       {
+        "text": "Both earn it: they both end with 5."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B4-R1B",
+   "title": "Homework marks",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A teacher types in the homework marks, out of 10, for 6 pupils.",
+   "bullets": [
+    "uses a loop that repeats 6 times",
+    "takes each pupil's mark as input",
+    "outputs Well done if the mark is 8 or more."
+   ],
+   "sayItSimply": "Repeat 6 times: ask for a mark, and if it is 8, 9 or 10, show Well done.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B4",
+    "B1",
+    "B2"
+   ],
+   "modelPython": "for pupil in range(6):\n    mark = int(input(\"Mark: \"))\n    if mark >= 8:\n        print(\"Well done\")\n",
+   "modelERL": "for pupil = 0 to 5\n    mark = input(\"Mark: \")\n    if mark >= 8 then\n        print(\"Well done\")\n    endif\nnext pupil",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "8",
+      "5",
+      "10",
+      "7",
+      "9",
+      "3"
+     ],
+     "spare": [
+      "10"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "7",
+      "8",
+      "6",
+      "2",
+      "10",
+      "8"
+     ],
+     "spare": [
+      "10"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Uses a loop that repeats 6 times",
+     "feedback": "Use a loop that runs exactly 6 times: for pupil in range(6):.",
+     "check": {
+      "kind": "test+code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop"
+       },
+       {
+        "rule": "any",
+        "checks": [
+         {
+          "rule": "range_count",
+          "count": 6
+         },
+         {
+          "rule": "repeat_count",
+          "by": "inputs",
+          "count": 6,
+          "tests": [
+           "a"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B1",
+     "text": "Takes each pupil's mark as input inside the loop",
+     "feedback": "Ask for the mark inside the loop, so each pupil's mark is read: mark = int(input(\"Mark: \")), indented.",
+     "check": {
+      "kind": "code",
+      "rule": "loop_contains_input_and_work"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B2",
+     "text": "Outputs Well done for each mark of 8 or more, and only for those",
+     "feedback": "Inside the loop, write if mark >= 8: with print(\"Well done\") under it. 8 counts.",
+     "check": {
+      "kind": "test",
+      "rule": "repeat_count",
+      "by": "lines",
+      "matching": "well done",
+      "count": 3,
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "if_tests_input_var"
+        },
+        {
+         "rule": "shows_text",
+         "text": "Well done"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "8 or more: >= 8. > 8 loses MP3."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "for pupil in range(6):\n    mark = int(input(\"Mark: \"))\n    if mark >= 8:\n        print(\"Well done\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "for pupil in range(6):\n    mark = int(input(\"Enter the mark: \"))\n    if mark >= 8:\n        print(\"Well done\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "mark = int(input(\"Enter the mark: \"))\nfor pupil in range(6):\n    if mark >= 8:\n        print(\"Well done\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: the mark asked once, before the loop (MP3 follows through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "G2",
+     "code": "pupil = 0\nwhile pupil < 6:\n    mark = int(input(\"Mark: \"))\n    if mark >= 8:\n        print(\"Well done\")\n    pupil = pupil + 1\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP1 (a while loop with a counter)"
+    },
+    {
+     "id": "P2",
+     "code": "pupil = 0\nwhile pupil < 6:\n    mark = int(input(\"Mark: \"))\n    if mark >= 8:\n        print(\"Well done\")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: nothing adds 1 to pupil, so the loop never stops (MP3 follows through)",
+     "mistake": "counter-never-changes"
+    },
+    {
+     "id": "B",
+     "code": "for pupil in range(6):\n    mark = int(input(\"Mark: \"))\n    if mark > 8:\n        print(\"Well done\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "> 8: a mark of 8 doesn't get Well done"
+    },
+    {
+     "id": "R",
+     "code": "for pupil in range(1, 6):\n    mark = int(input(\"Mark: \"))\n    if mark >= 8:\n        print(\"Well done\")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "range(1, 6) runs 5 times (MP3 follows through)",
+     "mistake": "range-off-by-one"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "for pupil in range(6):",
+        "right": true
+       },
+       {
+        "code": "for pupil in range(1, 6):",
+        "mistake": "range-off-by-one",
+        "why": "range(1, 6) gives 1 to 5: only 5 pupils. Use range(6), or range(1, 7)."
+       },
+       {
+        "code": "pupil = 0\nwhile pupil < 6:\n    mark = int(input(\"Mark: \"))\n    if mark >= 8:\n        print(\"Well done\")",
+        "erl": "pupil = 0\nwhile pupil < 6\n    mark = input(\"Mark: \")\n    if mark >= 8 then\n        print(\"Well done\")\n    endif\nendwhile",
+        "mistake": "counter-never-changes",
+        "why": "Nothing adds 1 to pupil, so pupil < 6 is always true and the loop never stops."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "for pupil in range(6):\n    mark = int(input(\"Mark: \"))",
+        "erl": "for pupil = 0 to 5\n    mark = input(\"Mark: \")",
+        "right": true
+       },
+       {
+        "code": "mark = int(input(\"Mark: \"))\nfor pupil in range(6):",
+        "erl": "mark = input(\"Mark: \")\nfor pupil = 0 to 5",
+        "mistake": "input-before-loop",
+        "why": "The mark is asked once, before the loop, so the same mark would be checked 6 times. Ask inside the loop."
+       },
+       {
+        "code": "for pupil in range(6):\n    print(\"Mark: \")",
+        "erl": "for pupil = 0 to 5\n    print(\"Mark: \")",
+        "why": "This shows Mark: 6 times but never reads a mark."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    if mark >= 8:\n        print(\"Well done\")",
+        "erl": "    if mark >= 8 then\n        print(\"Well done\")\n    endif",
+        "right": true
+       },
+       {
+        "code": "    if mark > 8:\n        print(\"Well done\")",
+        "erl": "    if mark > 8 then\n        print(\"Well done\")\n    endif",
+        "why": "> 8 leaves out 8, but a mark of 8 should get Well done. Use >=."
+       },
+       {
+        "code": "    print(\"Well done\")",
+        "why": "Without an if, every pupil gets Well done, even with a mark of 3."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "input-before-loop",
+      "reasons": [
+       {
+        "text": "B reads a new mark for each pupil, inside the loop. A reads one mark before the loop and checks it 6 times.",
+        "right": true
+       },
+       {
+        "text": "A, because the mark only needs typing once."
+       },
+       {
+        "text": "Both earn it: the input is the same line."
+       }
+      ]
+     },
+     {
+      "point": "MP1",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "mistake": "counter-never-changes",
+      "reasons": [
+       {
+        "text": "A adds 1 to pupil each time, so it stops after 6 pupils. B never changes pupil, so it never stops.",
+        "right": true
+       },
+       {
+        "text": "B, because the counter doesn't need to change in a while loop."
+       },
+       {
+        "text": "Neither: a while loop can't repeat a set number of times."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B4-R1C",
+   "title": "Plant watering",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A plant diary records how much water a plant is given each day for a week (7 days).",
+   "bullets": [
+    "uses a loop that repeats 7 times",
+    "takes the amount of water given (in ml) as input",
+    "outputs the amount with ml after it, for example 200 ml."
+   ],
+   "sayItSimply": "Repeat 7 times: ask how much water was given, then show it with ml after it.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B4",
+    "B1"
+   ],
+   "modelPython": "for day in range(7):\n    water = int(input(\"Water given (ml): \"))\n    print(water, \"ml\")\n",
+   "modelERL": "for day = 0 to 6\n    water = input(\"Water given (ml): \")\n    print(str(water) + \" ml\")\nnext day",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "200",
+      "75",
+      "130",
+      "260",
+      "45",
+      "310",
+      "90"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "200 ml",
+      "75 ml",
+      "130 ml",
+      "260 ml",
+      "45 ml",
+      "310 ml",
+      "90 ml"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "120",
+      "35",
+      "80",
+      "150",
+      "220",
+      "15",
+      "60"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "120 ml",
+      "35 ml",
+      "80 ml",
+      "150 ml",
+      "220 ml",
+      "15 ml",
+      "60 ml"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Uses a loop that repeats 7 times",
+     "feedback": "Use a loop that runs exactly 7 times, one for each day: for day in range(7):.",
+     "check": {
+      "kind": "test+code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop"
+       },
+       {
+        "rule": "any",
+        "checks": [
+         {
+          "rule": "range_count",
+          "count": 7
+         },
+         {
+          "rule": "repeat_count",
+          "by": "inputs",
+          "count": 7,
+          "tests": [
+           "a"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B1",
+     "text": "Takes the amount of water as input inside the loop",
+     "feedback": "Ask for the water inside the loop, so each day has its own amount.",
+     "check": {
+      "kind": "code",
+      "rule": "loop_contains_input_and_work"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B4",
+     "text": "Outputs each amount with ml after it",
+     "feedback": "Show the amount with ml after it, each time round the loop: print(water, \"ml\").",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_in_loop"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "200 ml or 200ml are both fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "for day in range(7):\n    water = int(input(\"Water given (ml): \"))\n    print(water, \"ml\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "for day in range(7):\n    water = int(input(\"Water: \"))\n    print(water, \"ml\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP1"
+    },
+    {
+     "id": "P1",
+     "code": "day = 1\nwhile day <= 7:\n    water = int(input(\"Water: \"))\n    print(water, \"ml\")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: day never changes, so the loop never stops",
+     "mistake": "counter-never-changes"
+    },
+    {
+     "id": "G2",
+     "code": "for day in range(1, 8):\n    water = input(\"Water: \")\n    print(water + \" ml\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3 (range(1, 8) is 7 days)"
+    },
+    {
+     "id": "P2",
+     "code": "for day in range(1, 8):\n    water = input(\"Water: \")\n    print(day, \"ml\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: shows the day number, not the water"
+    },
+    {
+     "id": "I",
+     "code": "water = int(input(\"Water: \"))\nfor day in range(7):\n    print(water, \"ml\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "The water asked once, before the loop (MP3 follows through)",
+     "mistake": "input-before-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "for day in range(7):",
+        "right": true
+       },
+       {
+        "code": "for day in range(1, 7):",
+        "mistake": "range-off-by-one",
+        "why": "range(1, 7) gives 1 to 6: only 6 days. Use range(7), or range(1, 8)."
+       },
+       {
+        "code": "for day in range(8):",
+        "why": "range(8) gives 0 to 7: that's 8 days, one too many."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "for day in range(7):\n    water = int(input(\"Water given (ml): \"))",
+        "erl": "for day = 0 to 6\n    water = input(\"Water given (ml): \")",
+        "right": true
+       },
+       {
+        "code": "water = int(input(\"Water given (ml): \"))\nfor day in range(7):",
+        "erl": "water = input(\"Water given (ml): \")\nfor day = 0 to 6",
+        "mistake": "input-before-loop",
+        "why": "The amount is asked once, before the loop, so every day would show the same amount."
+       },
+       {
+        "code": "for day in range(7):\n    water = 200",
+        "erl": "for day = 0 to 6\n    water = 200",
+        "why": "This uses 200 every day instead of asking how much was given."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    print(water, \"ml\")",
+        "right": true
+       },
+       {
+        "code": "    print(day, \"ml\")",
+        "why": "day is the loop counter, not the amount of water."
+       },
+       {
+        "code": "    print(\"water ml\")",
+        "why": "In quote marks this shows the word water, not the amount. Leave the quote marks off water."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "counter-never-changes",
+      "reasons": [
+       {
+        "text": "B runs exactly 7 times. In A nothing adds 1 to day, so day <= 7 stays true and it never stops.",
+        "right": true
+       },
+       {
+        "text": "A, because it counts the days from 1 to 7."
+       },
+       {
+        "text": "Both earn it: they both have a 7 in them."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A shows the amount of water each day. B shows the day number instead of the water.",
+        "right": true
+       },
+       {
+        "text": "B, because the day number is more useful."
+       },
+       {
+        "text": "Neither: you must use a comma, not +."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B4-R2A",
+   "title": "Fire drill",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "During a fire drill, a program reminds the warden to check each room.",
+   "blocks": [
+    "B4"
+   ],
+   "rung": 2,
+   "variant": "A",
+   "modelPython": "for i in range(3):\n    print(\"Check room\", i)\n",
+   "tests": [],
+   "activity": {
+    "code": "for i in range(3):\n    print(\"Check room\", i)\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "How many times is Check room shown?",
+      "inputs": [],
+      "countOf": "Check room",
+      "verify": {
+       "output": true
+      },
+      "options": [
+       {
+        "text": "3",
+        "right": true
+       },
+       {
+        "text": "2",
+        "mistake": "range-off-by-one",
+        "why": "range(3) gives three values: 0, 1 and 2. So it runs 3 times."
+       },
+       {
+        "text": "4",
+        "why": "range(3) stops before 3: 0, 1, 2 is three times."
+       },
+       {
+        "text": "1",
+        "why": "The print is inside the loop, so it runs every time round."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "What is the first line the program outputs?",
+      "options": [
+       {
+        "text": "Check room 0",
+        "right": true
+       },
+       {
+        "text": "Check room 1",
+        "why": "range(3) starts at 0, so i is 0 the first time."
+       },
+       {
+        "text": "Check room i",
+        "why": "i is outside the quote marks, so its value is shown, not the letter i."
+       },
+       {
+        "text": "Check room 3",
+        "why": "i is never 3: range(3) stops before 3."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What is the last line the program outputs?",
+      "inputs": [],
+      "lastLine": true,
+      "accept": [
+       "Check room 2"
+      ],
+      "why": "In ERL the loop goes from 0 to 2, so the last time round i is 2: Check room 2."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B4-R2B",
+   "title": "Stretching routine",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A fitness app asks how many stretches to do, then counts them out.",
+   "blocks": [
+    "B4",
+    "B1"
+   ],
+   "rung": 2,
+   "variant": "B",
+   "modelPython": "reps = int(input(\"How many stretches? \"))\nfor i in range(reps):\n    print(\"Stretch\")\nprint(\"Done\")\n",
+   "tests": [],
+   "activity": {
+    "code": "reps = int(input(\"How many stretches? \"))\nfor i in range(reps):\n    print(\"Stretch\")\nprint(\"Done\")\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "The user enters 4. How many times is Stretch shown?",
+      "inputs": [
+       "4"
+      ],
+      "countOf": "Stretch",
+      "verify": {
+       "output": true
+      },
+      "options": [
+       {
+        "text": "4",
+        "right": true
+       },
+       {
+        "text": "3",
+        "mistake": "range-off-by-one",
+        "why": "range(4) gives 0, 1, 2 and 3: that's 4 values, so 4 stretches."
+       },
+       {
+        "text": "5",
+        "why": "range(4) stops before 4, so it runs 4 times, not 5."
+       },
+       {
+        "text": "1",
+        "why": "print(\"Stretch\") is inside the loop, so it runs every time round."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "What decides how many times the loop runs?",
+      "options": [
+       {
+        "text": "The number the user types on line 1",
+        "right": true
+       },
+       {
+        "text": "It always runs 4 times",
+        "why": "The loop runs reps times, and reps is whatever the user typed."
+       },
+       {
+        "text": "It runs until the user types Done",
+        "why": "Done is only shown at the end. The user doesn't type it."
+       },
+       {
+        "text": "It runs until reps reaches 0",
+        "why": "A for loop doesn't change reps. It runs once for each value in range(reps)."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "The user enters 0. What does the program output?",
+      "inputs": [
+       "0"
+      ],
+      "accept": [
+       "Done"
+      ],
+      "why": "range(0) has no values, so the loop runs no times. Only line 4 runs: Done."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B4-R2C",
+   "title": "Ticket printer",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A raffle stall's printer prints 3 tickets, then says how many it printed.",
+   "blocks": [
+    "B4",
+    "B6"
+   ],
+   "rung": 2,
+   "variant": "C",
+   "modelPython": "count = 0\nwhile count < 3:\n    print(\"Ticket\", count + 1)\n    count = count + 1\nprint(\"Printed\", count)\n",
+   "tests": [],
+   "activity": {
+    "code": "count = 0\nwhile count < 3:\n    print(\"Ticket\", count + 1)\n    count = count + 1\nprint(\"Printed\", count)\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "What does line 4 do?",
+      "options": [
+       {
+        "text": "Adds 1 to count, so the loop stops after 3 tickets",
+        "right": true
+       },
+       {
+        "text": "Nothing that matters: the loop would stop anyway",
+        "mistake": "counter-never-changes",
+        "why": "Without line 4, count stays 0, so count < 3 is always true and the loop never stops."
+       },
+       {
+        "text": "Sets count back to 1 each time",
+        "why": "count = count + 1 adds 1 to whatever count already is."
+       },
+       {
+        "text": "Prints the count",
+        "why": "Nothing is printed here. Line 3 prints each ticket."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "How many times is the word Ticket shown?",
+      "inputs": [],
+      "countOf": "Ticket",
+      "verify": {
+       "output": true
+      },
+      "options": [
+       {
+        "text": "3",
+        "right": true
+       },
+       {
+        "text": "4",
+        "why": "count goes 0, 1, 2, and when it reaches 3, count < 3 is false. So 3 tickets."
+       },
+       {
+        "text": "2",
+        "why": "count starts at 0, so count < 3 is true for 0, 1 and 2: 3 times."
+       },
+       {
+        "text": "It never stops",
+        "mistake": "counter-never-changes",
+        "why": "Line 4 adds 1 to count each time, so count reaches 3 and the loop stops."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What is the last line the program outputs?",
+      "inputs": [],
+      "lastLine": true,
+      "accept": [
+       "Printed 3"
+      ],
+      "why": "The loop stops when count reaches 3, then line 5 shows Printed and the value of count: Printed 3."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B4-R3A",
+   "title": "Penalty shoot-out",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "In a penalty shoot-out, each team takes 5 kicks.",
+   "bullets": [
+    "repeats 5 times",
+    "takes the result of each kick as input (scored or missed)",
+    "outputs the kick number and the result, for example Kick 1 scored."
+   ],
+   "sayItSimply": "Fill each gap so the loop runs 5 times, asks for each result and shows the kick number with it.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B4",
+    "B1"
+   ],
+   "modelPython": "for kick in range(5):\n    result = input(\"Scored or missed? \")\n    print(\"Kick\", kick + 1, result)\n",
+   "modelERL": "for kick = 0 to 4\n    result = input(\"Scored or missed? \")\n    print(\"Kick \" + str(kick + 1) + \" \" + str(result))\nnext kick",
+   "tests": [
+    {
+     "id": "five",
+     "inputs": [
+      "scored",
+      "missed",
+      "scored",
+      "scored",
+      "missed"
+     ],
+     "spare": [
+      "x"
+     ],
+     "expectText": [
+      "Kick 1 scored",
+      "Kick 5 missed"
+     ],
+     "expectNotText": [
+      "Kick 6",
+      "Kick 0"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "complete",
+    "code": "for kick in range(____):\n    result = ____(\"Scored or missed? \")\n    print(\"Kick\", ____ + 1, result)",
+    "gaps": [
+     {
+      "accept": [
+       "5"
+      ],
+      "why": "range(5) gives 0 to 4: five kicks.",
+      "wrong": [
+       {
+        "answer": "4",
+        "mistake": "range-off-by-one",
+        "why": "range(4) gives 0 to 3: only 4 kicks. Write 5."
+       },
+       {
+        "answer": "6",
+        "why": "range(6) gives 0 to 5: 6 kicks, one too many. Write 5."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "input"
+      ],
+      "why": "input() reads each result, inside the loop.",
+      "wrong": [
+       {
+        "answer": "print",
+        "why": "print() only shows the question. It doesn't read the result."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "kick"
+      ],
+      "why": "kick counts 0 to 4, so kick + 1 numbers the kicks 1 to 5.",
+      "wrong": [
+       {
+        "answer": "result",
+        "why": "result is scored or missed. The kick number comes from the loop counter, kick."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "five"
+    ]
+   }
+  },
+  {
+   "id": "B4-R3B",
+   "title": "Bingo caller",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A bingo caller types in how many numbers to call, then each number as it is called.",
+   "bullets": [
+    "takes how many numbers to call as input",
+    "repeats that many times, taking each number as input",
+    "outputs each number with its position, for example Number 3 is 8."
+   ],
+   "sayItSimply": "Fill each gap so the loop runs as many times as the caller asked, reads each number and shows it.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B4",
+    "B1"
+   ],
+   "modelPython": "calls = int(input(\"How many numbers? \"))\nfor i in range(calls):\n    number = int(input(\"Number called: \"))\n    print(\"Number\", i + 1, \"is\", number)\n",
+   "modelERL": "calls = input(\"How many numbers? \")\nfor i = 0 to calls - 1\n    number = input(\"Number called: \")\n    print(\"Number \" + str(i + 1) + \" is \" + str(number))\nnext i",
+   "tests": [
+    {
+     "id": "three",
+     "inputs": [
+      "3",
+      "17",
+      "42",
+      "8"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Number 1 is 17",
+      "Number 3 is 8"
+     ],
+     "expectNotText": [
+      "99"
+     ]
+    },
+    {
+     "id": "one",
+     "inputs": [
+      "1",
+      "50"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Number 1 is 50"
+     ],
+     "expectNotText": [
+      "Number 2"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "complete",
+    "code": "calls = int(input(\"How many numbers? \"))\nfor i in range(____):\n    number = int(____(\"Number called: \"))\n    print(\"Number\", i + 1, \"is\", ____)",
+    "gaps": [
+     {
+      "accept": [
+       "calls"
+      ],
+      "why": "The caller chooses how many numbers, and that is stored in calls: range(calls).",
+      "wrong": [
+       {
+        "answer": "3",
+        "why": "That only works when the caller wants 3 numbers. Use the variable: calls."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "input"
+      ],
+      "why": "input() reads each number, inside the loop, so every number is new.",
+      "wrong": [
+       {
+        "answer": "print",
+        "why": "print() only shows Number called:. It doesn't read the number."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "number"
+      ],
+      "why": "number holds the number just called, so show number.",
+      "wrong": [
+       {
+        "answer": "i",
+        "why": "i is the loop counter, not the number called."
+       },
+       {
+        "answer": "calls",
+        "why": "calls is how many numbers there are, not the number just called."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "three",
+     "one"
+    ]
+   }
+  },
+  {
+   "id": "B4-R3C",
+   "title": "Skipping",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A PE warm-up program counts out 4 skipping jumps, using a while loop.",
+   "bullets": [
+    "starts a counter at 0",
+    "repeats while the counter is less than 4, showing Jump 1, Jump 2 and so on",
+    "adds 1 to the counter each time, then outputs Finished."
+   ],
+   "sayItSimply": "Fill each gap so the loop shows Jump 1 to Jump 4, the counter goes up by 1 each time, and then Finished is shown.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B4"
+   ],
+   "modelPython": "jumps = 0\nwhile jumps < 4:\n    print(\"Jump\", jumps + 1)\n    jumps = jumps + 1\nprint(\"Finished\")\n",
+   "modelERL": "jumps = 0\nwhile jumps < 4\n    print(\"Jump \" + str(jumps + 1))\n    jumps = jumps + 1\nendwhile\nprint(\"Finished\")",
+   "tests": [
+    {
+     "id": "four",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Jump 1",
+      "Jump 4",
+      "Finished"
+     ],
+     "expectNotText": [
+      "Jump 5"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "complete",
+    "code": "jumps = 0\nwhile jumps ____ 4:\n    print(\"Jump\", jumps + 1)\n    jumps = ____ + ____\nprint(\"Finished\")",
+    "gaps": [
+     {
+      "accept": [
+       "<"
+      ],
+      "why": "jumps goes 0, 1, 2, 3: < 4 stops it after 4 jumps.",
+      "wrong": [
+       {
+        "answer": "<=",
+        "mistake": "range-off-by-one",
+        "why": "<= 4 lets jumps be 4 as well: 0 to 4 is 5 jumps. Write <."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "jumps"
+      ],
+      "why": "Add 1 to what jumps already holds: jumps = jumps + 1.",
+      "wrong": [
+       {
+        "answer": "0",
+        "mistake": "counter-never-changes",
+        "why": "jumps = 0 + 1 sets jumps to 1 every time, so it never reaches 4 and the loop never stops."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "1"
+      ],
+      "why": "Add 1 each time round, so jumps counts up to 4.",
+      "wrong": [
+       {
+        "answer": "0",
+        "mistake": "counter-never-changes",
+        "why": "Adding 0 leaves jumps the same, so jumps < 4 is always true and the loop never stops."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "four"
+    ]
+   }
+  },
+  {
+   "id": "B4-R4A",
+   "title": "Car boot sale",
+   "marks": 2,
+   "context": "exam",
+   "stem": "A stall at a car boot sale sells 6 items. This program should take the price of each of the 6 items as input and output it. There is one error in the program.",
+   "blocks": [
+    "B4",
+    "B1"
+   ],
+   "rung": 4,
+   "variant": "A",
+   "modelPython": "for item in range(1, 7):\n    price = float(input(\"Price: \"))\n    print(\"Item\", item, \"costs\", price)\n",
+   "tests": [
+    {
+     "id": "six",
+     "inputs": [
+      "2",
+      "1.5",
+      "4",
+      "3",
+      "0.5",
+      "6"
+     ],
+     "spare": [
+      "9"
+     ],
+     "expectNumbers": [
+      2,
+      1.5,
+      4,
+      3,
+      0.5,
+      6
+     ]
+    }
+   ],
+   "activity": {
+    "code": "for item in range(1, 6):\n    price = float(input(\"Price: \"))\n    print(\"Item\", item, \"costs\", price)",
+    "errors": [
+     {
+      "line": 1,
+      "fix": [
+       "for item in range(1, 7):",
+       "for item in range(6):"
+      ],
+      "mistake": "range-off-by-one",
+      "why": "range(1, 6) gives 1 to 5: only 5 items. range(1, 7) gives 1 to 6."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 1,
+      "code": "for item in range(1, 6, 1):",
+      "why": "This is still 1 to 5: only 5 items."
+     }
+    ],
+    "tests": [
+     "six"
+    ]
+   }
+  },
+  {
+   "id": "B4-R4B",
+   "title": "Tram stops",
+   "marks": 2,
+   "context": "exam",
+   "stem": "A tram's display should show Next stop: 1 up to Next stop: 5, then End of the line. There is one error in the program.",
+   "blocks": [
+    "B4"
+   ],
+   "rung": 4,
+   "variant": "B",
+   "modelPython": "stop = 1\nwhile stop <= 5:\n    print(\"Next stop:\", stop)\n    stop = stop + 1\nprint(\"End of the line\")\n",
+   "tests": [
+    {
+     "id": "five",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Next stop: 1",
+      "Next stop: 5",
+      "End of the line"
+     ],
+     "expectNotText": [
+      "Next stop: 6"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "stop = 1\nwhile stop <= 5:\n    print(\"Next stop:\", stop)\n    stop + 1\nprint(\"End of the line\")",
+    "errors": [
+     {
+      "line": 4,
+      "fix": [
+       "stop = stop + 1",
+       "stop += 1"
+      ],
+      "mistake": "counter-never-changes",
+      "why": "stop + 1 works out a value but doesn't store it, so stop stays 1 and the loop never stops. Write stop = stop + 1."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 4,
+      "code": "stop = 1 + 1",
+      "why": "This sets stop to 2 every time, so it never gets past 2 and the loop never stops."
+     }
+    ],
+    "tests": [
+     "five"
+    ]
+   }
+  },
+  {
+   "id": "B4-R4C",
+   "title": "Sports day heat",
+   "marks": 4,
+   "context": "exam",
+   "stem": "A sports day heat has 4 runners. This program should take each runner's time as input and output it with the runner's number (1 to 4). There are two errors in the program.",
+   "blocks": [
+    "B4",
+    "B1"
+   ],
+   "rung": 4,
+   "variant": "C",
+   "modelPython": "runner = 1\nwhile runner <= 4:\n    time = float(input(\"Time: \"))\n    print(\"Runner\", runner, \"ran\", time)\n    runner = runner + 1\n",
+   "tests": [
+    {
+     "id": "four",
+     "inputs": [
+      "12.5",
+      "13.1",
+      "11.9",
+      "14.2"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      12.5,
+      13.1,
+      11.9,
+      14.2,
+      4
+     ],
+     "expectNotText": [
+      "99"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "runner = 1\nwhile runner < 4:\n    time = float(input(\"Time: \"))\n    print(\"Runner\", runner, \"ran\", time)\n    runner + 1",
+    "errors": [
+     {
+      "line": 2,
+      "fix": [
+       "while runner <= 4:",
+       "while runner < 5:"
+      ],
+      "mistake": "range-off-by-one",
+      "why": "runner starts at 1, so < 4 stops after runner 3. Use <= 4 so runner 4 runs too."
+     },
+     {
+      "line": 5,
+      "fix": [
+       "runner = runner + 1",
+       "runner += 1"
+      ],
+      "mistake": "counter-never-changes",
+      "why": "runner + 1 isn't stored, so runner stays 1 and the loop never stops. Write runner = runner + 1."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 2,
+      "code": "while runner < 3:",
+      "why": "That stops even sooner: only runners 1 and 2."
+     }
+    ],
+    "tests": [
+     "four"
+    ]
+   }
+  },
+  {
+   "id": "B4-Q1",
+   "title": "Lap times",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A swimmer swims 4 laps.",
+   "bullets": [
+    "uses a loop to take each lap time as input",
+    "outputs each lap time."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B4",
+    "B1"
+   ],
+   "modelPython": "for lap in range(4):\n    time = float(input(\"Lap time: \"))\n    print(time)\n",
+   "modelERL": "for lap = 0 to 3\n    time = input(\"Lap time: \")\n    print(time)\nnext lap",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "58",
+      "61",
+      "60",
+      "59"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      58,
+      61,
+      60,
+      59
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "45.5",
+      "47.2",
+      "46.8",
+      "44.9"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      45.5,
+      47.2,
+      46.8,
+      44.9
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Uses a loop",
+     "feedback": "Use a loop, for example for lap in range(4):, instead of writing the lines out again.",
+     "check": {
+      "kind": "code",
+      "rule": "has_loop"
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "Repeats 4 times",
+     "feedback": "Make the loop run exactly 4 times: range(4) gives 0, 1, 2, 3.",
+     "check": {
+      "kind": "test",
+      "rule": "repeat_count",
+      "by": "either",
+      "count": 4,
+      "tests": [
+       "a"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Takes each lap time as input and outputs it, inside the loop",
+     "feedback": "Inside the loop, ask for the lap time and then show it, so each lap has its own time.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_in_loop"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "4 times: the inputs taken or the lines output (either), so asking once before the loop still repeats 4 times.",
+    "Written out 4 times (2023 5(c)): the repeat mark and MP3 are given if all 4 are done; the loop mark isn't.",
+    "Ignore a missing float() or int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "for lap in range(4):\n    time = float(input(\"Lap time: \"))\n    print(time)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A1",
+     "code": "lap = 0\nwhile lap < 4:\n    time = float(input(\"Lap time: \"))\n    print(\"Lap\", lap + 1, \":\", time)\n    lap += 1\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: a while loop and +="
+    },
+    {
+     "id": "A2",
+     "code": "for lap in range(1, 5):\n    t = input(f\"Time for lap {lap}: \")\n    print(f\"Lap {lap}: {t}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: range(1, 5) and f-strings"
+    },
+    {
+     "id": "I",
+     "code": "time = float(input(\"Lap time: \"))\nfor lap in range(4):\n    print(time)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "The time asked once, before the loop (2022 4(c)): the same time 4 times",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "R",
+     "code": "for lap in range(1, 4):\n    time = float(input(\"Lap time: \"))\n    print(time)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "range(1, 4) runs 3 times (MP3 follows through)",
+     "mistake": "range-off-by-one"
+    },
+    {
+     "id": "W",
+     "code": "lap = 0\nwhile lap < 4:\n    time = float(input(\"Lap time: \"))\n    print(time)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "lap never changes, so the loop never stops (MP3 follows through)",
+     "mistake": "counter-never-changes"
+    },
+    {
+     "id": "X",
+     "code": "t1 = input(\"Lap 1: \")\nprint(t1)\nt2 = input(\"Lap 2: \")\nprint(t2)\nt3 = input(\"Lap 3: \")\nprint(t3)\nt4 = input(\"Lap 4: \")\nprint(t4)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Written out 4 times with no loop: loses the loop mark only (2023 5(c))",
+     "mistake": "written-out"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B4-Q2",
+   "title": "Times table",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A times table app shows the table for any number.",
+   "bullets": [
+    "takes a number as input",
+    "outputs that number multiplied by 1, by 2, and so on up to 12."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B1",
+    "B4",
+    "B12"
+   ],
+   "modelPython": "number = int(input(\"Enter a number: \"))\nfor i in range(1, 13):\n    print(number, \"x\", i, \"=\", number * i)\n",
+   "modelERL": "number = input(\"Enter a number: \")\nfor i = 1 to 12\n    print(str(number) + \" x \" + str(i) + \" = \" + str(number * i))\nnext i",
+   "tests": [
+    {
+     "id": "seven",
+     "inputs": [
+      "7"
+     ],
+     "spare": [
+      "3"
+     ],
+     "expectNumbers": [
+      7,
+      14,
+      21,
+      28,
+      35,
+      42,
+      49,
+      56,
+      63,
+      70,
+      77,
+      84
+     ]
+    },
+    {
+     "id": "three",
+     "inputs": [
+      "3"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectNumbers": [
+      3,
+      6,
+      9,
+      12,
+      15,
+      18,
+      21,
+      24,
+      27,
+      30,
+      33,
+      36
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Inputs the number and stores it",
+     "feedback": "Store the number: number = int(input(\"Enter a number: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "The loop runs 12 times",
+     "feedback": "Make the loop run 12 times, from 1 to 12: for i in range(1, 13):.",
+     "check": {
+      "kind": "test",
+      "rule": "repeat_count",
+      "by": "products",
+      "count": 12,
+      "tests": [
+       "seven"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B12",
+     "text": "Outputs the correct values, using the loop counter",
+     "feedback": "Multiply by the loop counter each time: print(number * i), with i going 1 to 12.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "seven",
+       "three"
+      ],
+      "structure": {
+       "rule": "counter_used_in_loop"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "12 times: counted from the lines holding the products (the number each line ends with), so a heading or other text line doesn't count against it.",
+    "range(12) with number * i outputs 0 to 11 times the number: MP2 given, MP3 lost.",
+    "Ignore a missing int(): the marker reruns it as if the number had been cast."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "number = int(input(\"Enter a number: \"))\nfor i in range(1, 13):\n    print(number, \"x\", i, \"=\", number * i)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A1",
+     "code": "n = int(input(\"Number: \"))\ni = 1\nwhile i <= 12:\n    print(n * i)\n    i += 1\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: a while loop and +="
+    },
+    {
+     "id": "A2",
+     "code": "n = int(input(\"Number: \"))\nfor i in range(12):\n    print(f\"{n} x {i + 1} = {n * (i + 1)}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: range(12) with i + 1, and an f-string"
+    },
+    {
+     "id": "H",
+     "code": "n = int(input(\"Number: \"))\nprint(\"Times table for\", n)\nfor i in range(1, 13):\n    print(n, \"x\", i, \"=\", n * i)\nprint(\"Done!\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, with a heading line and a closing line: the extra lines don't count against MP2"
+    },
+    {
+     "id": "R",
+     "code": "n = int(input(\"Number: \"))\nfor i in range(1, 12):\n    print(n * i)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "range(1, 12) stops at 11 x (MP3 follows through)",
+     "mistake": "range-off-by-one"
+    },
+    {
+     "id": "O",
+     "code": "n = int(input(\"Number: \"))\nfor i in range(1, 14):\n    print(n, \"x\", i, \"=\", n * i)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "range(1, 14) runs 13 times, up to 13 x (MP3 still gets its products)"
+    },
+    {
+     "id": "Z",
+     "code": "n = int(input(\"Number: \"))\nfor i in range(12):\n    print(n, \"x\", i, \"=\", n * i)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "range(12) runs 12 times, but from 0 x to 11 x: the wrong values"
+    },
+    {
+     "id": "W",
+     "code": "n = int(input(\"Number: \"))\ni = 1\nwhile i <= 12:\n    print(n * i)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "i never changes, so the loop never stops (MP3 follows through)",
+     "mistake": "counter-never-changes"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B4-Q3",
+   "title": "Raffle tickets",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A raffle sells tickets to 10 people.",
+   "bullets": [
+    "for each person, takes as input how many tickets they buy",
+    "outputs Thank you if they buy 5 or more."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B4",
+    "B1",
+    "B2"
+   ],
+   "modelPython": "for person in range(10):\n    tickets = int(input(\"How many tickets? \"))\n    if tickets >= 5:\n        print(\"Thank you\")\n",
+   "modelERL": "for person = 0 to 9\n    tickets = input(\"How many tickets? \")\n    if tickets >= 5 then\n        print(\"Thank you\")\n    endif\nnext person",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "3",
+      "5",
+      "7",
+      "1",
+      "10",
+      "4",
+      "5",
+      "2",
+      "6",
+      "0"
+     ],
+     "spare": [
+      "8"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "5",
+      "5",
+      "4",
+      "9",
+      "0",
+      "1",
+      "8",
+      "2",
+      "3",
+      "6"
+     ],
+     "spare": [
+      "8"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Uses a loop",
+     "feedback": "Use a loop to go through the 10 people, for example for person in range(10):.",
+     "check": {
+      "kind": "code",
+      "rule": "has_loop"
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "The loop runs 10 times",
+     "feedback": "Make the loop run exactly 10 times, once for each person: range(10).",
+     "check": {
+      "kind": "test+code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 10
+       },
+       {
+        "rule": "repeat_count",
+        "by": "inputs",
+        "count": 10,
+        "tests": [
+         "a"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Takes the number of tickets as input inside the loop",
+     "feedback": "Ask each person how many tickets, inside the loop, so every person is asked.",
+     "check": {
+      "kind": "code",
+      "rule": "loop_contains_input_and_work"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B2",
+     "text": "Outputs Thank you for 5 or more tickets, and only then",
+     "feedback": "Inside the loop: if tickets >= 5: then print(\"Thank you\"). 5 tickets counts.",
+     "check": {
+      "kind": "test",
+      "rule": "repeat_count",
+      "by": "lines",
+      "matching": "thank you",
+      "count": 5,
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "if_tests_input_var"
+        },
+        {
+         "rule": "shows_text",
+         "text": "Thank you"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "5 or more: >= 5. > 5 loses MP4.",
+    "Thank you is counted by lines of output: other messages (Sorry, Next) are fine.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "for person in range(10):\n    tickets = int(input(\"How many tickets? \"))\n    if tickets >= 5:\n        print(\"Thank you\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "count = 0\nwhile count < 10:\n    t = int(input(\"Tickets: \"))\n    if t < 5:\n        print(\"OK\")\n    else:\n        print(\"Thank you\")\n    count += 1\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: a while loop, the check the other way round, and another message"
+    },
+    {
+     "id": "I",
+     "code": "tickets = int(input(\"How many tickets? \"))\nfor person in range(10):\n    if tickets >= 5:\n        print(\"Thank you\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The tickets asked once, before the loop (2022 4(c)): MP4 follows through",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "W",
+     "code": "person = 0\nwhile person < 10:\n    tickets = int(input(\"How many tickets? \"))\n    if tickets >= 5:\n        print(\"Thank you\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "person never changes, so the loop never stops (MP4 follows through)",
+     "mistake": "counter-never-changes"
+    },
+    {
+     "id": "R",
+     "code": "for person in range(1, 10):\n    tickets = int(input(\"How many tickets? \"))\n    if tickets >= 5:\n        print(\"Thank you\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "range(1, 10) runs 9 times (MP4 follows through)",
+     "mistake": "range-off-by-one"
+    },
+    {
+     "id": "B",
+     "code": "for person in range(10):\n    tickets = int(input(\"How many tickets? \"))\n    if tickets > 5:\n        print(\"Thank you\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "> 5: someone buying exactly 5 isn't thanked"
+    },
+    {
+     "id": "N",
+     "code": "for person in range(10):\n    tickets = int(input(\"How many tickets? \"))\n    print(\"Thank you\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "No if: everyone is thanked, even for 1 ticket"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "\"Repeats n times\" is exact (no tolerance): none of these questions has a mark-scheme note allowing one more or one fewer. It is checked by running the answer (the inputs taken, or the lines output), or on the code for a for â€¦ in range(â€¦) with numbers."
+  },
+  {
+   "text": "Input only before the loop (2022 4(c)) loses only the \"input inside the loop\" mark. The loop and repeat marks are kept, and in Spot it and Raffle tickets the output mark follows through (marked on the code). In Lap times it loses MP3, which is the input-and-output-inside-the-loop mark."
+  },
+  {
+   "text": "Written out 4 times (Lap times, 2023 5(c)): loses the loop mark (MP1) only. The repeat mark and MP3 are given because all 4 laps are done."
+  },
+  {
+   "text": "A while loop whose counter never changes (it never stops) loses the repeat mark; the marks for what happens inside the loop follow through."
+  },
+  {
+   "text": "range(1, 4) for 4 times (off by one) loses the repeat mark; the output marks follow through."
+  },
+  {
+   "text": "Times table (changed in the batch 1 review): 12 times is counted from the output lines holding the products, read from the number each line ends with. Each right product counts once, so a heading such as Times table for 7 or a line of text adds nothing; a line ending in a number that isn't a right product (7 x 0 = 0, 7 x 13 = 91) is another time round, so it counts. range(12) printing 7 x 0 to 7 x 11 still runs 12 times (MP2 given) but shows the wrong values (MP3 lost); range(1, 14) runs 13 times and loses MP2."
+  },
+  {
+   "text": "Raffle tickets: Thank you is counted line by line, so other messages for fewer than 5 tickets are fine."
+  },
+  {
+   "text": "Read the ERL: \"How many times is â€¦ shown?\" and \"What is the last line?\" answers are checked by running the program (the count of lines, or the last line)."
+  },
+  {
+   "text": "Complete, Skipping: <= 4 (5 jumps) is tagged as the off-by-one mistake, the same idea as range(1, 5) for 5 times."
+  }
+ ]
+}

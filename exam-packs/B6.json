@@ -1,0 +1,2434 @@
+{
+ "id": "B6",
+ "kind": "block",
+ "status": "live",
+ "title": "Keep a running total or count",
+ "display": {
+  "title": "Keep a running total or count"
+ },
+ "blocks": [
+  "B6",
+  "B4",
+  "B1",
+  "B2"
+ ],
+ "pnl": [
+  {
+   "unit": "loops-condition",
+   "levels": [
+    4
+   ]
+  },
+  {
+   "unit": "lists",
+   "levels": [
+    4,
+    8
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "reset-in-loop",
+   "text": "total = 0 inside the loop (OCR 2022 5(d))"
+  },
+  {
+   "id": "total-not-updated",
+   "text": "print(total + x) (or total = x): the total is never added to"
+  },
+  {
+   "id": "count-no-plus",
+   "text": "count = count, with no + 1"
+  },
+  {
+   "id": "update-always",
+   "text": "updating even when the condition is false (ER 2025 booking)"
+  }
+ ],
+ "questions": [
+  {
+   "id": "B6-R1A",
+   "title": "Pocket money",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A savings app adds up 4 weeks of pocket money.",
+   "bullets": [
+    "sets a total to 0 before the loop",
+    "for each of the 4 weeks, takes the pocket money as input and adds it to the total",
+    "outputs the total after the loop."
+   ],
+   "sayItSimply": "Start the total at 0. Then, 4 times, ask for the pocket money and add it on. At the end, show the total once.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B6",
+    "B4",
+    "B1"
+   ],
+   "modelPython": "total = 0\nfor week in range(4):\n    money = float(input(\"Pocket money: \"))\n    total = total + money\nprint(\"Total:\", total)\n",
+   "modelERL": "total = 0\nfor week = 0 to 3\n    money = input(\"Pocket money: \")\n    total = total + money\nnext week\nprint(\"Total: \" + str(total))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "5",
+      "7.5",
+      "5",
+      "10"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      27.5
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "2",
+      "3",
+      "4",
+      "1"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      10
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the total to 0 before the loop",
+     "feedback": "Set total = 0 once, before the loop starts (not inside it).",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B6",
+     "text": "Takes each week's money as input and adds it to the total, inside the loop",
+     "feedback": "Inside the loop: read the money, then total = total + money.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "accumulates_in_loop"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total after the loop has finished (not indented): print(\"Total:\", total).",
+     "check": {
+      "kind": "test+code",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "total += money is fine.",
+    "Ignore a missing float() or int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nfor week in range(4):\n    money = float(input(\"Pocket money: \"))\n    total = total + money\nprint(\"Total:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "total = 0\nfor week in range(4):\n    money = float(input(\"Money: \"))\n    total = total + money\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP1"
+    },
+    {
+     "id": "P1",
+     "code": "for week in range(4):\n    total = 0\n    money = float(input(\"Money: \"))\n    total = total + money\nprint(total)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: total = 0 inside the loop, so only the last week is left (MP3 follows through)",
+     "mistake": "reset-in-loop"
+    },
+    {
+     "id": "G2",
+     "code": "total = 0\nfor week in range(4):\n    money = float(input(\"Money this week: \"))\n    total += money\nprint(\"Total:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP2"
+    },
+    {
+     "id": "P2",
+     "code": "total = 0\nfor week in range(4):\n    money = float(input(\"Money this week: \"))\n    print(total + money)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 1,
+     "what": "Spot it pair 2: print(total + money) never changes total, and nothing is output after the loop",
+     "mistake": "total-not-updated"
+    },
+    {
+     "id": "A",
+     "code": "total = 0\nweek = 0\nwhile week < 4:\n    total += float(input(\"Money: \"))\n    week += 1\nprint(\"Total:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: a while loop, and the input added in one line"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "total = 0\nfor week in range(4):",
+        "erl": "total = 0\nfor week = 0 to 3",
+        "right": true
+       },
+       {
+        "code": "for week in range(4):\n    total = 0",
+        "erl": "for week = 0 to 3\n    total = 0",
+        "mistake": "reset-in-loop",
+        "why": "Inside the loop, total goes back to 0 every week, so only the last week is left."
+       },
+       {
+        "code": "total == 0\nfor week in range(4):",
+        "erl": "total == 0\nfor week = 0 to 3",
+        "why": "== compares. To set total to 0, use one =."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    money = float(input(\"Pocket money: \"))\n    total = total + money",
+        "erl": "    money = input(\"Pocket money: \")\n    total = total + money",
+        "right": true
+       },
+       {
+        "code": "    money = float(input(\"Pocket money: \"))\n    print(total + money)",
+        "erl": "    money = input(\"Pocket money: \")\n    print(total + money)",
+        "mistake": "total-not-updated",
+        "why": "This shows total + money but never stores it, so total stays 0."
+       },
+       {
+        "code": "    money = float(input(\"Pocket money: \"))\n    total = money",
+        "erl": "    money = input(\"Pocket money: \")\n    total = money",
+        "why": "This replaces the total with this week's money instead of adding it on."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    total = total + money\nprint(\"Total:\", total)",
+        "erl": "    total = total + money\nnext week\nprint(\"Total: \" + str(total))",
+        "right": true
+       },
+       {
+        "code": "    total = total + money\n    print(\"Total:\", total)",
+        "erl": "    total = total + money\n    print(\"Total: \" + str(total))\nnext week",
+        "why": "Inside the loop, the total is shown every week, not once at the end."
+       },
+       {
+        "code": "    total = total + money\nprint(\"Total:\", money)",
+        "erl": "    total = total + money\nnext week\nprint(\"Total: \" + str(money))",
+        "why": "money is only the last week's amount. Show total."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "reset-in-loop",
+      "reasons": [
+       {
+        "text": "B sets total to 0 once, before the loop. A sets it back to 0 every week, so the earlier weeks are lost.",
+        "right": true
+       },
+       {
+        "text": "A, because the total should start at 0 each week."
+       },
+       {
+        "text": "Both earn it: they both write total = 0."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "mistake": "total-not-updated",
+      "reasons": [
+       {
+        "text": "A adds the money on and stores it: total = total + money. B only shows total + money, so total never changes.",
+        "right": true
+       },
+       {
+        "text": "B, because it shows the running total each week."
+       },
+       {
+        "text": "Neither: the total has to be shown every week."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B6-R1B",
+   "title": "Litter pick",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A beach litter pick weighs 5 bags and counts how many weigh more than 2 kg.",
+   "bullets": [
+    "sets a count to 0 before the loop",
+    "for each of the 5 bags, takes the weight as input and adds 1 to the count if it is more than 2 kg",
+    "outputs the count after the loop."
+   ],
+   "sayItSimply": "Start a count at 0. Then, 5 times, ask for a bag's weight, and if it is over 2 kg add 1 to the count. At the end, show the count.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B6",
+    "B4",
+    "B2"
+   ],
+   "modelPython": "count = 0\nfor bag in range(5):\n    weight = float(input(\"Weight (kg): \"))\n    if weight > 2:\n        count = count + 1\nprint(\"Heavy bags:\", count)\n",
+   "modelERL": "count = 0\nfor bag = 0 to 4\n    weight = input(\"Weight (kg): \")\n    if weight > 2 then\n        count = count + 1\n    endif\nnext bag\nprint(\"Heavy bags: \" + str(count))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "1.5",
+      "2.5",
+      "3",
+      "2",
+      "0.8"
+     ],
+     "spare": [
+      "9"
+     ],
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "3",
+      "4",
+      "2.1",
+      "1",
+      "5"
+     ],
+     "spare": [
+      "9"
+     ],
+     "expectNumbers": [
+      4
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the count to 0 before the loop",
+     "feedback": "Set count = 0 once, before the loop starts.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B6",
+     "text": "Adds 1 to the count only for a bag over 2 kg",
+     "feedback": "Inside the loop: if weight > 2: then count = count + 1 (indented under the if).",
+     "check": {
+      "kind": "test+code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       },
+       {
+        "rule": "prints_expected",
+        "tests": [
+         "a",
+         "b"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "update_in_if",
+       "op": "add"
+      }
+     },
+     "followThroughOn": [
+      "MP1"
+     ]
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Outputs the count once, after the loop",
+     "feedback": "Show the count after the loop has finished (not indented): print(\"Heavy bags:\", count).",
+     "check": {
+      "kind": "test+code",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "More than 2 kg: a 2 kg bag isn't counted.",
+    "count += 1 is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor bag in range(5):\n    weight = float(input(\"Weight (kg): \"))\n    if weight > 2:\n        count = count + 1\nprint(\"Heavy bags:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "count = 0\nfor bag in range(5):\n    weight = float(input(\"Weight: \"))\n    if weight > 2:\n        count = count + 1\nprint(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "count = 0\nfor bag in range(5):\n    weight = float(input(\"Weight: \"))\n    if weight > 2:\n        count = count\nprint(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: count = count, with no + 1 (MP3 follows through)",
+     "mistake": "count-no-plus"
+    },
+    {
+     "id": "G2",
+     "code": "count = 0\nfor bag in range(5):\n    w = float(input(\"Bag weight: \"))\n    if w > 2:\n        count += 1\nprint(\"Heavy bags:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "count = 0\nfor bag in range(5):\n    w = float(input(\"Bag weight: \"))\n    if w > 2:\n        count += 1\n    print(\"Heavy bags:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: the count shown inside the loop, after every bag"
+    },
+    {
+     "id": "U",
+     "code": "count = 0\nfor bag in range(5):\n    weight = float(input(\"Weight: \"))\n    if weight > 2:\n        print(\"Heavy\")\n    count = count + 1\nprint(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "count = count + 1 outside the if, so every bag is counted (MP3 follows through)",
+     "mistake": "update-always"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "count = 0\nfor bag in range(5):",
+        "erl": "count = 0\nfor bag = 0 to 4",
+        "right": true
+       },
+       {
+        "code": "for bag in range(5):\n    count = 0",
+        "erl": "for bag = 0 to 4\n    count = 0",
+        "mistake": "reset-in-loop",
+        "why": "Inside the loop, count goes back to 0 for every bag, so it can never get past 1."
+       },
+       {
+        "code": "count = 1\nfor bag in range(5):",
+        "erl": "count = 1\nfor bag = 0 to 4",
+        "why": "Starting at 1 makes the count one too many. Start at 0."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    if weight > 2:\n        count = count + 1",
+        "erl": "    if weight > 2 then\n        count = count + 1\n    endif",
+        "right": true
+       },
+       {
+        "code": "    if weight > 2:\n        count = count",
+        "erl": "    if weight > 2 then\n        count = count\n    endif",
+        "mistake": "count-no-plus",
+        "why": "count = count leaves the count the same. Add 1: count = count + 1."
+       },
+       {
+        "code": "    if weight > 2:\n        print(\"Heavy\")\n    count = count + 1",
+        "erl": "    if weight > 2 then\n        print(\"Heavy\")\n    endif\n    count = count + 1",
+        "mistake": "update-always",
+        "why": "count = count + 1 is outside the if, so every bag is counted, heavy or not."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "        count = count + 1\nprint(\"Heavy bags:\", count)",
+        "erl": "        count = count + 1\n    endif\nnext bag\nprint(\"Heavy bags: \" + str(count))",
+        "right": true
+       },
+       {
+        "code": "        count = count + 1\n    print(\"Heavy bags:\", count)",
+        "erl": "        count = count + 1\n    endif\n    print(\"Heavy bags: \" + str(count))\nnext bag",
+        "why": "Inside the loop, the count is shown after every bag, not once at the end."
+       },
+       {
+        "code": "        count = count + 1\nprint(\"Heavy bags:\", weight)",
+        "erl": "        count = count + 1\n    endif\nnext bag\nprint(\"Heavy bags: \" + str(weight))",
+        "why": "weight is the last bag's weight. Show count."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "G1",
+      "b": "P1",
+      "right": "a",
+      "mistake": "count-no-plus",
+      "reasons": [
+       {
+        "text": "A adds 1 to the count for each heavy bag. B's count = count never changes, so it stays 0.",
+        "right": true
+       },
+       {
+        "text": "B, because it keeps the count the same until the end."
+       },
+       {
+        "text": "Both earn it: they both mention count inside the if."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "reasons": [
+       {
+        "text": "B shows the count once, after the loop. A shows it inside the loop, after every bag.",
+        "right": true
+       },
+       {
+        "text": "A, because you can see the count going up."
+       },
+       {
+        "text": "Both earn it: the last line A shows is right."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B6-R1C",
+   "title": "Arcade tokens",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "At an arcade, a card starts with 20 tokens. A player plays 3 games, and each game uses some tokens.",
+   "bullets": [
+    "sets tokens to 20 before the loop",
+    "for each of the 3 games, takes the tokens used as input and takes them away from tokens",
+    "outputs the tokens left after the loop."
+   ],
+   "sayItSimply": "Start tokens at 20. Then, 3 times, ask how many tokens a game used and take them away. At the end, show how many are left.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B6",
+    "B4",
+    "B1"
+   ],
+   "modelPython": "tokens = 20\nfor game in range(3):\n    used = int(input(\"Tokens used: \"))\n    tokens = tokens - used\nprint(\"Tokens left:\", tokens)\n",
+   "modelERL": "tokens = 20\nfor game = 0 to 2\n    used = input(\"Tokens used: \")\n    tokens = tokens - used\nnext game\nprint(\"Tokens left: \" + str(tokens))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "3",
+      "5",
+      "2"
+     ],
+     "spare": [
+      "9"
+     ],
+     "expectNumbers": [
+      10
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "1",
+      "1",
+      "1"
+     ],
+     "spare": [
+      "9"
+     ],
+     "expectNumbers": [
+      17
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets tokens to 20 before the loop",
+     "feedback": "Set tokens = 20 once, before the loop starts.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 20
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B6",
+     "text": "Takes the tokens used as input and takes them away from tokens, inside the loop",
+     "feedback": "Inside the loop: read the tokens used, then tokens = tokens - used.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "accumulates_in_loop"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Outputs the tokens left once, after the loop",
+     "feedback": "Show tokens after the loop has finished: print(\"Tokens left:\", tokens).",
+     "check": {
+      "kind": "test+code",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "tokens -= used is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "tokens = 20\nfor game in range(3):\n    used = int(input(\"Tokens used: \"))\n    tokens = tokens - used\nprint(\"Tokens left:\", tokens)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "tokens = 20\nfor game in range(3):\n    used = int(input(\"Used: \"))\n    tokens = tokens - used\nprint(tokens)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP1"
+    },
+    {
+     "id": "P1",
+     "code": "for game in range(3):\n    tokens = 20\n    used = int(input(\"Used: \"))\n    tokens = tokens - used\nprint(tokens)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: tokens = 20 inside the loop, so only the last game is taken away (MP3 follows through)",
+     "mistake": "reset-in-loop"
+    },
+    {
+     "id": "G2",
+     "code": "tokens = 20\nfor game in range(3):\n    used = int(input(\"Tokens for this game: \"))\n    tokens -= used\nprint(\"Tokens left:\", tokens)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP2"
+    },
+    {
+     "id": "P2",
+     "code": "tokens = 20\nfor game in range(3):\n    used = int(input(\"Tokens for this game: \"))\n    print(tokens - used)\nprint(\"Tokens left:\", tokens)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: print(tokens - used) never changes tokens (MP3 follows through)",
+     "mistake": "total-not-updated"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "tokens = 20\nfor game in range(3):",
+        "erl": "tokens = 20\nfor game = 0 to 2",
+        "right": true
+       },
+       {
+        "code": "for game in range(3):\n    tokens = 20",
+        "erl": "for game = 0 to 2\n    tokens = 20",
+        "mistake": "reset-in-loop",
+        "why": "Inside the loop, the card goes back to 20 every game, so only the last game counts."
+       },
+       {
+        "code": "tokens = 0\nfor game in range(3):",
+        "erl": "tokens = 0\nfor game = 0 to 2",
+        "why": "The card starts with 20 tokens, not 0."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    used = int(input(\"Tokens used: \"))\n    tokens = tokens - used",
+        "erl": "    used = input(\"Tokens used: \")\n    tokens = tokens - used",
+        "right": true
+       },
+       {
+        "code": "    used = int(input(\"Tokens used: \"))\n    print(tokens - used)",
+        "erl": "    used = input(\"Tokens used: \")\n    print(tokens - used)",
+        "mistake": "total-not-updated",
+        "why": "This shows tokens - used but never stores it, so tokens stays 20."
+       },
+       {
+        "code": "    used = int(input(\"Tokens used: \"))\n    tokens = used - tokens",
+        "erl": "    used = input(\"Tokens used: \")\n    tokens = used - tokens",
+        "why": "This is the wrong way round: take used away from tokens, tokens - used."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    tokens = tokens - used\nprint(\"Tokens left:\", tokens)",
+        "erl": "    tokens = tokens - used\nnext game\nprint(\"Tokens left: \" + str(tokens))",
+        "right": true
+       },
+       {
+        "code": "    tokens = tokens - used\n    print(\"Tokens left:\", tokens)",
+        "erl": "    tokens = tokens - used\n    print(\"Tokens left: \" + str(tokens))\nnext game",
+        "why": "Inside the loop, the tokens are shown after every game, not once at the end."
+       },
+       {
+        "code": "    tokens = tokens - used\nprint(\"Tokens left:\", used)",
+        "erl": "    tokens = tokens - used\nnext game\nprint(\"Tokens left: \" + str(used))",
+        "why": "used is only the last game's tokens. Show tokens."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "G1",
+      "b": "P1",
+      "right": "a",
+      "mistake": "reset-in-loop",
+      "reasons": [
+       {
+        "text": "A sets tokens to 20 once, before the loop. B puts the card back to 20 every game, so only the last game is taken away.",
+        "right": true
+       },
+       {
+        "text": "B, because each game starts with a full card."
+       },
+       {
+        "text": "Both earn it: they both start at 20."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "mistake": "total-not-updated",
+      "reasons": [
+       {
+        "text": "B stores the new value: tokens = tokens - used. A only shows tokens - used, so tokens never changes.",
+        "right": true
+       },
+       {
+        "text": "A, because it shows the tokens after each game."
+       },
+       {
+        "text": "Neither: you can't take away inside a loop."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B6-R2A",
+   "title": "Stamp collection",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A stamp collector's program adds up the stamps bought at 3 fairs.",
+   "blocks": [
+    "B6"
+   ],
+   "rung": 2,
+   "variant": "A",
+   "modelPython": "total = 0\nfor i in range(3):\n    stamps = int(input(\"Stamps bought: \"))\n    total = total + stamps\nprint(total)\n",
+   "tests": [],
+   "activity": {
+    "code": "total = 0\nfor i in range(3):\n    stamps = int(input(\"Stamps bought: \"))\n    total = total + stamps\nprint(total)\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "The user enters 4, 2 and 5. What does the program output?",
+      "inputs": [
+       "4",
+       "2",
+       "5"
+      ],
+      "verify": {
+       "output": true
+      },
+      "options": [
+       {
+        "text": "11",
+        "right": true
+       },
+       {
+        "text": "5",
+        "why": "5 is only the last amount. total adds up all three: 4 + 2 + 5."
+       },
+       {
+        "text": "4",
+        "why": "total keeps adding: 0 + 4, then + 2, then + 5."
+       },
+       {
+        "text": "0",
+        "mistake": "total-not-updated",
+        "why": "Line 4 stores total + stamps back in total, so total goes up each time."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "Why is line 1 before the loop?",
+      "options": [
+       {
+        "text": "So total starts at 0 once and keeps adding up",
+        "right": true
+       },
+       {
+        "text": "So total goes back to 0 every time round",
+        "mistake": "reset-in-loop",
+        "why": "That would happen if total = 0 were inside the loop. Before the loop, it runs once."
+       },
+       {
+        "text": "So the user can type the total",
+        "why": "Line 1 sets total to 0. The user types the stamps, on line 3."
+       },
+       {
+        "text": "It makes no difference where it goes",
+        "why": "Inside the loop, total would go back to 0 each time and only the last amount would be left."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "The user enters 10, 0 and 3. What does the program output?",
+      "inputs": [
+       "10",
+       "0",
+       "3"
+      ],
+      "accept": [
+       "13"
+      ],
+      "why": "total goes 0 + 10 = 10, then 10 + 0 = 10, then 10 + 3 = 13. It is shown once, after the loop: 13."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B6-R2B",
+   "title": "Netball goals",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A netball coach's program should count how many of 3 matches the team scored in. It doesn't work.",
+   "blocks": [
+    "B6",
+    "B2"
+   ],
+   "rung": 2,
+   "variant": "B",
+   "modelPython": "for match in range(3):\n    count = 0\n    goals = int(input(\"Goals: \"))\n    if goals > 0:\n        count = count + 1\nprint(count)\n",
+   "tests": [],
+   "activity": {
+    "code": "for match in range(3):\n    count = 0\n    goals = int(input(\"Goals: \"))\n    if goals > 0:\n        count = count + 1\nprint(count)\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "Which line stops the count from working?",
+      "options": [
+       {
+        "text": "Line 2: count goes back to 0 every time round the loop",
+        "right": true,
+        "mistake": "reset-in-loop"
+       },
+       {
+        "text": "Line 5: it should be count = 1",
+        "why": "count = count + 1 is right. The problem is that line 2 sets count back to 0 each match."
+       },
+       {
+        "text": "Line 6: the print should be inside the loop",
+        "why": "The count should be shown once, after the loop. Line 6 is fine."
+       },
+       {
+        "text": "Line 3: goals should be stored in count",
+        "why": "goals and count are different things. The problem is line 2."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "The user enters 2, 1 and 3. What does the program output?",
+      "inputs": [
+       "2",
+       "1",
+       "3"
+      ],
+      "verify": {
+       "output": true
+      },
+      "options": [
+       {
+        "text": "1",
+        "right": true
+       },
+       {
+        "text": "3",
+        "why": "count goes back to 0 at the start of every match, so it can never get past 1."
+       },
+       {
+        "text": "6",
+        "why": "count counts matches, not goals, and it is reset each time."
+       },
+       {
+        "text": "0",
+        "why": "In the last match, 3 > 0 is true, so count goes from 0 to 1."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "The user enters 4, 5 and 0. What does the program output?",
+      "inputs": [
+       "4",
+       "5",
+       "0"
+      ],
+      "accept": [
+       "0"
+      ],
+      "why": "In the last match count is set back to 0, and 0 > 0 is false, so it stays 0. Only the last match is ever counted."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B6-R2C",
+   "title": "Ferry seats",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A ferry has 50 seats. Its booking program takes seats away only when there are enough left.",
+   "blocks": [
+    "B6",
+    "B2"
+   ],
+   "rung": 2,
+   "variant": "C",
+   "modelPython": "seats = 50\nfor group in range(3):\n    wanted = int(input(\"Seats wanted: \"))\n    if wanted <= seats:\n        seats = seats - wanted\n        print(\"Booked\")\n    else:\n        print(\"Not enough seats\")\nprint(seats)\n",
+   "tests": [],
+   "activity": {
+    "code": "seats = 50\nfor group in range(3):\n    wanted = int(input(\"Seats wanted: \"))\n    if wanted <= seats:\n        seats = seats - wanted\n        print(\"Booked\")\n    else:\n        print(\"Not enough seats\")\nprint(seats)\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "What happens to seats when a group wants more seats than are left?",
+      "options": [
+       {
+        "text": "It stays the same, because line 5 is inside the if",
+        "right": true
+       },
+       {
+        "text": "It goes down anyway",
+        "mistake": "update-always",
+        "why": "Line 5 is indented under the if, so it only runs when there are enough seats."
+       },
+       {
+        "text": "It goes back to 50",
+        "why": "Nothing inside the loop sets seats to 50. Line 1 runs once, before the loop."
+       },
+       {
+        "text": "Python stops with an error",
+        "why": "The else part runs instead: Not enough seats."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "The user enters 20, 40 and 10. What is the last line the program outputs?",
+      "inputs": [
+       "20",
+       "40",
+       "10"
+      ],
+      "lastLine": true,
+      "verify": {
+       "output": true
+      },
+      "options": [
+       {
+        "text": "20",
+        "right": true
+       },
+       {
+        "text": "-20",
+        "mistake": "update-always",
+        "why": "40 is more than the 30 left, so those seats aren't taken away. 50 - 20 - 10 = 20."
+       },
+       {
+        "text": "30",
+        "why": "The last group's 10 seats are taken away too: 30 - 10 = 20."
+       },
+       {
+        "text": "Booked",
+        "why": "The last line is print(seats), after the loop."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "The user enters 50, 1 and 5. What is the last line the program outputs?",
+      "inputs": [
+       "50",
+       "1",
+       "5"
+      ],
+      "lastLine": true,
+      "accept": [
+       "0"
+      ],
+      "why": "The first group takes all 50 seats (50 <= 50). After that 1 and 5 are more than the 0 left, so seats stays 0."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B6-R3A",
+   "title": "Ice cream van",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "An ice cream van adds up the money from its first 6 sales of the day.",
+   "bullets": [
+    "sets the total to 0 before the loop",
+    "for each of 6 sales, takes the amount as input and adds it to the total",
+    "outputs the total after the loop."
+   ],
+   "sayItSimply": "Fill each gap so the total starts at 0, each sale is added on, and the total is shown at the end.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B6",
+    "B4",
+    "B1"
+   ],
+   "modelPython": "total = 0\nfor sale in range(6):\n    amount = float(input(\"Sale: \"))\n    total = total + amount\nprint(\"Takings:\", total)\n",
+   "modelERL": "total = 0\nfor sale = 0 to 5\n    amount = input(\"Sale: \")\n    total = total + amount\nnext sale\nprint(\"Takings: \" + str(total))",
+   "tests": [
+    {
+     "id": "six",
+     "inputs": [
+      "2.5",
+      "1.8",
+      "3",
+      "2.5",
+      "4.2",
+      "1"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      15
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "complete",
+    "code": "total = ____\nfor sale in range(6):\n    amount = float(input(\"Sale: \"))\n    total = ____ + ____\nprint(\"Takings:\", total)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ],
+      "why": "The total starts at 0 before any sales are added.",
+      "wrong": [
+       {
+        "answer": "amount",
+        "why": "amount doesn't have a value yet: it is only read inside the loop. Start the total at 0."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "total"
+      ],
+      "why": "Add the sale to what total already holds: total = total + amount.",
+      "wrong": [
+       {
+        "answer": "0",
+        "mistake": "reset-in-loop",
+        "why": "total = 0 + amount throws away the earlier sales each time. Write total."
+       },
+       {
+        "answer": "amount",
+        "why": "amount + amount doubles this sale and forgets the others. Write total."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "amount"
+      ],
+      "why": "The sale just entered is in amount, so add amount.",
+      "wrong": [
+       {
+        "answer": "sale",
+        "why": "sale is the loop counter (0 to 5), not the money. Add amount."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "six"
+    ]
+   }
+  },
+  {
+   "id": "B6-R3B",
+   "title": "Spelling test",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A spelling test program counts how many of 5 words a pupil spells correctly.",
+   "bullets": [
+    "takes y or n as input for each of 5 words",
+    "adds 1 to the count when the answer is y",
+    "outputs the count after the loop."
+   ],
+   "sayItSimply": "Fill each gap so the count goes up by 1 for each y, and is shown at the end.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B6",
+    "B4",
+    "B2"
+   ],
+   "modelPython": "count = 0\nfor word in range(5):\n    answer = input(\"Correct? (y/n) \")\n    if answer == \"y\":\n        count = count + 1\nprint(\"Correct:\", count)\n",
+   "modelERL": "count = 0\nfor word = 0 to 4\n    answer = input(\"Correct? (y/n) \")\n    if answer == \"y\" then\n        count = count + 1\n    endif\nnext word\nprint(\"Correct: \" + str(count))",
+   "tests": [
+    {
+     "id": "five",
+     "inputs": [
+      "y",
+      "n",
+      "y",
+      "y",
+      "n"
+     ],
+     "spare": [
+      "y"
+     ],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "none",
+     "inputs": [
+      "n",
+      "n",
+      "n",
+      "n",
+      "n"
+     ],
+     "spare": [
+      "y"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "complete",
+    "code": "count = 0\nfor word in range(5):\n    answer = input(\"Correct? (y/n) \")\n    if answer ____ \"y\":\n        count = ____\nprint(\"Correct:\", ____)",
+    "gaps": [
+     {
+      "accept": [
+       "=="
+      ],
+      "why": "To compare the answer with y, use ==.",
+      "wrong": [
+       {
+        "answer": "=",
+        "why": "One = stores a value. To compare, use ==."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "count + 1",
+       "1 + count"
+      ],
+      "why": "Add 1 to the count: count + 1.",
+      "wrong": [
+       {
+        "answer": "count",
+        "mistake": "count-no-plus",
+        "why": "count = count leaves the count the same. Write count + 1."
+       },
+       {
+        "answer": "1",
+        "mistake": "reset-in-loop",
+        "why": "count = 1 sets the count to 1 each time instead of adding 1. Write count + 1."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "count"
+      ],
+      "why": "The count is in count, so show count after the loop.",
+      "wrong": [
+       {
+        "answer": "answer",
+        "why": "answer is the last y or n typed. Show count."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "five",
+     "none"
+    ]
+   }
+  },
+  {
+   "id": "B6-R3C",
+   "title": "Cycling week",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A cycling app adds up the kilometres ridden over 7 days, and counts the days with a ride.",
+   "bullets": [
+    "takes the kilometres ridden as input for each of 7 days",
+    "for a day with more than 0 km, adds the kilometres to the total and adds 1 to the count of days",
+    "outputs the total and the count after the loop."
+   ],
+   "sayItSimply": "Fill each gap so only days with a ride are added on and counted, and both are shown at the end.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B6",
+    "B4",
+    "B2"
+   ],
+   "modelPython": "total = 0\nrides = 0\nfor day in range(7):\n    km = float(input(\"Km ridden: \"))\n    if km > 0:\n        total = total + km\n        rides = rides + 1\nprint(\"Total:\", total)\nprint(\"Days cycled:\", rides)\n",
+   "modelERL": "total = 0\nrides = 0\nfor day = 0 to 6\n    km = input(\"Km ridden: \")\n    if km > 0 then\n        total = total + km\n        rides = rides + 1\n    endif\nnext day\nprint(\"Total: \" + str(total))\nprint(\"Days cycled: \" + str(rides))",
+   "tests": [
+    {
+     "id": "week",
+     "inputs": [
+      "5",
+      "0",
+      "12.5",
+      "0",
+      "3",
+      "8",
+      "0"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      28.5,
+      4
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "complete",
+    "code": "total = 0\nrides = 0\nfor day in range(7):\n    km = float(input(\"Km ridden: \"))\n    if km ____ 0:\n        total = total + km\n        rides = ____\nprint(\"Total:\", ____)\nprint(\"Days cycled:\", rides)",
+    "gaps": [
+     {
+      "accept": [
+       ">"
+      ],
+      "why": "A day with a ride is more than 0 km: write >.",
+      "wrong": [
+       {
+        "answer": ">=",
+        "mistake": "update-always",
+        "why": ">= 0 is true for every day, even a day with 0 km, so every day would be counted. Write >."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "rides + 1",
+       "1 + rides"
+      ],
+      "why": "Add 1 to the count of days: rides + 1.",
+      "wrong": [
+       {
+        "answer": "rides",
+        "mistake": "count-no-plus",
+        "why": "rides = rides leaves the count the same. Write rides + 1."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "total"
+      ],
+      "why": "Show the running total, total, after the loop.",
+      "wrong": [
+       {
+        "answer": "km",
+        "why": "km is only the last day's distance. Show total."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "week"
+    ]
+   }
+  },
+  {
+   "id": "B6-R4A",
+   "title": "School trip money",
+   "marks": 2,
+   "context": "exam",
+   "stem": "A teacher collects trip money from 4 pupils. This program should add up the money paid and output the total after the loop. There is one error in the program.",
+   "blocks": [
+    "B6"
+   ],
+   "rung": 4,
+   "variant": "A",
+   "modelPython": "paid = 0\nfor pupil in range(4):\n    amount = float(input(\"Amount paid: \"))\n    paid = paid + amount\nprint(\"Total paid:\", paid)\n",
+   "tests": [
+    {
+     "id": "four",
+     "inputs": [
+      "5",
+      "10",
+      "7.5",
+      "2.5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      25
+     ]
+    }
+   ],
+   "activity": {
+    "code": "paid = 0\nfor pupil in range(4):\n    amount = float(input(\"Amount paid: \"))\n    paid = amount\nprint(\"Total paid:\", paid)",
+    "errors": [
+     {
+      "line": 4,
+      "fix": [
+       "paid = paid + amount",
+       "paid += amount"
+      ],
+      "mistake": "total-not-updated",
+      "why": "paid = amount replaces the total with the last amount instead of adding to it. Write paid = paid + amount."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 4,
+      "code": "paid = 0 + amount",
+      "why": "This still throws the earlier amounts away. Add to paid itself: paid = paid + amount."
+     }
+    ],
+    "tests": [
+     "four"
+    ]
+   }
+  },
+  {
+   "id": "B6-R4B",
+   "title": "Frosty mornings",
+   "marks": 2,
+   "context": "exam",
+   "stem": "A weather station checks 6 morning temperatures. This program should count how many were below 0 and output the count. There is one error in the program.",
+   "blocks": [
+    "B6",
+    "B2"
+   ],
+   "rung": 4,
+   "variant": "B",
+   "modelPython": "count = 0\nfor day in range(6):\n    temp = float(input(\"Temperature: \"))\n    if temp < 0:\n        count = count + 1\nprint(\"Days below freezing:\", count)\n",
+   "tests": [
+    {
+     "id": "six",
+     "inputs": [
+      "2",
+      "-1",
+      "-3",
+      "0",
+      "4",
+      "-0.5"
+     ],
+     "spare": [
+      "9"
+     ],
+     "expectNumbers": [
+      3
+     ]
+    }
+   ],
+   "activity": {
+    "code": "count = 0\nfor day in range(6):\n    temp = float(input(\"Temperature: \"))\n    if temp < 0:\n        count = count\nprint(\"Days below freezing:\", count)",
+    "errors": [
+     {
+      "line": 5,
+      "fix": [
+       "count = count + 1",
+       "count += 1"
+      ],
+      "mistake": "count-no-plus",
+      "why": "count = count leaves the count at 0. Add 1: count = count + 1."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 5,
+      "code": "count = 1",
+      "why": "This sets the count to 1 each time instead of adding 1, so it never gets past 1."
+     }
+    ],
+    "tests": [
+     "six"
+    ]
+   }
+  },
+  {
+   "id": "B6-R4C",
+   "title": "Plant sale",
+   "marks": 4,
+   "context": "exam",
+   "stem": "A school plant sale sells 5 pots. This program should output the total takings and how many pots cost more than Â£3, after the loop. There are two errors in the program.",
+   "blocks": [
+    "B6",
+    "B2"
+   ],
+   "rung": 4,
+   "variant": "C",
+   "modelPython": "total = 0\ncount = 0\nfor pot in range(5):\n    price = float(input(\"Price: \"))\n    total = total + price\n    if price > 3:\n        count = count + 1\nprint(\"Total:\", total)\nprint(\"Over Â£3:\", count)\n",
+   "tests": [
+    {
+     "id": "five",
+     "inputs": [
+      "2.5",
+      "4",
+      "3",
+      "6",
+      "1"
+     ],
+     "spare": [
+      "9"
+     ],
+     "expectNumbers": [
+      16.5,
+      2
+     ]
+    }
+   ],
+   "activity": {
+    "code": "total = 0\ncount = 0\nfor pot in range(5):\n    price = float(input(\"Price: \"))\n    print(total + price)\n    if price > 3:\n        count = count\nprint(\"Total:\", total)\nprint(\"Over Â£3:\", count)",
+    "errors": [
+     {
+      "line": 5,
+      "fix": [
+       "total = total + price",
+       "total += price"
+      ],
+      "mistake": "total-not-updated",
+      "why": "print(total + price) shows a value but never stores it, so total stays 0. Write total = total + price."
+     },
+     {
+      "line": 7,
+      "fix": [
+       "count = count + 1",
+       "count += 1"
+      ],
+      "mistake": "count-no-plus",
+      "why": "count = count leaves the count at 0. Add 1: count = count + 1."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 5,
+      "code": "total = price",
+      "why": "This replaces the total with each price instead of adding it on."
+     }
+    ],
+    "tests": [
+     "five"
+    ]
+   }
+  },
+  {
+   "id": "B6-Q1",
+   "title": "Steps this week",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A fitness tracker adds up the steps walked over a week.",
+   "bullets": [
+    "uses a loop to take as input the number of steps walked on each of 7 days",
+    "adds each number to a total",
+    "outputs the total after the loop."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B6",
+    "B4",
+    "B1"
+   ],
+   "modelPython": "total = 0\nfor day in range(7):\n    steps = int(input(\"Steps today: \"))\n    total = total + steps\nprint(\"Total steps:\", total)\n",
+   "modelERL": "total = 0\nfor day = 0 to 6\n    steps = input(\"Steps today: \")\n    total = total + steps\nnext day\nprint(\"Total steps: \" + str(total))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "5000",
+      "7200",
+      "6400",
+      "8000",
+      "3000",
+      "9100",
+      "4300"
+     ],
+     "spare": [
+      "100"
+     ],
+     "expectNumbers": [
+      43000
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+     ],
+     "spare": [
+      "100"
+     ],
+     "expectNumbers": [
+      28
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "The total starts at 0 before the loop",
+     "feedback": "Set total = 0 once, before the loop starts (not inside it).",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B1",
+     "text": "Takes the steps as input inside the loop",
+     "feedback": "Ask for each day's steps inside the loop: steps = int(input(\"Steps today: \")), indented.",
+     "check": {
+      "kind": "code",
+      "rule": "has_loop",
+      "withInput": true
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Adds each input to the total",
+     "feedback": "Add the day's steps to the total inside the loop: total = total + steps.",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total once, after the loop has finished (not indented): print(\"Total steps:\", total).",
+     "check": {
+      "kind": "test+code",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "total += steps is fine.",
+    "total = 0 inside the loop (2022 5(d)) loses MP1; the total is still added up (MP3) and MP4 follows through.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nfor day in range(7):\n    steps = int(input(\"Steps today: \"))\n    total = total + steps\nprint(\"Total steps:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A1",
+     "code": "total = 0\nday = 1\nwhile day <= 7:\n    total += int(input(f\"Steps on day {day}: \"))\n    day += 1\nprint(f\"Total: {total}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: a while loop, += with the input on the same line, f-strings"
+    },
+    {
+     "id": "N",
+     "code": "total = 0\nfor day in range(7):\n    steps = input(\"Steps: \")\n    total = total + steps\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "No int(): full marks, with the int note",
+     "note": "int"
+    },
+    {
+     "id": "R",
+     "code": "for day in range(7):\n    total = 0\n    steps = int(input(\"Steps: \"))\n    total = total + steps\nprint(total)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "total = 0 inside the loop (2022 5(d)): only the last day is left (MP4 follows through)",
+     "mistake": "reset-in-loop"
+    },
+    {
+     "id": "P",
+     "code": "total = 0\nfor day in range(7):\n    steps = int(input(\"Steps: \"))\n    print(total + steps)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 2,
+     "what": "print(total + steps): total never changes, and nothing is output after the loop",
+     "mistake": "total-not-updated"
+    },
+    {
+     "id": "O",
+     "code": "total = 0\nfor day in range(7):\n    steps = int(input(\"Steps: \"))\n    total = total + steps\n    print(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "The total shown inside the loop, every day, not once after it"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B6-Q2",
+   "title": "Passes",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The array marks stores 30 test marks.",
+   "bullets": [
+    "counts how many marks are 50 or more",
+    "outputs the count."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B6",
+    "B5",
+    "B2"
+   ],
+   "given": "marks = [45, 67, 50, 32, 88, 49, 71, 55, 23, 90, 61, 38, 50, 74, 42, 66, 59, 31, 80, 47, 52, 69, 35, 77, 48, 63, 29, 91, 56, 40]\n",
+   "modelPython": "count = 0\nfor mark in marks:\n    if mark >= 50:\n        count = count + 1\nprint(count)\n",
+   "modelERL": "count = 0\nfor i = 0 to marks.length - 1\n    if marks[i] >= 50 then\n        count = count + 1\n    endif\nnext i\nprint(count)",
+   "tests": [
+    {
+     "id": "main",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      18
+     ]
+    },
+    {
+     "id": "ends",
+     "inputs": [],
+     "spare": [],
+     "given": "marks = [75, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 60]\n",
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "bnd",
+     "inputs": [],
+     "spare": [],
+     "given": "marks = [10, 49, 50, 51, 50, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 12]\n",
+     "expectNumbers": [
+      3
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the count to 0 before the loop",
+     "feedback": "Set count = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loops through all the marks",
+     "feedback": "Go through every mark: for mark in marks: (or for i in range(len(marks)): with marks[i]).",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "marks",
+      "length": 30
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Adds 1 to the count when a mark is 50 or more",
+     "feedback": "Inside the loop: if mark >= 50: then count = count + 1. 50 counts.",
+     "check": {
+      "kind": "test+code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "update_in_if",
+          "op": "add"
+         },
+         {
+          "rule": "prints_expected",
+          "tests": [
+           "bnd"
+          ]
+         }
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "prints_nothing",
+          "tests": [
+           "bnd"
+          ]
+         },
+         {
+          "rule": "update_in_if",
+          "op": "add",
+          "atLeast": 50
+         }
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "update_in_if",
+       "op": "add"
+      }
+     },
+     "followThroughOn": [
+      "MP1"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Outputs the count, once, after the loop",
+     "feedback": "Show the count once, after the loop: print(count).",
+     "check": {
+      "kind": "test+code",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "main",
+       "ends",
+       "bnd"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The marks are given: the tests swap in other arrays (passes only at both ends; 49, 50 and 51), so the first and last items and the 50 boundary all count.",
+    "for mark in marks, range(len(marks)), range(30) and while i < len(marks) are all fine.",
+    "count += 1 is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor mark in marks:\n    if mark >= 50:\n        count = count + 1\nprint(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A1",
+     "code": "count = 0\nfor i in range(len(marks)):\n    if marks[i] >= 50:\n        count += 1\nprint(\"Passes:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: the counter as the index, and +="
+    },
+    {
+     "id": "A2",
+     "code": "count = 0\ni = 0\nwhile i < 30:\n    if marks[i] > 49:\n        count = count + 1\n    i = i + 1\nprint(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: a while loop, and > 49"
+    },
+    {
+     "id": "R",
+     "code": "for mark in marks:\n    count = 0\n    if mark >= 50:\n        count = count + 1\nprint(count)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "count = 0 inside the loop (MP3 and MP4 follow through)",
+     "mistake": "reset-in-loop"
+    },
+    {
+     "id": "C",
+     "code": "count = 0\nfor mark in marks:\n    if mark >= 50:\n        count = count\nprint(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "count = count, with no + 1 (MP4 follows through)",
+     "mistake": "count-no-plus"
+    },
+    {
+     "id": "U",
+     "code": "count = 0\nfor mark in marks:\n    count = count + 1\nprint(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Counts every mark, with no check (MP4 follows through)",
+     "mistake": "update-always"
+    },
+    {
+     "id": "G",
+     "code": "count = 0\nfor mark in marks:\n    if mark > 50:\n        count = count + 1\nprint(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "> 50: a mark of exactly 50 isn't counted"
+    },
+    {
+     "id": "O",
+     "code": "count = 0\nfor i in range(1, 30):\n    if marks[i] >= 50:\n        count = count + 1\nprint(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "range(1, 30) misses the first mark (MP4 follows through)"
+    },
+    {
+     "id": "X",
+     "code": "count = 0\nfor mark in marks:\n    if mark >= 50:\n        count = count + 1\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Counts correctly but never outputs the count: MP4 only (MP3 judged on the code)"
+    },
+    {
+     "id": "Y",
+     "code": "count = 0\nfor mark in marks:\n    if mark > 50:\n        count = count + 1\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 2,
+     "what": "Never outputs the count, and > 50 leaves out 50: MP3 (judged on the code) and MP4 lost"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B6-Q3",
+   "title": "Seats left",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The variable seats stores the number of seats left on a coach. It starts at 40.",
+   "bullets": [
+    "takes as input how many seats a group wants",
+    "if there are enough seats, takes that number away from seats",
+    "outputs the new value of seats."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B1",
+    "B2",
+    "B6"
+   ],
+   "given": "seats = 40\n",
+   "modelPython": "wanted = int(input(\"How many seats? \"))\nif wanted <= seats:\n    seats = seats - wanted\nprint(seats)\n",
+   "modelERL": "wanted = input(\"How many seats? \")\nif wanted <= seats then\n    seats = seats - wanted\nendif\nprint(seats)",
+   "tests": [
+    {
+     "id": "t12",
+     "inputs": [
+      "12"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectVars": {
+      "seats": 28
+     },
+     "expectNumbers": [
+      28
+     ]
+    },
+    {
+     "id": "all40",
+     "inputs": [
+      "40"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectVars": {
+      "seats": 0
+     },
+     "expectNumbers": [
+      0
+     ]
+    },
+    {
+     "id": "over",
+     "inputs": [
+      "41"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectVars": {
+      "seats": 40
+     },
+     "expectNumbers": [
+      40
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the number of seats wanted as input and stores it",
+     "feedback": "Store the number wanted: wanted = int(input(\"How many seats? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Checks there are enough seats (a group wanting exactly the seats left is allowed)",
+     "feedback": "Check before taking seats away: if wanted <= seats:. Wanting exactly 40 must be allowed.",
+     "check": {
+      "kind": "test+code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "if_tests_input_var"
+       },
+       {
+        "rule": "var_holds",
+        "tests": [
+         "all40"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Takes the seats away only when there are enough",
+     "feedback": "Inside the if: seats = seats - wanted. When there aren't enough, seats mustn't change.",
+     "check": {
+      "kind": "test",
+      "rule": "var_holds",
+      "tests": [
+       "t12",
+       "over"
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the new value of seats",
+     "feedback": "After the if, show seats: print(seats).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "t12",
+       "over"
+      ],
+      "structure": {
+       "rule": "prints_value",
+       "name": "seats"
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The brief gives four mark points for 3 marks, so the question is worth 4 (one mark each).",
+    "seats is given (40); the answer doesn't need to set it.",
+    "A message such as Not enough seats as well is fine.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "wanted = int(input(\"How many seats? \"))\nif wanted <= seats:\n    seats = seats - wanted\nprint(seats)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "group = int(input(\"Seats wanted: \"))\nif group > seats:\n    print(\"Not enough seats\")\nelse:\n    seats -= group\nprint(\"Seats left:\", seats)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: checks for not enough first, -=, and a message"
+    },
+    {
+     "id": "L",
+     "code": "wanted = int(input(\"How many seats? \"))\nif wanted < seats:\n    seats = seats - wanted\nprint(seats)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "wanted < seats: a group wanting exactly the 40 left is refused"
+    },
+    {
+     "id": "U",
+     "code": "wanted = int(input(\"How many seats? \"))\nif wanted <= seats:\n    print(\"Booked\")\nseats = seats - wanted\nprint(seats)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The seats taken away even when there aren't enough (ER 2025 booking): MP4 follows through",
+     "mistake": "update-always"
+    },
+    {
+     "id": "N",
+     "code": "wanted = input(\"How many seats? \")\nif wanted <= seats:\n    seats = seats - wanted\nprint(seats)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "No int(): full marks, with the int note",
+     "note": "int"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "total = 0 inside the loop (2022 5(d)) loses the \"starts at 0 before the loop\" mark only. The adding mark is given (the code does add), and the output mark follows through, marked on the code."
+  },
+  {
+   "text": "\"Starts at 0 before the loop\" is marked on the code: a variable set to 0 (or 20 for the arcade card) before the loop, used in the loop, and not set back to a number inside it."
+  },
+  {
+   "text": "print(total + steps) with total never changed loses the adding mark. In Steps this week it also loses the output mark, because nothing is output once after the loop."
+  },
+  {
+   "text": "count = count (no + 1) and counting every item (update-always) each lose the count mark; the output mark follows through."
+  },
+  {
+   "text": "Passes: \"loops through all the marks\" is marked on the code (for mark in marks, range(len(marks)), range(30) from 0, or while i < len(marks) or 30). The tests swap in other arrays, so a loop that misses the first mark loses MP2 only (MP4 follows through), and > 50 loses MP3."
+  },
+  {
+   "text": "Passes (changed in the batch 1 review): MP3 is checked by running with 49, 50 and 51. When the answer shows nothing, MP3 is judged on the code instead: an if that tests at least 50 (>= 50, > 49) with the count going up inside it. So a count that's never output loses MP4 only."
+  },
+  {
+   "text": "Seats left: the brief lists four mark points (input; checks enough seats; subtracts only when there are enough; output) for 3 marks. Written as 4 marks, one per point. seats is given as 40."
+  },
+  {
+   "text": "Seats left: the seats taken away even when there aren't enough (the booking mistake) loses MP3 only; MP2 is kept because the check itself is right, and MP4 follows through."
+  },
+  {
+   "text": "Read the ERL, Complete and Fix work as in B3. Complete, Cycling week: >= 0 is tagged update-always, because it counts a day with 0 km as a ride."
+  }
+ ]
+}

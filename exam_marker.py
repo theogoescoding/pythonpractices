@@ -21,6 +21,20 @@
 #   - loop count tolerance (repeat_count), a check of several rules at once (all), groups of tests that must give the same
 #     output as each other and a different one from the other group (groups: inclusive boundaries, which branch runs),
 #     and any check can name mistakes that lose it (failIf) or a rule to judge it on when following through (structure).
+# Content batch 1 (B1, B2, B4, B6, B8), general again:
+#   - `input("…") = x` (the wrong way round) is turned round so the rest can be marked; x doesn't count as stored, and
+#     the mark point that names it can say why ("wrong-way-round"); input_stored can ask for the nth input() in order;
+#   - any (one of several checks), prints_in_loop (a print in a loop showing a value read from input()),
+#     shows_text (a prompt or message in an input() or print()), has_loop, range_count (a for over range(…) that runs n
+#     times), counter_used_in_loop, init_before_loop (a total or count set before the loop, not reset inside it) and
+#     loops_over (every item of an array);
+#   - repeat_count by "either" (inputs taken or lines output), update_in_if with op "add", loop_test_compares with a
+#     variable (name) and for while True … if … break, compares with another variable (other), and a test's expectLine
+#     (the text on one line of the output, ignoring case and spaces).
+#   - after Theo's batch 1 review: shows_text matches whole words, and withInputVar asks for a print() that also shows
+#     a value read from input(); repeat_count by "products" (the lines holding the expected results, so a heading line
+#     doesn't count); update_in_if atLeast (the if tests "at least n"); prints_nothing (a test that shows nothing);
+#     the named mistake stop-zero-gt (while x > 0 when the question says until 0 is entered, decision 35).
 # Marks a student's Python answer against one question from exam-mode.json, one mark point at a time.
 # Runs in local Python next to harness.py (import harness) and in Pyodide too (worker.js loads it after harness.py).
 #
@@ -119,6 +133,42 @@ def _repair_missing_variable(src):
                 changed = True
         out.append(line)
     return "\n".join(out), changed
+
+
+# `input("Name: ") = name` (batch 1, B1; OCR 2025 6(a)(i)): the assignment written the wrong way round. Python can't
+# read it, so the line is turned round and the rest can be marked; the variable it was meant to store doesn't count as
+# stored (input_stored), so only the mark point that names it is lost, with the mistake's own feedback line
+# ("wrong-way-round"). Never a syntax slip, so nothing is penalised once for it.
+_WRONG_WAY = re.compile(r"^(\s*)((?:(?:int|float|str)\(\s*)?input\(.*\)(?:\s*\))?)\s*=(?!=)\s*([A-Za-z_]\w*)\s*$")
+
+
+def _repair_wrong_way(src):
+    """Returns (new_src, [the variables written on the right of the =])."""
+    out, names = [], []
+    for line in src.split("\n"):
+        m = _WRONG_WAY.match(line)
+        if m:
+            line = m.group(1) + m.group(3) + " = " + m.group(2).strip()
+            names.append(m.group(3))
+        out.append(line)
+    return "\n".join(out), names
+
+
+def _wrong_way_lines(code):
+    """The line numbers (from 1) of the lines written the wrong way round. A repair keeps every line where it was."""
+    return {i + 1 for i, line in enumerate(str(code).split("\n")) if _WRONG_WAY.match(line)}
+
+
+def _input_calls(tree, skip_lines=()):
+    """Each input() in the code, in order: the variable it is stored in (x = input(), x = int(input()) …), or None."""
+    stored = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and n.lineno not in skip_lines:
+            for c in ast.walk(n.value):
+                if _is_input_call(c):
+                    stored[id(c)] = n.targets[0].id
+    calls = sorted((n for n in ast.walk(tree) if _is_input_call(n)), key=lambda n: (n.lineno, n.col_offset))
+    return [stored.get(id(c)) for c in calls]
 
 
 class _QuoteFixer(ast.NodeTransformer):
@@ -302,10 +352,31 @@ def _missing_variable(ctx):
     return "missing-variable" in ctx.get("notes", [])
 
 
+def _stop_zero_gt(ctx):
+    """while x > 0 (or x >= 1, 0 < x) where the question says "until 0 is entered" (decision 35, OCR 2022 5(e)): the
+    loop must test for 0 itself (!= 0), even when no negative number can be entered. A mark point that stops on 0 names
+    it with failIf, since tests without negative numbers can't see it."""
+    for loop in (n for n in ast.walk(ctx["tree"]) if isinstance(n, ast.While)):
+        for c in (x for x in ast.walk(loop.test) if isinstance(x, ast.Compare) and len(x.ops) == 1):
+            a, b, op = c.left, c.comparators[0], c.ops[0]
+            k = ast.literal_eval(b) if _is_constant(b) else None
+            j = ast.literal_eval(a) if _is_constant(a) else None
+            if (k is not None and j is None and ((isinstance(op, ast.Gt) and k == 0) or (isinstance(op, ast.GtE) and k == 1))) or \
+                    (j is not None and k is None and ((isinstance(op, ast.Lt) and j == 0) or (isinstance(op, ast.LtE) and j == 1))):
+                return True
+    return False
+
+
+def _wrong_way_round(ctx):
+    """input("…") = x (batch 1, B1): found while repairing the answer (its note), since Python can't read it."""
+    return "wrong-way-round" in ctx.get("notes", [])
+
+
 # Mistakes the marker can name. A mark point lists the ones it has a feedback line for, in "misconceptions"
 # ({id: feedback}); when that point is missed and the mistake is in the answer, its line replaces the point's feedback.
 # A check can also list mistakes that lose it on their own (failIf), for a mistake the tests can't see.
-_MISCONCEPTIONS = {"always-true-or": _always_true_or, "or-constant": _or_constant, "missing-variable": _missing_variable}
+_MISCONCEPTIONS = {"always-true-or": _always_true_or, "or-constant": _or_constant, "missing-variable": _missing_variable,
+                   "wrong-way-round": _wrong_way_round, "stop-zero-gt": _stop_zero_gt}
 
 
 # ---------- Running (given code, function calls, files, random, the marker's own results) ----------
@@ -440,6 +511,12 @@ def _text_ok(test, r):
         got = [_norm(x) for x in (r["output"] or "").split("\n") if x.strip()]
         if want != got:
             return False
+    # expectLine (batch 1): each text is on one line of the output (one message), ignoring case and every space, so
+    # "Leeds to York" and "LeedstoYork" both count, but not "York to Leeds" or the stations on separate lines.
+    if test.get("expectLine"):
+        lines = [re.sub(r"\s+", "", x).lower() for x in (r["output"] or "").split("\n")]
+        if any(not any(re.sub(r"\s+", "", w).lower() in ln for ln in lines) for w in test["expectLine"]):
+            return False
     return True
 
 
@@ -501,6 +578,59 @@ def _is_sub_update(n, name=None):
     return False
 
 
+def _is_add_update(n, name=None):
+    """x += …, or x = x + … (either side): a count or total going up."""
+    if isinstance(n, ast.AugAssign) and isinstance(n.op, ast.Add) and isinstance(n.target, ast.Name):
+        return name is None or n.target.id == name
+    if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and \
+            isinstance(n.value, ast.BinOp) and isinstance(n.value.op, ast.Add) and \
+            any(isinstance(s, ast.Name) and s.id == n.targets[0].id for s in (n.value.left, n.value.right)):
+        return name is None or n.targets[0].id == name
+    return False
+
+
+def _tests_at_least(test, n):
+    """The condition is "x is at least n" for whole numbers: x >= n, x > n - 1, n <= x or n - 1 < x."""
+    if not (isinstance(test, ast.Compare) and len(test.ops) == 1):
+        return False
+    a, b, op = test.left, test.comparators[0], test.ops[0]
+    val = lambda e: ast.literal_eval(e) if _is_constant(e) else None
+    if val(a) is None and val(b) is not None:
+        return (isinstance(op, ast.GtE) and val(b) == n) or (isinstance(op, ast.Gt) and val(b) == n - 1)
+    if val(b) is None and val(a) is not None:
+        return (isinstance(op, ast.LtE) and val(a) == n) or (isinstance(op, ast.Lt) and val(a) == n - 1)
+    return False
+
+
+def _update_target(u):
+    return u.target.id if isinstance(u, ast.AugAssign) else u.targets[0].id
+
+
+def _constant_assigns(stmt):
+    """[(name, value)] for name = <constant>, a = b = <constant> and a, b = <constant>, <constant>."""
+    out = []
+    if not isinstance(stmt, ast.Assign):
+        return out
+    for t in stmt.targets:
+        if isinstance(t, ast.Name) and _is_constant(stmt.value):
+            out.append((t.id, ast.literal_eval(stmt.value)))
+        elif isinstance(t, ast.Tuple) and isinstance(stmt.value, ast.Tuple) and len(t.elts) == len(stmt.value.elts):
+            out += [(a.id, ast.literal_eval(b)) for a, b in zip(t.elts, stmt.value.elts) if isinstance(a, ast.Name) and _is_constant(b)]
+    return out
+
+
+def _range_count(call):
+    """How many times for … in range(…) runs, when its arguments are numbers (else None)."""
+    if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == "range" and 1 <= len(call.args) <= 3):
+        return None
+    if not all(_is_constant(a) for a in call.args):
+        return None
+    try:
+        return len(range(*[ast.literal_eval(a) for a in call.args]))
+    except (TypeError, ValueError):
+        return None
+
+
 def _rule(rule, chk, ctx):
     tree = ctx["tree"]
     runs = ctx["runs"]
@@ -511,7 +641,20 @@ def _rule(rule, chk, ctx):
     if rule == "all":
         return all(_check(c, ctx) for c in chk["checks"])
     if rule == "input_stored":
-        names = _input_vars(tree)
+        # Not the lines written the wrong way round (input("…") = x, turned round so the rest could be marked).
+        swapped = _wrong_way_lines(ctx.get("code") or "")
+        if chk.get("nth"):
+            # The nth input() in the code (batch 1: "takes the start … and the end …") is stored in a variable, and
+            # with distinctVars in one the earlier inputs weren't stored in.
+            calls = _input_calls(tree, swapped)
+            k = chk["nth"]
+            if len(calls) < k or not calls[k - 1]:
+                return False
+            return not chk.get("distinctVars") or calls[k - 1] not in calls[:k - 1]
+        names = [n.targets[0].id for n in ast.walk(tree) if isinstance(n, ast.Assign) and len(n.targets) == 1 and
+                 isinstance(n.targets[0], ast.Name) and _contains_input(n.value) and n.lineno not in swapped] + \
+                [t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and len(n.targets) > 1 and _contains_input(n.value)
+                 and n.lineno not in swapped for t in n.targets if isinstance(t, ast.Name)]
         if chk.get("names"):
             return all(n in names for n in chk["names"])
         n = len(set(names)) if chk.get("distinctVars") else len(names)
@@ -622,6 +765,10 @@ def _rule(rule, chk, ctx):
                 sides = [c.left] + list(c.comparators)
                 if not any(isinstance(s, ast.Name) and s.id == chk["name"] for s in sides):
                     continue
+                if chk.get("other"):  # compared with another variable (code1 with code2), not a value typed in
+                    if any(isinstance(s, ast.Name) and s.id == chk["other"] for s in sides):
+                        return True
+                    continue
                 if not wanted or any(isinstance(s, ast.Constant) and _norm(s.value) in wanted for s in sides):
                     return True
         return False
@@ -666,34 +813,140 @@ def _rule(rule, chk, ctx):
         return False
     if rule == "repeat_count":
         tol = chk.get("tolerance", 0)
+        by = chk.get("by", "inputs")
         for t in tests:
             r, test = runs[t][0], ctx["test_by_id"][t]
-            if chk.get("by", "inputs") == "inputs":
-                n = len(test.get("inputs", [])) + len(test.get("spare", [])) - r["inputsLeft"]
-            else:
-                lines = [x for x in (r["output"] or "").split("\n") if x.strip()]
-                if chk.get("matching"):
-                    lines = [x for x in lines if _norm(chk["matching"]) in _norm(x)]
-                n = len(lines)
-            if abs(n - chk["count"]) > tol:
+            n_in = len(test.get("inputs", [])) + len(test.get("spare", [])) - r["inputsLeft"]
+            lines = [x for x in (r["output"] or "").split("\n") if x.strip()]
+            if chk.get("matching"):
+                lines = [x for x in lines if _norm(chk["matching"]) in _norm(x)]
+            # by "either" (batch 1, B4): the inputs taken or the lines output, so a loop that asks once before it starts
+            # (one input, four lines) and one that shows two lines a time (four inputs, eight lines) both count.
+            counts = [n_in] if by == "inputs" else [len(lines)] if by != "either" else [n_in, len(lines)]
+            if by == "products":
+                # Batch 1 review (B4 Times table): the lines holding the results, read from the number each line ends
+                # with. Each expected number counts once, so a heading such as "Times table for 7" adds nothing, and a
+                # line of text with no number is ignored; a line ending in a number that isn't expected (7 x 0 = 0,
+                # 7 x 13 = 91) is a time round the loop too, so it counts.
+                seen, extra = set(), 0
+                for ln in lines:
+                    nums = _numbers(ln)
+                    if not nums:
+                        continue
+                    hit = [e for e in test.get("expectNumbers", []) if abs(float(e) - nums[-1]) < 1e-6]
+                    if hit:
+                        seen.add(float(hit[0]))
+                    else:
+                        extra += 1
+                counts = [len(seen) + extra]
+            if all(abs(n - chk["count"]) > tol for n in counts):
                 return False
         return True
     if rule == "loop_test_compares":
+        # The while test compares with the value (or, batch 1, with the variable `name`); a while True loop counts when
+        # an if with a break inside it does.
+        def hit(c):
+            sides = [c.left] + list(c.comparators)
+            if "name" in chk:
+                return any(isinstance(s, ast.Name) and s.id == chk["name"] for s in sides)
+            return any(_is_constant(s) and ast.literal_eval(s) == chk["value"] for s in sides)
         for loop in (n for n in ast.walk(tree) if isinstance(n, ast.While)):
-            for c in (x for x in ast.walk(loop.test) if isinstance(x, ast.Compare)):
-                if any(_is_constant(s) and ast.literal_eval(s) == chk["value"] for s in [c.left] + list(c.comparators)):
-                    return True
+            tests_ = [loop.test] + [s.test for s in ast.walk(loop) if isinstance(s, ast.If) and _has_break(s)]
+            if any(hit(c) for t_ in tests_ for c in ast.walk(t_) if isinstance(c, ast.Compare)):
+                return True
         return False
     if rule == "update_in_if":
+        # op "add" (batch 1, B6): a count or total going up inside an if; the default is a value taken away (C1).
+        upd = _is_add_update if chk.get("op") == "add" else _is_sub_update
         for n in ast.walk(tree):
             if not isinstance(n, ast.If):
                 continue
+            # atLeast (batch 1 review, B6 Passes): the if tests "at least n" (x >= 50, x > 49, 50 <= x, 49 < x).
+            if "atLeast" in chk and not _tests_at_least(n.test, chk["atLeast"]):
+                continue
             for s in n.body:
                 for u in ast.walk(s):
-                    if _is_sub_update(u):
-                        name = u.target.id if isinstance(u, ast.AugAssign) else u.targets[0].id
+                    if upd(u):
+                        name = _update_target(u)
                         if chk.get("noResetInLoop") and any(_reset_in(loop, name) for loop in _loops(tree)):
                             continue
+                        return True
+        return False
+    # ----- Batch 1 (B1, B2, B4, B6, B8) -----
+    if rule == "shows_text":
+        # The text is shown, as whole words: inside the prompt of an input() or in a print() (B1: "shows the prompt …").
+        # withInputVar (batch 1 review, B1 Train journey): a print() that also shows a variable read from input().
+        want = re.compile(r"(?<!\w)" + re.escape(_norm(chk["text"])) + r"(?!\w)")
+        ivars = set(_input_vars(tree))
+        kinds = ("print",) if chk.get("withInputVar") else ("input", "print")
+        for c in (n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in kinds):
+            if chk.get("withInputVar") and not (_names_in(c) & ivars):
+                continue
+            if any(isinstance(x, ast.Constant) and isinstance(x.value, str) and want.search(_norm(x.value)) for a in c.args for x in ast.walk(a)):
+                return True
+        return False
+    if rule == "prints_nothing":
+        # The named tests ran and showed nothing (batch 1 review, B6 Passes: a count never output is judged on the code).
+        return all(not runs[t][0]["error"] and not (runs[t][0]["output"] or "").strip() for t in tests)
+    if rule == "has_loop":
+        # withInput: a loop with an input() inside it (B6: total += int(input()) on one line counts).
+        return any(_contains_input(n) for n in _loops(tree)) if chk.get("withInput") else bool(_loops(tree))
+    if rule == "any":
+        return any(_check(c, ctx) for c in chk["checks"])
+    if rule == "prints_in_loop":
+        # A print() inside a loop that shows a value read from input() (B4: "outputs each score"), judged on the code.
+        ivars = set(_input_vars(tree))
+        return any(_names_in(p) & ivars for loop in _loops(tree) for s in loop.body for p in _print_calls(s))
+    if rule == "range_count":
+        # A for loop over range(…) with numbers that runs `count` times (judged on the code, when following through).
+        tol = chk.get("tolerance", 0)
+        return any(isinstance(n, ast.For) and _range_count(n.iter) is not None and abs(_range_count(n.iter) - chk["count"]) <= tol
+                   for n in ast.walk(tree))
+    if rule == "counter_used_in_loop":
+        # A print inside a loop uses the loop's counter (the for variable, or a variable in the while test).
+        for loop in _loops(tree):
+            counters = _names_in(loop.target) if isinstance(loop, ast.For) else _names_in(loop.test)
+            if any(_names_in(p) & counters for s in loop.body for p in _print_calls(s)):
+                return True
+        return False
+    if rule == "init_before_loop":
+        # A total or count set to `value` (0) before a loop that uses it, and not set back to a value inside that loop.
+        value = chk.get("value", 0)
+        found = set()
+        for k, s in enumerate(tree.body):
+            if not isinstance(s, (ast.For, ast.While)):
+                continue
+            used = _names_in(s)
+            for prev in tree.body[:k]:
+                for name, v in _constant_assigns(prev):
+                    if _same_value(v, value) and name in used and not _reset_in(s, name):
+                        found.add(name)
+        if chk.get("names"):
+            return all(n in found for n in chk["names"])
+        return len(found) >= chk.get("atLeast", 1)
+    if rule == "loops_over":
+        # Every item of the array `name` (of `length` items): for x in name, for i in range(len(name)) or range(length)
+        # (from 0), or while i < len(name) / length.
+        name, length = chk["name"], chk.get("length")
+
+        def is_end(e):
+            if isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "len" and len(e.args) == 1:
+                return isinstance(e.args[0], ast.Name) and e.args[0].id == name
+            return length is not None and _is_constant(e) and _same_value(ast.literal_eval(e), length)
+        for n in ast.walk(tree):
+            if isinstance(n, ast.For):
+                it = n.iter
+                if isinstance(it, ast.Name) and it.id == name:
+                    return True
+                if isinstance(it, ast.Call) and isinstance(it.func, ast.Name) and it.func.id == "range":
+                    a = it.args
+                    if len(a) == 1 and is_end(a[0]):
+                        return True
+                    if len(a) == 2 and _is_constant(a[0]) and _same_value(ast.literal_eval(a[0]), 0) and is_end(a[1]):
+                        return True
+            if isinstance(n, ast.While):
+                for c in (x for x in ast.walk(n.test) if isinstance(x, ast.Compare)):
+                    if len(c.ops) == 1 and isinstance(c.ops[0], ast.Lt) and is_end(c.comparators[0]):
                         return True
         return False
     raise ValueError("unknown rule " + rule)
@@ -714,16 +967,19 @@ def _prepare(code, question):
     src = code
     # 1. Parse, repairing small syntax slips once. A variable missing after and/or (x >= 1 and <= 10) is put back
     #    first and noted as its own mistake (the mark point that needs it says so), not as a syntax slip.
+    #    An assignment written the wrong way round (input("…") = x) is turned round the same way (note wrong-way-round).
     try:
         tree = ast.parse(src)
     except SyntaxError:
         fixed, mv = _repair_missing_variable(src)
+        fixed, ww = _repair_wrong_way(fixed)
+        named = (["missing-variable"] if mv else []) + (["wrong-way-round"] if ww else [])
         tree = None
-        if mv:
+        if named:
             try:
                 tree = ast.parse(fixed)
                 src = fixed
-                notes.append("missing-variable")
+                notes += named
             except SyntaxError:
                 pass
         if tree is None:
@@ -731,8 +987,7 @@ def _prepare(code, question):
             try:
                 tree = ast.parse(repaired)
                 src = repaired
-                if mv:
-                    notes.append("missing-variable")
+                notes += named
                 notes.append("syntax-fixed")
             except SyntaxError:
                 return src, None, ["does-not-parse"]
