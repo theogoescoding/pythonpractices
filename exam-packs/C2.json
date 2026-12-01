@@ -1,0 +1,4692 @@
+{
+ "id": "C2",
+ "kind": "combination",
+ "status": "live",
+ "title": "Set number of inputs, total and average",
+ "display": {
+  "title": "Set number of inputs, total and average"
+ },
+ "blocks": [
+  "B1",
+  "B4",
+  "B6",
+  "B12",
+  "B11",
+  "B16",
+  "B2"
+ ],
+ "pnl": [
+  {
+   "unit": "loops-count",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "unit": "maths",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "input-before-loop",
+   "text": "the input only before the loop, so the same value is added every time (2022 4(c))"
+  },
+  {
+   "id": "total-reset",
+   "text": "total = 0 inside the loop"
+  },
+  {
+   "id": "average-in-loop",
+   "text": "the average worked out inside the loop"
+  },
+  {
+   "id": "fixed-divisor",
+   "text": "dividing by a fixed number (/ 7) when the count was typed in"
+  },
+  {
+   "id": "loop-off-by-one",
+   "text": "the loop running one time too few or too many (range(1, days))"
+  },
+  {
+   "id": "printed-in-loop",
+   "text": "the total printed inside the loop"
+  }
+ ],
+ "questions": [
+  {
+   "id": "C2-R1A",
+   "title": "School fair stalls",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A school fair works out the takings of its stalls.",
+   "bullets": [
+    "asks how many stalls there are",
+    "repeats that many times",
+    "inside the loop, takes each stall's takings as input and adds it to a total",
+    "after the loop, works out the average",
+    "outputs the total and the average in a message."
+   ],
+   "sayItSimply": "Ask how many stalls. Loop that many times: ask for each stall's takings and add it on. After the loop, divide the total by the number of stalls. Show both.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B4",
+    "B6",
+    "B12",
+    "B11"
+   ],
+   "modelPython": "stalls = int(input(\"How many stalls? \"))\ntotal = 0\nfor i in range(stalls):\n    takings = float(input(\"Takings for this stall: \"))\n    total = total + takings\naverage = total / stalls\nprint(\"Total takings:\", total, \"Average per stall:\", average)\n",
+   "modelERL": "stalls = input(\"How many stalls? \")\ntotal = 0\nfor i = 0 to stalls - 1\n    takings = input(\"Takings for this stall: \")\n    total = total + takings\nnext i\naverage = total / stalls\nprint(\"Total takings: \" + str(total) + \" Average per stall: \" + str(average))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "3",
+      "20",
+      "30",
+      "40"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      90,
+      30
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "4",
+      "12.5",
+      "20",
+      "15",
+      "10"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      57.5,
+      14.375
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Asks how many stalls and stores it",
+     "feedback": "Store the number first: stalls = int(input(\"How many stalls? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "nth": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "Repeats that many times",
+     "feedback": "Loop as many times as the number typed in: for i in range(stalls):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_input_times"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Takes each stall's takings as input inside the loop and adds it to the total",
+     "feedback": "Inside the loop, ask for it and add it: total = total + takings. Set total = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B12",
+     "text": "Works out the average after the loop: the total divided by how many",
+     "feedback": "After the loop, divide by the number typed in: average = total / stalls.",
+     "check": {
+      "kind": "code",
+      "rule": "average_after_loop",
+      "by": "input"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total and the average in a message, once, after the loop",
+     "feedback": "After the loop, show both with words: print(\"Total takings:\", total, \"Average per stall:\", average).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP3",
+   "guidance": [
+    "A while loop that counts up to the number typed in is fine.",
+    "Ignore a missing int() or float()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "stalls = int(input(\"How many stalls? \"))\ntotal = 0\nfor i in range(stalls):\n    takings = float(input(\"Takings for this stall: \"))\n    total = total + takings\naverage = total / stalls\nprint(\"Total takings:\", total, \"Average per stall:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "stalls = int(input(\"How many stalls? \"))\ntotal = 0\ni = 0\nwhile i < stalls:\n    takings = float(input(\"Takings for this stall: \"))\n    total = total + takings\n    i = i + 1\naverage = total / stalls\nprint(\"Total takings:\", total, \"Average per stall:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop that counts up to the number typed in"
+    },
+    {
+     "id": "G2",
+     "code": "stalls = int(input(\"How many stalls? \"))\ntotal = 0\nfor i in range(stalls):\n    takings = float(input(\"Takings for this stall: \"))\n    total = total + takings\nprint(\"Total takings:\", total, \"Average per stall:\", total / stalls)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: the average worked out in the print, after the loop"
+    },
+    {
+     "id": "B",
+     "code": "stalls = int(input(\"How many stalls? \"))\ntakings = float(input(\"Takings for this stall: \"))\ntotal = 0\nfor i in range(stalls):\n    total = total + takings\naverage = total / stalls\nprint(\"Total takings:\", total, \"Average per stall:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Input only before the loop: the same value is added every time (MP5 follows through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "R",
+     "code": "stalls = int(input(\"How many stalls? \"))\nfor i in range(stalls):\n    total = 0\n    takings = float(input(\"Takings for this stall: \"))\n    total = total + takings\naverage = total / stalls\nprint(\"Total takings:\", total, \"Average per stall:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "total = 0 inside the loop, so only the last value is left (MP5 follows through)",
+     "mistake": "total-reset"
+    },
+    {
+     "id": "A",
+     "code": "stalls = int(input(\"How many stalls? \"))\ntotal = 0\nfor i in range(stalls):\n    takings = float(input(\"Takings for this stall: \"))\n    total = total + takings\n    average = total / stalls\nprint(\"Total takings:\", total, \"Average per stall:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The average worked out inside the loop, every time round",
+     "mistake": "average-in-loop"
+    },
+    {
+     "id": "F",
+     "code": "stalls = int(input(\"How many stalls? \"))\ntotal = 0\nfor i in range(stalls):\n    takings = float(input(\"Takings for this stall: \"))\n    total = total + takings\naverage = total / 7\nprint(\"Total takings:\", total, \"Average per stall:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Divides by 7, not by the number typed in (MP5 follows through)",
+     "mistake": "fixed-divisor"
+    },
+    {
+     "id": "O",
+     "code": "stalls = int(input(\"How many stalls? \"))\ntotal = 0\nfor i in range(1, stalls):\n    takings = float(input(\"Takings for this stall: \"))\n    total = total + takings\naverage = total / stalls\nprint(\"Total takings:\", total, \"Average per stall:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(1, …): one time too few (MP5 follows through)",
+     "mistake": "loop-off-by-one"
+    },
+    {
+     "id": "P",
+     "code": "stalls = int(input(\"How many stalls? \"))\ntotal = 0\nfor i in range(stalls):\n    takings = float(input(\"Takings for this stall: \"))\n    total = total + takings\n    print(\"Running total:\", total)\naverage = total / stalls\nprint(\"Total takings:\", total, \"Average per stall:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is also printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "stalls = int(input(\"How many stalls? \"))",
+        "erl": "stalls = input(\"How many stalls? \")",
+        "right": true
+       },
+       {
+        "code": "int(input(\"How many stalls? \"))",
+        "erl": "input(\"How many stalls? \")",
+        "why": "This reads the number but doesn't store it, so the loop can't use it."
+       },
+       {
+        "code": "stalls = 5",
+        "erl": "stalls = 5",
+        "why": "This fixes the number at 5. Ask how many: stalls = int(input(\"How many stalls? \"))."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "for i in range(stalls):",
+        "erl": "for i = 0 to stalls - 1",
+        "right": true
+       },
+       {
+        "code": "for i in range(1, stalls):",
+        "erl": "for i = 1 to stalls - 1",
+        "mistake": "loop-off-by-one",
+        "why": "range(1, stalls) runs one time too few. Use range(stalls)."
+       },
+       {
+        "code": "for i in range(5):",
+        "erl": "for i = 0 to 4",
+        "why": "This always runs 5 times. Use the number typed in: range(stalls)."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    takings = float(input(\"Takings for this stall: \"))\n    total = total + takings",
+        "erl": "    takings = input(\"Takings for this stall: \")\n    total = total + takings",
+        "right": true
+       },
+       {
+        "code": "    total = 0\n    total = total + takings",
+        "erl": "    total = 0\n    total = total + takings",
+        "mistake": "total-reset",
+        "why": "total = 0 inside the loop throws away the total every time round. Set it once, before the loop."
+       },
+       {
+        "code": "    total = total + takings",
+        "erl": "    total = total + takings",
+        "mistake": "input-before-loop",
+        "why": "Without an input inside the loop, the same value is added every time. Ask for each one inside the loop."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "average = total / stalls",
+        "erl": "average = total / stalls",
+        "right": true
+       },
+       {
+        "code": "average = total / 7",
+        "erl": "average = total / 7",
+        "mistake": "fixed-divisor",
+        "why": "The number of stalls was typed in, so divide by it: average = total / stalls."
+       },
+       {
+        "code": "    average = total / stalls",
+        "erl": "    average = total / stalls",
+        "mistake": "average-in-loop",
+        "why": "Indented, it works out the average every time round. Work it out once, after the loop."
+       }
+      ]
+     },
+     {
+      "point": "MP5",
+      "options": [
+       {
+        "code": "print(\"Total takings:\", total, \"Average per stall:\", average)",
+        "erl": "print(\"Total takings: \" + str(total) + \" Average per stall: \" + str(average))",
+        "right": true
+       },
+       {
+        "code": "    print(\"Total takings:\", total, \"Average per stall:\", average)",
+        "erl": "    print(\"Total takings: \" + str(total) + \" Average per stall: \" + str(average))",
+        "mistake": "printed-in-loop",
+        "why": "Indented, it shows a total every time round. Show it once, after the loop."
+       },
+       {
+        "code": "print(total, average)",
+        "erl": "print(str(total) + \" \" + str(average))",
+        "why": "This shows the numbers with no words. Put them in a message."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "G1",
+      "b": "O",
+      "right": "a",
+      "mistake": "loop-off-by-one",
+      "reasons": [
+       {
+        "text": "A counts from 0 up to stalls, so it runs stalls times. B uses range(1, stalls), which runs one time too few.",
+        "right": true
+       },
+       {
+        "text": "B, because counting should start at 1."
+       },
+       {
+        "text": "Both earn it: they both use the number typed in."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "a": "F",
+      "b": "G2",
+      "right": "b",
+      "mistake": "fixed-divisor",
+      "reasons": [
+       {
+        "text": "B divides by the number typed in. A always divides by 7, which is only right if there are 7 stalls.",
+        "right": true
+       },
+       {
+        "text": "A, because 7 is the usual number."
+       },
+       {
+        "text": "Both earn it: they both divide the total."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C2-R1B",
+   "title": "Garden birdwatch",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A family counts the birds in their garden each day of a birdwatch.",
+   "bullets": [
+    "asks how many days there are",
+    "repeats that many times",
+    "inside the loop, takes each day's bird count as input and adds it to a total",
+    "after the loop, works out the average",
+    "outputs the total and the average in a message."
+   ],
+   "sayItSimply": "Ask how many days. Loop that many times: ask how many birds and add it on. After the loop, work out the average. Show both.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B4",
+    "B6",
+    "B12",
+    "B11"
+   ],
+   "modelPython": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    birds = int(input(\"Birds seen today: \"))\n    total = total + birds\naverage = total / days\nprint(\"Total birds:\", total, \"Average per day:\", average)\n",
+   "modelERL": "days = input(\"How many days? \")\ntotal = 0\nfor i = 0 to days - 1\n    birds = input(\"Birds seen today: \")\n    total = total + birds\nnext i\naverage = total / days\nprint(\"Total birds: \" + str(total) + \" Average per day: \" + str(average))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "2",
+      "14",
+      "20"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      34,
+      17
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "4",
+      "3",
+      "5",
+      "6",
+      "7"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      21,
+      5.25
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Asks how many days and stores it",
+     "feedback": "Store the number first: days = int(input(\"How many days? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "nth": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "Repeats that many times",
+     "feedback": "Loop as many times as the number typed in: for i in range(days):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_input_times"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Takes each day's bird count as input inside the loop and adds it to the total",
+     "feedback": "Inside the loop, ask for it and add it: total = total + birds. Set total = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B12",
+     "text": "Works out the average after the loop: the total divided by how many",
+     "feedback": "After the loop, divide by the number typed in: average = total / days.",
+     "check": {
+      "kind": "code",
+      "rule": "average_after_loop",
+      "by": "input"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total and the average in a message, once, after the loop",
+     "feedback": "After the loop, show both with words: print(\"Total birds:\", total, \"Average per day:\", average).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP3",
+   "guidance": [
+    "A while loop that counts up to the number typed in is fine.",
+    "Ignore a missing int() or float()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    birds = int(input(\"Birds seen today: \"))\n    total = total + birds\naverage = total / days\nprint(\"Total birds:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\ni = 0\nwhile i < days:\n    birds = int(input(\"Birds seen today: \"))\n    total = total + birds\n    i = i + 1\naverage = total / days\nprint(\"Total birds:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop that counts up to the number typed in"
+    },
+    {
+     "id": "G2",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    birds = int(input(\"Birds seen today: \"))\n    total = total + birds\nprint(\"Total birds:\", total, \"Average per day:\", total / days)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: the average worked out in the print, after the loop"
+    },
+    {
+     "id": "B",
+     "code": "days = int(input(\"How many days? \"))\nbirds = int(input(\"Birds seen today: \"))\ntotal = 0\nfor i in range(days):\n    total = total + birds\naverage = total / days\nprint(\"Total birds:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Input only before the loop: the same value is added every time (MP5 follows through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "R",
+     "code": "days = int(input(\"How many days? \"))\nfor i in range(days):\n    total = 0\n    birds = int(input(\"Birds seen today: \"))\n    total = total + birds\naverage = total / days\nprint(\"Total birds:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "total = 0 inside the loop, so only the last value is left (MP5 follows through)",
+     "mistake": "total-reset"
+    },
+    {
+     "id": "A",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    birds = int(input(\"Birds seen today: \"))\n    total = total + birds\n    average = total / days\nprint(\"Total birds:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The average worked out inside the loop, every time round",
+     "mistake": "average-in-loop"
+    },
+    {
+     "id": "F",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    birds = int(input(\"Birds seen today: \"))\n    total = total + birds\naverage = total / 7\nprint(\"Total birds:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Divides by 7, not by the number typed in (MP5 follows through)",
+     "mistake": "fixed-divisor"
+    },
+    {
+     "id": "O",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(1, days):\n    birds = int(input(\"Birds seen today: \"))\n    total = total + birds\naverage = total / days\nprint(\"Total birds:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(1, …): one time too few (MP5 follows through)",
+     "mistake": "loop-off-by-one"
+    },
+    {
+     "id": "P",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    birds = int(input(\"Birds seen today: \"))\n    total = total + birds\n    print(\"Running total:\", total)\naverage = total / days\nprint(\"Total birds:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is also printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "days = int(input(\"How many days? \"))",
+        "erl": "days = input(\"How many days? \")",
+        "right": true
+       },
+       {
+        "code": "int(input(\"How many days? \"))",
+        "erl": "input(\"How many days? \")",
+        "why": "This reads the number but doesn't store it, so the loop can't use it."
+       },
+       {
+        "code": "days = 5",
+        "erl": "days = 5",
+        "why": "This fixes the number at 5. Ask how many: days = int(input(\"How many days? \"))."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "for i in range(days):",
+        "erl": "for i = 0 to days - 1",
+        "right": true
+       },
+       {
+        "code": "for i in range(1, days):",
+        "erl": "for i = 1 to days - 1",
+        "mistake": "loop-off-by-one",
+        "why": "range(1, days) runs one time too few. Use range(days)."
+       },
+       {
+        "code": "for i in range(5):",
+        "erl": "for i = 0 to 4",
+        "why": "This always runs 5 times. Use the number typed in: range(days)."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    birds = int(input(\"Birds seen today: \"))\n    total = total + birds",
+        "erl": "    birds = input(\"Birds seen today: \")\n    total = total + birds",
+        "right": true
+       },
+       {
+        "code": "    total = 0\n    total = total + birds",
+        "erl": "    total = 0\n    total = total + birds",
+        "mistake": "total-reset",
+        "why": "total = 0 inside the loop throws away the total every time round. Set it once, before the loop."
+       },
+       {
+        "code": "    total = total + birds",
+        "erl": "    total = total + birds",
+        "mistake": "input-before-loop",
+        "why": "Without an input inside the loop, the same value is added every time. Ask for each one inside the loop."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "average = total / days",
+        "erl": "average = total / days",
+        "right": true
+       },
+       {
+        "code": "average = total / 7",
+        "erl": "average = total / 7",
+        "mistake": "fixed-divisor",
+        "why": "The number of days was typed in, so divide by it: average = total / days."
+       },
+       {
+        "code": "    average = total / days",
+        "erl": "    average = total / days",
+        "mistake": "average-in-loop",
+        "why": "Indented, it works out the average every time round. Work it out once, after the loop."
+       }
+      ]
+     },
+     {
+      "point": "MP5",
+      "options": [
+       {
+        "code": "print(\"Total birds:\", total, \"Average per day:\", average)",
+        "erl": "print(\"Total birds: \" + str(total) + \" Average per day: \" + str(average))",
+        "right": true
+       },
+       {
+        "code": "    print(\"Total birds:\", total, \"Average per day:\", average)",
+        "erl": "    print(\"Total birds: \" + str(total) + \" Average per day: \" + str(average))",
+        "mistake": "printed-in-loop",
+        "why": "Indented, it shows a total every time round. Show it once, after the loop."
+       },
+       {
+        "code": "print(total, average)",
+        "erl": "print(str(total) + \" \" + str(average))",
+        "why": "This shows the numbers with no words. Put them in a message."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "G1",
+      "b": "O",
+      "right": "a",
+      "mistake": "loop-off-by-one",
+      "reasons": [
+       {
+        "text": "A counts from 0 up to days, so it runs days times. B uses range(1, days), which runs one time too few.",
+        "right": true
+       },
+       {
+        "text": "B, because counting should start at 1."
+       },
+       {
+        "text": "Both earn it: they both use the number typed in."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "a": "F",
+      "b": "G2",
+      "right": "b",
+      "mistake": "fixed-divisor",
+      "reasons": [
+       {
+        "text": "B divides by the number typed in. A always divides by 7, which is only right if there are 7 days.",
+        "right": true
+       },
+       {
+        "text": "A, because 7 is the usual number."
+       },
+       {
+        "text": "Both earn it: they both divide the total."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C2-R1C",
+   "title": "Sponsored walk",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A charity adds up the miles walked by each walker on a sponsored walk.",
+   "bullets": [
+    "asks how many walkers there are",
+    "repeats that many times",
+    "inside the loop, takes each walker's miles as input and adds it to a total",
+    "after the loop, works out the average",
+    "outputs the total and the average in a message."
+   ],
+   "sayItSimply": "Ask how many walkers. Loop that many times: ask for each walker's miles and add it on. Then work out the average and show both.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B4",
+    "B6",
+    "B12",
+    "B11"
+   ],
+   "modelPython": "walkers = int(input(\"How many walkers? \"))\ntotal = 0\nfor i in range(walkers):\n    miles = float(input(\"Miles walked: \"))\n    total = total + miles\naverage = total / walkers\nprint(\"Total miles:\", total, \"Average per walker:\", average)\n",
+   "modelERL": "walkers = input(\"How many walkers? \")\ntotal = 0\nfor i = 0 to walkers - 1\n    miles = input(\"Miles walked: \")\n    total = total + miles\nnext i\naverage = total / walkers\nprint(\"Total miles: \" + str(total) + \" Average per walker: \" + str(average))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "3",
+      "5",
+      "6",
+      "7"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      18,
+      6
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "2",
+      "4.5",
+      "5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      9.5,
+      4.75
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Asks how many walkers and stores it",
+     "feedback": "Store the number first: walkers = int(input(\"How many walkers? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "nth": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "Repeats that many times",
+     "feedback": "Loop as many times as the number typed in: for i in range(walkers):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_input_times"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Takes each walker's miles as input inside the loop and adds it to the total",
+     "feedback": "Inside the loop, ask for it and add it: total = total + miles. Set total = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B12",
+     "text": "Works out the average after the loop: the total divided by how many",
+     "feedback": "After the loop, divide by the number typed in: average = total / walkers.",
+     "check": {
+      "kind": "code",
+      "rule": "average_after_loop",
+      "by": "input"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total and the average in a message, once, after the loop",
+     "feedback": "After the loop, show both with words: print(\"Total miles:\", total, \"Average per walker:\", average).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP3",
+   "guidance": [
+    "A while loop that counts up to the number typed in is fine.",
+    "Ignore a missing int() or float()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "walkers = int(input(\"How many walkers? \"))\ntotal = 0\nfor i in range(walkers):\n    miles = float(input(\"Miles walked: \"))\n    total = total + miles\naverage = total / walkers\nprint(\"Total miles:\", total, \"Average per walker:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "walkers = int(input(\"How many walkers? \"))\ntotal = 0\ni = 0\nwhile i < walkers:\n    miles = float(input(\"Miles walked: \"))\n    total = total + miles\n    i = i + 1\naverage = total / walkers\nprint(\"Total miles:\", total, \"Average per walker:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop that counts up to the number typed in"
+    },
+    {
+     "id": "G2",
+     "code": "walkers = int(input(\"How many walkers? \"))\ntotal = 0\nfor i in range(walkers):\n    miles = float(input(\"Miles walked: \"))\n    total = total + miles\nprint(\"Total miles:\", total, \"Average per walker:\", total / walkers)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: the average worked out in the print, after the loop"
+    },
+    {
+     "id": "B",
+     "code": "walkers = int(input(\"How many walkers? \"))\nmiles = float(input(\"Miles walked: \"))\ntotal = 0\nfor i in range(walkers):\n    total = total + miles\naverage = total / walkers\nprint(\"Total miles:\", total, \"Average per walker:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Input only before the loop: the same value is added every time (MP5 follows through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "R",
+     "code": "walkers = int(input(\"How many walkers? \"))\nfor i in range(walkers):\n    total = 0\n    miles = float(input(\"Miles walked: \"))\n    total = total + miles\naverage = total / walkers\nprint(\"Total miles:\", total, \"Average per walker:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "total = 0 inside the loop, so only the last value is left (MP5 follows through)",
+     "mistake": "total-reset"
+    },
+    {
+     "id": "A",
+     "code": "walkers = int(input(\"How many walkers? \"))\ntotal = 0\nfor i in range(walkers):\n    miles = float(input(\"Miles walked: \"))\n    total = total + miles\n    average = total / walkers\nprint(\"Total miles:\", total, \"Average per walker:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The average worked out inside the loop, every time round",
+     "mistake": "average-in-loop"
+    },
+    {
+     "id": "F",
+     "code": "walkers = int(input(\"How many walkers? \"))\ntotal = 0\nfor i in range(walkers):\n    miles = float(input(\"Miles walked: \"))\n    total = total + miles\naverage = total / 7\nprint(\"Total miles:\", total, \"Average per walker:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Divides by 7, not by the number typed in (MP5 follows through)",
+     "mistake": "fixed-divisor"
+    },
+    {
+     "id": "O",
+     "code": "walkers = int(input(\"How many walkers? \"))\ntotal = 0\nfor i in range(1, walkers):\n    miles = float(input(\"Miles walked: \"))\n    total = total + miles\naverage = total / walkers\nprint(\"Total miles:\", total, \"Average per walker:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(1, …): one time too few (MP5 follows through)",
+     "mistake": "loop-off-by-one"
+    },
+    {
+     "id": "P",
+     "code": "walkers = int(input(\"How many walkers? \"))\ntotal = 0\nfor i in range(walkers):\n    miles = float(input(\"Miles walked: \"))\n    total = total + miles\n    print(\"Running total:\", total)\naverage = total / walkers\nprint(\"Total miles:\", total, \"Average per walker:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is also printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "walkers = int(input(\"How many walkers? \"))",
+        "erl": "walkers = input(\"How many walkers? \")",
+        "right": true
+       },
+       {
+        "code": "int(input(\"How many walkers? \"))",
+        "erl": "input(\"How many walkers? \")",
+        "why": "This reads the number but doesn't store it, so the loop can't use it."
+       },
+       {
+        "code": "walkers = 5",
+        "erl": "walkers = 5",
+        "why": "This fixes the number at 5. Ask how many: walkers = int(input(\"How many walkers? \"))."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "for i in range(walkers):",
+        "erl": "for i = 0 to walkers - 1",
+        "right": true
+       },
+       {
+        "code": "for i in range(1, walkers):",
+        "erl": "for i = 1 to walkers - 1",
+        "mistake": "loop-off-by-one",
+        "why": "range(1, walkers) runs one time too few. Use range(walkers)."
+       },
+       {
+        "code": "for i in range(5):",
+        "erl": "for i = 0 to 4",
+        "why": "This always runs 5 times. Use the number typed in: range(walkers)."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    miles = float(input(\"Miles walked: \"))\n    total = total + miles",
+        "erl": "    miles = input(\"Miles walked: \")\n    total = total + miles",
+        "right": true
+       },
+       {
+        "code": "    total = 0\n    total = total + miles",
+        "erl": "    total = 0\n    total = total + miles",
+        "mistake": "total-reset",
+        "why": "total = 0 inside the loop throws away the total every time round. Set it once, before the loop."
+       },
+       {
+        "code": "    total = total + miles",
+        "erl": "    total = total + miles",
+        "mistake": "input-before-loop",
+        "why": "Without an input inside the loop, the same value is added every time. Ask for each one inside the loop."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "average = total / walkers",
+        "erl": "average = total / walkers",
+        "right": true
+       },
+       {
+        "code": "average = total / 7",
+        "erl": "average = total / 7",
+        "mistake": "fixed-divisor",
+        "why": "The number of walkers was typed in, so divide by it: average = total / walkers."
+       },
+       {
+        "code": "    average = total / walkers",
+        "erl": "    average = total / walkers",
+        "mistake": "average-in-loop",
+        "why": "Indented, it works out the average every time round. Work it out once, after the loop."
+       }
+      ]
+     },
+     {
+      "point": "MP5",
+      "options": [
+       {
+        "code": "print(\"Total miles:\", total, \"Average per walker:\", average)",
+        "erl": "print(\"Total miles: \" + str(total) + \" Average per walker: \" + str(average))",
+        "right": true
+       },
+       {
+        "code": "    print(\"Total miles:\", total, \"Average per walker:\", average)",
+        "erl": "    print(\"Total miles: \" + str(total) + \" Average per walker: \" + str(average))",
+        "mistake": "printed-in-loop",
+        "why": "Indented, it shows a total every time round. Show it once, after the loop."
+       },
+       {
+        "code": "print(total, average)",
+        "erl": "print(str(total) + \" \" + str(average))",
+        "why": "This shows the numbers with no words. Put them in a message."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "G1",
+      "b": "O",
+      "right": "a",
+      "mistake": "loop-off-by-one",
+      "reasons": [
+       {
+        "text": "A counts from 0 up to walkers, so it runs walkers times. B uses range(1, walkers), which runs one time too few.",
+        "right": true
+       },
+       {
+        "text": "B, because counting should start at 1."
+       },
+       {
+        "text": "Both earn it: they both use the number typed in."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "a": "F",
+      "b": "G2",
+      "right": "b",
+      "mistake": "fixed-divisor",
+      "reasons": [
+       {
+        "text": "B divides by the number typed in. A always divides by 7, which is only right if there are 7 walkers.",
+        "right": true
+       },
+       {
+        "text": "A, because 7 is the usual number."
+       },
+       {
+        "text": "Both earn it: they both divide the total."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C2-R2A",
+   "title": "Weather diary",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A weather diary adds up the rainfall, in mm, for a number of days.",
+   "bullets": [
+    "asks how many days there are",
+    "repeats that many times",
+    "inside the loop, takes each day's rainfall as input and adds it to a total",
+    "after the loop, works out the average",
+    "outputs the total and the average in a message."
+   ],
+   "sayItSimply": "Ask how many days. For each day, ask for the rainfall and add it on. After the loop, work out the average and show both.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B4",
+    "B6",
+    "B12",
+    "B11"
+   ],
+   "modelPython": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    rain = float(input(\"Rainfall in mm: \"))\n    total = total + rain\naverage = total / days\nprint(\"Total rain:\", total, \"Average per day:\", average)\n",
+   "modelERL": "days = input(\"How many days? \")\ntotal = 0\nfor i = 0 to days - 1\n    rain = input(\"Rainfall in mm: \")\n    total = total + rain\nnext i\naverage = total / days\nprint(\"Total rain: \" + str(total) + \" Average per day: \" + str(average))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "4",
+      "2",
+      "0",
+      "4",
+      "6"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      12,
+      3
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "2",
+      "1.5",
+      "2"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      3.5,
+      1.75
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Asks how many days and stores it",
+     "feedback": "Store the number first: days = int(input(\"How many days? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "nth": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "Repeats that many times",
+     "feedback": "Loop as many times as the number typed in: for i in range(days):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_input_times"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Takes each day's rainfall as input inside the loop and adds it to the total",
+     "feedback": "Inside the loop, ask for it and add it: total = total + rain. Set total = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B12",
+     "text": "Works out the average after the loop: the total divided by how many",
+     "feedback": "After the loop, divide by the number typed in: average = total / days.",
+     "check": {
+      "kind": "code",
+      "rule": "average_after_loop",
+      "by": "input"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total and the average in a message, once, after the loop",
+     "feedback": "After the loop, show both with words: print(\"Total rain:\", total, \"Average per day:\", average).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP3",
+   "guidance": [
+    "A while loop that counts up to the number typed in is fine.",
+    "Ignore a missing int() or float()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    rain = float(input(\"Rainfall in mm: \"))\n    total = total + rain\naverage = total / days\nprint(\"Total rain:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "B",
+     "code": "days = int(input(\"How many days? \"))\nrain = float(input(\"Rainfall in mm: \"))\ntotal = 0\nfor i in range(days):\n    total = total + rain\naverage = total / days\nprint(\"Total rain:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Input only before the loop: the same value is added every time (MP5 follows through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "A",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    rain = float(input(\"Rainfall in mm: \"))\n    total = total + rain\n    average = total / days\nprint(\"Total rain:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The average worked out inside the loop, every time round",
+     "mistake": "average-in-loop"
+    },
+    {
+     "id": "O",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(1, days):\n    rain = float(input(\"Rainfall in mm: \"))\n    total = total + rain\naverage = total / days\nprint(\"Total rain:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(1, …): one time too few (MP5 follows through)",
+     "mistake": "loop-off-by-one"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "A",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "days = int(input(\"How many days? \"))",
+     "total = 0",
+     "for i in range(days):",
+     "    rain = float(input(\"Rainfall in mm: \"))",
+     "    total = total + rain",
+     "average = total / days",
+     "print(\"Total rain:\", total, \"Average per day:\", average)"
+    ],
+    "distractors": [
+     {
+      "line": "for i in range(1, days):",
+      "why": "range(1, days) runs one time too few"
+     },
+     {
+      "line": "    total = 0",
+      "why": "inside the loop, this throws the total away every time round"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C2-R2B",
+   "title": "Choir practice",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A choir adds up the minutes of its practice sessions.",
+   "bullets": [
+    "asks how many sessions there are",
+    "repeats that many times",
+    "inside the loop, takes each session's minutes as input and adds it to a total",
+    "after the loop, works out the average",
+    "outputs the total and the average in a message."
+   ],
+   "sayItSimply": "Ask how many sessions. For each one, ask for the minutes and add them on. Then work out the average and show both.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B4",
+    "B6",
+    "B12",
+    "B11"
+   ],
+   "modelPython": "sessions = int(input(\"How many sessions? \"))\ntotal = 0\nfor i in range(sessions):\n    minutes = int(input(\"Minutes practised: \"))\n    total = total + minutes\naverage = total / sessions\nprint(\"Total minutes:\", total, \"Average per session:\", average)\n",
+   "modelERL": "sessions = input(\"How many sessions? \")\ntotal = 0\nfor i = 0 to sessions - 1\n    minutes = input(\"Minutes practised: \")\n    total = total + minutes\nnext i\naverage = total / sessions\nprint(\"Total minutes: \" + str(total) + \" Average per session: \" + str(average))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "3",
+      "30",
+      "45",
+      "60"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      135,
+      45
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "4",
+      "20",
+      "25",
+      "30",
+      "32"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      107,
+      26.75
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Asks how many sessions and stores it",
+     "feedback": "Store the number first: sessions = int(input(\"How many sessions? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "nth": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "Repeats that many times",
+     "feedback": "Loop as many times as the number typed in: for i in range(sessions):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_input_times"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Takes each session's minutes as input inside the loop and adds it to the total",
+     "feedback": "Inside the loop, ask for it and add it: total = total + minutes. Set total = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B12",
+     "text": "Works out the average after the loop: the total divided by how many",
+     "feedback": "After the loop, divide by the number typed in: average = total / sessions.",
+     "check": {
+      "kind": "code",
+      "rule": "average_after_loop",
+      "by": "input"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total and the average in a message, once, after the loop",
+     "feedback": "After the loop, show both with words: print(\"Total minutes:\", total, \"Average per session:\", average).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP3",
+   "guidance": [
+    "A while loop that counts up to the number typed in is fine.",
+    "Ignore a missing int() or float()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "sessions = int(input(\"How many sessions? \"))\ntotal = 0\nfor i in range(sessions):\n    minutes = int(input(\"Minutes practised: \"))\n    total = total + minutes\naverage = total / sessions\nprint(\"Total minutes:\", total, \"Average per session:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "B",
+     "code": "sessions = int(input(\"How many sessions? \"))\nminutes = int(input(\"Minutes practised: \"))\ntotal = 0\nfor i in range(sessions):\n    total = total + minutes\naverage = total / sessions\nprint(\"Total minutes:\", total, \"Average per session:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Input only before the loop: the same value is added every time (MP5 follows through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "A",
+     "code": "sessions = int(input(\"How many sessions? \"))\ntotal = 0\nfor i in range(sessions):\n    minutes = int(input(\"Minutes practised: \"))\n    total = total + minutes\n    average = total / sessions\nprint(\"Total minutes:\", total, \"Average per session:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The average worked out inside the loop, every time round",
+     "mistake": "average-in-loop"
+    },
+    {
+     "id": "O",
+     "code": "sessions = int(input(\"How many sessions? \"))\ntotal = 0\nfor i in range(1, sessions):\n    minutes = int(input(\"Minutes practised: \"))\n    total = total + minutes\naverage = total / sessions\nprint(\"Total minutes:\", total, \"Average per session:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(1, …): one time too few (MP5 follows through)",
+     "mistake": "loop-off-by-one"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "B",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "sessions = int(input(\"How many sessions? \"))",
+     "total = 0",
+     "for i in range(sessions):",
+     "    minutes = int(input(\"Minutes practised: \"))",
+     "    total = total + minutes",
+     "average = total / sessions",
+     "print(\"Total minutes:\", total, \"Average per session:\", average)"
+    ],
+    "distractors": [
+     {
+      "line": "for i in range(1, sessions):",
+      "why": "range(1, sessions) runs one time too few"
+     },
+     {
+      "line": "    total = 0",
+      "why": "inside the loop, this throws the total away every time round"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C2-R2C",
+   "title": "Charity phone-a-thon",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A charity counts the phone calls each volunteer makes.",
+   "bullets": [
+    "asks how many volunteers there are",
+    "repeats that many times",
+    "inside the loop, takes each volunteer's calls as input and adds it to a total",
+    "after the loop, works out the average",
+    "outputs the total and the average in a message."
+   ],
+   "sayItSimply": "Ask how many volunteers. For each one, ask for the calls and add them on. Then work out the average and show both.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B4",
+    "B6",
+    "B12",
+    "B11"
+   ],
+   "modelPython": "volunteers = int(input(\"How many volunteers? \"))\ntotal = 0\nfor i in range(volunteers):\n    calls = int(input(\"Calls made: \"))\n    total = total + calls\naverage = total / volunteers\nprint(\"Total calls:\", total, \"Average per volunteer:\", average)\n",
+   "modelERL": "volunteers = input(\"How many volunteers? \")\ntotal = 0\nfor i = 0 to volunteers - 1\n    calls = input(\"Calls made: \")\n    total = total + calls\nnext i\naverage = total / volunteers\nprint(\"Total calls: \" + str(total) + \" Average per volunteer: \" + str(average))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "2",
+      "10",
+      "14"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      24,
+      12
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "4",
+      "5",
+      "6",
+      "7",
+      "9"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      27,
+      6.75
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Asks how many volunteers and stores it",
+     "feedback": "Store the number first: volunteers = int(input(\"How many volunteers? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "nth": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "Repeats that many times",
+     "feedback": "Loop as many times as the number typed in: for i in range(volunteers):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_input_times"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Takes each volunteer's calls as input inside the loop and adds it to the total",
+     "feedback": "Inside the loop, ask for it and add it: total = total + calls. Set total = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B12",
+     "text": "Works out the average after the loop: the total divided by how many",
+     "feedback": "After the loop, divide by the number typed in: average = total / volunteers.",
+     "check": {
+      "kind": "code",
+      "rule": "average_after_loop",
+      "by": "input"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total and the average in a message, once, after the loop",
+     "feedback": "After the loop, show both with words: print(\"Total calls:\", total, \"Average per volunteer:\", average).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP3",
+   "guidance": [
+    "A while loop that counts up to the number typed in is fine.",
+    "Ignore a missing int() or float()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "volunteers = int(input(\"How many volunteers? \"))\ntotal = 0\nfor i in range(volunteers):\n    calls = int(input(\"Calls made: \"))\n    total = total + calls\naverage = total / volunteers\nprint(\"Total calls:\", total, \"Average per volunteer:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "B",
+     "code": "volunteers = int(input(\"How many volunteers? \"))\ncalls = int(input(\"Calls made: \"))\ntotal = 0\nfor i in range(volunteers):\n    total = total + calls\naverage = total / volunteers\nprint(\"Total calls:\", total, \"Average per volunteer:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Input only before the loop: the same value is added every time (MP5 follows through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "A",
+     "code": "volunteers = int(input(\"How many volunteers? \"))\ntotal = 0\nfor i in range(volunteers):\n    calls = int(input(\"Calls made: \"))\n    total = total + calls\n    average = total / volunteers\nprint(\"Total calls:\", total, \"Average per volunteer:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The average worked out inside the loop, every time round",
+     "mistake": "average-in-loop"
+    },
+    {
+     "id": "O",
+     "code": "volunteers = int(input(\"How many volunteers? \"))\ntotal = 0\nfor i in range(1, volunteers):\n    calls = int(input(\"Calls made: \"))\n    total = total + calls\naverage = total / volunteers\nprint(\"Total calls:\", total, \"Average per volunteer:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(1, …): one time too few (MP5 follows through)",
+     "mistake": "loop-off-by-one"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "C",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "volunteers = int(input(\"How many volunteers? \"))",
+     "total = 0",
+     "for i in range(volunteers):",
+     "    calls = int(input(\"Calls made: \"))",
+     "    total = total + calls",
+     "average = total / volunteers",
+     "print(\"Total calls:\", total, \"Average per volunteer:\", average)"
+    ],
+    "distractors": [
+     {
+      "line": "for i in range(1, volunteers):",
+      "why": "range(1, volunteers) runs one time too few"
+     },
+     {
+      "line": "    total = 0",
+      "why": "inside the loop, this throws the total away every time round"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C2-R3A",
+   "title": "Cycle to school",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A pupil records how far they cycle to school each day, in km.",
+   "bullets": [
+    "asks how many days there are",
+    "repeats that many times",
+    "inside the loop, takes each day's distance as input and adds it to a total",
+    "after the loop, works out the average",
+    "outputs the total and the average in a message."
+   ],
+   "sayItSimply": "Fill each gap: where the total starts, how many times to loop, what to add, and how to work out the average.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B4",
+    "B6",
+    "B12",
+    "B11"
+   ],
+   "modelPython": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    km = float(input(\"Distance in km: \"))\n    total = total + km\naverage = total / days\nprint(\"Total km:\", total, \"Average per day:\", average)\n",
+   "modelERL": "days = input(\"How many days? \")\ntotal = 0\nfor i = 0 to days - 1\n    km = input(\"Distance in km: \")\n    total = total + km\nnext i\naverage = total / days\nprint(\"Total km: \" + str(total) + \" Average per day: \" + str(average))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "5",
+      "2",
+      "2",
+      "3",
+      "3",
+      "5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      15,
+      3
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "2",
+      "2.5",
+      "3"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      5.5,
+      2.75
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Asks how many days and stores it",
+     "feedback": "Store the number first: days = int(input(\"How many days? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "nth": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "Repeats that many times",
+     "feedback": "Loop as many times as the number typed in: for i in range(days):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_input_times"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Takes each day's distance as input inside the loop and adds it to the total",
+     "feedback": "Inside the loop, ask for it and add it: total = total + km. Set total = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B12",
+     "text": "Works out the average after the loop: the total divided by how many",
+     "feedback": "After the loop, divide by the number typed in: average = total / days.",
+     "check": {
+      "kind": "code",
+      "rule": "average_after_loop",
+      "by": "input"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total and the average in a message, once, after the loop",
+     "feedback": "After the loop, show both with words: print(\"Total km:\", total, \"Average per day:\", average).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP3",
+   "guidance": [
+    "A while loop that counts up to the number typed in is fine.",
+    "Ignore a missing int() or float()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    km = float(input(\"Distance in km: \"))\n    total = total + km\naverage = total / days\nprint(\"Total km:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "R",
+     "code": "days = int(input(\"How many days? \"))\nfor i in range(days):\n    total = 0\n    km = float(input(\"Distance in km: \"))\n    total = total + km\naverage = total / days\nprint(\"Total km:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "total = 0 inside the loop, so only the last value is left (MP5 follows through)",
+     "mistake": "total-reset"
+    },
+    {
+     "id": "F",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    km = float(input(\"Distance in km: \"))\n    total = total + km\naverage = total / 7\nprint(\"Total km:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Divides by 7, not by the number typed in (MP5 follows through)",
+     "mistake": "fixed-divisor"
+    },
+    {
+     "id": "P",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    km = float(input(\"Distance in km: \"))\n    total = total + km\n    print(\"Running total:\", total)\naverage = total / days\nprint(\"Total km:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is also printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "fill",
+    "code": "days = int(input(\"How many days? \"))\ntotal = ____\nfor i in range(____):\n    km = float(input(\"Distance in km: \"))\n    total = ____\naverage = ____\nprint(\"Total km:\", total, \"Average per day:\", average)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "days"
+      ]
+     },
+     {
+      "accept": [
+       "total + km",
+       "km + total"
+      ]
+     },
+     {
+      "accept": [
+       "total / days"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C2-R3B",
+   "title": "Bean sprouts",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A science class measures how many mm each bean sprout grew.",
+   "bullets": [
+    "asks how many beans there are",
+    "repeats that many times",
+    "inside the loop, takes each bean's growth as input and adds it to a total",
+    "after the loop, works out the average",
+    "outputs the total and the average in a message."
+   ],
+   "sayItSimply": "Fill each gap: the total's start, the number of times round, what to add, and the average.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B4",
+    "B6",
+    "B12",
+    "B11"
+   ],
+   "modelPython": "beans = int(input(\"How many beans? \"))\ntotal = 0\nfor i in range(beans):\n    growth = int(input(\"Growth in mm: \"))\n    total = total + growth\naverage = total / beans\nprint(\"Total growth:\", total, \"Average per bean:\", average)\n",
+   "modelERL": "beans = input(\"How many beans? \")\ntotal = 0\nfor i = 0 to beans - 1\n    growth = input(\"Growth in mm: \")\n    total = total + growth\nnext i\naverage = total / beans\nprint(\"Total growth: \" + str(total) + \" Average per bean: \" + str(average))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "3",
+      "12",
+      "15",
+      "18"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      45,
+      15
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "4",
+      "10",
+      "11",
+      "12",
+      "14"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      47,
+      11.75
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Asks how many beans and stores it",
+     "feedback": "Store the number first: beans = int(input(\"How many beans? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "nth": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "Repeats that many times",
+     "feedback": "Loop as many times as the number typed in: for i in range(beans):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_input_times"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Takes each bean's growth as input inside the loop and adds it to the total",
+     "feedback": "Inside the loop, ask for it and add it: total = total + growth. Set total = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B12",
+     "text": "Works out the average after the loop: the total divided by how many",
+     "feedback": "After the loop, divide by the number typed in: average = total / beans.",
+     "check": {
+      "kind": "code",
+      "rule": "average_after_loop",
+      "by": "input"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total and the average in a message, once, after the loop",
+     "feedback": "After the loop, show both with words: print(\"Total growth:\", total, \"Average per bean:\", average).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP3",
+   "guidance": [
+    "A while loop that counts up to the number typed in is fine.",
+    "Ignore a missing int() or float()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "beans = int(input(\"How many beans? \"))\ntotal = 0\nfor i in range(beans):\n    growth = int(input(\"Growth in mm: \"))\n    total = total + growth\naverage = total / beans\nprint(\"Total growth:\", total, \"Average per bean:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "R",
+     "code": "beans = int(input(\"How many beans? \"))\nfor i in range(beans):\n    total = 0\n    growth = int(input(\"Growth in mm: \"))\n    total = total + growth\naverage = total / beans\nprint(\"Total growth:\", total, \"Average per bean:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "total = 0 inside the loop, so only the last value is left (MP5 follows through)",
+     "mistake": "total-reset"
+    },
+    {
+     "id": "F",
+     "code": "beans = int(input(\"How many beans? \"))\ntotal = 0\nfor i in range(beans):\n    growth = int(input(\"Growth in mm: \"))\n    total = total + growth\naverage = total / 7\nprint(\"Total growth:\", total, \"Average per bean:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Divides by 7, not by the number typed in (MP5 follows through)",
+     "mistake": "fixed-divisor"
+    },
+    {
+     "id": "P",
+     "code": "beans = int(input(\"How many beans? \"))\ntotal = 0\nfor i in range(beans):\n    growth = int(input(\"Growth in mm: \"))\n    total = total + growth\n    print(\"Running total:\", total)\naverage = total / beans\nprint(\"Total growth:\", total, \"Average per bean:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is also printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "fill",
+    "code": "beans = int(input(\"How many beans? \"))\ntotal = ____\nfor i in range(____):\n    growth = int(input(\"Growth in mm: \"))\n    total = ____\naverage = ____\nprint(\"Total growth:\", total, \"Average per bean:\", average)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "beans"
+      ]
+     },
+     {
+      "accept": [
+       "total + growth",
+       "growth + total"
+      ]
+     },
+     {
+      "accept": [
+       "total / beans"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C2-R3C",
+   "title": "Exam revision",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A pupil adds up the hours of revision they did each day.",
+   "bullets": [
+    "asks how many days there are",
+    "repeats that many times",
+    "inside the loop, takes each day's hours as input and adds it to a total",
+    "after the loop, works out the average",
+    "outputs the total and the average in a message."
+   ],
+   "sayItSimply": "Fill each gap: the total's start, how many times to loop, what to add, and the average.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B4",
+    "B6",
+    "B12",
+    "B11"
+   ],
+   "modelPython": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    hours = float(input(\"Hours revised: \"))\n    total = total + hours\naverage = total / days\nprint(\"Total hours:\", total, \"Average per day:\", average)\n",
+   "modelERL": "days = input(\"How many days? \")\ntotal = 0\nfor i = 0 to days - 1\n    hours = input(\"Hours revised: \")\n    total = total + hours\nnext i\naverage = total / days\nprint(\"Total hours: \" + str(total) + \" Average per day: \" + str(average))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "2",
+      "1.5",
+      "2.5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      4,
+      2
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "4",
+      "1",
+      "2",
+      "2",
+      "2.5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      7.5,
+      1.875
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Asks how many days and stores it",
+     "feedback": "Store the number first: days = int(input(\"How many days? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "nth": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "Repeats that many times",
+     "feedback": "Loop as many times as the number typed in: for i in range(days):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_input_times"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Takes each day's hours as input inside the loop and adds it to the total",
+     "feedback": "Inside the loop, ask for it and add it: total = total + hours. Set total = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B12",
+     "text": "Works out the average after the loop: the total divided by how many",
+     "feedback": "After the loop, divide by the number typed in: average = total / days.",
+     "check": {
+      "kind": "code",
+      "rule": "average_after_loop",
+      "by": "input"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total and the average in a message, once, after the loop",
+     "feedback": "After the loop, show both with words: print(\"Total hours:\", total, \"Average per day:\", average).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP3",
+   "guidance": [
+    "A while loop that counts up to the number typed in is fine.",
+    "Ignore a missing int() or float()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    hours = float(input(\"Hours revised: \"))\n    total = total + hours\naverage = total / days\nprint(\"Total hours:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "R",
+     "code": "days = int(input(\"How many days? \"))\nfor i in range(days):\n    total = 0\n    hours = float(input(\"Hours revised: \"))\n    total = total + hours\naverage = total / days\nprint(\"Total hours:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "total = 0 inside the loop, so only the last value is left (MP5 follows through)",
+     "mistake": "total-reset"
+    },
+    {
+     "id": "F",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    hours = float(input(\"Hours revised: \"))\n    total = total + hours\naverage = total / 7\nprint(\"Total hours:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Divides by 7, not by the number typed in (MP5 follows through)",
+     "mistake": "fixed-divisor"
+    },
+    {
+     "id": "P",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    hours = float(input(\"Hours revised: \"))\n    total = total + hours\n    print(\"Running total:\", total)\naverage = total / days\nprint(\"Total hours:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is also printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "fill",
+    "code": "days = int(input(\"How many days? \"))\ntotal = ____\nfor i in range(____):\n    hours = float(input(\"Hours revised: \"))\n    total = ____\naverage = ____\nprint(\"Total hours:\", total, \"Average per day:\", average)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "days"
+      ]
+     },
+     {
+      "accept": [
+       "total + hours",
+       "hours + total"
+      ]
+     },
+     {
+      "accept": [
+       "total / days"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C2-R4A",
+   "title": "Window cleaner",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A window cleaner adds up what each house paid.",
+   "bullets": [
+    "asks how many houses there are",
+    "repeats that many times",
+    "inside the loop, takes each house's payment as input and adds it to a total",
+    "after the loop, works out the average",
+    "outputs the total and the average in a message."
+   ],
+   "sayItSimply": "Build it a step at a time: ask how many houses, loop that many times, add each payment, work out the average, then show both.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B4",
+    "B6",
+    "B12",
+    "B11"
+   ],
+   "modelPython": "houses = int(input(\"How many houses? \"))\ntotal = 0\nfor i in range(houses):\n    pay = float(input(\"Paid by this house: \"))\n    total = total + pay\naverage = total / houses\nprint(\"Total paid:\", total, \"Average per house:\", average)\n",
+   "modelERL": "houses = input(\"How many houses? \")\ntotal = 0\nfor i = 0 to houses - 1\n    pay = input(\"Paid by this house: \")\n    total = total + pay\nnext i\naverage = total / houses\nprint(\"Total paid: \" + str(total) + \" Average per house: \" + str(average))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "3",
+      "8",
+      "10",
+      "12"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      30,
+      10
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "4",
+      "6",
+      "7.5",
+      "8",
+      "9"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      30.5,
+      7.625
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Asks how many houses and stores it",
+     "feedback": "Store the number first: houses = int(input(\"How many houses? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "nth": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "Repeats that many times",
+     "feedback": "Loop as many times as the number typed in: for i in range(houses):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_input_times"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Takes each house's payment as input inside the loop and adds it to the total",
+     "feedback": "Inside the loop, ask for it and add it: total = total + pay. Set total = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B12",
+     "text": "Works out the average after the loop: the total divided by how many",
+     "feedback": "After the loop, divide by the number typed in: average = total / houses.",
+     "check": {
+      "kind": "code",
+      "rule": "average_after_loop",
+      "by": "input"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total and the average in a message, once, after the loop",
+     "feedback": "After the loop, show both with words: print(\"Total paid:\", total, \"Average per house:\", average).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP3",
+   "guidance": [
+    "A while loop that counts up to the number typed in is fine.",
+    "Ignore a missing int() or float()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "houses = int(input(\"How many houses? \"))\ntotal = 0\nfor i in range(houses):\n    pay = float(input(\"Paid by this house: \"))\n    total = total + pay\naverage = total / houses\nprint(\"Total paid:\", total, \"Average per house:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "B",
+     "code": "houses = int(input(\"How many houses? \"))\npay = float(input(\"Paid by this house: \"))\ntotal = 0\nfor i in range(houses):\n    total = total + pay\naverage = total / houses\nprint(\"Total paid:\", total, \"Average per house:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Input only before the loop: the same value is added every time (MP5 follows through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "O",
+     "code": "houses = int(input(\"How many houses? \"))\ntotal = 0\nfor i in range(1, houses):\n    pay = float(input(\"Paid by this house: \"))\n    total = total + pay\naverage = total / houses\nprint(\"Total paid:\", total, \"Average per house:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(1, …): one time too few (MP5 follows through)",
+     "mistake": "loop-off-by-one"
+    },
+    {
+     "id": "P",
+     "code": "houses = int(input(\"How many houses? \"))\ntotal = 0\nfor i in range(houses):\n    pay = float(input(\"Paid by this house: \"))\n    total = total + pay\n    print(\"Running total:\", total)\naverage = total / houses\nprint(\"Total paid:\", total, \"Average per house:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is also printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "A",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Ask how many houses and store it",
+      "check": {
+       "kind": "code",
+       "rule": "input_stored",
+       "nth": 1
+      },
+      "code": "houses = int(input(\"How many houses? \"))"
+     },
+     {
+      "n": 2,
+      "task": "Loop that many times, asking for each one inside",
+      "check": {
+       "kind": "code",
+       "rule": "loops_input_times"
+      },
+      "code": "houses = int(input(\"How many houses? \"))\nfor i in range(houses):\n    pay = float(input(\"Paid by this house: \"))"
+     },
+     {
+      "n": 3,
+      "task": "Add each one to a total (set to 0 before the loop)",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "accumulates_in_loop",
+         "noResetInLoop": true
+        }
+       ]
+      },
+      "code": "houses = int(input(\"How many houses? \"))\ntotal = 0\nfor i in range(houses):\n    pay = float(input(\"Paid by this house: \"))\n    total = total + pay"
+     },
+     {
+      "n": 4,
+      "task": "Work out the average after the loop",
+      "check": {
+       "kind": "code",
+       "rule": "average_after_loop",
+       "by": "input"
+      },
+      "code": "houses = int(input(\"How many houses? \"))\ntotal = 0\nfor i in range(houses):\n    pay = float(input(\"Paid by this house: \"))\n    total = total + pay\naverage = total / houses"
+     },
+     {
+      "n": 5,
+      "task": "Output the total and the average in a message",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      },
+      "code": "houses = int(input(\"How many houses? \"))\ntotal = 0\nfor i in range(houses):\n    pay = float(input(\"Paid by this house: \"))\n    total = total + pay\naverage = total / houses\nprint(\"Total paid:\", total, \"Average per house:\", average)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C2-R4B",
+   "title": "Rounders matches",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A rounders team adds up the rounders it scored in each match.",
+   "bullets": [
+    "asks how many matches there are",
+    "repeats that many times",
+    "inside the loop, takes each match's rounders as input and adds it to a total",
+    "after the loop, works out the average",
+    "outputs the total and the average in a message."
+   ],
+   "sayItSimply": "Build it a step at a time: ask how many matches, loop, add each score, work out the average, then show both.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B4",
+    "B6",
+    "B12",
+    "B11"
+   ],
+   "modelPython": "matches = int(input(\"How many matches? \"))\ntotal = 0\nfor i in range(matches):\n    rounders = int(input(\"Rounders scored: \"))\n    total = total + rounders\naverage = total / matches\nprint(\"Total rounders:\", total, \"Average per match:\", average)\n",
+   "modelERL": "matches = input(\"How many matches? \")\ntotal = 0\nfor i = 0 to matches - 1\n    rounders = input(\"Rounders scored: \")\n    total = total + rounders\nnext i\naverage = total / matches\nprint(\"Total rounders: \" + str(total) + \" Average per match: \" + str(average))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "2",
+      "4",
+      "6"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      10,
+      5
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "4",
+      "3",
+      "5",
+      "2",
+      "4"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      14,
+      3.5
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Asks how many matches and stores it",
+     "feedback": "Store the number first: matches = int(input(\"How many matches? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "nth": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "Repeats that many times",
+     "feedback": "Loop as many times as the number typed in: for i in range(matches):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_input_times"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Takes each match's rounders as input inside the loop and adds it to the total",
+     "feedback": "Inside the loop, ask for it and add it: total = total + rounders. Set total = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B12",
+     "text": "Works out the average after the loop: the total divided by how many",
+     "feedback": "After the loop, divide by the number typed in: average = total / matches.",
+     "check": {
+      "kind": "code",
+      "rule": "average_after_loop",
+      "by": "input"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total and the average in a message, once, after the loop",
+     "feedback": "After the loop, show both with words: print(\"Total rounders:\", total, \"Average per match:\", average).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP3",
+   "guidance": [
+    "A while loop that counts up to the number typed in is fine.",
+    "Ignore a missing int() or float()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "matches = int(input(\"How many matches? \"))\ntotal = 0\nfor i in range(matches):\n    rounders = int(input(\"Rounders scored: \"))\n    total = total + rounders\naverage = total / matches\nprint(\"Total rounders:\", total, \"Average per match:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "B",
+     "code": "matches = int(input(\"How many matches? \"))\nrounders = int(input(\"Rounders scored: \"))\ntotal = 0\nfor i in range(matches):\n    total = total + rounders\naverage = total / matches\nprint(\"Total rounders:\", total, \"Average per match:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Input only before the loop: the same value is added every time (MP5 follows through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "O",
+     "code": "matches = int(input(\"How many matches? \"))\ntotal = 0\nfor i in range(1, matches):\n    rounders = int(input(\"Rounders scored: \"))\n    total = total + rounders\naverage = total / matches\nprint(\"Total rounders:\", total, \"Average per match:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(1, …): one time too few (MP5 follows through)",
+     "mistake": "loop-off-by-one"
+    },
+    {
+     "id": "P",
+     "code": "matches = int(input(\"How many matches? \"))\ntotal = 0\nfor i in range(matches):\n    rounders = int(input(\"Rounders scored: \"))\n    total = total + rounders\n    print(\"Running total:\", total)\naverage = total / matches\nprint(\"Total rounders:\", total, \"Average per match:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is also printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "B",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Ask how many matches and store it",
+      "check": {
+       "kind": "code",
+       "rule": "input_stored",
+       "nth": 1
+      },
+      "code": "matches = int(input(\"How many matches? \"))"
+     },
+     {
+      "n": 2,
+      "task": "Loop that many times, asking for each one inside",
+      "check": {
+       "kind": "code",
+       "rule": "loops_input_times"
+      },
+      "code": "matches = int(input(\"How many matches? \"))\nfor i in range(matches):\n    rounders = int(input(\"Rounders scored: \"))"
+     },
+     {
+      "n": 3,
+      "task": "Add each one to a total (set to 0 before the loop)",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "accumulates_in_loop",
+         "noResetInLoop": true
+        }
+       ]
+      },
+      "code": "matches = int(input(\"How many matches? \"))\ntotal = 0\nfor i in range(matches):\n    rounders = int(input(\"Rounders scored: \"))\n    total = total + rounders"
+     },
+     {
+      "n": 4,
+      "task": "Work out the average after the loop",
+      "check": {
+       "kind": "code",
+       "rule": "average_after_loop",
+       "by": "input"
+      },
+      "code": "matches = int(input(\"How many matches? \"))\ntotal = 0\nfor i in range(matches):\n    rounders = int(input(\"Rounders scored: \"))\n    total = total + rounders\naverage = total / matches"
+     },
+     {
+      "n": 5,
+      "task": "Output the total and the average in a message",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      },
+      "code": "matches = int(input(\"How many matches? \"))\ntotal = 0\nfor i in range(matches):\n    rounders = int(input(\"Rounders scored: \"))\n    total = total + rounders\naverage = total / matches\nprint(\"Total rounders:\", total, \"Average per match:\", average)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C2-R4C",
+   "title": "Book fair",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A school book fair adds up the books it sold each day.",
+   "bullets": [
+    "asks how many days there are",
+    "repeats that many times",
+    "inside the loop, takes each day's sales as input and adds it to a total",
+    "after the loop, works out the average",
+    "outputs the total and the average in a message."
+   ],
+   "sayItSimply": "Build it a step at a time: ask how many days, loop that many times, add each day's sales, work out the average, then show both.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B4",
+    "B6",
+    "B12",
+    "B11"
+   ],
+   "modelPython": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    books = int(input(\"Books sold: \"))\n    total = total + books\naverage = total / days\nprint(\"Total books:\", total, \"Average per day:\", average)\n",
+   "modelERL": "days = input(\"How many days? \")\ntotal = 0\nfor i = 0 to days - 1\n    books = input(\"Books sold: \")\n    total = total + books\nnext i\naverage = total / days\nprint(\"Total books: \" + str(total) + \" Average per day: \" + str(average))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "3",
+      "40",
+      "50",
+      "60"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      150,
+      50
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "2",
+      "33",
+      "40"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      73,
+      36.5
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Asks how many days and stores it",
+     "feedback": "Store the number first: days = int(input(\"How many days? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "nth": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "Repeats that many times",
+     "feedback": "Loop as many times as the number typed in: for i in range(days):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_input_times"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Takes each day's sales as input inside the loop and adds it to the total",
+     "feedback": "Inside the loop, ask for it and add it: total = total + books. Set total = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "accumulates_in_loop",
+        "noResetInLoop": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B12",
+     "text": "Works out the average after the loop: the total divided by how many",
+     "feedback": "After the loop, divide by the number typed in: average = total / days.",
+     "check": {
+      "kind": "code",
+      "rule": "average_after_loop",
+      "by": "input"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total and the average in a message, once, after the loop",
+     "feedback": "After the loop, show both with words: print(\"Total books:\", total, \"Average per day:\", average).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP3",
+   "guidance": [
+    "A while loop that counts up to the number typed in is fine.",
+    "Ignore a missing int() or float()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    books = int(input(\"Books sold: \"))\n    total = total + books\naverage = total / days\nprint(\"Total books:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "B",
+     "code": "days = int(input(\"How many days? \"))\nbooks = int(input(\"Books sold: \"))\ntotal = 0\nfor i in range(days):\n    total = total + books\naverage = total / days\nprint(\"Total books:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Input only before the loop: the same value is added every time (MP5 follows through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "O",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(1, days):\n    books = int(input(\"Books sold: \"))\n    total = total + books\naverage = total / days\nprint(\"Total books:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(1, …): one time too few (MP5 follows through)",
+     "mistake": "loop-off-by-one"
+    },
+    {
+     "id": "P",
+     "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    books = int(input(\"Books sold: \"))\n    total = total + books\n    print(\"Running total:\", total)\naverage = total / days\nprint(\"Total books:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is also printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "C",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Ask how many days and store it",
+      "check": {
+       "kind": "code",
+       "rule": "input_stored",
+       "nth": 1
+      },
+      "code": "days = int(input(\"How many days? \"))"
+     },
+     {
+      "n": 2,
+      "task": "Loop that many times, asking for each one inside",
+      "check": {
+       "kind": "code",
+       "rule": "loops_input_times"
+      },
+      "code": "days = int(input(\"How many days? \"))\nfor i in range(days):\n    books = int(input(\"Books sold: \"))"
+     },
+     {
+      "n": 3,
+      "task": "Add each one to a total (set to 0 before the loop)",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "accumulates_in_loop",
+         "noResetInLoop": true
+        }
+       ]
+      },
+      "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    books = int(input(\"Books sold: \"))\n    total = total + books"
+     },
+     {
+      "n": 4,
+      "task": "Work out the average after the loop",
+      "check": {
+       "kind": "code",
+       "rule": "average_after_loop",
+       "by": "input"
+      },
+      "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    books = int(input(\"Books sold: \"))\n    total = total + books\naverage = total / days"
+     },
+     {
+      "n": 5,
+      "task": "Output the total and the average in a message",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      },
+      "code": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    books = int(input(\"Books sold: \"))\n    total = total + books\naverage = total / days\nprint(\"Total books:\", total, \"Average per day:\", average)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C2-Q1",
+   "title": "Shop takings",
+   "marks": 6,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A shop wants to know its takings over a number of days.",
+   "bullets": [
+    "asks the user how many days the shop was open",
+    "for each day, takes the takings as input",
+    "adds them to a total",
+    "after all the days, outputs the total and the average takings per day in a message."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B1",
+    "B4",
+    "B6",
+    "B12",
+    "B11"
+   ],
+   "modelPython": "days = int(input(\"How many days was the shop open? \"))\ntotal = 0\nfor day in range(days):\n    takings = float(input(\"Takings: \"))\n    total = total + takings\naverage = total / days\nprint(\"Total:\", total, \"Average per day:\", average)\n",
+   "modelERL": "days = input(\"How many days was the shop open? \")\ntotal = 0\nfor day = 0 to days - 1\n    takings = input(\"Takings: \")\n    total = total + takings\nnext day\naverage = total / days\nprint(\"Total: \" + str(total) + \" Average per day: \" + str(average))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "4",
+      "100",
+      "150",
+      "120",
+      "131"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      501,
+      125.25
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "2",
+      "80",
+      "90.5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      170.5,
+      85.25
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Number of days input",
+     "feedback": "Store the number of days first: days = int(input(\"How many days was the shop open? \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "nth": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "Loop runs that many times",
+     "feedback": "Loop as many times as the days typed in: for day in range(days):.",
+     "check": {
+      "kind": "code",
+      "rule": "loops_input_times"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Takings input inside the loop",
+     "feedback": "Ask for the takings inside the loop, so each day is asked for.",
+     "check": {
+      "kind": "code",
+      "rule": "has_loop",
+      "withInput": true
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Total updated",
+     "feedback": "Add each day's takings: total = total + takings (with total = 0 before the loop).",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B12",
+     "text": "Average = total / days, after the loop",
+     "feedback": "After the loop, divide by the number of days typed in: average = total / days.",
+     "check": {
+      "kind": "code",
+      "rule": "average_after_loop",
+      "by": "input"
+     }
+    },
+    {
+     "id": "MP6",
+     "block": "B11",
+     "text": "Both output in a message",
+     "feedback": "After the loop, show both with words: print(\"Total:\", total, \"Average per day:\", average).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4",
+      "MP5"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests use 4 and 2 days, with averages that aren't whole numbers (125.25 and 85.25).",
+    "A while loop that counts the days is fine.",
+    "Ignore a missing float()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "days = int(input(\"How many days was the shop open? \"))\ntotal = 0\nfor day in range(days):\n    takings = float(input(\"Takings: \"))\n    total = total + takings\naverage = total / days\nprint(\"Total:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0,
+      "MP6": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "days = int(input(\"Days open: \"))\ntotal = 0\ncount = 0\nwhile count < days:\n    total += float(input(\"Takings: \"))\n    count += 1\nprint(f\"Total {total}, average {total / days} per day\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Correct, written differently: a while loop, += and an f-string"
+    },
+    {
+     "id": "B",
+     "code": "days = int(input(\"Days open: \"))\ntakings = float(input(\"Takings: \"))\ntotal = 0\nfor day in range(days):\n    total = total + takings\naverage = total / days\nprint(\"Total:\", total, \"Average:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Takings input only before the loop: the same takings added every day (2022 4(c)) (MP6 follows through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "R",
+     "code": "days = int(input(\"Days open: \"))\nfor day in range(days):\n    total = 0\n    takings = float(input(\"Takings: \"))\n    total = total + takings\naverage = total / days\nprint(\"Total:\", total, \"Average:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "total = 0 inside the loop (MP6 follows through)",
+     "mistake": "total-reset"
+    },
+    {
+     "id": "V",
+     "code": "days = int(input(\"Days open: \"))\ntotal = 0\nfor day in range(days):\n    takings = float(input(\"Takings: \"))\n    total = total + takings\n    average = total / days\nprint(\"Total:\", total, \"Average:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "The average worked out inside the loop",
+     "mistake": "average-in-loop"
+    },
+    {
+     "id": "F",
+     "code": "days = int(input(\"Days open: \"))\ntotal = 0\nfor day in range(days):\n    takings = float(input(\"Takings: \"))\n    total = total + takings\naverage = total / 7\nprint(\"Total:\", total, \"Average:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Divides by 7, not by the number of days typed in (MP6 follows through)",
+     "mistake": "fixed-divisor"
+    },
+    {
+     "id": "O",
+     "code": "days = int(input(\"Days open: \"))\ntotal = 0\nfor day in range(1, days):\n    takings = float(input(\"Takings: \"))\n    total = total + takings\naverage = total / days\nprint(\"Total:\", total, \"Average:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "range(1, days): one day too few (MP6 follows through)",
+     "mistake": "loop-off-by-one"
+    },
+    {
+     "id": "P",
+     "code": "days = int(input(\"Days open: \"))\ntotal = 0\nfor day in range(days):\n    takings = float(input(\"Takings: \"))\n    total = total + takings\n    print(\"Total so far:\", total)\naverage = total / days\nprint(\"Total:\", total, \"Average:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 0
+     },
+     "total": 5,
+     "what": "The total also printed inside the loop, every day",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "C2-Q2",
+   "title": "Long jump",
+   "marks": 5,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "Each athlete in a long jump competition has 3 jumps.",
+   "bullets": [
+    "takes the 3 jump distances as input",
+    "outputs the total and the best jump."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B4",
+    "B1",
+    "B6",
+    "B16",
+    "B11"
+   ],
+   "modelPython": "total = 0\nbest = 0\nfor jump in range(3):\n    distance = float(input(\"Jump distance: \"))\n    total = total + distance\n    if distance > best:\n        best = distance\nprint(\"Total:\", total, \"Best:\", best)\n",
+   "modelERL": "total = 0\nbest = 0\nfor jump = 0 to 2\n    distance = input(\"Jump distance: \")\n    total = total + distance\n    if distance > best then\n        best = distance\n    endif\nnext jump\nprint(\"Total: \" + str(total) + \" Best: \" + str(best))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "6.5",
+      "7.25",
+      "6.75"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      20.5,
+      7.25
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "5",
+      "4.5",
+      "5.75"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      15.25,
+      5.75
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Loop 3 times",
+     "feedback": "Repeat 3 times: for jump in range(3):.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 3
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 3
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B1",
+     "text": "Input inside the loop",
+     "feedback": "Ask for each jump inside the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "has_loop",
+      "withInput": true
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Total",
+     "feedback": "Add each jump to a total set to 0 before the loop: total = total + distance.",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B16",
+     "text": "Best kept",
+     "feedback": "Keep the best: if distance > best: best = distance (best starting at 0 or the first jump).",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "safeStart": 0
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Both output",
+     "feedback": "After the loop, show both: print(\"Total:\", total, \"Best:\", best).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "This adds B16 (the running best) to C2's blocks, as the brief says.",
+    "max() isn't expected; a running best is.",
+    "Ignore a missing float()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nbest = 0\nfor jump in range(3):\n    distance = float(input(\"Jump distance: \"))\n    total = total + distance\n    if distance > best:\n        best = distance\nprint(\"Total:\", total, \"Best:\", best)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "total = 0\nbest = 0\ncount = 0\nwhile count < 3:\n    d = float(input(\"Jump: \"))\n    total += d\n    if d >= best:\n        best = d\n    count += 1\nprint(\"Total\", total)\nprint(\"Best\", best)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop that counts to 3, += and >="
+    },
+    {
+     "id": "B",
+     "code": "total = 0\nbest = 0\ndistance = float(input(\"Jump: \"))\nfor jump in range(3):\n    total = total + distance\n    if distance > best:\n        best = distance\nprint(\"Total:\", total, \"Best:\", best)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Input only before the loop: the same jump counted 3 times (MP5 follows through)",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "R",
+     "code": "best = 0\nfor jump in range(3):\n    total = 0\n    distance = float(input(\"Jump: \"))\n    total = total + distance\n    if distance > best:\n        best = distance\nprint(\"Total:\", total, \"Best:\", best)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "total = 0 inside the loop (MP5 follows through)",
+     "mistake": "total-reset"
+    },
+    {
+     "id": "W",
+     "code": "total = 0\nbest = 10\nfor jump in range(3):\n    distance = float(input(\"Jump: \"))\n    total = total + distance\n    if distance > best:\n        best = distance\nprint(\"Total:\", total, \"Best:\", best)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "best starts at 10, which no jump beats (MP5 follows through)"
+    },
+    {
+     "id": "P",
+     "code": "total = 0\nbest = 0\nfor jump in range(3):\n    distance = float(input(\"Jump: \"))\n    total = total + distance\n    if distance > best:\n        best = distance\n    print(\"Total:\", total, \"Best:\", best)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "Output inside the loop, after every jump",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "C2-Q3",
+   "title": "Reading log",
+   "marks": 5,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A reading log records the pages a pupil read each day for a week.",
+   "bullets": [
+    "takes as input the pages read on each of 7 days",
+    "outputs the average",
+    "and outputs Target met if the average is 20 or more."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B4",
+    "B1",
+    "B6",
+    "B12",
+    "B2"
+   ],
+   "modelPython": "total = 0\nfor day in range(7):\n    pages = int(input(\"Pages read: \"))\n    total = total + pages\naverage = total / 7\nprint(\"Average:\", average)\nif average >= 20:\n    print(\"Target met\")\n",
+   "modelERL": "total = 0\nfor day = 0 to 6\n    pages = input(\"Pages read: \")\n    total = total + pages\nnext day\naverage = total / 7\nprint(\"Average: \" + str(average))\nif average >= 20 then\n    print(\"Target met\")\nendif",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "20",
+      "25",
+      "18",
+      "22",
+      "30",
+      "19",
+      "20"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      22
+     ],
+     "expectText": [
+      "Target met"
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "19",
+      "19",
+      "19",
+      "19",
+      "19",
+      "19",
+      "19"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      19
+     ],
+     "expectNotText": [
+      "Target met"
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "20",
+      "20",
+      "20",
+      "20",
+      "20",
+      "20",
+      "20"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      20
+     ],
+     "expectText": [
+      "Target met"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Loop 7 times",
+     "feedback": "Repeat for the 7 days: for day in range(7):.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 7
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 7
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B1",
+     "text": "Input inside the loop",
+     "feedback": "Ask for each day's pages inside the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "has_loop",
+      "withInput": true
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Total",
+     "feedback": "Add each day's pages: total = total + pages (total = 0 before the loop).",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B12",
+     "text": "Average after the loop (and output)",
+     "feedback": "After the loop, divide by 7 and show it: average = total / 7, then print it.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "average_after_loop",
+        "by": 7
+       },
+       {
+        "rule": "prints_variable"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B2",
+     "text": "Selection on >= 20 with output",
+     "feedback": "20 itself meets the target: if average >= 20: print(\"Target met\").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atLeast": 20
+       },
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Target met"
+      }
+     },
+     "followThroughOn": [
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "An average of exactly 20 meets the target (one test has 20 every day).",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nfor day in range(7):\n    pages = int(input(\"Pages read: \"))\n    total = total + pages\naverage = total / 7\nprint(\"Average:\", average)\nif average >= 20:\n    print(\"Target met\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "total = 0\nday = 0\nwhile day < 7:\n    total += int(input(\"Pages: \"))\n    day += 1\nprint(\"Average:\", total / 7)\nif total / 7 >= 20:\n    print(\"Target met\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop, += and the average worked out where it's used"
+    },
+    {
+     "id": "V",
+     "code": "total = 0\nfor day in range(7):\n    pages = int(input(\"Pages: \"))\n    total = total + pages\n    average = total / 7\nprint(\"Average:\", average)\nif average >= 20:\n    print(\"Target met\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The average worked out inside the loop",
+     "mistake": "average-in-loop"
+    },
+    {
+     "id": "G",
+     "code": "total = 0\nfor day in range(7):\n    pages = int(input(\"Pages: \"))\n    total = total + pages\naverage = total / 7\nprint(\"Average:\", average)\nif average > 20:\n    print(\"Target met\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "> 20: an average of exactly 20 doesn't meet the target"
+    },
+    {
+     "id": "D",
+     "code": "total = 0\nfor day in range(7):\n    pages = int(input(\"Pages: \"))\n    total = total + pages\naverage = total / 6\nprint(\"Average:\", average)\nif average >= 20:\n    print(\"Target met\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Divides by 6, not 7 (MP5 follows through)"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "Rungs 1–4 all practise one shape in 12 contexts: ask how many, loop that many times, input and add inside, average after the loop, output both in a message. Each variant has 5 mark points and its own test answers (one for each named mistake)."
+  },
+  {
+   "text": "\"Repeats that many times\" is marked on the code: range(n), range(0, n), range(1, n + 1), or a while loop whose test uses n (n is the first number typed in). range(1, n) loses it; the output mark follows through."
+  },
+  {
+   "text": "\"Average after the loop\" is marked on the code: the total divided by the number typed in (or by 7, in Reading log), not inside the loop. Dividing by a fixed 7 when the count was typed in loses it; the output mark follows through."
+  },
+  {
+   "text": "\"Output once, after the loop, in a message\" is checked by running: the total and the average each appear exactly once, and a print shows words with them. A total printed inside the loop as well loses that mark only."
+  },
+  {
+   "text": "Shop takings: the brief's six mark points, one mark each. Input only before the loop loses \"takings input inside the loop\"; total = 0 inside the loop loses \"total updated\"; MP6 follows through on both."
+  },
+  {
+   "text": "Long jump adds the running best (B16), as the brief says; best starting at a number no jump beats loses MP4. Reading log: an average of exactly 20 meets the target, and the average must be output as well as worked out (MP4)."
+  },
+  {
+   "text": "Context names: Long jump (rung 5, from the brief) shares its sport with B12-R3B (also Long jump). Kept as written."
+  }
+ ]
+}

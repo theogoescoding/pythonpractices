@@ -1,0 +1,5513 @@
+{
+ "id": "C4",
+ "kind": "combination",
+ "status": "live",
+ "title": "Write a function and use it",
+ "display": {
+  "title": "Write a function and use it"
+ },
+ "blocks": [
+  "B7",
+  "B2",
+  "B3",
+  "B9",
+  "B1",
+  "B11",
+  "B12"
+ ],
+ "pnl": [
+  {
+   "unit": "functions-basic",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "unit": "functions-return",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "no-parameter",
+   "text": "no parameter (ER 2024, 2025)"
+  },
+  {
+   "id": "input-overwrites",
+   "text": "input() overwriting the parameter (ER 2024, 2025)"
+  },
+  {
+   "id": "print-not-return",
+   "text": "print instead of return"
+  },
+  {
+   "id": "not-called",
+   "text": "the function defined but never called, or the working copied out instead of calling it"
+  },
+  {
+   "id": "result-unused",
+   "text": "the result not stored or used"
+  },
+  {
+   "id": "boundary",
+   "text": "the boundary wrong in the function's selection (<= 12 for under 12)"
+  },
+  {
+   "id": "code-outside",
+   "text": "code that belongs in the function written outside it"
+  }
+ ],
+ "questions": [
+  {
+   "id": "C4-R1A",
+   "title": "Soft play",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A soft play centre lets under-5s in free; everyone else pays 6 pounds.",
+   "bullets": [
+    "defines a function softPlay() with a parameter age",
+    "inside it, checks whether age is under 5",
+    "returns 0 if it is, otherwise 6",
+    "takes an age as input and calls softPlay() with it",
+    "outputs the result."
+   ],
+   "sayItSimply": "Write a function that takes an age and returns 0 for under 5, otherwise 6. Then ask for an age, call the function with it, and show the result.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B7",
+    "B2",
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "subprogram": "function",
+   "modelPython": "def softPlay(age):\n    if age < 5:\n        return 0\n    else:\n        return 6\n\nyears = int(input(\"Age: \"))\nfee = softPlay(years)\nprint(\"Fee:\", fee)\n",
+   "modelERL": "function softPlay(age)\n    if age < 5 then\n        return 0\n    else\n        return 6\n    endif\nendfunction\n\nyears = input(\"Age: \")\nfee = softPlay(years)\nprint(\"Fee: \" + str(fee))",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "softPlay",
+      "args": [
+       4
+      ]
+     },
+     "expectReturn": 0
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "softPlay",
+      "args": [
+       5
+      ]
+     },
+     "expectReturn": 6
+    },
+    {
+     "id": "t1",
+     "inputs": [
+      "3"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "8"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      6
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named softPlay with a parameter (used, not replaced by input())",
+     "feedback": "Give it a parameter and use it: def softPlay(age):. Don't ask for it again inside.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "defines_function",
+        "name": "softPlay",
+        "params": 1
+       },
+       {
+        "rule": "param_not_input",
+        "name": "softPlay"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Selection inside the function, with the boundary right (under 5)",
+     "feedback": "Inside the function: if age < 5:. 5 itself isn't under 5.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atMost": 4,
+        "inFunction": "softPlay"
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 5,
+        "inFunction": "softPlay"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns 0 and 6 correctly",
+     "feedback": "Send each value back with return: return 0 and return 6.",
+     "check": {
+      "kind": "test",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "returns",
+        "name": "softPlay",
+        "tests": [
+         "c1",
+         "c2"
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "not",
+          "check": {
+           "rule": "param_not_input",
+           "name": "softPlay"
+          }
+         },
+         {
+          "rule": "returns",
+          "name": "softPlay"
+         }
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "softPlay"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B9",
+     "text": "Calls the function with the value typed in",
+     "feedback": "Call it with the input: fee = softPlay(years).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "softPlay",
+      "argFromInput": true,
+      "allowDefined": true
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the result",
+     "feedback": "Show what the function returned: print(\"Fee:\", fee).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "t1",
+       "t2"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests call softPlay(4) and softPlay(5) (the boundary), then run the whole program with an input.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def softPlay(age):\n    if age < 5:\n        return 0\n    else:\n        return 6\n\nyears = int(input(\"Age: \"))\nfee = softPlay(years)\nprint(\"Fee:\", fee)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "def softPlay(age):\n    if age >= 5:\n        return 6\n    return 0\n\nyears = int(input(\"Age: \"))\nfee = softPlay(years)\nprint(\"Fee:\", fee)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: >= first, with no else"
+    },
+    {
+     "id": "G2",
+     "code": "def softPlay(age):\n    if age < 5:\n        return 0\n    else:\n        return 6\n\nyears = int(input(\"Age: \"))\nprint(\"Fee:\", softPlay(years))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: the call inside the print"
+    },
+    {
+     "id": "N",
+     "code": "def softPlay():\n    age = int(input(\"Age: \"))\n    if age < 5:\n        return 0\n    else:\n        return 6\n\nfee = softPlay()\nprint(\"Fee:\", fee)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 3,
+     "what": "No parameter: the value is asked for inside the function, so the call can't pass it in (MP3 and MP5 follow through)",
+     "mistake": "no-parameter"
+    },
+    {
+     "id": "I",
+     "code": "def softPlay(age):\n    age = int(input(\"Age: \"))\n    if age < 5:\n        return 0\n    else:\n        return 6\n\nyears = int(input(\"Age: \"))\nfee = softPlay(years)\nprint(\"Fee:\", fee)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "input() inside the function replaces the parameter (MP3 and MP5 follow through)",
+     "mistake": "input-overwrites"
+    },
+    {
+     "id": "P",
+     "code": "def softPlay(age):\n    if age < 5:\n        print(0)\n    else:\n        print(6)\n\nyears = int(input(\"Age: \"))\nfee = softPlay(years)\nprint(\"Fee:\", fee)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "print instead of return: nothing is returned",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "U",
+     "code": "def softPlay(age):\n    if age < 5:\n        return 0\n    else:\n        return 6\n\nyears = int(input(\"Age: \"))\nif years < 5:\n    print(\"Fee:\", 0)\nelse:\n    print(\"Fee:\", 6)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The function is never called: the working is copied out below it instead",
+     "mistake": "not-called"
+    },
+    {
+     "id": "S",
+     "code": "def softPlay(age):\n    if age < 5:\n        return 0\n    else:\n        return 6\n\nyears = int(input(\"Age: \"))\nsoftPlay(years)\nprint(\"Fee:\", years)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "Called, but the result isn't stored or used: it outputs the input instead",
+     "mistake": "result-unused"
+    },
+    {
+     "id": "B",
+     "code": "def softPlay(age):\n    if age <= 5:\n        return 0\n    else:\n        return 6\n\nyears = int(input(\"Age: \"))\nfee = softPlay(years)\nprint(\"Fee:\", fee)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "<= 5: the boundary is wrong (MP3 follows through)",
+     "mistake": "boundary"
+    },
+    {
+     "id": "O",
+     "code": "def softPlay(age):\n    return 6\n\nyears = int(input(\"Age: \"))\nif years < 5:\n    fee = 0\nelse:\n    fee = softPlay(years)\nprint(\"Fee:\", fee)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The selection is written outside the function (MP3 follows through)",
+     "mistake": "code-outside"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "def softPlay(age):",
+        "erl": "function softPlay(age)",
+        "right": true
+       },
+       {
+        "code": "def softPlay():",
+        "erl": "function softPlay()",
+        "mistake": "no-parameter",
+        "why": "With empty brackets the function can't be given age. Write def softPlay(age):"
+       },
+       {
+        "code": "def softPlay(5):",
+        "erl": "function softPlay(5)",
+        "why": "A parameter is a name, not a value. Write def softPlay(age):"
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    if age < 5:",
+        "erl": "    if age < 5 then",
+        "right": true
+       },
+       {
+        "code": "    if age <= 5:",
+        "erl": "    if age <= 5 then",
+        "mistake": "boundary",
+        "why": "5 isn't under 5. Use <."
+       },
+       {
+        "code": "if years < 5:",
+        "erl": "if years < 5 then",
+        "mistake": "code-outside",
+        "why": "Not indented, so it isn't in the function, and it checks the input instead of the parameter. Put the check inside the function."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "        return 0",
+        "erl": "        return 0",
+        "right": true
+       },
+       {
+        "code": "        print(0)",
+        "erl": "        print(0)",
+        "mistake": "print-not-return",
+        "why": "print shows 0 but returns nothing. Use return 0."
+       },
+       {
+        "code": "        softPlay = 0",
+        "erl": "        softPlay = 0",
+        "why": "This makes a variable called softPlay; it doesn't send anything back. Use return."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "fee = softPlay(years)",
+        "erl": "fee = softPlay(years)",
+        "right": true
+       },
+       {
+        "code": "softPlay(years)",
+        "erl": "softPlay(years)",
+        "mistake": "result-unused",
+        "why": "The function is called but what it returns is thrown away. Store it: fee = softPlay(years)."
+       },
+       {
+        "code": "fee = softPlay(5)",
+        "erl": "fee = softPlay(5)",
+        "why": "This always passes 5, not the value typed in. Pass years."
+       }
+      ]
+     },
+     {
+      "point": "MP5",
+      "options": [
+       {
+        "code": "print(\"Fee:\", fee)",
+        "erl": "print(\"Fee: \" + str(fee))",
+        "right": true
+       },
+       {
+        "code": "print(\"Fee:\", years)",
+        "erl": "print(\"Fee: \" + str(years))",
+        "mistake": "result-unused",
+        "why": "years is what was typed in. Show the result, fee."
+       },
+       {
+        "code": "print(\"Fee: fee\")",
+        "erl": "print(\"Fee: fee\")",
+        "why": "fee is inside the quote marks, so it shows the word. Put it outside."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP3",
+      "a": "P",
+      "b": "M",
+      "right": "b",
+      "mistake": "print-not-return",
+      "reasons": [
+       {
+        "text": "B returns 0 or 6. A prints them inside the function, so nothing is returned to fee.",
+        "right": true
+       },
+       {
+        "text": "A, because the user can see the value."
+       },
+       {
+        "text": "Both earn it: print and return do the same job."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "a": "G2",
+      "b": "U",
+      "right": "a",
+      "mistake": "not-called",
+      "reasons": [
+       {
+        "text": "A calls softPlay(years). B never calls the function: it copies the working out instead.",
+        "right": true
+       },
+       {
+        "text": "B, because it gives the same output."
+       },
+       {
+        "text": "Both earn it: they both use the value typed in."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C4-R1B",
+   "title": "Swimming lane hire",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "Hiring a swimming lane costs 20 pounds for under 10 people, and 35 pounds for 10 or more.",
+   "bullets": [
+    "defines a function laneCost() with a parameter people",
+    "inside it, checks whether people is under 10",
+    "returns 20 if it is, otherwise 35",
+    "takes the number of people as input and calls laneCost() with it",
+    "outputs the result."
+   ],
+   "sayItSimply": "Write a function that returns 20 for under 10 people, otherwise 35. Call it with the number typed in and show the result.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B7",
+    "B2",
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "subprogram": "function",
+   "modelPython": "def laneCost(people):\n    if people < 10:\n        return 20\n    else:\n        return 35\n\ngroup = int(input(\"People: \"))\ncost = laneCost(group)\nprint(\"Lane cost:\", cost)\n",
+   "modelERL": "function laneCost(people)\n    if people < 10 then\n        return 20\n    else\n        return 35\n    endif\nendfunction\n\ngroup = input(\"People: \")\ncost = laneCost(group)\nprint(\"Lane cost: \" + str(cost))",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "laneCost",
+      "args": [
+       9
+      ]
+     },
+     "expectReturn": 20
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "laneCost",
+      "args": [
+       10
+      ]
+     },
+     "expectReturn": 35
+    },
+    {
+     "id": "t1",
+     "inputs": [
+      "8"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      20
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "13"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      35
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named laneCost with a parameter (used, not replaced by input())",
+     "feedback": "Give it a parameter and use it: def laneCost(people):. Don't ask for it again inside.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "defines_function",
+        "name": "laneCost",
+        "params": 1
+       },
+       {
+        "rule": "param_not_input",
+        "name": "laneCost"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Selection inside the function, with the boundary right (under 10)",
+     "feedback": "Inside the function: if people < 10:. 10 itself isn't under 10.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atMost": 9,
+        "inFunction": "laneCost"
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 10,
+        "inFunction": "laneCost"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns 20 and 35 correctly",
+     "feedback": "Send each value back with return: return 20 and return 35.",
+     "check": {
+      "kind": "test",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "returns",
+        "name": "laneCost",
+        "tests": [
+         "c1",
+         "c2"
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "not",
+          "check": {
+           "rule": "param_not_input",
+           "name": "laneCost"
+          }
+         },
+         {
+          "rule": "returns",
+          "name": "laneCost"
+         }
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "laneCost"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B9",
+     "text": "Calls the function with the value typed in",
+     "feedback": "Call it with the input: cost = laneCost(group).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "laneCost",
+      "argFromInput": true,
+      "allowDefined": true
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the result",
+     "feedback": "Show what the function returned: print(\"Lane cost:\", cost).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "t1",
+       "t2"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests call laneCost(9) and laneCost(10) (the boundary), then run the whole program with an input.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def laneCost(people):\n    if people < 10:\n        return 20\n    else:\n        return 35\n\ngroup = int(input(\"People: \"))\ncost = laneCost(group)\nprint(\"Lane cost:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "def laneCost(people):\n    if people >= 10:\n        return 35\n    return 20\n\ngroup = int(input(\"People: \"))\ncost = laneCost(group)\nprint(\"Lane cost:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: >= first, with no else"
+    },
+    {
+     "id": "G2",
+     "code": "def laneCost(people):\n    if people < 10:\n        return 20\n    else:\n        return 35\n\ngroup = int(input(\"People: \"))\nprint(\"Lane cost:\", laneCost(group))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: the call inside the print"
+    },
+    {
+     "id": "N",
+     "code": "def laneCost():\n    people = int(input(\"People: \"))\n    if people < 10:\n        return 20\n    else:\n        return 35\n\ncost = laneCost()\nprint(\"Lane cost:\", cost)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 3,
+     "what": "No parameter: the value is asked for inside the function, so the call can't pass it in (MP3 and MP5 follow through)",
+     "mistake": "no-parameter"
+    },
+    {
+     "id": "I",
+     "code": "def laneCost(people):\n    people = int(input(\"People: \"))\n    if people < 10:\n        return 20\n    else:\n        return 35\n\ngroup = int(input(\"People: \"))\ncost = laneCost(group)\nprint(\"Lane cost:\", cost)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "input() inside the function replaces the parameter (MP3 and MP5 follow through)",
+     "mistake": "input-overwrites"
+    },
+    {
+     "id": "P",
+     "code": "def laneCost(people):\n    if people < 10:\n        print(20)\n    else:\n        print(35)\n\ngroup = int(input(\"People: \"))\ncost = laneCost(group)\nprint(\"Lane cost:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "print instead of return: nothing is returned",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "U",
+     "code": "def laneCost(people):\n    if people < 10:\n        return 20\n    else:\n        return 35\n\ngroup = int(input(\"People: \"))\nif group < 10:\n    print(\"Lane cost:\", 20)\nelse:\n    print(\"Lane cost:\", 35)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The function is never called: the working is copied out below it instead",
+     "mistake": "not-called"
+    },
+    {
+     "id": "S",
+     "code": "def laneCost(people):\n    if people < 10:\n        return 20\n    else:\n        return 35\n\ngroup = int(input(\"People: \"))\nlaneCost(group)\nprint(\"Lane cost:\", group)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "Called, but the result isn't stored or used: it outputs the input instead",
+     "mistake": "result-unused"
+    },
+    {
+     "id": "B",
+     "code": "def laneCost(people):\n    if people <= 10:\n        return 20\n    else:\n        return 35\n\ngroup = int(input(\"People: \"))\ncost = laneCost(group)\nprint(\"Lane cost:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "<= 10: the boundary is wrong (MP3 follows through)",
+     "mistake": "boundary"
+    },
+    {
+     "id": "O",
+     "code": "def laneCost(people):\n    return 35\n\ngroup = int(input(\"People: \"))\nif group < 10:\n    cost = 20\nelse:\n    cost = laneCost(group)\nprint(\"Lane cost:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The selection is written outside the function (MP3 follows through)",
+     "mistake": "code-outside"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "def laneCost(people):",
+        "erl": "function laneCost(people)",
+        "right": true
+       },
+       {
+        "code": "def laneCost():",
+        "erl": "function laneCost()",
+        "mistake": "no-parameter",
+        "why": "With empty brackets the function can't be given people. Write def laneCost(people):"
+       },
+       {
+        "code": "def laneCost(10):",
+        "erl": "function laneCost(10)",
+        "why": "A parameter is a name, not a value. Write def laneCost(people):"
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    if people < 10:",
+        "erl": "    if people < 10 then",
+        "right": true
+       },
+       {
+        "code": "    if people <= 10:",
+        "erl": "    if people <= 10 then",
+        "mistake": "boundary",
+        "why": "10 isn't under 10. Use <."
+       },
+       {
+        "code": "if group < 10:",
+        "erl": "if group < 10 then",
+        "mistake": "code-outside",
+        "why": "Not indented, so it isn't in the function, and it checks the input instead of the parameter. Put the check inside the function."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "        return 20",
+        "erl": "        return 20",
+        "right": true
+       },
+       {
+        "code": "        print(20)",
+        "erl": "        print(20)",
+        "mistake": "print-not-return",
+        "why": "print shows 20 but returns nothing. Use return 20."
+       },
+       {
+        "code": "        laneCost = 20",
+        "erl": "        laneCost = 20",
+        "why": "This makes a variable called laneCost; it doesn't send anything back. Use return."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "cost = laneCost(group)",
+        "erl": "cost = laneCost(group)",
+        "right": true
+       },
+       {
+        "code": "laneCost(group)",
+        "erl": "laneCost(group)",
+        "mistake": "result-unused",
+        "why": "The function is called but what it returns is thrown away. Store it: cost = laneCost(group)."
+       },
+       {
+        "code": "cost = laneCost(10)",
+        "erl": "cost = laneCost(10)",
+        "why": "This always passes 10, not the value typed in. Pass group."
+       }
+      ]
+     },
+     {
+      "point": "MP5",
+      "options": [
+       {
+        "code": "print(\"Lane cost:\", cost)",
+        "erl": "print(\"Lane cost: \" + str(cost))",
+        "right": true
+       },
+       {
+        "code": "print(\"Lane cost:\", group)",
+        "erl": "print(\"Lane cost: \" + str(group))",
+        "mistake": "result-unused",
+        "why": "group is what was typed in. Show the result, cost."
+       },
+       {
+        "code": "print(\"Lane cost: cost\")",
+        "erl": "print(\"Lane cost: cost\")",
+        "why": "cost is inside the quote marks, so it shows the word. Put it outside."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP3",
+      "a": "P",
+      "b": "M",
+      "right": "b",
+      "mistake": "print-not-return",
+      "reasons": [
+       {
+        "text": "B returns 20 or 35. A prints them inside the function, so nothing is returned to cost.",
+        "right": true
+       },
+       {
+        "text": "A, because the user can see the value."
+       },
+       {
+        "text": "Both earn it: print and return do the same job."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "a": "G2",
+      "b": "U",
+      "right": "a",
+      "mistake": "not-called",
+      "reasons": [
+       {
+        "text": "A calls laneCost(group). B never calls the function: it copies the working out instead.",
+        "right": true
+       },
+       {
+        "text": "B, because it gives the same output."
+       },
+       {
+        "text": "Both earn it: they both use the value typed in."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C4-R1C",
+   "title": "Cloud storage",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A cloud storage service is free for under 5 GB of photos, and costs 10 pounds a year for 5 GB or more.",
+   "bullets": [
+    "defines a function storageCharge() with a parameter gb",
+    "inside it, checks whether gb is under 5",
+    "returns 0 if it is, otherwise 10",
+    "takes the GB stored as input and calls storageCharge() with it",
+    "outputs the result."
+   ],
+   "sayItSimply": "Write a function that returns 0 for under 5 GB, otherwise 10. Call it with the GB typed in and show the result.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B7",
+    "B2",
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "subprogram": "function",
+   "modelPython": "def storageCharge(gb):\n    if gb < 5:\n        return 0\n    else:\n        return 10\n\nstored = int(input(\"GB stored: \"))\ncharge = storageCharge(stored)\nprint(\"Yearly charge:\", charge)\n",
+   "modelERL": "function storageCharge(gb)\n    if gb < 5 then\n        return 0\n    else\n        return 10\n    endif\nendfunction\n\nstored = input(\"GB stored: \")\ncharge = storageCharge(stored)\nprint(\"Yearly charge: \" + str(charge))",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "storageCharge",
+      "args": [
+       4
+      ]
+     },
+     "expectReturn": 0
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "storageCharge",
+      "args": [
+       5
+      ]
+     },
+     "expectReturn": 10
+    },
+    {
+     "id": "t1",
+     "inputs": [
+      "3"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "8"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      10
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named storageCharge with a parameter (used, not replaced by input())",
+     "feedback": "Give it a parameter and use it: def storageCharge(gb):. Don't ask for it again inside.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "defines_function",
+        "name": "storageCharge",
+        "params": 1
+       },
+       {
+        "rule": "param_not_input",
+        "name": "storageCharge"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Selection inside the function, with the boundary right (under 5)",
+     "feedback": "Inside the function: if gb < 5:. 5 itself isn't under 5.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atMost": 4,
+        "inFunction": "storageCharge"
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 5,
+        "inFunction": "storageCharge"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns 0 and 10 correctly",
+     "feedback": "Send each value back with return: return 0 and return 10.",
+     "check": {
+      "kind": "test",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "returns",
+        "name": "storageCharge",
+        "tests": [
+         "c1",
+         "c2"
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "not",
+          "check": {
+           "rule": "param_not_input",
+           "name": "storageCharge"
+          }
+         },
+         {
+          "rule": "returns",
+          "name": "storageCharge"
+         }
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "storageCharge"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B9",
+     "text": "Calls the function with the value typed in",
+     "feedback": "Call it with the input: charge = storageCharge(stored).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "storageCharge",
+      "argFromInput": true,
+      "allowDefined": true
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the result",
+     "feedback": "Show what the function returned: print(\"Yearly charge:\", charge).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "t1",
+       "t2"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests call storageCharge(4) and storageCharge(5) (the boundary), then run the whole program with an input.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def storageCharge(gb):\n    if gb < 5:\n        return 0\n    else:\n        return 10\n\nstored = int(input(\"GB stored: \"))\ncharge = storageCharge(stored)\nprint(\"Yearly charge:\", charge)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "def storageCharge(gb):\n    if gb >= 5:\n        return 10\n    return 0\n\nstored = int(input(\"GB stored: \"))\ncharge = storageCharge(stored)\nprint(\"Yearly charge:\", charge)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: >= first, with no else"
+    },
+    {
+     "id": "G2",
+     "code": "def storageCharge(gb):\n    if gb < 5:\n        return 0\n    else:\n        return 10\n\nstored = int(input(\"GB stored: \"))\nprint(\"Yearly charge:\", storageCharge(stored))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: the call inside the print"
+    },
+    {
+     "id": "N",
+     "code": "def storageCharge():\n    gb = int(input(\"GB stored: \"))\n    if gb < 5:\n        return 0\n    else:\n        return 10\n\ncharge = storageCharge()\nprint(\"Yearly charge:\", charge)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 3,
+     "what": "No parameter: the value is asked for inside the function, so the call can't pass it in (MP3 and MP5 follow through)",
+     "mistake": "no-parameter"
+    },
+    {
+     "id": "I",
+     "code": "def storageCharge(gb):\n    gb = int(input(\"GB stored: \"))\n    if gb < 5:\n        return 0\n    else:\n        return 10\n\nstored = int(input(\"GB stored: \"))\ncharge = storageCharge(stored)\nprint(\"Yearly charge:\", charge)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "input() inside the function replaces the parameter (MP3 and MP5 follow through)",
+     "mistake": "input-overwrites"
+    },
+    {
+     "id": "P",
+     "code": "def storageCharge(gb):\n    if gb < 5:\n        print(0)\n    else:\n        print(10)\n\nstored = int(input(\"GB stored: \"))\ncharge = storageCharge(stored)\nprint(\"Yearly charge:\", charge)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "print instead of return: nothing is returned",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "U",
+     "code": "def storageCharge(gb):\n    if gb < 5:\n        return 0\n    else:\n        return 10\n\nstored = int(input(\"GB stored: \"))\nif stored < 5:\n    print(\"Yearly charge:\", 0)\nelse:\n    print(\"Yearly charge:\", 10)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The function is never called: the working is copied out below it instead",
+     "mistake": "not-called"
+    },
+    {
+     "id": "S",
+     "code": "def storageCharge(gb):\n    if gb < 5:\n        return 0\n    else:\n        return 10\n\nstored = int(input(\"GB stored: \"))\nstorageCharge(stored)\nprint(\"Yearly charge:\", stored)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "Called, but the result isn't stored or used: it outputs the input instead",
+     "mistake": "result-unused"
+    },
+    {
+     "id": "B",
+     "code": "def storageCharge(gb):\n    if gb <= 5:\n        return 0\n    else:\n        return 10\n\nstored = int(input(\"GB stored: \"))\ncharge = storageCharge(stored)\nprint(\"Yearly charge:\", charge)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "<= 5: the boundary is wrong (MP3 follows through)",
+     "mistake": "boundary"
+    },
+    {
+     "id": "O",
+     "code": "def storageCharge(gb):\n    return 10\n\nstored = int(input(\"GB stored: \"))\nif stored < 5:\n    charge = 0\nelse:\n    charge = storageCharge(stored)\nprint(\"Yearly charge:\", charge)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The selection is written outside the function (MP3 follows through)",
+     "mistake": "code-outside"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "def storageCharge(gb):",
+        "erl": "function storageCharge(gb)",
+        "right": true
+       },
+       {
+        "code": "def storageCharge():",
+        "erl": "function storageCharge()",
+        "mistake": "no-parameter",
+        "why": "With empty brackets the function can't be given gb. Write def storageCharge(gb):"
+       },
+       {
+        "code": "def storageCharge(5):",
+        "erl": "function storageCharge(5)",
+        "why": "A parameter is a name, not a value. Write def storageCharge(gb):"
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    if gb < 5:",
+        "erl": "    if gb < 5 then",
+        "right": true
+       },
+       {
+        "code": "    if gb <= 5:",
+        "erl": "    if gb <= 5 then",
+        "mistake": "boundary",
+        "why": "5 isn't under 5. Use <."
+       },
+       {
+        "code": "if stored < 5:",
+        "erl": "if stored < 5 then",
+        "mistake": "code-outside",
+        "why": "Not indented, so it isn't in the function, and it checks the input instead of the parameter. Put the check inside the function."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "        return 0",
+        "erl": "        return 0",
+        "right": true
+       },
+       {
+        "code": "        print(0)",
+        "erl": "        print(0)",
+        "mistake": "print-not-return",
+        "why": "print shows 0 but returns nothing. Use return 0."
+       },
+       {
+        "code": "        storageCharge = 0",
+        "erl": "        storageCharge = 0",
+        "why": "This makes a variable called storageCharge; it doesn't send anything back. Use return."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "charge = storageCharge(stored)",
+        "erl": "charge = storageCharge(stored)",
+        "right": true
+       },
+       {
+        "code": "storageCharge(stored)",
+        "erl": "storageCharge(stored)",
+        "mistake": "result-unused",
+        "why": "The function is called but what it returns is thrown away. Store it: charge = storageCharge(stored)."
+       },
+       {
+        "code": "charge = storageCharge(5)",
+        "erl": "charge = storageCharge(5)",
+        "why": "This always passes 5, not the value typed in. Pass stored."
+       }
+      ]
+     },
+     {
+      "point": "MP5",
+      "options": [
+       {
+        "code": "print(\"Yearly charge:\", charge)",
+        "erl": "print(\"Yearly charge: \" + str(charge))",
+        "right": true
+       },
+       {
+        "code": "print(\"Yearly charge:\", stored)",
+        "erl": "print(\"Yearly charge: \" + str(stored))",
+        "mistake": "result-unused",
+        "why": "stored is what was typed in. Show the result, charge."
+       },
+       {
+        "code": "print(\"Yearly charge: charge\")",
+        "erl": "print(\"Yearly charge: charge\")",
+        "why": "charge is inside the quote marks, so it shows the word. Put it outside."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP3",
+      "a": "P",
+      "b": "M",
+      "right": "b",
+      "mistake": "print-not-return",
+      "reasons": [
+       {
+        "text": "B returns 0 or 10. A prints them inside the function, so nothing is returned to charge.",
+        "right": true
+       },
+       {
+        "text": "A, because the user can see the value."
+       },
+       {
+        "text": "Both earn it: print and return do the same job."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "a": "G2",
+      "b": "U",
+      "right": "a",
+      "mistake": "not-called",
+      "reasons": [
+       {
+        "text": "A calls storageCharge(stored). B never calls the function: it copies the working out instead.",
+        "right": true
+       },
+       {
+        "text": "B, because it gives the same output."
+       },
+       {
+        "text": "Both earn it: they both use the value typed in."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C4-R2A",
+   "title": "Hair salon",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A hair salon charges 8 pounds for a cut for under-16s, and 15 pounds for everyone else.",
+   "bullets": [
+    "defines a function cutPrice() with a parameter age",
+    "inside it, checks whether age is under 16",
+    "returns 8 if it is, otherwise 15",
+    "takes an age as input and calls cutPrice() with it",
+    "outputs the result."
+   ],
+   "sayItSimply": "Put the lines in order: the function, its check and returns, then the input, the call and the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B7",
+    "B2",
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "subprogram": "function",
+   "modelPython": "def cutPrice(age):\n    if age < 16:\n        return 8\n    else:\n        return 15\n\ncustomer = int(input(\"Age: \"))\nprice = cutPrice(customer)\nprint(\"Price:\", price)\n",
+   "modelERL": "function cutPrice(age)\n    if age < 16 then\n        return 8\n    else\n        return 15\n    endif\nendfunction\n\ncustomer = input(\"Age: \")\nprice = cutPrice(customer)\nprint(\"Price: \" + str(price))",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "cutPrice",
+      "args": [
+       15
+      ]
+     },
+     "expectReturn": 8
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "cutPrice",
+      "args": [
+       16
+      ]
+     },
+     "expectReturn": 15
+    },
+    {
+     "id": "t1",
+     "inputs": [
+      "14"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      8
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "19"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      15
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named cutPrice with a parameter (used, not replaced by input())",
+     "feedback": "Give it a parameter and use it: def cutPrice(age):. Don't ask for it again inside.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "defines_function",
+        "name": "cutPrice",
+        "params": 1
+       },
+       {
+        "rule": "param_not_input",
+        "name": "cutPrice"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Selection inside the function, with the boundary right (under 16)",
+     "feedback": "Inside the function: if age < 16:. 16 itself isn't under 16.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atMost": 15,
+        "inFunction": "cutPrice"
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 16,
+        "inFunction": "cutPrice"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns 8 and 15 correctly",
+     "feedback": "Send each value back with return: return 8 and return 15.",
+     "check": {
+      "kind": "test",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "returns",
+        "name": "cutPrice",
+        "tests": [
+         "c1",
+         "c2"
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "not",
+          "check": {
+           "rule": "param_not_input",
+           "name": "cutPrice"
+          }
+         },
+         {
+          "rule": "returns",
+          "name": "cutPrice"
+         }
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "cutPrice"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B9",
+     "text": "Calls the function with the value typed in",
+     "feedback": "Call it with the input: price = cutPrice(customer).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "cutPrice",
+      "argFromInput": true,
+      "allowDefined": true
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the result",
+     "feedback": "Show what the function returned: print(\"Price:\", price).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "t1",
+       "t2"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests call cutPrice(15) and cutPrice(16) (the boundary), then run the whole program with an input.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def cutPrice(age):\n    if age < 16:\n        return 8\n    else:\n        return 15\n\ncustomer = int(input(\"Age: \"))\nprice = cutPrice(customer)\nprint(\"Price:\", price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "P",
+     "code": "def cutPrice(age):\n    if age < 16:\n        print(8)\n    else:\n        print(15)\n\ncustomer = int(input(\"Age: \"))\nprice = cutPrice(customer)\nprint(\"Price:\", price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "print instead of return: nothing is returned",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "B",
+     "code": "def cutPrice(age):\n    if age <= 16:\n        return 8\n    else:\n        return 15\n\ncustomer = int(input(\"Age: \"))\nprice = cutPrice(customer)\nprint(\"Price:\", price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "<= 16: the boundary is wrong (MP3 follows through)",
+     "mistake": "boundary"
+    },
+    {
+     "id": "S",
+     "code": "def cutPrice(age):\n    if age < 16:\n        return 8\n    else:\n        return 15\n\ncustomer = int(input(\"Age: \"))\ncutPrice(customer)\nprint(\"Price:\", customer)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "Called, but the result isn't stored or used: it outputs the input instead",
+     "mistake": "result-unused"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "A",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "def cutPrice(age):",
+     "    if age < 16:",
+     "        return 8",
+     "    else:",
+     "        return 15",
+     "customer = int(input(\"Age: \"))",
+     "price = cutPrice(customer)",
+     "print(\"Price:\", price)"
+    ],
+    "distractors": [
+     {
+      "line": "    if age <= 16:",
+      "why": "16 isn't under 16, so <= is the wrong boundary"
+     },
+     {
+      "line": "        print(8)",
+      "why": "print shows the value but returns nothing"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C4-R2B",
+   "title": "Postage cost",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "Posting a parcel costs 3 pounds under 2 kg, and 7 pounds for 2 kg or more.",
+   "bullets": [
+    "defines a function postage() with a parameter kg",
+    "inside it, checks whether kg is under 2",
+    "returns 3 if it is, otherwise 7",
+    "takes the weight as input and calls postage() with it",
+    "outputs the result."
+   ],
+   "sayItSimply": "Put the lines in order: the function first, then the input, the call and the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B7",
+    "B2",
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "subprogram": "function",
+   "modelPython": "def postage(kg):\n    if kg < 2:\n        return 3\n    else:\n        return 7\n\nweight = int(input(\"Weight in kg: \"))\ncost = postage(weight)\nprint(\"Postage:\", cost)\n",
+   "modelERL": "function postage(kg)\n    if kg < 2 then\n        return 3\n    else\n        return 7\n    endif\nendfunction\n\nweight = input(\"Weight in kg: \")\ncost = postage(weight)\nprint(\"Postage: \" + str(cost))",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "postage",
+      "args": [
+       1
+      ]
+     },
+     "expectReturn": 3
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "postage",
+      "args": [
+       2
+      ]
+     },
+     "expectReturn": 7
+    },
+    {
+     "id": "t1",
+     "inputs": [
+      "0"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      7
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named postage with a parameter (used, not replaced by input())",
+     "feedback": "Give it a parameter and use it: def postage(kg):. Don't ask for it again inside.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "defines_function",
+        "name": "postage",
+        "params": 1
+       },
+       {
+        "rule": "param_not_input",
+        "name": "postage"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Selection inside the function, with the boundary right (under 2)",
+     "feedback": "Inside the function: if kg < 2:. 2 itself isn't under 2.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atMost": 1,
+        "inFunction": "postage"
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 2,
+        "inFunction": "postage"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns 3 and 7 correctly",
+     "feedback": "Send each value back with return: return 3 and return 7.",
+     "check": {
+      "kind": "test",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "returns",
+        "name": "postage",
+        "tests": [
+         "c1",
+         "c2"
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "not",
+          "check": {
+           "rule": "param_not_input",
+           "name": "postage"
+          }
+         },
+         {
+          "rule": "returns",
+          "name": "postage"
+         }
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "postage"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B9",
+     "text": "Calls the function with the value typed in",
+     "feedback": "Call it with the input: cost = postage(weight).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "postage",
+      "argFromInput": true,
+      "allowDefined": true
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the result",
+     "feedback": "Show what the function returned: print(\"Postage:\", cost).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "t1",
+       "t2"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests call postage(1) and postage(2) (the boundary), then run the whole program with an input.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def postage(kg):\n    if kg < 2:\n        return 3\n    else:\n        return 7\n\nweight = int(input(\"Weight in kg: \"))\ncost = postage(weight)\nprint(\"Postage:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "P",
+     "code": "def postage(kg):\n    if kg < 2:\n        print(3)\n    else:\n        print(7)\n\nweight = int(input(\"Weight in kg: \"))\ncost = postage(weight)\nprint(\"Postage:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "print instead of return: nothing is returned",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "B",
+     "code": "def postage(kg):\n    if kg <= 2:\n        return 3\n    else:\n        return 7\n\nweight = int(input(\"Weight in kg: \"))\ncost = postage(weight)\nprint(\"Postage:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "<= 2: the boundary is wrong (MP3 follows through)",
+     "mistake": "boundary"
+    },
+    {
+     "id": "S",
+     "code": "def postage(kg):\n    if kg < 2:\n        return 3\n    else:\n        return 7\n\nweight = int(input(\"Weight in kg: \"))\npostage(weight)\nprint(\"Postage:\", weight)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "Called, but the result isn't stored or used: it outputs the input instead",
+     "mistake": "result-unused"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "B",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "def postage(kg):",
+     "    if kg < 2:",
+     "        return 3",
+     "    else:",
+     "        return 7",
+     "weight = int(input(\"Weight in kg: \"))",
+     "cost = postage(weight)",
+     "print(\"Postage:\", cost)"
+    ],
+    "distractors": [
+     {
+      "line": "    if kg <= 2:",
+      "why": "2 isn't under 2, so <= is the wrong boundary"
+     },
+     {
+      "line": "        print(3)",
+      "why": "print shows the value but returns nothing"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C4-R2C",
+   "title": "Gym classes",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A gym charges 5 pounds a class for under 4 classes, and 4 pounds a class for 4 or more.",
+   "bullets": [
+    "defines a function classFee() with a parameter classes",
+    "inside it, checks whether classes is under 4",
+    "returns 5 if it is, otherwise 4",
+    "takes the number of classes as input and calls classFee() with it",
+    "outputs the result."
+   ],
+   "sayItSimply": "Put the lines in order: the function first, then the input, the call and the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B7",
+    "B2",
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "subprogram": "function",
+   "modelPython": "def classFee(classes):\n    if classes < 4:\n        return 5\n    else:\n        return 4\n\nbooked = int(input(\"Classes booked: \"))\neach = classFee(booked)\nprint(\"Price per class:\", each)\n",
+   "modelERL": "function classFee(classes)\n    if classes < 4 then\n        return 5\n    else\n        return 4\n    endif\nendfunction\n\nbooked = input(\"Classes booked: \")\neach = classFee(booked)\nprint(\"Price per class: \" + str(each))",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "classFee",
+      "args": [
+       3
+      ]
+     },
+     "expectReturn": 5
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "classFee",
+      "args": [
+       4
+      ]
+     },
+     "expectReturn": 4
+    },
+    {
+     "id": "t1",
+     "inputs": [
+      "2"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      5
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "7"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      4
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named classFee with a parameter (used, not replaced by input())",
+     "feedback": "Give it a parameter and use it: def classFee(classes):. Don't ask for it again inside.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "defines_function",
+        "name": "classFee",
+        "params": 1
+       },
+       {
+        "rule": "param_not_input",
+        "name": "classFee"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Selection inside the function, with the boundary right (under 4)",
+     "feedback": "Inside the function: if classes < 4:. 4 itself isn't under 4.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atMost": 3,
+        "inFunction": "classFee"
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 4,
+        "inFunction": "classFee"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns 5 and 4 correctly",
+     "feedback": "Send each value back with return: return 5 and return 4.",
+     "check": {
+      "kind": "test",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "returns",
+        "name": "classFee",
+        "tests": [
+         "c1",
+         "c2"
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "not",
+          "check": {
+           "rule": "param_not_input",
+           "name": "classFee"
+          }
+         },
+         {
+          "rule": "returns",
+          "name": "classFee"
+         }
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "classFee"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B9",
+     "text": "Calls the function with the value typed in",
+     "feedback": "Call it with the input: each = classFee(booked).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "classFee",
+      "argFromInput": true,
+      "allowDefined": true
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the result",
+     "feedback": "Show what the function returned: print(\"Price per class:\", each).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "t1",
+       "t2"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests call classFee(3) and classFee(4) (the boundary), then run the whole program with an input.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def classFee(classes):\n    if classes < 4:\n        return 5\n    else:\n        return 4\n\nbooked = int(input(\"Classes booked: \"))\neach = classFee(booked)\nprint(\"Price per class:\", each)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "P",
+     "code": "def classFee(classes):\n    if classes < 4:\n        print(5)\n    else:\n        print(4)\n\nbooked = int(input(\"Classes booked: \"))\neach = classFee(booked)\nprint(\"Price per class:\", each)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "print instead of return: nothing is returned",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "B",
+     "code": "def classFee(classes):\n    if classes <= 4:\n        return 5\n    else:\n        return 4\n\nbooked = int(input(\"Classes booked: \"))\neach = classFee(booked)\nprint(\"Price per class:\", each)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "<= 4: the boundary is wrong (MP3 follows through)",
+     "mistake": "boundary"
+    },
+    {
+     "id": "S",
+     "code": "def classFee(classes):\n    if classes < 4:\n        return 5\n    else:\n        return 4\n\nbooked = int(input(\"Classes booked: \"))\nclassFee(booked)\nprint(\"Price per class:\", booked)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "Called, but the result isn't stored or used: it outputs the input instead",
+     "mistake": "result-unused"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "C",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "def classFee(classes):",
+     "    if classes < 4:",
+     "        return 5",
+     "    else:",
+     "        return 4",
+     "booked = int(input(\"Classes booked: \"))",
+     "each = classFee(booked)",
+     "print(\"Price per class:\", each)"
+    ],
+    "distractors": [
+     {
+      "line": "    if classes <= 4:",
+      "why": "4 isn't under 4, so <= is the wrong boundary"
+     },
+     {
+      "line": "        print(5)",
+      "why": "print shows the value but returns nothing"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C4-R3A",
+   "title": "Taxi night rate",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A taxi charges 2 pounds a mile before 22:00, and 3 pounds a mile from 22:00.",
+   "bullets": [
+    "defines a function rate() with a parameter hour",
+    "inside it, checks whether hour is under 22",
+    "returns 2 if it is, otherwise 3",
+    "takes the hour as input and calls rate() with it",
+    "outputs the result."
+   ],
+   "sayItSimply": "Fill each gap: the comparison, the value to return, the function to call, and what to show.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B7",
+    "B2",
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "subprogram": "function",
+   "modelPython": "def rate(hour):\n    if hour < 22:\n        return 2\n    else:\n        return 3\n\ntime = int(input(\"Hour (0 to 23): \"))\nperMile = rate(time)\nprint(\"Per mile:\", perMile)\n",
+   "modelERL": "function rate(hour)\n    if hour < 22 then\n        return 2\n    else\n        return 3\n    endif\nendfunction\n\ntime = input(\"Hour (0 to 23): \")\nperMile = rate(time)\nprint(\"Per mile: \" + str(perMile))",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "rate",
+      "args": [
+       21
+      ]
+     },
+     "expectReturn": 2
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "rate",
+      "args": [
+       22
+      ]
+     },
+     "expectReturn": 3
+    },
+    {
+     "id": "t1",
+     "inputs": [
+      "20"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "25"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      3
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named rate with a parameter (used, not replaced by input())",
+     "feedback": "Give it a parameter and use it: def rate(hour):. Don't ask for it again inside.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "defines_function",
+        "name": "rate",
+        "params": 1
+       },
+       {
+        "rule": "param_not_input",
+        "name": "rate"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Selection inside the function, with the boundary right (under 22)",
+     "feedback": "Inside the function: if hour < 22:. 22 itself isn't under 22.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atMost": 21,
+        "inFunction": "rate"
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 22,
+        "inFunction": "rate"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns 2 and 3 correctly",
+     "feedback": "Send each value back with return: return 2 and return 3.",
+     "check": {
+      "kind": "test",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "returns",
+        "name": "rate",
+        "tests": [
+         "c1",
+         "c2"
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "not",
+          "check": {
+           "rule": "param_not_input",
+           "name": "rate"
+          }
+         },
+         {
+          "rule": "returns",
+          "name": "rate"
+         }
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "rate"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B9",
+     "text": "Calls the function with the value typed in",
+     "feedback": "Call it with the input: perMile = rate(time).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "rate",
+      "argFromInput": true,
+      "allowDefined": true
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the result",
+     "feedback": "Show what the function returned: print(\"Per mile:\", perMile).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "t1",
+       "t2"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests call rate(21) and rate(22) (the boundary), then run the whole program with an input.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def rate(hour):\n    if hour < 22:\n        return 2\n    else:\n        return 3\n\ntime = int(input(\"Hour (0 to 23): \"))\nperMile = rate(time)\nprint(\"Per mile:\", perMile)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "N",
+     "code": "def rate():\n    hour = int(input(\"Hour (0 to 23): \"))\n    if hour < 22:\n        return 2\n    else:\n        return 3\n\nperMile = rate()\nprint(\"Per mile:\", perMile)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 3,
+     "what": "No parameter: the value is asked for inside the function, so the call can't pass it in (MP3 and MP5 follow through)",
+     "mistake": "no-parameter"
+    },
+    {
+     "id": "I",
+     "code": "def rate(hour):\n    hour = int(input(\"Hour (0 to 23): \"))\n    if hour < 22:\n        return 2\n    else:\n        return 3\n\ntime = int(input(\"Hour (0 to 23): \"))\nperMile = rate(time)\nprint(\"Per mile:\", perMile)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "input() inside the function replaces the parameter (MP3 and MP5 follow through)",
+     "mistake": "input-overwrites"
+    },
+    {
+     "id": "U",
+     "code": "def rate(hour):\n    if hour < 22:\n        return 2\n    else:\n        return 3\n\ntime = int(input(\"Hour (0 to 23): \"))\nif time < 22:\n    print(\"Per mile:\", 2)\nelse:\n    print(\"Per mile:\", 3)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The function is never called: the working is copied out below it instead",
+     "mistake": "not-called"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "fill",
+    "code": "def rate(hour):\n    if hour ____ 22:\n        return ____\n    else:\n        return 3\n\ntime = int(input(\"Hour (0 to 23): \"))\nperMile = ____(time)\nprint(\"Per mile:\", ____)",
+    "gaps": [
+     {
+      "accept": [
+       "<"
+      ]
+     },
+     {
+      "accept": [
+       "2"
+      ]
+     },
+     {
+      "accept": [
+       "rate"
+      ]
+     },
+     {
+      "accept": [
+       "perMile"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C4-R3B",
+   "title": "Toy library",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A toy library lends toys for 14 days to children under 8, and 21 days to older children.",
+   "bullets": [
+    "defines a function loanDays() with a parameter age",
+    "inside it, checks whether age is under 8",
+    "returns 14 if it is, otherwise 21",
+    "takes the child's age as input and calls loanDays() with it",
+    "outputs the result."
+   ],
+   "sayItSimply": "Fill each gap: the comparison, the value to return, the function to call, and what to show.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B7",
+    "B2",
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "subprogram": "function",
+   "modelPython": "def loanDays(age):\n    if age < 8:\n        return 14\n    else:\n        return 21\n\nchild = int(input(\"Child's age: \"))\ndays = loanDays(child)\nprint(\"Loan days:\", days)\n",
+   "modelERL": "function loanDays(age)\n    if age < 8 then\n        return 14\n    else\n        return 21\n    endif\nendfunction\n\nchild = input(\"Child's age: \")\ndays = loanDays(child)\nprint(\"Loan days: \" + str(days))",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "loanDays",
+      "args": [
+       7
+      ]
+     },
+     "expectReturn": 14
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "loanDays",
+      "args": [
+       8
+      ]
+     },
+     "expectReturn": 21
+    },
+    {
+     "id": "t1",
+     "inputs": [
+      "6"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      14
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "11"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      21
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named loanDays with a parameter (used, not replaced by input())",
+     "feedback": "Give it a parameter and use it: def loanDays(age):. Don't ask for it again inside.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "defines_function",
+        "name": "loanDays",
+        "params": 1
+       },
+       {
+        "rule": "param_not_input",
+        "name": "loanDays"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Selection inside the function, with the boundary right (under 8)",
+     "feedback": "Inside the function: if age < 8:. 8 itself isn't under 8.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atMost": 7,
+        "inFunction": "loanDays"
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 8,
+        "inFunction": "loanDays"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns 14 and 21 correctly",
+     "feedback": "Send each value back with return: return 14 and return 21.",
+     "check": {
+      "kind": "test",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "returns",
+        "name": "loanDays",
+        "tests": [
+         "c1",
+         "c2"
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "not",
+          "check": {
+           "rule": "param_not_input",
+           "name": "loanDays"
+          }
+         },
+         {
+          "rule": "returns",
+          "name": "loanDays"
+         }
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "loanDays"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B9",
+     "text": "Calls the function with the value typed in",
+     "feedback": "Call it with the input: days = loanDays(child).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "loanDays",
+      "argFromInput": true,
+      "allowDefined": true
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the result",
+     "feedback": "Show what the function returned: print(\"Loan days:\", days).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "t1",
+       "t2"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests call loanDays(7) and loanDays(8) (the boundary), then run the whole program with an input.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def loanDays(age):\n    if age < 8:\n        return 14\n    else:\n        return 21\n\nchild = int(input(\"Child's age: \"))\ndays = loanDays(child)\nprint(\"Loan days:\", days)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "N",
+     "code": "def loanDays():\n    age = int(input(\"Child's age: \"))\n    if age < 8:\n        return 14\n    else:\n        return 21\n\ndays = loanDays()\nprint(\"Loan days:\", days)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 3,
+     "what": "No parameter: the value is asked for inside the function, so the call can't pass it in (MP3 and MP5 follow through)",
+     "mistake": "no-parameter"
+    },
+    {
+     "id": "I",
+     "code": "def loanDays(age):\n    age = int(input(\"Child's age: \"))\n    if age < 8:\n        return 14\n    else:\n        return 21\n\nchild = int(input(\"Child's age: \"))\ndays = loanDays(child)\nprint(\"Loan days:\", days)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "input() inside the function replaces the parameter (MP3 and MP5 follow through)",
+     "mistake": "input-overwrites"
+    },
+    {
+     "id": "U",
+     "code": "def loanDays(age):\n    if age < 8:\n        return 14\n    else:\n        return 21\n\nchild = int(input(\"Child's age: \"))\nif child < 8:\n    print(\"Loan days:\", 14)\nelse:\n    print(\"Loan days:\", 21)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The function is never called: the working is copied out below it instead",
+     "mistake": "not-called"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "fill",
+    "code": "def loanDays(age):\n    if age ____ 8:\n        return ____\n    else:\n        return 21\n\nchild = int(input(\"Child's age: \"))\ndays = ____(child)\nprint(\"Loan days:\", ____)",
+    "gaps": [
+     {
+      "accept": [
+       "<"
+      ]
+     },
+     {
+      "accept": [
+       "14"
+      ]
+     },
+     {
+      "accept": [
+       "loanDays"
+      ]
+     },
+     {
+      "accept": [
+       "days"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C4-R3C",
+   "title": "Boat hire",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A boat costs 15 pounds for under 2 hours, and 25 pounds for 2 hours or more.",
+   "bullets": [
+    "defines a function boatCost() with a parameter hours",
+    "inside it, checks whether hours is under 2",
+    "returns 15 if it is, otherwise 25",
+    "takes the hours as input and calls boatCost() with it",
+    "outputs the result."
+   ],
+   "sayItSimply": "Fill each gap: the comparison, the value to return, the function to call, and what to show.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B7",
+    "B2",
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "subprogram": "function",
+   "modelPython": "def boatCost(hours):\n    if hours < 2:\n        return 15\n    else:\n        return 25\n\ntime = int(input(\"Hours: \"))\ncost = boatCost(time)\nprint(\"Boat hire:\", cost)\n",
+   "modelERL": "function boatCost(hours)\n    if hours < 2 then\n        return 15\n    else\n        return 25\n    endif\nendfunction\n\ntime = input(\"Hours: \")\ncost = boatCost(time)\nprint(\"Boat hire: \" + str(cost))",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "boatCost",
+      "args": [
+       1
+      ]
+     },
+     "expectReturn": 15
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "boatCost",
+      "args": [
+       2
+      ]
+     },
+     "expectReturn": 25
+    },
+    {
+     "id": "t1",
+     "inputs": [
+      "0"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      15
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      25
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named boatCost with a parameter (used, not replaced by input())",
+     "feedback": "Give it a parameter and use it: def boatCost(hours):. Don't ask for it again inside.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "defines_function",
+        "name": "boatCost",
+        "params": 1
+       },
+       {
+        "rule": "param_not_input",
+        "name": "boatCost"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Selection inside the function, with the boundary right (under 2)",
+     "feedback": "Inside the function: if hours < 2:. 2 itself isn't under 2.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atMost": 1,
+        "inFunction": "boatCost"
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 2,
+        "inFunction": "boatCost"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns 15 and 25 correctly",
+     "feedback": "Send each value back with return: return 15 and return 25.",
+     "check": {
+      "kind": "test",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "returns",
+        "name": "boatCost",
+        "tests": [
+         "c1",
+         "c2"
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "not",
+          "check": {
+           "rule": "param_not_input",
+           "name": "boatCost"
+          }
+         },
+         {
+          "rule": "returns",
+          "name": "boatCost"
+         }
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "boatCost"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B9",
+     "text": "Calls the function with the value typed in",
+     "feedback": "Call it with the input: cost = boatCost(time).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "boatCost",
+      "argFromInput": true,
+      "allowDefined": true
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the result",
+     "feedback": "Show what the function returned: print(\"Boat hire:\", cost).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "t1",
+       "t2"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests call boatCost(1) and boatCost(2) (the boundary), then run the whole program with an input.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def boatCost(hours):\n    if hours < 2:\n        return 15\n    else:\n        return 25\n\ntime = int(input(\"Hours: \"))\ncost = boatCost(time)\nprint(\"Boat hire:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "N",
+     "code": "def boatCost():\n    hours = int(input(\"Hours: \"))\n    if hours < 2:\n        return 15\n    else:\n        return 25\n\ncost = boatCost()\nprint(\"Boat hire:\", cost)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 3,
+     "what": "No parameter: the value is asked for inside the function, so the call can't pass it in (MP3 and MP5 follow through)",
+     "mistake": "no-parameter"
+    },
+    {
+     "id": "I",
+     "code": "def boatCost(hours):\n    hours = int(input(\"Hours: \"))\n    if hours < 2:\n        return 15\n    else:\n        return 25\n\ntime = int(input(\"Hours: \"))\ncost = boatCost(time)\nprint(\"Boat hire:\", cost)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "input() inside the function replaces the parameter (MP3 and MP5 follow through)",
+     "mistake": "input-overwrites"
+    },
+    {
+     "id": "U",
+     "code": "def boatCost(hours):\n    if hours < 2:\n        return 15\n    else:\n        return 25\n\ntime = int(input(\"Hours: \"))\nif time < 2:\n    print(\"Boat hire:\", 15)\nelse:\n    print(\"Boat hire:\", 25)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The function is never called: the working is copied out below it instead",
+     "mistake": "not-called"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "fill",
+    "code": "def boatCost(hours):\n    if hours ____ 2:\n        return ____\n    else:\n        return 25\n\ntime = int(input(\"Hours: \"))\ncost = ____(time)\nprint(\"Boat hire:\", ____)",
+    "gaps": [
+     {
+      "accept": [
+       "<"
+      ]
+     },
+     {
+      "accept": [
+       "15"
+      ]
+     },
+     {
+      "accept": [
+       "boatCost"
+      ]
+     },
+     {
+      "accept": [
+       "cost"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C4-R4A",
+   "title": "Trampoline park",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A trampoline park lets under-3s in free; everyone else pays 9 pounds.",
+   "bullets": [
+    "defines a function jumpPrice() with a parameter age",
+    "inside it, checks whether age is under 3",
+    "returns 0 if it is, otherwise 9",
+    "takes an age as input and calls jumpPrice() with it",
+    "outputs the result."
+   ],
+   "sayItSimply": "Build it a step at a time: the header, the check, the returns, the call, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B7",
+    "B2",
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "subprogram": "function",
+   "modelPython": "def jumpPrice(age):\n    if age < 3:\n        return 0\n    else:\n        return 9\n\njumper = int(input(\"Age: \"))\nprice = jumpPrice(jumper)\nprint(\"Price:\", price)\n",
+   "modelERL": "function jumpPrice(age)\n    if age < 3 then\n        return 0\n    else\n        return 9\n    endif\nendfunction\n\njumper = input(\"Age: \")\nprice = jumpPrice(jumper)\nprint(\"Price: \" + str(price))",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "jumpPrice",
+      "args": [
+       2
+      ]
+     },
+     "expectReturn": 0
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "jumpPrice",
+      "args": [
+       3
+      ]
+     },
+     "expectReturn": 9
+    },
+    {
+     "id": "t1",
+     "inputs": [
+      "1"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "6"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      9
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named jumpPrice with a parameter (used, not replaced by input())",
+     "feedback": "Give it a parameter and use it: def jumpPrice(age):. Don't ask for it again inside.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "defines_function",
+        "name": "jumpPrice",
+        "params": 1
+       },
+       {
+        "rule": "param_not_input",
+        "name": "jumpPrice"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Selection inside the function, with the boundary right (under 3)",
+     "feedback": "Inside the function: if age < 3:. 3 itself isn't under 3.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atMost": 2,
+        "inFunction": "jumpPrice"
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 3,
+        "inFunction": "jumpPrice"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns 0 and 9 correctly",
+     "feedback": "Send each value back with return: return 0 and return 9.",
+     "check": {
+      "kind": "test",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "returns",
+        "name": "jumpPrice",
+        "tests": [
+         "c1",
+         "c2"
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "not",
+          "check": {
+           "rule": "param_not_input",
+           "name": "jumpPrice"
+          }
+         },
+         {
+          "rule": "returns",
+          "name": "jumpPrice"
+         }
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "jumpPrice"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B9",
+     "text": "Calls the function with the value typed in",
+     "feedback": "Call it with the input: price = jumpPrice(jumper).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "jumpPrice",
+      "argFromInput": true,
+      "allowDefined": true
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the result",
+     "feedback": "Show what the function returned: print(\"Price:\", price).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "t1",
+       "t2"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests call jumpPrice(2) and jumpPrice(3) (the boundary), then run the whole program with an input.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def jumpPrice(age):\n    if age < 3:\n        return 0\n    else:\n        return 9\n\njumper = int(input(\"Age: \"))\nprice = jumpPrice(jumper)\nprint(\"Price:\", price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "P",
+     "code": "def jumpPrice(age):\n    if age < 3:\n        print(0)\n    else:\n        print(9)\n\njumper = int(input(\"Age: \"))\nprice = jumpPrice(jumper)\nprint(\"Price:\", price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "print instead of return: nothing is returned",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "S",
+     "code": "def jumpPrice(age):\n    if age < 3:\n        return 0\n    else:\n        return 9\n\njumper = int(input(\"Age: \"))\njumpPrice(jumper)\nprint(\"Price:\", jumper)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "Called, but the result isn't stored or used: it outputs the input instead",
+     "mistake": "result-unused"
+    },
+    {
+     "id": "O",
+     "code": "def jumpPrice(age):\n    return 9\n\njumper = int(input(\"Age: \"))\nif jumper < 3:\n    price = 0\nelse:\n    price = jumpPrice(jumper)\nprint(\"Price:\", price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The selection is written outside the function (MP3 follows through)",
+     "mistake": "code-outside"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "A",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Write the header of jumpPrice() with the parameter age",
+      "check": {
+       "kind": "code",
+       "rule": "defines_function",
+       "name": "jumpPrice",
+       "params": 1
+      },
+      "code": "def jumpPrice(age):\n    print(age)"
+     },
+     {
+      "n": 2,
+      "task": "Inside it, check whether age is under 3",
+      "check": {
+       "kind": "code",
+       "rule": "any",
+       "checks": [
+        {
+         "rule": "compares_bound",
+         "atMost": 2,
+         "inFunction": "jumpPrice"
+        },
+        {
+         "rule": "compares_bound",
+         "atLeast": 3,
+         "inFunction": "jumpPrice"
+        }
+       ]
+      },
+      "code": "def jumpPrice(age):\n    if age < 3:\n        print(\"under\")\n    else:\n        print(\"not under\")"
+     },
+     {
+      "n": 3,
+      "task": "Return 0 or 9",
+      "check": {
+       "kind": "test",
+       "rule": "returns",
+       "name": "jumpPrice",
+       "tests": [
+        "c1",
+        "c2"
+       ]
+      },
+      "code": "def jumpPrice(age):\n    if age < 3:\n        return 0\n    else:\n        return 9"
+     },
+     {
+      "n": 4,
+      "task": "Call it with the value typed in",
+      "check": {
+       "kind": "code",
+       "rule": "calls_given",
+       "name": "jumpPrice",
+       "argFromInput": true,
+       "allowDefined": true
+      },
+      "code": "def jumpPrice(age):\n    if age < 3:\n        return 0\n    else:\n        return 9\n\njumper = int(input(\"Age: \"))\nprice = jumpPrice(jumper)"
+     },
+     {
+      "n": 5,
+      "task": "Output the result",
+      "check": {
+       "kind": "test",
+       "rule": "prints_expected",
+       "tests": [
+        "t1",
+        "t2"
+       ]
+      },
+      "code": "def jumpPrice(age):\n    if age < 3:\n        return 0\n    else:\n        return 9\n\njumper = int(input(\"Age: \"))\nprice = jumpPrice(jumper)\nprint(\"Price:\", price)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C4-R4B",
+   "title": "Bike repair",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A bike shop charges 10 pounds to fit under 3 parts, and 18 pounds for 3 or more.",
+   "bullets": [
+    "defines a function repairCost() with a parameter parts",
+    "inside it, checks whether parts is under 3",
+    "returns 10 if it is, otherwise 18",
+    "takes the number of parts as input and calls repairCost() with it",
+    "outputs the result."
+   ],
+   "sayItSimply": "Build it a step at a time: the header, the check, the returns, the call, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B7",
+    "B2",
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "subprogram": "function",
+   "modelPython": "def repairCost(parts):\n    if parts < 3:\n        return 10\n    else:\n        return 18\n\nfitted = int(input(\"Parts: \"))\ncost = repairCost(fitted)\nprint(\"Repair cost:\", cost)\n",
+   "modelERL": "function repairCost(parts)\n    if parts < 3 then\n        return 10\n    else\n        return 18\n    endif\nendfunction\n\nfitted = input(\"Parts: \")\ncost = repairCost(fitted)\nprint(\"Repair cost: \" + str(cost))",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "repairCost",
+      "args": [
+       2
+      ]
+     },
+     "expectReturn": 10
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "repairCost",
+      "args": [
+       3
+      ]
+     },
+     "expectReturn": 18
+    },
+    {
+     "id": "t1",
+     "inputs": [
+      "1"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      10
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "6"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      18
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named repairCost with a parameter (used, not replaced by input())",
+     "feedback": "Give it a parameter and use it: def repairCost(parts):. Don't ask for it again inside.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "defines_function",
+        "name": "repairCost",
+        "params": 1
+       },
+       {
+        "rule": "param_not_input",
+        "name": "repairCost"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Selection inside the function, with the boundary right (under 3)",
+     "feedback": "Inside the function: if parts < 3:. 3 itself isn't under 3.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atMost": 2,
+        "inFunction": "repairCost"
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 3,
+        "inFunction": "repairCost"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns 10 and 18 correctly",
+     "feedback": "Send each value back with return: return 10 and return 18.",
+     "check": {
+      "kind": "test",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "returns",
+        "name": "repairCost",
+        "tests": [
+         "c1",
+         "c2"
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "not",
+          "check": {
+           "rule": "param_not_input",
+           "name": "repairCost"
+          }
+         },
+         {
+          "rule": "returns",
+          "name": "repairCost"
+         }
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "repairCost"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B9",
+     "text": "Calls the function with the value typed in",
+     "feedback": "Call it with the input: cost = repairCost(fitted).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "repairCost",
+      "argFromInput": true,
+      "allowDefined": true
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the result",
+     "feedback": "Show what the function returned: print(\"Repair cost:\", cost).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "t1",
+       "t2"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests call repairCost(2) and repairCost(3) (the boundary), then run the whole program with an input.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def repairCost(parts):\n    if parts < 3:\n        return 10\n    else:\n        return 18\n\nfitted = int(input(\"Parts: \"))\ncost = repairCost(fitted)\nprint(\"Repair cost:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "P",
+     "code": "def repairCost(parts):\n    if parts < 3:\n        print(10)\n    else:\n        print(18)\n\nfitted = int(input(\"Parts: \"))\ncost = repairCost(fitted)\nprint(\"Repair cost:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "print instead of return: nothing is returned",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "S",
+     "code": "def repairCost(parts):\n    if parts < 3:\n        return 10\n    else:\n        return 18\n\nfitted = int(input(\"Parts: \"))\nrepairCost(fitted)\nprint(\"Repair cost:\", fitted)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "Called, but the result isn't stored or used: it outputs the input instead",
+     "mistake": "result-unused"
+    },
+    {
+     "id": "O",
+     "code": "def repairCost(parts):\n    return 18\n\nfitted = int(input(\"Parts: \"))\nif fitted < 3:\n    cost = 10\nelse:\n    cost = repairCost(fitted)\nprint(\"Repair cost:\", cost)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The selection is written outside the function (MP3 follows through)",
+     "mistake": "code-outside"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "B",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Write the header of repairCost() with the parameter parts",
+      "check": {
+       "kind": "code",
+       "rule": "defines_function",
+       "name": "repairCost",
+       "params": 1
+      },
+      "code": "def repairCost(parts):\n    print(parts)"
+     },
+     {
+      "n": 2,
+      "task": "Inside it, check whether parts is under 3",
+      "check": {
+       "kind": "code",
+       "rule": "any",
+       "checks": [
+        {
+         "rule": "compares_bound",
+         "atMost": 2,
+         "inFunction": "repairCost"
+        },
+        {
+         "rule": "compares_bound",
+         "atLeast": 3,
+         "inFunction": "repairCost"
+        }
+       ]
+      },
+      "code": "def repairCost(parts):\n    if parts < 3:\n        print(\"under\")\n    else:\n        print(\"not under\")"
+     },
+     {
+      "n": 3,
+      "task": "Return 10 or 18",
+      "check": {
+       "kind": "test",
+       "rule": "returns",
+       "name": "repairCost",
+       "tests": [
+        "c1",
+        "c2"
+       ]
+      },
+      "code": "def repairCost(parts):\n    if parts < 3:\n        return 10\n    else:\n        return 18"
+     },
+     {
+      "n": 4,
+      "task": "Call it with the value typed in",
+      "check": {
+       "kind": "code",
+       "rule": "calls_given",
+       "name": "repairCost",
+       "argFromInput": true,
+       "allowDefined": true
+      },
+      "code": "def repairCost(parts):\n    if parts < 3:\n        return 10\n    else:\n        return 18\n\nfitted = int(input(\"Parts: \"))\ncost = repairCost(fitted)"
+     },
+     {
+      "n": 5,
+      "task": "Output the result",
+      "check": {
+       "kind": "test",
+       "rule": "prints_expected",
+       "tests": [
+        "t1",
+        "t2"
+       ]
+      },
+      "code": "def repairCost(parts):\n    if parts < 3:\n        return 10\n    else:\n        return 18\n\nfitted = int(input(\"Parts: \"))\ncost = repairCost(fitted)\nprint(\"Repair cost:\", cost)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C4-R4C",
+   "title": "Dog grooming",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A groomer charges 25 pounds for dogs under 10 kg, and 40 pounds for 10 kg or more.",
+   "bullets": [
+    "defines a function groomPrice() with a parameter kg",
+    "inside it, checks whether kg is under 10",
+    "returns 25 if it is, otherwise 40",
+    "takes the dog's weight as input and calls groomPrice() with it",
+    "outputs the result."
+   ],
+   "sayItSimply": "Build it a step at a time: the header, the check, the returns, the call, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B7",
+    "B2",
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "subprogram": "function",
+   "modelPython": "def groomPrice(kg):\n    if kg < 10:\n        return 25\n    else:\n        return 40\n\ndog = int(input(\"Dog's weight in kg: \"))\nprice = groomPrice(dog)\nprint(\"Grooming:\", price)\n",
+   "modelERL": "function groomPrice(kg)\n    if kg < 10 then\n        return 25\n    else\n        return 40\n    endif\nendfunction\n\ndog = input(\"Dog's weight in kg: \")\nprice = groomPrice(dog)\nprint(\"Grooming: \" + str(price))",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "groomPrice",
+      "args": [
+       9
+      ]
+     },
+     "expectReturn": 25
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "groomPrice",
+      "args": [
+       10
+      ]
+     },
+     "expectReturn": 40
+    },
+    {
+     "id": "t1",
+     "inputs": [
+      "8"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      25
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "13"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      40
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named groomPrice with a parameter (used, not replaced by input())",
+     "feedback": "Give it a parameter and use it: def groomPrice(kg):. Don't ask for it again inside.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "defines_function",
+        "name": "groomPrice",
+        "params": 1
+       },
+       {
+        "rule": "param_not_input",
+        "name": "groomPrice"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Selection inside the function, with the boundary right (under 10)",
+     "feedback": "Inside the function: if kg < 10:. 10 itself isn't under 10.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atMost": 9,
+        "inFunction": "groomPrice"
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 10,
+        "inFunction": "groomPrice"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns 25 and 40 correctly",
+     "feedback": "Send each value back with return: return 25 and return 40.",
+     "check": {
+      "kind": "test",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "returns",
+        "name": "groomPrice",
+        "tests": [
+         "c1",
+         "c2"
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "not",
+          "check": {
+           "rule": "param_not_input",
+           "name": "groomPrice"
+          }
+         },
+         {
+          "rule": "returns",
+          "name": "groomPrice"
+         }
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "groomPrice"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B9",
+     "text": "Calls the function with the value typed in",
+     "feedback": "Call it with the input: price = groomPrice(dog).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "groomPrice",
+      "argFromInput": true,
+      "allowDefined": true
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the result",
+     "feedback": "Show what the function returned: print(\"Grooming:\", price).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "t1",
+       "t2"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests call groomPrice(9) and groomPrice(10) (the boundary), then run the whole program with an input.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def groomPrice(kg):\n    if kg < 10:\n        return 25\n    else:\n        return 40\n\ndog = int(input(\"Dog's weight in kg: \"))\nprice = groomPrice(dog)\nprint(\"Grooming:\", price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "P",
+     "code": "def groomPrice(kg):\n    if kg < 10:\n        print(25)\n    else:\n        print(40)\n\ndog = int(input(\"Dog's weight in kg: \"))\nprice = groomPrice(dog)\nprint(\"Grooming:\", price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "print instead of return: nothing is returned",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "S",
+     "code": "def groomPrice(kg):\n    if kg < 10:\n        return 25\n    else:\n        return 40\n\ndog = int(input(\"Dog's weight in kg: \"))\ngroomPrice(dog)\nprint(\"Grooming:\", dog)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "Called, but the result isn't stored or used: it outputs the input instead",
+     "mistake": "result-unused"
+    },
+    {
+     "id": "O",
+     "code": "def groomPrice(kg):\n    return 40\n\ndog = int(input(\"Dog's weight in kg: \"))\nif dog < 10:\n    price = 25\nelse:\n    price = groomPrice(dog)\nprint(\"Grooming:\", price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The selection is written outside the function (MP3 follows through)",
+     "mistake": "code-outside"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "C",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Write the header of groomPrice() with the parameter kg",
+      "check": {
+       "kind": "code",
+       "rule": "defines_function",
+       "name": "groomPrice",
+       "params": 1
+      },
+      "code": "def groomPrice(kg):\n    print(kg)"
+     },
+     {
+      "n": 2,
+      "task": "Inside it, check whether kg is under 10",
+      "check": {
+       "kind": "code",
+       "rule": "any",
+       "checks": [
+        {
+         "rule": "compares_bound",
+         "atMost": 9,
+         "inFunction": "groomPrice"
+        },
+        {
+         "rule": "compares_bound",
+         "atLeast": 10,
+         "inFunction": "groomPrice"
+        }
+       ]
+      },
+      "code": "def groomPrice(kg):\n    if kg < 10:\n        print(\"under\")\n    else:\n        print(\"not under\")"
+     },
+     {
+      "n": 3,
+      "task": "Return 25 or 40",
+      "check": {
+       "kind": "test",
+       "rule": "returns",
+       "name": "groomPrice",
+       "tests": [
+        "c1",
+        "c2"
+       ]
+      },
+      "code": "def groomPrice(kg):\n    if kg < 10:\n        return 25\n    else:\n        return 40"
+     },
+     {
+      "n": 4,
+      "task": "Call it with the value typed in",
+      "check": {
+       "kind": "code",
+       "rule": "calls_given",
+       "name": "groomPrice",
+       "argFromInput": true,
+       "allowDefined": true
+      },
+      "code": "def groomPrice(kg):\n    if kg < 10:\n        return 25\n    else:\n        return 40\n\ndog = int(input(\"Dog's weight in kg: \"))\nprice = groomPrice(dog)"
+     },
+     {
+      "n": 5,
+      "task": "Output the result",
+      "check": {
+       "kind": "test",
+       "rule": "prints_expected",
+       "tests": [
+        "t1",
+        "t2"
+       ]
+      },
+      "code": "def groomPrice(kg):\n    if kg < 10:\n        return 25\n    else:\n        return 40\n\ndog = int(input(\"Dog's weight in kg: \"))\nprice = groomPrice(dog)\nprint(\"Grooming:\", price)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C4-Q1",
+   "title": "Ticket price",
+   "marks": 6,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "(a) Write a function ticketPrice() that takes an age as a parameter and returns the price. (b) Write program code that:",
+   "stem": "Children under 12 pay 4 pounds for a ticket and everyone else pays 7 pounds.",
+   "bullets": [
+    "takes an age as input",
+    "uses ticketPrice() to find the price",
+    "outputs it."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B7",
+    "B2",
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "subprogram": "function",
+   "modelPython": "def ticketPrice(age):\n    if age < 12:\n        return 4\n    else:\n        return 7\n\nage = int(input(\"Age: \"))\nprice = ticketPrice(age)\nprint(\"Price:\", price)\n",
+   "modelERL": "function ticketPrice(age)\n    if age < 12 then\n        return 4\n    else\n        return 7\n    endif\nendfunction\n\nage = input(\"Age: \")\nprice = ticketPrice(age)\nprint(\"Price: \" + str(price))",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "ticketPrice",
+      "args": [
+       11
+      ]
+     },
+     "expectReturn": 4
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "ticketPrice",
+      "args": [
+       12
+      ]
+     },
+     "expectReturn": 7
+    },
+    {
+     "id": "c3",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "ticketPrice",
+      "args": [
+       40
+      ]
+     },
+     "expectReturn": 7
+    },
+    {
+     "id": "r1",
+     "inputs": [
+      "8"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      4
+     ]
+    },
+    {
+     "id": "r2",
+     "inputs": [
+      "12"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      7
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "(a) Header and parameter",
+     "feedback": "Give the function a parameter and use it: def ticketPrice(age):. Don't ask for the age again inside.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "defines_function",
+        "name": "ticketPrice",
+        "params": 1
+       },
+       {
+        "rule": "param_not_input",
+        "name": "ticketPrice"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "(a) Checks < 12",
+     "feedback": "Under 12 means less than 12: if age < 12:. A 12-year-old pays 7.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atMost": 11,
+        "inFunction": "ticketPrice"
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 12,
+        "inFunction": "ticketPrice"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "(a) Gives 4 / 7 correctly",
+     "feedback": "4 for under 12, otherwise 7.",
+     "check": {
+      "kind": "test",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "returns_or_prints",
+        "name": "ticketPrice",
+        "tests": [
+         "c1",
+         "c2",
+         "c3"
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "not",
+          "check": {
+           "rule": "param_not_input",
+           "name": "ticketPrice"
+          }
+         },
+         {
+          "rule": "returns",
+          "name": "ticketPrice"
+         }
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "ticketPrice"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B7",
+     "text": "(a) Uses return",
+     "feedback": "Send the price back with return, not print.",
+     "check": {
+      "kind": "code",
+      "rule": "returns",
+      "name": "ticketPrice"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B9",
+     "text": "(b) Calls ticketPrice() with the input",
+     "feedback": "Call it with the age typed in: price = ticketPrice(age).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "ticketPrice",
+      "argFromInput": true,
+      "allowDefined": true
+     }
+    },
+    {
+     "id": "MP6",
+     "block": "B11",
+     "text": "(b) Stores or outputs the result",
+     "feedback": "Store what it returns, then show it: print(\"Price:\", price).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "r1",
+       "r2"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The brief lists five mark points for 6 marks; (b)'s \"calls with the input and stores or outputs the result\" is written as two marks (MP5 and MP6).",
+    "The tests call ticketPrice(11), ticketPrice(12) and ticketPrice(40), then run the program with ages 8 and 12.",
+    "<= 12 loses the check mark (MP2) only; the return and output marks follow through (decision 40).",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def ticketPrice(age):\n    if age < 12:\n        return 4\n    else:\n        return 7\n\nage = int(input(\"Age: \"))\nprice = ticketPrice(age)\nprint(\"Price:\", price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0,
+      "MP6": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "def ticketPrice(a):\n    price = 7\n    if a <= 11:\n        price = 4\n    return price\n\nprint(\"Price:\", ticketPrice(int(input(\"Age: \"))))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Correct, written differently: a price variable, <= 11, and the call in the print"
+    },
+    {
+     "id": "N",
+     "code": "def ticketPrice():\n    age = int(input(\"Age: \"))\n    if age < 12:\n        return 4\n    else:\n        return 7\n\nprice = ticketPrice()\nprint(\"Price:\", price)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0,
+      "MP6": 1
+     },
+     "total": 4,
+     "what": "No parameter: the age is asked for inside the function (MP3 and MP6 follow through)",
+     "mistake": "no-parameter"
+    },
+    {
+     "id": "I",
+     "code": "def ticketPrice(age):\n    age = int(input(\"Age: \"))\n    if age < 12:\n        return 4\n    else:\n        return 7\n\nage = int(input(\"Age: \"))\nprice = ticketPrice(age)\nprint(\"Price:\", price)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "input() inside the function replaces the parameter (MP3 and MP6 follow through)",
+     "mistake": "input-overwrites"
+    },
+    {
+     "id": "P",
+     "code": "def ticketPrice(age):\n    if age < 12:\n        print(4)\n    else:\n        print(7)\n\nage = int(input(\"Age: \"))\nticketPrice(age)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "print instead of return: the price is shown, but nothing is returned",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "U",
+     "code": "def ticketPrice(age):\n    if age < 12:\n        return 4\n    else:\n        return 7\n\nage = int(input(\"Age: \"))\nif age < 12:\n    print(\"Price:\", 4)\nelse:\n    print(\"Price:\", 7)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "ticketPrice() is never called: the working is copied out instead",
+     "mistake": "not-called"
+    },
+    {
+     "id": "S",
+     "code": "def ticketPrice(age):\n    if age < 12:\n        return 4\n    else:\n        return 7\n\nage = int(input(\"Age: \"))\nticketPrice(age)\nprint(\"Price:\", age)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 0
+     },
+     "total": 5,
+     "what": "Called, but the result isn't stored or used",
+     "mistake": "result-unused"
+    },
+    {
+     "id": "B",
+     "code": "def ticketPrice(age):\n    if age <= 12:\n        return 4\n    else:\n        return 7\n\nage = int(input(\"Age: \"))\nprice = ticketPrice(age)\nprint(\"Price:\", price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "<= 12: a 12-year-old pays the child price. Loses MP2 only; MP3 and MP6 follow through (decision 40)",
+     "mistake": "boundary"
+    },
+    {
+     "id": "O",
+     "code": "def ticketPrice(age):\n    return 7\n\nage = int(input(\"Age: \"))\nif age < 12:\n    price = 4\nelse:\n    price = ticketPrice(age)\nprint(\"Price:\", price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "The check is outside the function (MP3 follows through)",
+     "mistake": "code-outside"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "C4-Q2",
+   "title": "Grade",
+   "marks": 6,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a function grade() that takes a mark as a parameter and returns \"Merit\" for 70 to 100, \"Pass\" for 40 to 69, otherwise \"Fail\". Then write code that:",
+   "stem": "A test is marked out of 100.",
+   "bullets": [
+    "uses it for a mark that is input",
+    "outputs the grade."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B7",
+    "B3",
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "subprogram": "function",
+   "modelPython": "def grade(mark):\n    if mark >= 70:\n        return \"Merit\"\n    elif mark >= 40:\n        return \"Pass\"\n    else:\n        return \"Fail\"\n\nmark = int(input(\"Mark: \"))\nresult = grade(mark)\nprint(result)\n",
+   "modelERL": "function grade(mark)\n    if mark >= 70 then\n        return \"Merit\"\n    elseif mark >= 40 then\n        return \"Pass\"\n    else\n        return \"Fail\"\n    endif\nendfunction\n\nmark = input(\"Mark: \")\nresult = grade(mark)\nprint(result)",
+   "tests": [
+    {
+     "id": "m100",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "grade",
+      "args": [
+       100
+      ]
+     },
+     "expectReturn": "Merit"
+    },
+    {
+     "id": "m70",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "grade",
+      "args": [
+       70
+      ]
+     },
+     "expectReturn": "Merit"
+    },
+    {
+     "id": "m69",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "grade",
+      "args": [
+       69
+      ]
+     },
+     "expectReturn": "Pass"
+    },
+    {
+     "id": "m40",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "grade",
+      "args": [
+       40
+      ]
+     },
+     "expectReturn": "Pass"
+    },
+    {
+     "id": "m39",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "grade",
+      "args": [
+       39
+      ]
+     },
+     "expectReturn": "Fail"
+    },
+    {
+     "id": "r1",
+     "inputs": [
+      "75"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Merit"
+     ],
+     "expectNotText": [
+      "Pass",
+      "Fail"
+     ]
+    },
+    {
+     "id": "r2",
+     "inputs": [
+      "40"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Pass"
+     ],
+     "expectNotText": [
+      "Merit",
+      "Fail"
+     ]
+    },
+    {
+     "id": "r3",
+     "inputs": [
+      "12"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Fail"
+     ],
+     "expectNotText": [
+      "Merit",
+      "Pass"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Header and parameter",
+     "feedback": "def grade(mark):, using the parameter (not input()).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "defines_function",
+        "name": "grade",
+        "params": 1
+       },
+       {
+        "rule": "param_not_input",
+        "name": "grade"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B3",
+     "text": "Boundary at 70 right",
+     "feedback": "70 is a Merit: mark >= 70.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atLeast": 70,
+        "inFunction": "grade"
+       },
+       {
+        "rule": "compares_bound",
+        "atMost": 69,
+        "inFunction": "grade"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B3",
+     "text": "Boundary at 40 right",
+     "feedback": "40 is a Pass: mark >= 40.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atLeast": 40,
+        "inFunction": "grade"
+       },
+       {
+        "rule": "compares_bound",
+        "atMost": 39,
+        "inFunction": "grade"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B7",
+     "text": "Three returns",
+     "feedback": "Return each grade: return \"Merit\", return \"Pass\", return \"Fail\".",
+     "check": {
+      "kind": "test",
+      "rule": "returns",
+      "name": "grade",
+      "tests": [
+       "m100",
+       "m70",
+       "m69",
+       "m40",
+       "m39"
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "grade"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    },
+    {
+     "id": "MP5",
+     "block": "B9",
+     "text": "Call with input",
+     "feedback": "Call it with the mark typed in: grade(mark).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "grade",
+      "argFromInput": true,
+      "allowDefined": true
+     }
+    },
+    {
+     "id": "MP6",
+     "block": "B11",
+     "text": "Output result",
+     "feedback": "Show what grade() returns: print(result).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "r1",
+       "r2",
+       "r3"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The brief lists five mark points for 6 marks; the boundaries at 70 and 40 are a mark each.",
+    "The tests call grade() at 100, 70, 69, 40 and 39, then run the program with 75, 40 and 12."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def grade(mark):\n    if mark >= 70:\n        return \"Merit\"\n    elif mark >= 40:\n        return \"Pass\"\n    else:\n        return \"Fail\"\n\nmark = int(input(\"Mark: \"))\nresult = grade(mark)\nprint(result)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0,
+      "MP6": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "def grade(m):\n    if m < 40:\n        return \"Fail\"\n    elif m < 70:\n        return \"Pass\"\n    return \"Merit\"\n\nprint(\"Grade:\", grade(int(input(\"Mark: \"))))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Correct, written differently: the lowest grade first, with <"
+    },
+    {
+     "id": "H",
+     "code": "def grade(mark):\n    if mark > 70:\n        return \"Merit\"\n    elif mark >= 40:\n        return \"Pass\"\n    else:\n        return \"Fail\"\n\nmark = int(input(\"Mark: \"))\nprint(grade(mark))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "> 70: a mark of 70 isn't a Merit (MP4 follows through)",
+     "mistake": "boundary"
+    },
+    {
+     "id": "L",
+     "code": "def grade(mark):\n    if mark >= 70:\n        return \"Merit\"\n    elif mark > 40:\n        return \"Pass\"\n    else:\n        return \"Fail\"\n\nmark = int(input(\"Mark: \"))\nprint(grade(mark))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "> 40: a mark of 40 isn't a Pass. Loses MP3 only; MP4 and MP6 follow through (decision 40)",
+     "mistake": "boundary"
+    },
+    {
+     "id": "P",
+     "code": "def grade(mark):\n    if mark >= 70:\n        print(\"Merit\")\n    elif mark >= 40:\n        print(\"Pass\")\n    else:\n        print(\"Fail\")\n\nmark = int(input(\"Mark: \"))\ngrade(mark)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "print instead of return",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "U",
+     "code": "def grade(mark):\n    if mark >= 70:\n        return \"Merit\"\n    elif mark >= 40:\n        return \"Pass\"\n    else:\n        return \"Fail\"\n\nmark = int(input(\"Mark: \"))\nif mark >= 70:\n    print(\"Merit\")\nelif mark >= 40:\n    print(\"Pass\")\nelse:\n    print(\"Fail\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "grade() is never called: the working is copied out",
+     "mistake": "not-called"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "C4-Q3",
+   "title": "Character moves",
+   "marks": 5,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a function that:",
+   "stem": "A game character's position x must stay between 0 and 100.",
+   "bullets": [
+    "is called move() and takes the position and a step as parameters",
+    "adds the step to the position",
+    "keeps it at 0 if it goes below 0, and at 100 if it goes above 100",
+    "returns the new position."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B7",
+    "B2",
+    "B12"
+   ],
+   "subprogram": "function",
+   "modelPython": "def move(x, step):\n    x = x + step\n    if x < 0:\n        x = 0\n    if x > 100:\n        x = 100\n    return x\n",
+   "modelERL": "function move(x, step)\n    x = x + step\n    if x < 0 then\n        x = 0\n    endif\n    if x > 100 then\n        x = 100\n    endif\n    return x\nendfunction",
+   "tests": [
+    {
+     "id": "mid",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "move",
+      "args": [
+       50,
+       20
+      ]
+     },
+     "expectReturn": 70
+    },
+    {
+     "id": "low",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "move",
+      "args": [
+       5,
+       -10
+      ]
+     },
+     "expectReturn": 0
+    },
+    {
+     "id": "high",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "move",
+      "args": [
+       95,
+       10
+      ]
+     },
+     "expectReturn": 100
+    },
+    {
+     "id": "edge",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "move",
+      "args": [
+       100,
+       0
+      ]
+     },
+     "expectReturn": 100
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Header with 2 parameters",
+     "feedback": "def move(x, step):, using the parameters.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "defines_function",
+        "name": "move",
+        "params": 2
+       },
+       {
+        "rule": "param_not_input",
+        "name": "move"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B12",
+     "text": "Adds step",
+     "feedback": "Add the step to the position: x = x + step.",
+     "check": {
+      "kind": "code",
+      "rule": "computes_with_params",
+      "name": "move",
+      "op": "+"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B2",
+     "text": "Clamps low (below 0 becomes 0)",
+     "feedback": "If the new position is below 0, make it 0: if x < 0: x = 0.",
+     "check": {
+      "kind": "test",
+      "rule": "returns_or_prints",
+      "name": "move",
+      "tests": [
+       "low"
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B2",
+     "text": "Clamps high (above 100 becomes 100)",
+     "feedback": "If it's above 100, make it 100: if x > 100: x = 100.",
+     "check": {
+      "kind": "test",
+      "rule": "returns_or_prints",
+      "name": "move",
+      "tests": [
+       "high",
+       "edge"
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B7",
+     "text": "Returns",
+     "feedback": "Send the new position back: return x.",
+     "check": {
+      "kind": "test",
+      "rule": "returns",
+      "name": "move",
+      "tests": [
+       "mid"
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "move"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "(2024 8(b) style.) The tests call move(50, 20), move(5, -10), move(95, 10) and move(100, 0).",
+    "min() and max() are fine for the clamping."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def move(x, step):\n    x = x + step\n    if x < 0:\n        x = 0\n    if x > 100:\n        x = 100\n    return x\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "def move(pos, step):\n    new = pos + step\n    if new < 0:\n        return 0\n    elif new > 100:\n        return 100\n    return new\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a new variable and early returns"
+    },
+    {
+     "id": "L",
+     "code": "def move(x, step):\n    x = x + step\n    if x > 100:\n        x = 100\n    return x\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "No low clamp: it can go below 0"
+    },
+    {
+     "id": "H",
+     "code": "def move(x, step):\n    x = x + step\n    if x < 0:\n        x = 0\n    if x > 100:\n        x = 99\n    return x\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Clamps high to 99, not 100"
+    },
+    {
+     "id": "P",
+     "code": "def move(x, step):\n    x = x + step\n    if x < 0:\n        x = 0\n    if x > 100:\n        x = 100\n    print(x)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "print instead of return",
+     "mistake": "print-not-return"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "Rungs 1–4 all practise one shape in 12 contexts: a function with a parameter and a selection that returns one of two values, called with the input, its result output. Functions are tested by calling them at the boundary (limit − 1 and limit), then the whole program is run with an input."
+  },
+  {
+   "text": "\"Header and parameter\" includes using the parameter: input() inside the function that replaces it loses that mark only (the return and output marks follow through). No parameter loses it and the calling mark (the call can't pass the input)."
+  },
+  {
+   "text": "\"Selection inside the function, with the boundary right\" is marked on the code: only conditions inside the function count, so a check written outside it loses this mark (code outside); <= for \"under\" loses it too. The return mark follows through on both."
+  },
+  {
+   "text": "Ticket price: the brief lists five mark points for 6 marks; (b) is two marks, calling with the input and storing or outputting the result. \"Gives 4 / 7\" is checked by calling (returned, or printed instead), so print instead of return loses \"uses return\" only. <= 12 loses MP2 only: MP3 and MP6 follow through (decision 40, as B3 in decision 34)."
+  },
+  {
+   "text": "Grade: the brief lists five mark points for 6 marks; the boundaries at 70 and 40 are a mark each. A wrong boundary (> 70 or > 40) loses that boundary's mark only; the returns (MP4) and the output (MP6) follow through (decision 40)."
+  },
+  {
+   "text": "Character moves: the clamps are checked by calling move(5, -10), move(95, 10) and move(100, 0), returned or printed; print instead of return loses \"returns\" only."
+  },
+  {
+   "text": "Every def is shown as function … endfunction in the ERL view (decision 38): every question here asks for a function."
+  }
+ ]
+}

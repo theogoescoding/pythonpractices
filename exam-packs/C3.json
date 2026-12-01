@@ -1,0 +1,4588 @@
+{
+ "id": "C3",
+ "kind": "combination",
+ "status": "live",
+ "title": "Search a list and count",
+ "display": {
+  "title": "Search a list and count"
+ },
+ "blocks": [
+  "B5",
+  "B2",
+  "B3",
+  "B6",
+  "B11"
+ ],
+ "pnl": [
+  {
+   "unit": "lists",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "unit": "linear-search",
+   "levels": [
+    9,
+    10
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "counter-not-index",
+   "text": "the counter not used as the index (ER 2024)"
+  },
+  {
+   "id": "item-as-index",
+   "text": "for x in arr: then arr[x] (the item used as a position)"
+  },
+  {
+   "id": "start-at-one",
+   "text": "starting at index 1"
+  },
+  {
+   "id": "count-reset",
+   "text": "count = 0 inside the loop"
+  },
+  {
+   "id": "printed-in-loop",
+   "text": "the result printed inside the loop"
+  },
+  {
+   "id": "not-found-each",
+   "text": "a line printed for every item that doesn't match (the search's output before the loop ends)"
+  },
+  {
+   "id": "parallel-index",
+   "text": "a parallel array read at the wrong index"
+  }
+ ],
+ "questions": [
+  {
+   "id": "C3-R1A",
+   "title": "Park trees",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "The array heights stores the heights, in metres, of 6 trees in a park.",
+   "bullets": [
+    "sets a count to 0",
+    "goes through every item in heights",
+    "checks whether each item is 10 or more, using the counter as the index",
+    "adds 1 to the count when it is",
+    "outputs the count in a message after the loop."
+   ],
+   "sayItSimply": "Start a count at 0. Go through every height. If it is 10 or more, add 1. Show the count after the loop.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B5",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "heights = [8, 12, 10, 4, 15, 9]\n",
+   "modelPython": "count = 0\nfor i in range(len(heights)):\n    if heights[i] >= 10:\n        count = count + 1\nprint(\"Tall trees:\", count)\n",
+   "modelERL": "count = 0\nfor i = 0 to heights.length - 1\n    if heights[i] >= 10 then\n        count = count + 1\n    endif\nnext i\nprint(\"Tall trees: \" + str(count))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [],
+     "spare": [],
+     "given": "heights = [11, 2, 3, 4, 5, 20]\n",
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [],
+     "spare": [],
+     "given": "heights = [1, 2, 3, 4, 5, 6]\n",
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the count to 0 before the loop",
+     "feedback": "Start the count at 0, once, before the loop: count = 0.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loops through every item of heights",
+     "feedback": "Go through every item, from index 0 to the last: for i in range(len(heights)):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "heights",
+      "length": 6
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Checks each item, using the counter as the index (heights[i] >= 10)",
+     "feedback": "Use the counter to pick each item: if heights[i] >= 10:",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "heights"
+       },
+       {
+        "rule": "compares_bound",
+        "of": "heights",
+        "atLeast": 10
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Adds 1 to the count inside the if",
+     "feedback": "Inside the if, add 1: count = count + 1.",
+     "check": {
+      "kind": "code",
+      "rule": "update_in_if",
+      "op": "add"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the count once, after the loop, in a message",
+     "feedback": "After the loop, show it with words: print(\"Tall trees:\", count).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for x in heights: with x is fine for MP2 and MP3.",
+    "The tests swap in other arrays, with matches at the first and last index."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor i in range(len(heights)):\n    if heights[i] >= 10:\n        count = count + 1\nprint(\"Tall trees:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "count = 0\ni = 0\nwhile i < len(heights):\n    if heights[i] >= 10:\n        count = count + 1\n    i = i + 1\nprint(\"Tall trees:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop with the counter as the index"
+    },
+    {
+     "id": "G2",
+     "code": "count = 0\nfor x in heights:\n    if x >= 10:\n        count += 1\nprint(\"Tall trees:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: for each, and +="
+    },
+    {
+     "id": "C",
+     "code": "count = 0\nfor i in range(len(heights)):\n    if heights[1] >= 10:\n        count = count + 1\nprint(\"Tall trees:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "heights[1] every time: the counter isn't the index (MP5 follows through)",
+     "mistake": "counter-not-index"
+    },
+    {
+     "id": "I",
+     "code": "count = 0\nfor x in heights:\n    if heights[x] >= 10:\n        count = count + 1\nprint(\"Tall trees:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "for x in heights then heights[x]: the item used as a position (MP5 follows through)",
+     "mistake": "item-as-index"
+    },
+    {
+     "id": "S",
+     "code": "count = 0\nfor i in range(1, len(heights)):\n    if heights[i] >= 10:\n        count = count + 1\nprint(\"Tall trees:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Starts at index 1, so the first item is never checked (MP5 follows through)",
+     "mistake": "start-at-one"
+    },
+    {
+     "id": "R",
+     "code": "for i in range(len(heights)):\n    count = 0\n    if heights[i] >= 10:\n        count = count + 1\nprint(\"Tall trees:\", count)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "count = 0 inside the loop (MP5 follows through)",
+     "mistake": "count-reset"
+    },
+    {
+     "id": "P",
+     "code": "count = 0\nfor i in range(len(heights)):\n    if heights[i] >= 10:\n        count = count + 1\n    print(\"Tall trees:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The count is printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "count = 0",
+        "erl": "count = 0",
+        "right": true
+       },
+       {
+        "code": "count = 1",
+        "erl": "count = 1",
+        "why": "The count starts at 1, so it is one too many. Start at 0."
+       },
+       {
+        "code": "count == 0",
+        "erl": "count == 0",
+        "why": "== compares. To set the count, use one =."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "for i in range(len(heights)):",
+        "erl": "for i = 0 to heights.length - 1",
+        "right": true
+       },
+       {
+        "code": "for i in range(1, len(heights)):",
+        "erl": "for i = 1 to heights.length - 1",
+        "mistake": "start-at-one",
+        "why": "Starting at 1 misses the first item, at index 0."
+       },
+       {
+        "code": "for i in range(len(heights) - 1):",
+        "erl": "for i = 0 to heights.length - 1 - 1",
+        "why": "This stops before the last item. range(len(heights)) already ends at the last index."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    if heights[i] >= 10:",
+        "erl": "    if heights[i] >= 10 then",
+        "right": true
+       },
+       {
+        "code": "    if heights[1] >= 10:",
+        "erl": "    if heights[1] >= 10 then",
+        "mistake": "counter-not-index",
+        "why": "heights[1] checks the same item every time. Use the counter: heights[i]."
+       },
+       {
+        "code": "    if heights >= 10:",
+        "erl": "    if heights >= 10 then",
+        "mistake": "counter-not-index",
+        "why": "heights is the whole array. Check one item: heights[i]."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "        count = count + 1",
+        "erl": "        count = count + 1",
+        "right": true
+       },
+       {
+        "code": "        count = count",
+        "erl": "        count = count",
+        "why": "Nothing is added, so the count never changes. Write count = count + 1."
+       },
+       {
+        "code": "    count = count + 1",
+        "erl": "    count = count + 1",
+        "why": "Not inside the if, so every item is counted. Indent it under the if."
+       }
+      ]
+     },
+     {
+      "point": "MP5",
+      "options": [
+       {
+        "code": "print(\"Tall trees:\", count)",
+        "erl": "print(\"Tall trees: \" + str(count))",
+        "right": true
+       },
+       {
+        "code": "    print(\"Tall trees:\", count)",
+        "erl": "    print(\"Tall trees: \" + str(count))",
+        "mistake": "printed-in-loop",
+        "why": "Indented, it shows the count every time round. Show it once, after the loop."
+       },
+       {
+        "code": "print(count)",
+        "erl": "print(count)",
+        "why": "This shows the number with no words. Put it in a message."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP3",
+      "a": "C",
+      "b": "G1",
+      "right": "b",
+      "mistake": "counter-not-index",
+      "reasons": [
+       {
+        "text": "B checks heights[i], a different item each time round. A checks heights[1] every time.",
+        "right": true
+       },
+       {
+        "text": "A, because index 1 is the first item."
+       },
+       {
+        "text": "Both earn it: they both compare with 10."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "M",
+      "b": "S",
+      "right": "a",
+      "mistake": "start-at-one",
+      "reasons": [
+       {
+        "text": "A starts at index 0, the first item. B starts at 1, so the first item is never checked.",
+        "right": true
+       },
+       {
+        "text": "B, because the first item is item 1."
+       },
+       {
+        "text": "Both earn it: they both end at the last item."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C3-R1B",
+   "title": "Screen time",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "The array minutes stores a pupil's phone screen time for each of 7 days.",
+   "bullets": [
+    "sets a count to 0",
+    "goes through every item in minutes",
+    "checks whether each item is 120 or more, using the counter as the index",
+    "adds 1 to the count when it is",
+    "outputs the count in a message after the loop."
+   ],
+   "sayItSimply": "Count the days with 120 minutes or more. Show the count after the loop.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B5",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "minutes = [90, 130, 120, 60, 200, 45, 119]\n",
+   "modelPython": "count = 0\nfor i in range(len(minutes)):\n    if minutes[i] >= 120:\n        count = count + 1\nprint(\"Long screen days:\", count)\n",
+   "modelERL": "count = 0\nfor i = 0 to minutes.length - 1\n    if minutes[i] >= 120 then\n        count = count + 1\n    endif\nnext i\nprint(\"Long screen days: \" + str(count))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [],
+     "spare": [],
+     "given": "minutes = [150, 10, 20, 30, 40, 50, 121]\n",
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [],
+     "spare": [],
+     "given": "minutes = [0, 0, 0, 0, 0, 0, 0]\n",
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the count to 0 before the loop",
+     "feedback": "Start the count at 0, once, before the loop: count = 0.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loops through every item of minutes",
+     "feedback": "Go through every item, from index 0 to the last: for i in range(len(minutes)):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "minutes",
+      "length": 7
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Checks each item, using the counter as the index (minutes[i] >= 120)",
+     "feedback": "Use the counter to pick each item: if minutes[i] >= 120:",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "minutes"
+       },
+       {
+        "rule": "compares_bound",
+        "of": "minutes",
+        "atLeast": 120
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Adds 1 to the count inside the if",
+     "feedback": "Inside the if, add 1: count = count + 1.",
+     "check": {
+      "kind": "code",
+      "rule": "update_in_if",
+      "op": "add"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the count once, after the loop, in a message",
+     "feedback": "After the loop, show it with words: print(\"Long screen days:\", count).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for x in minutes: with x is fine for MP2 and MP3.",
+    "The tests swap in other arrays, with matches at the first and last index."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor i in range(len(minutes)):\n    if minutes[i] >= 120:\n        count = count + 1\nprint(\"Long screen days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "count = 0\ni = 0\nwhile i < len(minutes):\n    if minutes[i] >= 120:\n        count = count + 1\n    i = i + 1\nprint(\"Long screen days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop with the counter as the index"
+    },
+    {
+     "id": "G2",
+     "code": "count = 0\nfor x in minutes:\n    if x >= 120:\n        count += 1\nprint(\"Long screen days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: for each, and +="
+    },
+    {
+     "id": "C",
+     "code": "count = 0\nfor i in range(len(minutes)):\n    if minutes[1] >= 120:\n        count = count + 1\nprint(\"Long screen days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "minutes[1] every time: the counter isn't the index (MP5 follows through)",
+     "mistake": "counter-not-index"
+    },
+    {
+     "id": "I",
+     "code": "count = 0\nfor x in minutes:\n    if minutes[x] >= 120:\n        count = count + 1\nprint(\"Long screen days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "for x in minutes then minutes[x]: the item used as a position (MP5 follows through)",
+     "mistake": "item-as-index"
+    },
+    {
+     "id": "S",
+     "code": "count = 0\nfor i in range(1, len(minutes)):\n    if minutes[i] >= 120:\n        count = count + 1\nprint(\"Long screen days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Starts at index 1, so the first item is never checked (MP5 follows through)",
+     "mistake": "start-at-one"
+    },
+    {
+     "id": "R",
+     "code": "for i in range(len(minutes)):\n    count = 0\n    if minutes[i] >= 120:\n        count = count + 1\nprint(\"Long screen days:\", count)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "count = 0 inside the loop (MP5 follows through)",
+     "mistake": "count-reset"
+    },
+    {
+     "id": "P",
+     "code": "count = 0\nfor i in range(len(minutes)):\n    if minutes[i] >= 120:\n        count = count + 1\n    print(\"Long screen days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The count is printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "count = 0",
+        "erl": "count = 0",
+        "right": true
+       },
+       {
+        "code": "count = 1",
+        "erl": "count = 1",
+        "why": "The count starts at 1, so it is one too many. Start at 0."
+       },
+       {
+        "code": "count == 0",
+        "erl": "count == 0",
+        "why": "== compares. To set the count, use one =."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "for i in range(len(minutes)):",
+        "erl": "for i = 0 to minutes.length - 1",
+        "right": true
+       },
+       {
+        "code": "for i in range(1, len(minutes)):",
+        "erl": "for i = 1 to minutes.length - 1",
+        "mistake": "start-at-one",
+        "why": "Starting at 1 misses the first item, at index 0."
+       },
+       {
+        "code": "for i in range(len(minutes) - 1):",
+        "erl": "for i = 0 to minutes.length - 1 - 1",
+        "why": "This stops before the last item. range(len(minutes)) already ends at the last index."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    if minutes[i] >= 120:",
+        "erl": "    if minutes[i] >= 120 then",
+        "right": true
+       },
+       {
+        "code": "    if minutes[1] >= 120:",
+        "erl": "    if minutes[1] >= 120 then",
+        "mistake": "counter-not-index",
+        "why": "minutes[1] checks the same item every time. Use the counter: minutes[i]."
+       },
+       {
+        "code": "    if minutes >= 120:",
+        "erl": "    if minutes >= 120 then",
+        "mistake": "counter-not-index",
+        "why": "minutes is the whole array. Check one item: minutes[i]."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "        count = count + 1",
+        "erl": "        count = count + 1",
+        "right": true
+       },
+       {
+        "code": "        count = count",
+        "erl": "        count = count",
+        "why": "Nothing is added, so the count never changes. Write count = count + 1."
+       },
+       {
+        "code": "    count = count + 1",
+        "erl": "    count = count + 1",
+        "why": "Not inside the if, so every item is counted. Indent it under the if."
+       }
+      ]
+     },
+     {
+      "point": "MP5",
+      "options": [
+       {
+        "code": "print(\"Long screen days:\", count)",
+        "erl": "print(\"Long screen days: \" + str(count))",
+        "right": true
+       },
+       {
+        "code": "    print(\"Long screen days:\", count)",
+        "erl": "    print(\"Long screen days: \" + str(count))",
+        "mistake": "printed-in-loop",
+        "why": "Indented, it shows the count every time round. Show it once, after the loop."
+       },
+       {
+        "code": "print(count)",
+        "erl": "print(count)",
+        "why": "This shows the number with no words. Put it in a message."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP3",
+      "a": "C",
+      "b": "G1",
+      "right": "b",
+      "mistake": "counter-not-index",
+      "reasons": [
+       {
+        "text": "B checks minutes[i], a different item each time round. A checks minutes[1] every time.",
+        "right": true
+       },
+       {
+        "text": "A, because index 1 is the first item."
+       },
+       {
+        "text": "Both earn it: they both compare with 120."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "M",
+      "b": "S",
+      "right": "a",
+      "mistake": "start-at-one",
+      "reasons": [
+       {
+        "text": "A starts at index 0, the first item. B starts at 1, so the first item is never checked.",
+        "right": true
+       },
+       {
+        "text": "B, because the first item is item 1."
+       },
+       {
+        "text": "Both earn it: they both end at the last item."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C3-R1C",
+   "title": "Sunny days",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "The array sun stores the hours of sunshine on each of 6 days.",
+   "bullets": [
+    "sets a count to 0",
+    "goes through every item in sun",
+    "checks whether each item is 6 or more, using the counter as the index",
+    "adds 1 to the count when it is",
+    "outputs the count in a message after the loop."
+   ],
+   "sayItSimply": "Count the days with 6 or more hours of sun. Show the count after the loop.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B5",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "sun = [3, 7, 6, 2, 9, 5]\n",
+   "modelPython": "count = 0\nfor i in range(len(sun)):\n    if sun[i] >= 6:\n        count = count + 1\nprint(\"Sunny days:\", count)\n",
+   "modelERL": "count = 0\nfor i = 0 to sun.length - 1\n    if sun[i] >= 6 then\n        count = count + 1\n    endif\nnext i\nprint(\"Sunny days: \" + str(count))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [],
+     "spare": [],
+     "given": "sun = [8, 1, 1, 1, 1, 10]\n",
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [],
+     "spare": [],
+     "given": "sun = [0, 1, 2, 3, 4, 5]\n",
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the count to 0 before the loop",
+     "feedback": "Start the count at 0, once, before the loop: count = 0.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loops through every item of sun",
+     "feedback": "Go through every item, from index 0 to the last: for i in range(len(sun)):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "sun",
+      "length": 6
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Checks each item, using the counter as the index (sun[i] >= 6)",
+     "feedback": "Use the counter to pick each item: if sun[i] >= 6:",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "sun"
+       },
+       {
+        "rule": "compares_bound",
+        "of": "sun",
+        "atLeast": 6
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Adds 1 to the count inside the if",
+     "feedback": "Inside the if, add 1: count = count + 1.",
+     "check": {
+      "kind": "code",
+      "rule": "update_in_if",
+      "op": "add"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the count once, after the loop, in a message",
+     "feedback": "After the loop, show it with words: print(\"Sunny days:\", count).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for x in sun: with x is fine for MP2 and MP3.",
+    "The tests swap in other arrays, with matches at the first and last index."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor i in range(len(sun)):\n    if sun[i] >= 6:\n        count = count + 1\nprint(\"Sunny days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "count = 0\ni = 0\nwhile i < len(sun):\n    if sun[i] >= 6:\n        count = count + 1\n    i = i + 1\nprint(\"Sunny days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop with the counter as the index"
+    },
+    {
+     "id": "G2",
+     "code": "count = 0\nfor x in sun:\n    if x >= 6:\n        count += 1\nprint(\"Sunny days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: for each, and +="
+    },
+    {
+     "id": "C",
+     "code": "count = 0\nfor i in range(len(sun)):\n    if sun[1] >= 6:\n        count = count + 1\nprint(\"Sunny days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "sun[1] every time: the counter isn't the index (MP5 follows through)",
+     "mistake": "counter-not-index"
+    },
+    {
+     "id": "I",
+     "code": "count = 0\nfor x in sun:\n    if sun[x] >= 6:\n        count = count + 1\nprint(\"Sunny days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "for x in sun then sun[x]: the item used as a position (MP5 follows through)",
+     "mistake": "item-as-index"
+    },
+    {
+     "id": "S",
+     "code": "count = 0\nfor i in range(1, len(sun)):\n    if sun[i] >= 6:\n        count = count + 1\nprint(\"Sunny days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Starts at index 1, so the first item is never checked (MP5 follows through)",
+     "mistake": "start-at-one"
+    },
+    {
+     "id": "R",
+     "code": "for i in range(len(sun)):\n    count = 0\n    if sun[i] >= 6:\n        count = count + 1\nprint(\"Sunny days:\", count)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "count = 0 inside the loop (MP5 follows through)",
+     "mistake": "count-reset"
+    },
+    {
+     "id": "P",
+     "code": "count = 0\nfor i in range(len(sun)):\n    if sun[i] >= 6:\n        count = count + 1\n    print(\"Sunny days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The count is printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "count = 0",
+        "erl": "count = 0",
+        "right": true
+       },
+       {
+        "code": "count = 1",
+        "erl": "count = 1",
+        "why": "The count starts at 1, so it is one too many. Start at 0."
+       },
+       {
+        "code": "count == 0",
+        "erl": "count == 0",
+        "why": "== compares. To set the count, use one =."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "for i in range(len(sun)):",
+        "erl": "for i = 0 to sun.length - 1",
+        "right": true
+       },
+       {
+        "code": "for i in range(1, len(sun)):",
+        "erl": "for i = 1 to sun.length - 1",
+        "mistake": "start-at-one",
+        "why": "Starting at 1 misses the first item, at index 0."
+       },
+       {
+        "code": "for i in range(len(sun) - 1):",
+        "erl": "for i = 0 to sun.length - 1 - 1",
+        "why": "This stops before the last item. range(len(sun)) already ends at the last index."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    if sun[i] >= 6:",
+        "erl": "    if sun[i] >= 6 then",
+        "right": true
+       },
+       {
+        "code": "    if sun[1] >= 6:",
+        "erl": "    if sun[1] >= 6 then",
+        "mistake": "counter-not-index",
+        "why": "sun[1] checks the same item every time. Use the counter: sun[i]."
+       },
+       {
+        "code": "    if sun >= 6:",
+        "erl": "    if sun >= 6 then",
+        "mistake": "counter-not-index",
+        "why": "sun is the whole array. Check one item: sun[i]."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "        count = count + 1",
+        "erl": "        count = count + 1",
+        "right": true
+       },
+       {
+        "code": "        count = count",
+        "erl": "        count = count",
+        "why": "Nothing is added, so the count never changes. Write count = count + 1."
+       },
+       {
+        "code": "    count = count + 1",
+        "erl": "    count = count + 1",
+        "why": "Not inside the if, so every item is counted. Indent it under the if."
+       }
+      ]
+     },
+     {
+      "point": "MP5",
+      "options": [
+       {
+        "code": "print(\"Sunny days:\", count)",
+        "erl": "print(\"Sunny days: \" + str(count))",
+        "right": true
+       },
+       {
+        "code": "    print(\"Sunny days:\", count)",
+        "erl": "    print(\"Sunny days: \" + str(count))",
+        "mistake": "printed-in-loop",
+        "why": "Indented, it shows the count every time round. Show it once, after the loop."
+       },
+       {
+        "code": "print(count)",
+        "erl": "print(count)",
+        "why": "This shows the number with no words. Put it in a message."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP3",
+      "a": "C",
+      "b": "G1",
+      "right": "b",
+      "mistake": "counter-not-index",
+      "reasons": [
+       {
+        "text": "B checks sun[i], a different item each time round. A checks sun[1] every time.",
+        "right": true
+       },
+       {
+        "text": "A, because index 1 is the first item."
+       },
+       {
+        "text": "Both earn it: they both compare with 6."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "M",
+      "b": "S",
+      "right": "a",
+      "mistake": "start-at-one",
+      "reasons": [
+       {
+        "text": "A starts at index 0, the first item. B starts at 1, so the first item is never checked.",
+        "right": true
+       },
+       {
+        "text": "B, because the first item is item 1."
+       },
+       {
+        "text": "Both earn it: they both end at the last item."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C3-R2A",
+   "title": "Puppy weights",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "The array weights stores the weights, in kg, of 6 puppies at a rescue centre.",
+   "bullets": [
+    "sets a count to 0",
+    "goes through every item in weights",
+    "checks whether each item is under 5, using the counter as the index",
+    "adds 1 to the count when it is",
+    "outputs the count in a message after the loop."
+   ],
+   "sayItSimply": "Put the lines in order: count the puppies under 5 kg.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B5",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "weights = [4, 7, 3, 9, 5, 2]\n",
+   "modelPython": "count = 0\nfor i in range(len(weights)):\n    if weights[i] < 5:\n        count = count + 1\nprint(\"Small puppies:\", count)\n",
+   "modelERL": "count = 0\nfor i = 0 to weights.length - 1\n    if weights[i] < 5 then\n        count = count + 1\n    endif\nnext i\nprint(\"Small puppies: \" + str(count))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [],
+     "spare": [],
+     "given": "weights = [1, 8, 8, 8, 8, 2]\n",
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [],
+     "spare": [],
+     "given": "weights = [5, 6, 7, 8, 9, 10]\n",
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the count to 0 before the loop",
+     "feedback": "Start the count at 0, once, before the loop: count = 0.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loops through every item of weights",
+     "feedback": "Go through every item, from index 0 to the last: for i in range(len(weights)):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "weights",
+      "length": 6
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Checks each item, using the counter as the index (weights[i] < 5)",
+     "feedback": "Use the counter to pick each item: if weights[i] < 5:",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "weights"
+       },
+       {
+        "rule": "compares_bound",
+        "of": "weights",
+        "atMost": 4
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Adds 1 to the count inside the if",
+     "feedback": "Inside the if, add 1: count = count + 1.",
+     "check": {
+      "kind": "code",
+      "rule": "update_in_if",
+      "op": "add"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the count once, after the loop, in a message",
+     "feedback": "After the loop, show it with words: print(\"Small puppies:\", count).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for x in weights: with x is fine for MP2 and MP3.",
+    "The tests swap in other arrays, with matches at the first and last index."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor i in range(len(weights)):\n    if weights[i] < 5:\n        count = count + 1\nprint(\"Small puppies:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "C",
+     "code": "count = 0\nfor i in range(len(weights)):\n    if weights[1] < 5:\n        count = count + 1\nprint(\"Small puppies:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "weights[1] every time: the counter isn't the index (MP5 follows through)",
+     "mistake": "counter-not-index"
+    },
+    {
+     "id": "S",
+     "code": "count = 0\nfor i in range(1, len(weights)):\n    if weights[i] < 5:\n        count = count + 1\nprint(\"Small puppies:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Starts at index 1, so the first item is never checked (MP5 follows through)",
+     "mistake": "start-at-one"
+    },
+    {
+     "id": "R",
+     "code": "for i in range(len(weights)):\n    count = 0\n    if weights[i] < 5:\n        count = count + 1\nprint(\"Small puppies:\", count)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "count = 0 inside the loop (MP5 follows through)",
+     "mistake": "count-reset"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "A",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "count = 0",
+     "for i in range(len(weights)):",
+     "    if weights[i] < 5:",
+     "        count = count + 1",
+     "print(\"Small puppies:\", count)"
+    ],
+    "distractors": [
+     {
+      "line": "for i in range(1, len(weights)):",
+      "why": "starting at 1 misses the first item"
+     },
+     {
+      "line": "    count = 0",
+      "why": "inside the loop, this sets the count back to 0 every time round"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C3-R2B",
+   "title": "Rock pool crabs",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "The array sizes stores the widths, in cm, of 7 crabs found in a rock pool.",
+   "bullets": [
+    "sets a count to 0",
+    "goes through every item in sizes",
+    "checks whether each item is 8 or more, using the counter as the index",
+    "adds 1 to the count when it is",
+    "outputs the count in a message after the loop."
+   ],
+   "sayItSimply": "Put the lines in order: count the crabs 8 cm or wider.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B5",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "sizes = [5, 9, 8, 3, 12, 7, 6]\n",
+   "modelPython": "count = 0\nfor i in range(len(sizes)):\n    if sizes[i] >= 8:\n        count = count + 1\nprint(\"Big crabs:\", count)\n",
+   "modelERL": "count = 0\nfor i = 0 to sizes.length - 1\n    if sizes[i] >= 8 then\n        count = count + 1\n    endif\nnext i\nprint(\"Big crabs: \" + str(count))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [],
+     "spare": [],
+     "given": "sizes = [10, 1, 2, 3, 4, 5, 11]\n",
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [],
+     "spare": [],
+     "given": "sizes = [1, 2, 3, 4, 5, 6, 7]\n",
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the count to 0 before the loop",
+     "feedback": "Start the count at 0, once, before the loop: count = 0.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loops through every item of sizes",
+     "feedback": "Go through every item, from index 0 to the last: for i in range(len(sizes)):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "sizes",
+      "length": 7
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Checks each item, using the counter as the index (sizes[i] >= 8)",
+     "feedback": "Use the counter to pick each item: if sizes[i] >= 8:",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "sizes"
+       },
+       {
+        "rule": "compares_bound",
+        "of": "sizes",
+        "atLeast": 8
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Adds 1 to the count inside the if",
+     "feedback": "Inside the if, add 1: count = count + 1.",
+     "check": {
+      "kind": "code",
+      "rule": "update_in_if",
+      "op": "add"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the count once, after the loop, in a message",
+     "feedback": "After the loop, show it with words: print(\"Big crabs:\", count).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for x in sizes: with x is fine for MP2 and MP3.",
+    "The tests swap in other arrays, with matches at the first and last index."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor i in range(len(sizes)):\n    if sizes[i] >= 8:\n        count = count + 1\nprint(\"Big crabs:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "C",
+     "code": "count = 0\nfor i in range(len(sizes)):\n    if sizes[1] >= 8:\n        count = count + 1\nprint(\"Big crabs:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "sizes[1] every time: the counter isn't the index (MP5 follows through)",
+     "mistake": "counter-not-index"
+    },
+    {
+     "id": "S",
+     "code": "count = 0\nfor i in range(1, len(sizes)):\n    if sizes[i] >= 8:\n        count = count + 1\nprint(\"Big crabs:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Starts at index 1, so the first item is never checked (MP5 follows through)",
+     "mistake": "start-at-one"
+    },
+    {
+     "id": "R",
+     "code": "for i in range(len(sizes)):\n    count = 0\n    if sizes[i] >= 8:\n        count = count + 1\nprint(\"Big crabs:\", count)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "count = 0 inside the loop (MP5 follows through)",
+     "mistake": "count-reset"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "B",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "count = 0",
+     "for i in range(len(sizes)):",
+     "    if sizes[i] >= 8:",
+     "        count = count + 1",
+     "print(\"Big crabs:\", count)"
+    ],
+    "distractors": [
+     {
+      "line": "for i in range(1, len(sizes)):",
+      "why": "starting at 1 misses the first item"
+     },
+     {
+      "line": "    count = 0",
+      "why": "inside the loop, this sets the count back to 0 every time round"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C3-R2C",
+   "title": "Theme park queues",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "The array waits stores the queue time, in minutes, for each of 6 rides.",
+   "bullets": [
+    "sets a count to 0",
+    "goes through every item in waits",
+    "checks whether each item is 30 or more, using the counter as the index",
+    "adds 1 to the count when it is",
+    "outputs the count in a message after the loop."
+   ],
+   "sayItSimply": "Put the lines in order: count the rides with a 30-minute queue or longer.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B5",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "waits = [20, 45, 30, 10, 60, 25]\n",
+   "modelPython": "count = 0\nfor i in range(len(waits)):\n    if waits[i] >= 30:\n        count = count + 1\nprint(\"Long queues:\", count)\n",
+   "modelERL": "count = 0\nfor i = 0 to waits.length - 1\n    if waits[i] >= 30 then\n        count = count + 1\n    endif\nnext i\nprint(\"Long queues: \" + str(count))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [],
+     "spare": [],
+     "given": "waits = [35, 5, 5, 5, 5, 40]\n",
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [],
+     "spare": [],
+     "given": "waits = [1, 2, 3, 4, 5, 6]\n",
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the count to 0 before the loop",
+     "feedback": "Start the count at 0, once, before the loop: count = 0.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loops through every item of waits",
+     "feedback": "Go through every item, from index 0 to the last: for i in range(len(waits)):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "waits",
+      "length": 6
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Checks each item, using the counter as the index (waits[i] >= 30)",
+     "feedback": "Use the counter to pick each item: if waits[i] >= 30:",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "waits"
+       },
+       {
+        "rule": "compares_bound",
+        "of": "waits",
+        "atLeast": 30
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Adds 1 to the count inside the if",
+     "feedback": "Inside the if, add 1: count = count + 1.",
+     "check": {
+      "kind": "code",
+      "rule": "update_in_if",
+      "op": "add"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the count once, after the loop, in a message",
+     "feedback": "After the loop, show it with words: print(\"Long queues:\", count).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for x in waits: with x is fine for MP2 and MP3.",
+    "The tests swap in other arrays, with matches at the first and last index."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor i in range(len(waits)):\n    if waits[i] >= 30:\n        count = count + 1\nprint(\"Long queues:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "C",
+     "code": "count = 0\nfor i in range(len(waits)):\n    if waits[1] >= 30:\n        count = count + 1\nprint(\"Long queues:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "waits[1] every time: the counter isn't the index (MP5 follows through)",
+     "mistake": "counter-not-index"
+    },
+    {
+     "id": "S",
+     "code": "count = 0\nfor i in range(1, len(waits)):\n    if waits[i] >= 30:\n        count = count + 1\nprint(\"Long queues:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Starts at index 1, so the first item is never checked (MP5 follows through)",
+     "mistake": "start-at-one"
+    },
+    {
+     "id": "R",
+     "code": "for i in range(len(waits)):\n    count = 0\n    if waits[i] >= 30:\n        count = count + 1\nprint(\"Long queues:\", count)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "count = 0 inside the loop (MP5 follows through)",
+     "mistake": "count-reset"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "C",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "count = 0",
+     "for i in range(len(waits)):",
+     "    if waits[i] >= 30:",
+     "        count = count + 1",
+     "print(\"Long queues:\", count)"
+    ],
+    "distractors": [
+     {
+      "line": "for i in range(1, len(waits)):",
+      "why": "starting at 1 misses the first item"
+     },
+     {
+      "line": "    count = 0",
+      "why": "inside the loop, this sets the count back to 0 every time round"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C3-R3A",
+   "title": "Pumpkin weights",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "The array pumpkins stores the weights, in kg, of 6 pumpkins at a show.",
+   "bullets": [
+    "sets a count to 0",
+    "goes through every item in pumpkins",
+    "checks whether each item is 20 or more, using the counter as the index",
+    "adds 1 to the count when it is",
+    "outputs the count in a message after the loop."
+   ],
+   "sayItSimply": "Fill each gap: where the count starts, how many items, the item to check, and what to add.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B5",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "pumpkins = [15, 22, 20, 8, 31, 19]\n",
+   "modelPython": "count = 0\nfor i in range(len(pumpkins)):\n    if pumpkins[i] >= 20:\n        count = count + 1\nprint(\"Prize pumpkins:\", count)\n",
+   "modelERL": "count = 0\nfor i = 0 to pumpkins.length - 1\n    if pumpkins[i] >= 20 then\n        count = count + 1\n    endif\nnext i\nprint(\"Prize pumpkins: \" + str(count))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [],
+     "spare": [],
+     "given": "pumpkins = [25, 1, 1, 1, 1, 30]\n",
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [],
+     "spare": [],
+     "given": "pumpkins = [1, 2, 3, 4, 5, 6]\n",
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the count to 0 before the loop",
+     "feedback": "Start the count at 0, once, before the loop: count = 0.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loops through every item of pumpkins",
+     "feedback": "Go through every item, from index 0 to the last: for i in range(len(pumpkins)):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "pumpkins",
+      "length": 6
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Checks each item, using the counter as the index (pumpkins[i] >= 20)",
+     "feedback": "Use the counter to pick each item: if pumpkins[i] >= 20:",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "pumpkins"
+       },
+       {
+        "rule": "compares_bound",
+        "of": "pumpkins",
+        "atLeast": 20
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Adds 1 to the count inside the if",
+     "feedback": "Inside the if, add 1: count = count + 1.",
+     "check": {
+      "kind": "code",
+      "rule": "update_in_if",
+      "op": "add"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the count once, after the loop, in a message",
+     "feedback": "After the loop, show it with words: print(\"Prize pumpkins:\", count).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for x in pumpkins: with x is fine for MP2 and MP3.",
+    "The tests swap in other arrays, with matches at the first and last index."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor i in range(len(pumpkins)):\n    if pumpkins[i] >= 20:\n        count = count + 1\nprint(\"Prize pumpkins:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "I",
+     "code": "count = 0\nfor x in pumpkins:\n    if pumpkins[x] >= 20:\n        count = count + 1\nprint(\"Prize pumpkins:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "for x in pumpkins then pumpkins[x]: the item used as a position (MP5 follows through)",
+     "mistake": "item-as-index"
+    },
+    {
+     "id": "R",
+     "code": "for i in range(len(pumpkins)):\n    count = 0\n    if pumpkins[i] >= 20:\n        count = count + 1\nprint(\"Prize pumpkins:\", count)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "count = 0 inside the loop (MP5 follows through)",
+     "mistake": "count-reset"
+    },
+    {
+     "id": "P",
+     "code": "count = 0\nfor i in range(len(pumpkins)):\n    if pumpkins[i] >= 20:\n        count = count + 1\n    print(\"Prize pumpkins:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The count is printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "fill",
+    "code": "count = ____\nfor i in range(____):\n    if ____ >= 20:\n        count = ____\nprint(\"Prize pumpkins:\", count)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "len(pumpkins)",
+       "6"
+      ]
+     },
+     {
+      "accept": [
+       "pumpkins[i]"
+      ]
+     },
+     {
+      "accept": [
+       "count + 1",
+       "1 + count"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C3-R3B",
+   "title": "Bird box eggs",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "The array eggs stores how many eggs were found in each of 7 bird boxes.",
+   "bullets": [
+    "sets a count to 0",
+    "goes through every item in eggs",
+    "checks whether each item is 4 or more, using the counter as the index",
+    "adds 1 to the count when it is",
+    "outputs the count in a message after the loop."
+   ],
+   "sayItSimply": "Fill each gap: the count's start, the number of items, the item to check, and what to add.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B5",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "eggs = [2, 5, 4, 0, 6, 3, 1]\n",
+   "modelPython": "count = 0\nfor i in range(len(eggs)):\n    if eggs[i] >= 4:\n        count = count + 1\nprint(\"Full nests:\", count)\n",
+   "modelERL": "count = 0\nfor i = 0 to eggs.length - 1\n    if eggs[i] >= 4 then\n        count = count + 1\n    endif\nnext i\nprint(\"Full nests: \" + str(count))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [],
+     "spare": [],
+     "given": "eggs = [4, 0, 0, 0, 0, 0, 7]\n",
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [],
+     "spare": [],
+     "given": "eggs = [0, 1, 2, 3, 0, 1, 2]\n",
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the count to 0 before the loop",
+     "feedback": "Start the count at 0, once, before the loop: count = 0.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loops through every item of eggs",
+     "feedback": "Go through every item, from index 0 to the last: for i in range(len(eggs)):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "eggs",
+      "length": 7
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Checks each item, using the counter as the index (eggs[i] >= 4)",
+     "feedback": "Use the counter to pick each item: if eggs[i] >= 4:",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "eggs"
+       },
+       {
+        "rule": "compares_bound",
+        "of": "eggs",
+        "atLeast": 4
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Adds 1 to the count inside the if",
+     "feedback": "Inside the if, add 1: count = count + 1.",
+     "check": {
+      "kind": "code",
+      "rule": "update_in_if",
+      "op": "add"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the count once, after the loop, in a message",
+     "feedback": "After the loop, show it with words: print(\"Full nests:\", count).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for x in eggs: with x is fine for MP2 and MP3.",
+    "The tests swap in other arrays, with matches at the first and last index."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor i in range(len(eggs)):\n    if eggs[i] >= 4:\n        count = count + 1\nprint(\"Full nests:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "I",
+     "code": "count = 0\nfor x in eggs:\n    if eggs[x] >= 4:\n        count = count + 1\nprint(\"Full nests:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "for x in eggs then eggs[x]: the item used as a position (MP5 follows through)",
+     "mistake": "item-as-index"
+    },
+    {
+     "id": "R",
+     "code": "for i in range(len(eggs)):\n    count = 0\n    if eggs[i] >= 4:\n        count = count + 1\nprint(\"Full nests:\", count)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "count = 0 inside the loop (MP5 follows through)",
+     "mistake": "count-reset"
+    },
+    {
+     "id": "P",
+     "code": "count = 0\nfor i in range(len(eggs)):\n    if eggs[i] >= 4:\n        count = count + 1\n    print(\"Full nests:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The count is printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "fill",
+    "code": "count = ____\nfor i in range(____):\n    if ____ >= 4:\n        count = ____\nprint(\"Full nests:\", count)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "len(eggs)",
+       "7"
+      ]
+     },
+     {
+      "accept": [
+       "eggs[i]"
+      ]
+     },
+     {
+      "accept": [
+       "count + 1",
+       "1 + count"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C3-R3C",
+   "title": "Dog walks",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "The array walks stores the distance, in km, of each of 6 dog walks.",
+   "bullets": [
+    "sets a count to 0",
+    "goes through every item in walks",
+    "checks whether each item is 3 or more, using the counter as the index",
+    "adds 1 to the count when it is",
+    "outputs the count in a message after the loop."
+   ],
+   "sayItSimply": "Fill each gap: the count's start, the number of items, the item to check, and what to add.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B5",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "walks = [2, 4, 3, 1, 5, 2]\n",
+   "modelPython": "count = 0\nfor i in range(len(walks)):\n    if walks[i] >= 3:\n        count = count + 1\nprint(\"Long walks:\", count)\n",
+   "modelERL": "count = 0\nfor i = 0 to walks.length - 1\n    if walks[i] >= 3 then\n        count = count + 1\n    endif\nnext i\nprint(\"Long walks: \" + str(count))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [],
+     "spare": [],
+     "given": "walks = [6, 1, 1, 1, 1, 8]\n",
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [],
+     "spare": [],
+     "given": "walks = [0, 1, 2, 1, 0, 2]\n",
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the count to 0 before the loop",
+     "feedback": "Start the count at 0, once, before the loop: count = 0.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loops through every item of walks",
+     "feedback": "Go through every item, from index 0 to the last: for i in range(len(walks)):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "walks",
+      "length": 6
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Checks each item, using the counter as the index (walks[i] >= 3)",
+     "feedback": "Use the counter to pick each item: if walks[i] >= 3:",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "walks"
+       },
+       {
+        "rule": "compares_bound",
+        "of": "walks",
+        "atLeast": 3
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Adds 1 to the count inside the if",
+     "feedback": "Inside the if, add 1: count = count + 1.",
+     "check": {
+      "kind": "code",
+      "rule": "update_in_if",
+      "op": "add"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the count once, after the loop, in a message",
+     "feedback": "After the loop, show it with words: print(\"Long walks:\", count).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for x in walks: with x is fine for MP2 and MP3.",
+    "The tests swap in other arrays, with matches at the first and last index."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor i in range(len(walks)):\n    if walks[i] >= 3:\n        count = count + 1\nprint(\"Long walks:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "I",
+     "code": "count = 0\nfor x in walks:\n    if walks[x] >= 3:\n        count = count + 1\nprint(\"Long walks:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "for x in walks then walks[x]: the item used as a position (MP5 follows through)",
+     "mistake": "item-as-index"
+    },
+    {
+     "id": "R",
+     "code": "for i in range(len(walks)):\n    count = 0\n    if walks[i] >= 3:\n        count = count + 1\nprint(\"Long walks:\", count)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "count = 0 inside the loop (MP5 follows through)",
+     "mistake": "count-reset"
+    },
+    {
+     "id": "P",
+     "code": "count = 0\nfor i in range(len(walks)):\n    if walks[i] >= 3:\n        count = count + 1\n    print(\"Long walks:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The count is printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "fill",
+    "code": "count = ____\nfor i in range(____):\n    if ____ >= 3:\n        count = ____\nprint(\"Long walks:\", count)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "len(walks)",
+       "6"
+      ]
+     },
+     {
+      "accept": [
+       "walks[i]"
+      ]
+     },
+     {
+      "accept": [
+       "count + 1",
+       "1 + count"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C3-R4A",
+   "title": "Snowfall",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "The array snow stores the snowfall, in cm, on each of 7 days.",
+   "bullets": [
+    "sets a count to 0",
+    "goes through every item in snow",
+    "checks whether each item is more than 0, using the counter as the index",
+    "adds 1 to the count when it is",
+    "outputs the count in a message after the loop."
+   ],
+   "sayItSimply": "Build it a step at a time: the count, the loop, the check, adding 1, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B5",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "snow = [0, 3, 0, 1, 0, 5, 0]\n",
+   "modelPython": "count = 0\nfor i in range(len(snow)):\n    if snow[i] > 0:\n        count = count + 1\nprint(\"Snowy days:\", count)\n",
+   "modelERL": "count = 0\nfor i = 0 to snow.length - 1\n    if snow[i] > 0 then\n        count = count + 1\n    endif\nnext i\nprint(\"Snowy days: \" + str(count))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [],
+     "spare": [],
+     "given": "snow = [2, 0, 0, 0, 0, 0, 4]\n",
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [],
+     "spare": [],
+     "given": "snow = [0, 0, 0, 0, 0, 0, 0]\n",
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the count to 0 before the loop",
+     "feedback": "Start the count at 0, once, before the loop: count = 0.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loops through every item of snow",
+     "feedback": "Go through every item, from index 0 to the last: for i in range(len(snow)):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "snow",
+      "length": 7
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Checks each item, using the counter as the index (snow[i] > 0)",
+     "feedback": "Use the counter to pick each item: if snow[i] > 0:",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "snow"
+       },
+       {
+        "rule": "compares_bound",
+        "of": "snow",
+        "atLeast": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Adds 1 to the count inside the if",
+     "feedback": "Inside the if, add 1: count = count + 1.",
+     "check": {
+      "kind": "code",
+      "rule": "update_in_if",
+      "op": "add"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the count once, after the loop, in a message",
+     "feedback": "After the loop, show it with words: print(\"Snowy days:\", count).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for x in snow: with x is fine for MP2 and MP3.",
+    "The tests swap in other arrays, with matches at the first and last index."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor i in range(len(snow)):\n    if snow[i] > 0:\n        count = count + 1\nprint(\"Snowy days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "C",
+     "code": "count = 0\nfor i in range(len(snow)):\n    if snow[1] > 0:\n        count = count + 1\nprint(\"Snowy days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "snow[1] every time: the counter isn't the index (MP5 follows through)",
+     "mistake": "counter-not-index"
+    },
+    {
+     "id": "S",
+     "code": "count = 0\nfor i in range(1, len(snow)):\n    if snow[i] > 0:\n        count = count + 1\nprint(\"Snowy days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Starts at index 1, so the first item is never checked (MP5 follows through)",
+     "mistake": "start-at-one"
+    },
+    {
+     "id": "P",
+     "code": "count = 0\nfor i in range(len(snow)):\n    if snow[i] > 0:\n        count = count + 1\n    print(\"Snowy days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The count is printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "A",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Set a count to 0",
+      "check": {
+       "kind": "code",
+       "rule": "sets_constant",
+       "value": 0
+      },
+      "code": "count = 0"
+     },
+     {
+      "n": 2,
+      "task": "Loop through every item in snow",
+      "check": {
+       "kind": "code",
+       "rule": "loops_over",
+       "name": "snow",
+       "length": 7
+      },
+      "code": "count = 0\nfor i in range(len(snow)):\n    item = snow[i]"
+     },
+     {
+      "n": 3,
+      "task": "Check each item, using the counter as the index",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "indexes_with_counter",
+         "name": "snow"
+        },
+        {
+         "rule": "compares_bound",
+         "of": "snow",
+         "atLeast": 1
+        }
+       ]
+      },
+      "code": "count = 0\nfor i in range(len(snow)):\n    if snow[i] > 0:\n        print(snow[i])"
+     },
+     {
+      "n": 4,
+      "task": "Add 1 to the count inside the if",
+      "check": {
+       "kind": "code",
+       "rule": "update_in_if",
+       "op": "add"
+      },
+      "code": "count = 0\nfor i in range(len(snow)):\n    if snow[i] > 0:\n        count = count + 1"
+     },
+     {
+      "n": 5,
+      "task": "Output the count after the loop",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      },
+      "code": "count = 0\nfor i in range(len(snow)):\n    if snow[i] > 0:\n        count = count + 1\nprint(\"Snowy days:\", count)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C3-R4B",
+   "title": "Smoothie orders",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "The array orders stores how many smoothies a café sold each hour, for 6 hours.",
+   "bullets": [
+    "sets a count to 0",
+    "goes through every item in orders",
+    "checks whether each item is 10 or more, using the counter as the index",
+    "adds 1 to the count when it is",
+    "outputs the count in a message after the loop."
+   ],
+   "sayItSimply": "Build it a step at a time: the count, the loop, the check, adding 1, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B5",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "orders = [6, 12, 10, 3, 15, 9]\n",
+   "modelPython": "count = 0\nfor i in range(len(orders)):\n    if orders[i] >= 10:\n        count = count + 1\nprint(\"Busy hours:\", count)\n",
+   "modelERL": "count = 0\nfor i = 0 to orders.length - 1\n    if orders[i] >= 10 then\n        count = count + 1\n    endif\nnext i\nprint(\"Busy hours: \" + str(count))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [],
+     "spare": [],
+     "given": "orders = [11, 1, 2, 3, 4, 20]\n",
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [],
+     "spare": [],
+     "given": "orders = [1, 2, 3, 4, 5, 6]\n",
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the count to 0 before the loop",
+     "feedback": "Start the count at 0, once, before the loop: count = 0.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loops through every item of orders",
+     "feedback": "Go through every item, from index 0 to the last: for i in range(len(orders)):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "orders",
+      "length": 6
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Checks each item, using the counter as the index (orders[i] >= 10)",
+     "feedback": "Use the counter to pick each item: if orders[i] >= 10:",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "orders"
+       },
+       {
+        "rule": "compares_bound",
+        "of": "orders",
+        "atLeast": 10
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Adds 1 to the count inside the if",
+     "feedback": "Inside the if, add 1: count = count + 1.",
+     "check": {
+      "kind": "code",
+      "rule": "update_in_if",
+      "op": "add"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the count once, after the loop, in a message",
+     "feedback": "After the loop, show it with words: print(\"Busy hours:\", count).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for x in orders: with x is fine for MP2 and MP3.",
+    "The tests swap in other arrays, with matches at the first and last index."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor i in range(len(orders)):\n    if orders[i] >= 10:\n        count = count + 1\nprint(\"Busy hours:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "C",
+     "code": "count = 0\nfor i in range(len(orders)):\n    if orders[1] >= 10:\n        count = count + 1\nprint(\"Busy hours:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "orders[1] every time: the counter isn't the index (MP5 follows through)",
+     "mistake": "counter-not-index"
+    },
+    {
+     "id": "S",
+     "code": "count = 0\nfor i in range(1, len(orders)):\n    if orders[i] >= 10:\n        count = count + 1\nprint(\"Busy hours:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Starts at index 1, so the first item is never checked (MP5 follows through)",
+     "mistake": "start-at-one"
+    },
+    {
+     "id": "P",
+     "code": "count = 0\nfor i in range(len(orders)):\n    if orders[i] >= 10:\n        count = count + 1\n    print(\"Busy hours:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The count is printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "B",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Set a count to 0",
+      "check": {
+       "kind": "code",
+       "rule": "sets_constant",
+       "value": 0
+      },
+      "code": "count = 0"
+     },
+     {
+      "n": 2,
+      "task": "Loop through every item in orders",
+      "check": {
+       "kind": "code",
+       "rule": "loops_over",
+       "name": "orders",
+       "length": 6
+      },
+      "code": "count = 0\nfor i in range(len(orders)):\n    item = orders[i]"
+     },
+     {
+      "n": 3,
+      "task": "Check each item, using the counter as the index",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "indexes_with_counter",
+         "name": "orders"
+        },
+        {
+         "rule": "compares_bound",
+         "of": "orders",
+         "atLeast": 10
+        }
+       ]
+      },
+      "code": "count = 0\nfor i in range(len(orders)):\n    if orders[i] >= 10:\n        print(orders[i])"
+     },
+     {
+      "n": 4,
+      "task": "Add 1 to the count inside the if",
+      "check": {
+       "kind": "code",
+       "rule": "update_in_if",
+       "op": "add"
+      },
+      "code": "count = 0\nfor i in range(len(orders)):\n    if orders[i] >= 10:\n        count = count + 1"
+     },
+     {
+      "n": 5,
+      "task": "Output the count after the loop",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      },
+      "code": "count = 0\nfor i in range(len(orders)):\n    if orders[i] >= 10:\n        count = count + 1\nprint(\"Busy hours:\", count)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C3-R4C",
+   "title": "Wind speeds",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "The array winds stores the top wind speed, in mph, on each of 7 days.",
+   "bullets": [
+    "sets a count to 0",
+    "goes through every item in winds",
+    "checks whether each item is 40 or more, using the counter as the index",
+    "adds 1 to the count when it is",
+    "outputs the count in a message after the loop."
+   ],
+   "sayItSimply": "Build it a step at a time: the count, the loop, the check, adding 1, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B5",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "winds = [20, 45, 40, 15, 60, 30, 39]\n",
+   "modelPython": "count = 0\nfor i in range(len(winds)):\n    if winds[i] >= 40:\n        count = count + 1\nprint(\"Gusty days:\", count)\n",
+   "modelERL": "count = 0\nfor i = 0 to winds.length - 1\n    if winds[i] >= 40 then\n        count = count + 1\n    endif\nnext i\nprint(\"Gusty days: \" + str(count))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [],
+     "spare": [],
+     "given": "winds = [50, 1, 2, 3, 4, 5, 41]\n",
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [],
+     "spare": [],
+     "given": "winds = [10, 11, 12, 13, 14, 15, 16]\n",
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Sets the count to 0 before the loop",
+     "feedback": "Start the count at 0, once, before the loop: count = 0.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loops through every item of winds",
+     "feedback": "Go through every item, from index 0 to the last: for i in range(len(winds)):",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "winds",
+      "length": 7
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Checks each item, using the counter as the index (winds[i] >= 40)",
+     "feedback": "Use the counter to pick each item: if winds[i] >= 40:",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "winds"
+       },
+       {
+        "rule": "compares_bound",
+        "of": "winds",
+        "atLeast": 40
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Adds 1 to the count inside the if",
+     "feedback": "Inside the if, add 1: count = count + 1.",
+     "check": {
+      "kind": "code",
+      "rule": "update_in_if",
+      "op": "add"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the count once, after the loop, in a message",
+     "feedback": "After the loop, show it with words: print(\"Gusty days:\", count).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for x in winds: with x is fine for MP2 and MP3.",
+    "The tests swap in other arrays, with matches at the first and last index."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor i in range(len(winds)):\n    if winds[i] >= 40:\n        count = count + 1\nprint(\"Gusty days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "C",
+     "code": "count = 0\nfor i in range(len(winds)):\n    if winds[1] >= 40:\n        count = count + 1\nprint(\"Gusty days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "winds[1] every time: the counter isn't the index (MP5 follows through)",
+     "mistake": "counter-not-index"
+    },
+    {
+     "id": "S",
+     "code": "count = 0\nfor i in range(1, len(winds)):\n    if winds[i] >= 40:\n        count = count + 1\nprint(\"Gusty days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Starts at index 1, so the first item is never checked (MP5 follows through)",
+     "mistake": "start-at-one"
+    },
+    {
+     "id": "P",
+     "code": "count = 0\nfor i in range(len(winds)):\n    if winds[i] >= 40:\n        count = count + 1\n    print(\"Gusty days:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The count is printed inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "C",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Set a count to 0",
+      "check": {
+       "kind": "code",
+       "rule": "sets_constant",
+       "value": 0
+      },
+      "code": "count = 0"
+     },
+     {
+      "n": 2,
+      "task": "Loop through every item in winds",
+      "check": {
+       "kind": "code",
+       "rule": "loops_over",
+       "name": "winds",
+       "length": 7
+      },
+      "code": "count = 0\nfor i in range(len(winds)):\n    item = winds[i]"
+     },
+     {
+      "n": 3,
+      "task": "Check each item, using the counter as the index",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "indexes_with_counter",
+         "name": "winds"
+        },
+        {
+         "rule": "compares_bound",
+         "of": "winds",
+         "atLeast": 40
+        }
+       ]
+      },
+      "code": "count = 0\nfor i in range(len(winds)):\n    if winds[i] >= 40:\n        print(winds[i])"
+     },
+     {
+      "n": 4,
+      "task": "Add 1 to the count inside the if",
+      "check": {
+       "kind": "code",
+       "rule": "update_in_if",
+       "op": "add"
+      },
+      "code": "count = 0\nfor i in range(len(winds)):\n    if winds[i] >= 40:\n        count = count + 1"
+     },
+     {
+      "n": 5,
+      "task": "Output the count after the loop",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      },
+      "code": "count = 0\nfor i in range(len(winds)):\n    if winds[i] >= 40:\n        count = count + 1\nprint(\"Gusty days:\", count)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C3-Q1",
+   "title": "Late arrivals",
+   "marks": 5,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The array arrive stores the minutes after 8:40 that each of 25 pupils arrived (0 means on time).",
+   "bullets": [
+    "counts how many pupils were late",
+    "outputs Late: followed by the count."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B5",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "arrive = [0, 5, 0, 0, 12, 0, 3, 0, 0, 0, 8, 0, 0, 1, 0, 0, 0, 0, 15, 0, 0, 2, 0, 0, 0]\n",
+   "modelPython": "count = 0\nfor i in range(25):\n    if arrive[i] > 0:\n        count = count + 1\nprint(\"Late:\", count)\n",
+   "modelERL": "count = 0\nfor i = 0 to 24\n    if arrive[i] > 0 then\n        count = count + 1\n    endif\nnext i\nprint(\"Late: \" + str(count))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      7
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "arrive = [7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9]\n",
+     "expectNumbers": [
+      2
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [],
+     "spare": [],
+     "given": "arrive = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\n",
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "count = 0",
+     "feedback": "Set the count to 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loop through all",
+     "feedback": "Go through every pupil: for i in range(25): (or range(len(arrive))).",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "arrive",
+      "length": 25
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Counter as index",
+     "feedback": "Use the counter to pick each pupil: arrive[i].",
+     "check": {
+      "kind": "code",
+      "rule": "indexes_with_counter",
+      "name": "arrive"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Adds 1 when > 0",
+     "feedback": "If the pupil was late (more than 0 minutes), add 1: if arrive[i] > 0: count = count + 1.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atLeast": 1,
+        "of": "arrive"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Output in a message after the loop",
+     "feedback": "After the loop, show it with words: print(\"Late:\", count).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "a",
+         "b",
+         "c"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests swap in other arrays: late pupils at the first and last index, and nobody late.",
+    ">= 1 is the same as > 0 here (whole minutes)."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor i in range(25):\n    if arrive[i] > 0:\n        count = count + 1\nprint(\"Late:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "late = 0\nfor mins in arrive:\n    if mins >= 1:\n        late += 1\nprint(\"Late: \" + str(late))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: for each, >= 1, += and str()"
+    },
+    {
+     "id": "C",
+     "code": "count = 0\nfor i in range(25):\n    if arrive[0] > 0:\n        count = count + 1\nprint(\"Late:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "arrive[0] every time (MP5 follows through)",
+     "mistake": "counter-not-index"
+    },
+    {
+     "id": "I",
+     "code": "count = 0\nfor x in arrive:\n    if arrive[x] > 0:\n        count = count + 1\nprint(\"Late:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "arrive[x]: the minutes used as a position (MP5 follows through)",
+     "mistake": "item-as-index"
+    },
+    {
+     "id": "S",
+     "code": "count = 0\nfor i in range(1, 25):\n    if arrive[i] > 0:\n        count = count + 1\nprint(\"Late:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Starts at index 1 (MP5 follows through)",
+     "mistake": "start-at-one"
+    },
+    {
+     "id": "R",
+     "code": "for i in range(25):\n    count = 0\n    if arrive[i] > 0:\n        count = count + 1\nprint(\"Late:\", count)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "count = 0 inside the loop (MP5 follows through)",
+     "mistake": "count-reset"
+    },
+    {
+     "id": "P",
+     "code": "count = 0\nfor i in range(25):\n    if arrive[i] > 0:\n        count = count + 1\n        print(\"Late:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The count printed inside the loop",
+     "mistake": "printed-in-loop"
+    },
+    {
+     "id": "B",
+     "code": "count = 0\nfor i in range(25):\n    if arrive[i] >= 0:\n        count = count + 1\nprint(\"Late:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": ">= 0 counts the pupils who were on time too (MP5 follows through)"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "C3-Q2",
+   "title": "Stock check",
+   "marks": 5,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The arrays items and stock store 8 items and how many of each are in stock (the same index for the same item).",
+   "bullets": [
+    "outputs the name of every item with fewer than 5 in stock",
+    "then outputs the number of items that need ordering."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B5",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "items = [\"pens\", \"rulers\", \"glue\", \"tape\", \"pads\", \"clips\", \"pins\", \"chalk\"]\nstock = [12, 3, 0, 8, 4, 20, 5, 1]\n",
+   "modelPython": "count = 0\nfor i in range(8):\n    if stock[i] < 5:\n        print(items[i])\n        count = count + 1\nprint(\"To order:\", count)\n",
+   "modelERL": "count = 0\nfor i = 0 to 7\n    if stock[i] < 5 then\n        print(items[i])\n        count = count + 1\n    endif\nnext i\nprint(\"To order: \" + str(count))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "rulers",
+      "glue",
+      "pads",
+      "chalk"
+     ],
+     "expectNotText": [
+      "pens",
+      "tape",
+      "clips",
+      "pins"
+     ],
+     "expectNumbers": [
+      4
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "items = [\"apples\", \"bread\", \"cheese\", \"dates\", \"eggs\", \"figs\", \"grapes\", \"honey\"]\nstock = [2, 9, 9, 9, 9, 9, 9, 4]\n",
+     "expectText": [
+      "apples",
+      "honey"
+     ],
+     "expectNotText": [
+      "bread",
+      "cheese",
+      "dates",
+      "eggs",
+      "figs",
+      "grapes"
+     ],
+     "expectNumbers": [
+      2
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B5",
+     "text": "Loop all 8",
+     "feedback": "Go through every item: for i in range(8):.",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "stock",
+      "length": 8
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Checks stock[i] < 5",
+     "feedback": "Use the counter as the index: if stock[i] < 5:.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "indexes_with_counter",
+        "name": "stock"
+       },
+       {
+        "rule": "compares_bound",
+        "atMost": 4,
+        "of": "stock"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Outputs items[i] (the same index)",
+     "feedback": "Inside the if, show the name at the same index: print(items[i]). Show nothing for the other items.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_value",
+       "name": "items"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Counts",
+     "feedback": "Add 1 inside the same if: count = count + 1 (with count = 0 before the loop).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       },
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the count after the loop",
+     "feedback": "After the loop, show the count: print(\"To order:\", count).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b"
+      ]
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "MP3 is judged on the items shown: the names of the items to order, and none of the others. A line for every other item (\"pens OK\") loses MP3.",
+    "The count printed with every item, inside the loop, loses MP5 only (decision 40)."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor i in range(8):\n    if stock[i] < 5:\n        print(items[i])\n        count = count + 1\nprint(\"To order:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "low = 0\ni = 0\nwhile i < len(stock):\n    if stock[i] <= 4:\n        print(\"Order\", items[i])\n        low += 1\n    i += 1\nprint(low, \"items to order\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop, <= 4 and +="
+    },
+    {
+     "id": "W",
+     "code": "count = 0\nfor i in range(8):\n    if stock[i] < 5:\n        print(items[0])\n        count = count + 1\nprint(\"To order:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "items[0] every time: the wrong index into the other array",
+     "mistake": "parallel-index"
+    },
+    {
+     "id": "N",
+     "code": "count = 0\nfor i in range(8):\n    if stock[i] < 5:\n        print(items[i])\n        count = count + 1\n    else:\n        print(items[i], \"OK\")\nprint(\"To order:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "A line for every item that doesn't match, too",
+     "mistake": "not-found-each"
+    },
+    {
+     "id": "R",
+     "code": "for i in range(8):\n    count = 0\n    if stock[i] < 5:\n        print(items[i])\n        count = count + 1\nprint(\"To order:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "count = 0 inside the loop (MP5 follows through)",
+     "mistake": "count-reset"
+    },
+    {
+     "id": "P",
+     "code": "count = 0\nfor i in range(8):\n    if stock[i] < 5:\n        print(items[i])\n        count = count + 1\n        print(\"To order:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The count printed inside the loop, with each item: loses MP5 only (decision 40)",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "C3-Q3",
+   "title": "Age groups",
+   "marks": 6,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The array ages stores the ages of 30 club members.",
+   "bullets": [
+    "counts how many are from 11 to 16 inclusive",
+    "outputs the count."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B5",
+    "B3",
+    "B6",
+    "B11"
+   ],
+   "given": "ages = [10, 11, 12, 16, 17, 14, 9, 15, 13, 18, 11, 16, 20, 12, 10, 14, 15, 17, 8, 13, 16, 11, 19, 12, 15, 14, 10, 16, 13, 18]\n",
+   "modelPython": "count = 0\nfor i in range(30):\n    if ages[i] >= 11 and ages[i] <= 16:\n        count = count + 1\nprint(count)\n",
+   "modelERL": "count = 0\nfor i = 0 to 29\n    if ages[i] >= 11 AND ages[i] <= 16 then\n        count = count + 1\n    endif\nnext i\nprint(count)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      19
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "ages = [11, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 16]\n",
+     "expectNumbers": [
+      2
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B6",
+     "text": "Count set",
+     "feedback": "Set the count to 0 before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loop all",
+     "feedback": "Go through every member: for i in range(30):.",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "ages",
+      "length": 30
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B5",
+     "text": "Index by counter",
+     "feedback": "Use the counter as the index: ages[i].",
+     "check": {
+      "kind": "code",
+      "rule": "indexes_with_counter",
+      "name": "ages"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B3",
+     "text": "Lower bound (11 counts)",
+     "feedback": "11 is included: ages[i] >= 11.",
+     "check": {
+      "kind": "code",
+      "rule": "compares_bound",
+      "atLeast": 11,
+      "of": "ages"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B3",
+     "text": "Upper bound, with the variable repeated",
+     "feedback": "Repeat the variable after and: and ages[i] <= 16.",
+     "check": {
+      "kind": "code",
+      "rule": "compares_bound",
+      "atMost": 16,
+      "of": "ages",
+      "failIf": [
+       "missing-variable"
+      ]
+     },
+     "misconceptions": {
+      "missing-variable": "After and, write the variable again: ages[i] >= 11 and ages[i] <= 16. Python can't read and <= 16 on its own."
+     }
+    },
+    {
+     "id": "MP6",
+     "block": "B11",
+     "text": "Output after the loop",
+     "feedback": "Show the count once, after the loop: print(count).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4",
+      "MP5"
+     ]
+    }
+   ],
+   "guidance": [
+    "11 and 16 both count (one test has an 11 first and a 16 last).",
+    "11 <= ages[i] <= 16 is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "count = 0\nfor i in range(30):\n    if ages[i] >= 11 and ages[i] <= 16:\n        count = count + 1\nprint(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0,
+      "MP6": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "count = 0\nfor age in ages:\n    if 11 <= age <= 16:\n        count += 1\nprint(\"Members aged 11 to 16:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Correct, written differently: for each and a chained comparison"
+    },
+    {
+     "id": "V",
+     "code": "count = 0\nfor i in range(30):\n    if ages[i] >= 11 and <= 16:\n        count = count + 1\nprint(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "The variable isn't repeated after and (repaired for marking; MP5 lost)",
+     "note": "missing-variable",
+     "misconception": {
+      "MP5": "missing-variable"
+     }
+    },
+    {
+     "id": "G",
+     "code": "count = 0\nfor i in range(30):\n    if ages[i] > 11 and ages[i] <= 16:\n        count = count + 1\nprint(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "> 11 shuts out 11 (MP6 follows through)"
+    },
+    {
+     "id": "C",
+     "code": "count = 0\nfor i in range(30):\n    if ages[0] >= 11 and ages[0] <= 16:\n        count = count + 1\nprint(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "ages[0] every time (MP6 follows through)",
+     "mistake": "counter-not-index"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "Rungs 1–4 all practise one shape in 12 contexts: count = 0, loop through every item, check it with the counter as the index, add 1, output after the loop. The arrays are given; the tests swap in others with matches at the first and last index (and none)."
+  },
+  {
+   "text": "\"Checks each item using the counter as the index\" is marked on the code (indexes_with_counter and the comparison): arr[i] in a counting loop, or a for-each item. arr[1] every time, or arr[x] in a for-each, loses it; the output mark follows through."
+  },
+  {
+   "text": "count = 0 inside the loop loses the \"count set to 0\" mark only (as B6 decided); the output follows through. Stock check: it loses \"counts\" (which includes count = 0 before the loop)."
+  },
+  {
+   "text": "Stock check: \"outputs items[i]\" is checked by running: only the names to order, one line each, then the count. items[0] (the wrong index into the other array) or a line for every other item loses MP3. The count printed with each item loses MP5 only (decision 40): MP3 is judged on the items shown."
+  },
+  {
+   "text": "Age groups: the variable not repeated after and (ages[i] >= 11 and <= 16) is repaired for marking and loses MP5 only, with its own feedback line (as B3)."
+  }
+ ]
+}

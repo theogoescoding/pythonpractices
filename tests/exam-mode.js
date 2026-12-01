@@ -207,8 +207,8 @@ for (const pack of data.packs) {
     check(q.testAnswers.length >= 5 && q.testAnswers.some((a) => a.total === q.marks) && q.testAnswers.some((a) => a.total <= 1), q.id + ": at least 5 test answers, with a full-marks one and a blank or near-blank one");
   }
   // Every named mistake for a block pack's block (the brief's list, in pack.mistakes) is used somewhere in the pack and
-  // has a rung 5 test answer.
-  if (pack.kind === "block") {
+  // has a rung 5 test answer. Batch 5: a combination pack that lists its mistakes (C2 on) is checked the same way.
+  if (pack.kind === "block" || (pack.kind === "combination" && pack.mistakes)) {
     const tags = [];
     for (const q of pack.questions) {
       const a = q.activity || {};
@@ -462,7 +462,7 @@ stepJobs.push({ code: "goals = int(input('Goals: '))\ntotal = 0\nwhile goals != 
 stepJobs.push({ code: "total = 0\ngoals = input('Goals: ')\nwhile goals != -1:\n    total = total + goals\n    goals = input('Goals: ')\nprint(total)\n", question: q4, check: steps[3].check, want: true, what: "step 4 passes without int() (int note)" });
 // EM3 section 6: Next and Show answer put each rung 4 step's correct code in, so the next step builds on working code.
 // Each step's code must pass that step and every step before it, and the last must be the model answer: every variant.
-for (const q of Exam.questionsAt(C1, 4)) {
+for (const q of data.packs.filter((p) => p.kind === "combination").flatMap((p) => Exam.questionsAt(p, 4))) {
   const st = q.activity.steps;
   check(st.every((s) => typeof s.code === "string" && s.code.trim()) && st[st.length - 1].code + "\n" === q.modelPython, q.id + " rung 4: every step has its code, and the last step's is the model answer");
   st.forEach((s, i) => { for (let k = 0; k <= i; k++) stepJobs.push({ code: s.code, question: q, check: st[k].check, want: true, what: q.id + " step " + s.n + "'s code passes step " + st[k].n }); });
@@ -473,7 +473,7 @@ check(stepResults[stepJobs.findIndex((j) => /without int/.test(j.what))].notes.i
 // Rung 3 (combination): Show answer's gaps, read from each variant's model program, are accepted and the program works.
 {
   const gapJobs = [];
-  for (const q of Exam.questionsAt(C1, 3)) {
+  for (const q of data.packs.filter((p) => p.kind === "combination").flatMap((p) => Exam.questionsAt(p, 3))) {
     const f = q.activity;
     const gapAns = Exam.gapAnswers(f, q.modelPython);
     check(gapAns && gapAns.length === f.gaps.length && Exam.checkGaps(f, gapAns).every(Boolean), q.id + " rung 3: Show answer's gaps (read from the model program: " + JSON.stringify(gapAns) + ") are accepted");
@@ -799,6 +799,27 @@ console.log("Marker rules (EM4)");
     "rewrite (batch 4): random(1, 6) and a missing import random are put right for marking (notes erl-random, import-added); g[1, 2] is read as g[1][2] (note erl-index)");
   check(!rw[3].passed && !rw[3].notes.includes("str-added") && rw[4].passed && rw[4].notes.includes("str-added"),
     "str-added (batch 4): 0 + \"1\" (a number plus text from a table) isn't run again with str(); \"Score \" + 5 still is");
+  // Content batch 5 (C2–C4): the new rules, each with an answer that passes and ones that fail.
+  const r5 = [];
+  const add5 = (what, q, chk, pass, fail) => {
+    r5.push({ what: what + ": passes", code: pass, question: q, check: chk, want: true });
+    for (const f of [].concat(fail)) r5.push({ what: what + ": fails " + JSON.stringify(f.slice(0, 60)), code: f, question: q, check: chk, want: false });
+  };
+  const q5 = Q([T("n", { inputs: ["2", "3", "4"], spare: ["9"] })]);
+  add5("loops_input_times: range(n), range(1, n + 1) or a while loop on n", q5, { rule: "loops_input_times" },
+    "n = int(input())\nfor i in range(1, n + 1):\n    x = input()\n", ["n = int(input())\nfor i in range(1, n):\n    x = input()\n", "n = int(input())\nfor i in range(3):\n    x = input()\n"]);
+  add5("loops_input_times: a while loop that counts to n", q5, { rule: "loops_input_times" }, "n = int(input())\ni = 0\nwhile i < n:\n    i += 1\n", "i = 0\nwhile i < 3:\n    i += 1\n");
+  add5("average_after_loop by input: the total over the count, after the loop", q5, { rule: "average_after_loop", by: "input" },
+    "n = int(input())\nt = 0\nfor i in range(n):\n    t = t + int(input())\nprint(t / n)\n",
+    ["n = int(input())\nt = 0\nfor i in range(n):\n    t = t + int(input())\n    a = t / n\n", "n = int(input())\nt = 0\nfor i in range(n):\n    t = t + int(input())\na = t / 7\n"]);
+  add5("average_after_loop by 7: the total over 7", q5, { rule: "average_after_loop", by: 7 }, "t = 0\nfor i in range(7):\n    t += 1\nprint(t / 7)\n", "t = 0\nfor i in range(7):\n    t += 1\nprint(t / 6)\n");
+  add5("prints_message: words and a value in one print", q5, { rule: "prints_message" }, "t = 3\nprint(f\"Total {t}\")\n", ["t = 3\nprint(t)\n", "t = 3\nprint(\"Total\")\n"]);
+  add5("sets_constant: a variable set to 0 at the top level", q5, { rule: "sets_constant", value: 0 }, "count = 0\n", ["count = 1\n", "for i in range(2):\n    count = 0\n"]);
+  add5("compares_bound inFunction: only conditions inside the function", q5, { rule: "compares_bound", atMost: 11, inFunction: "price" },
+    "def price(age):\n    if age < 12:\n        return 4\n    return 7\n", ["def price(age):\n    return 7\nage = 3\nif age < 12:\n    print(4)\n", "def price(age):\n    if age <= 12:\n        return 4\n    return 7\n"]);
+  add5("compares_bound: a chained comparison counts as its two halves", q5, { rule: "compares_bound", atLeast: 11 }, "a = 12\nif 11 <= a <= 16:\n    print(a)\n", "a = 12\nif 11 < a <= 16:\n    print(a)\n");
+  const rr5 = runMarker(r5);
+  r5.forEach((j, i) => check(rr5[i].passed === j.want, j.what + " (got " + rr5[i].passed + ")"));
   // Decision 39: f.write(name) with no "\n" keeps its marks; where the question asks for it, it gets the write-newline note.
   const nlq = (on) => Object.assign({ id: "nl", marks: 1, tests: [T("v", { inputs: ["Ben"], spare: ["9"], files: { "v.txt": "Ava\n" }, expectFiles: { "v.txt": "Ava\nBen\n" } })],
     markPoints: [{ id: "MP1", block: "B15", text: "", feedback: "f", check: { rule: "file_contains", tests: ["v"] } }] }, on ? { newlineNote: true } : {});

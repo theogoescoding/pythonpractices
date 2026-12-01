@@ -946,6 +946,56 @@ def _rule(rule, chk, ctx):
                 continue
             return False
         return True
+    # ----- Content batch 5 (C2–C4), judged on the code -----
+    if rule == "loops_input_times":
+        # A loop that runs as many times as the number typed in (the first input() stored, or the `nth`): for i in
+        # range(n), range(0, n) or range(1, n + 1), or a while loop whose test uses n.
+        stored = [v for v in _input_calls(tree) if v]
+        k = chk.get("nth", 1)
+        if len(stored) < k:
+            return False
+        v = stored[k - 1]
+        is_v = lambda e: isinstance(e, ast.Name) and e.id == v
+        for n in ast.walk(tree):
+            if isinstance(n, ast.For) and isinstance(n.iter, ast.Call) and isinstance(n.iter.func, ast.Name) and n.iter.func.id == "range":
+                a = n.iter.args
+                if len(a) == 1 and is_v(a[0]):
+                    return True
+                if len(a) == 2 and _is_constant(a[0]) and ast.literal_eval(a[0]) == 0 and is_v(a[1]):
+                    return True
+                if len(a) == 2 and _is_constant(a[0]) and ast.literal_eval(a[0]) == 1 and isinstance(a[1], ast.BinOp) and \
+                        isinstance(a[1].op, ast.Add) and is_v(a[1].left) and _is_constant(a[1].right) and ast.literal_eval(a[1].right) == 1:
+                    return True
+            if isinstance(n, ast.While) and v in _names_in(n.test):
+                return True
+        return False
+    if rule == "average_after_loop":
+        # After the loop (not inside one), a total built up in a loop is divided by the count: `by` "input" (a value typed
+        # in) or a number (7).
+        totals = set()
+        for loop in _loops(tree):
+            totals |= _accumulated(loop)
+        ivars = set(_input_vars(tree))
+        for n in ast.walk(tree):
+            if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div) and isinstance(n.left, ast.Name) and n.left.id in totals and not _inside_loop(tree, n):
+                by = chk.get("by", "input")
+                if by == "input" and isinstance(n.right, ast.Name) and n.right.id in ivars:
+                    return True
+                if by != "input" and _is_constant(n.right) and _same_value(ast.literal_eval(n.right), by):
+                    return True
+        return False
+    if rule == "sets_constant":
+        # A variable is set to the number `value` at the top level of the program (count = 0, before any loop is written).
+        return any(isinstance(s, ast.Assign) and _is_constant(s.value) and _same_value(ast.literal_eval(s.value), chk["value"]) for s in tree.body)
+    if rule == "prints_message":
+        # A print() that shows some text and a value together (a message).
+        for p in _print_calls(tree):
+            texts = any((isinstance(a, ast.Constant) and isinstance(a.value, str)) or isinstance(a, ast.JoinedStr) or
+                        any(isinstance(x, ast.Constant) and isinstance(x.value, str) for x in ast.walk(a)) for a in p.args)
+            values = any(_names_in(a) for a in p.args)
+            if texts and values:
+                return True
+        return False
     # ----- Content batch 4 (B13–B17), judged on the code -----
     if rule == "indexes_2d":
         # A 2D index name[r][c] (ERL name[r, c] is rewritten to this) whose row and column match `row` and `col`: a number,
@@ -1275,8 +1325,16 @@ def _rule(rule, chk, ctx):
                 return isinstance(e, ast.Name) and e.id == chk["of"]
             return isinstance(e, ast.Name) and any(isinstance(f, ast.For) and isinstance(f.iter, ast.Name) and f.iter.id == chk["of"] and
                                                    e.id in _names_in(f.target) for f in ast.walk(tree))
-        for t in _tests_of_conditions(tree):
-            for c in (x for x in ast.walk(t) if isinstance(x, ast.Compare)):
+        # inFunction (batch 5, C4): only the conditions inside that function count (the selection belongs in it).
+        scope = _function(tree, chk["inFunction"]) if chk.get("inFunction") else tree
+        if scope is None:
+            return False
+        # Batch 5: a chained comparison (11 <= age <= 16) counts as its two halves.
+        def pairs(c):
+            sides = [c.left] + list(c.comparators)
+            return [c] if len(c.ops) == 1 else [ast.Compare(left=sides[k], ops=[c.ops[k]], comparators=[sides[k + 1]]) for k in range(len(c.ops))]
+        for t in _tests_of_conditions(scope):
+            for c in (p for x in ast.walk(t) if isinstance(x, ast.Compare) for p in pairs(x)):
                 if "of" in chk and not any(item_of(s) for s in [c.left] + list(c.comparators)):
                     continue
                 if "atLeast" in chk and _tests_at_least(c, chk["atLeast"]):

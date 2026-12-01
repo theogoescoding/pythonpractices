@@ -18,7 +18,7 @@
   // that changes the packs is a new address and no browser keeps serving the old pack list from its cache. They fetch it
   // with cache: "no-cache" as well: GitHub Pages lets browsers keep this file (with its version) for 10 minutes, so the
   // browser checks with the server each time (a small "not changed" reply when it hasn't).
-  const DATA_VERSION = "da571dd381";
+  const DATA_VERSION = "c693f61772";
   const DATA_URL = "exam-mode.json?v=" + DATA_VERSION;
 
   // The mark-point rules exam_marker.py knows (its _rule). A rule not in this list is an error in exam-mode.json.
@@ -32,7 +32,9 @@
     // Content batch 2 (B5, B10, B11, B12).
     "compares_bound", "input_not_cast", "adds_terms", "assigns_op", "prints_variable", "stores_in_array", "prints_after_loop", "assigns_call", "computes_with_params", "prints_param", "no_input_in_function", "not", "returns_or_prints",
       // Content batch 4 (B13–B17).
-      "indexes_2d", "loops_over_row", "uses_row", "casts", "adds_names", "opens_file", "closes_file", "writes_value", "reads_file_loop", "running_extreme", "stores_random", "random_index", "shows_random", "compares_product", "range_count", "counter_used_in_loop", "init_before_loop", "loops_over"];
+      "indexes_2d", "loops_over_row", "uses_row", "casts", "adds_names", "opens_file", "closes_file", "writes_value", "reads_file_loop", "running_extreme", "stores_random", "random_index", "shows_random", "compares_product",
+      // Content batch 5 (C2–C4).
+      "loops_input_times", "average_after_loop", "prints_message", "sets_constant", "range_count", "counter_used_in_loop", "init_before_loop", "loops_over"];
   // The mistakes the marker can name (exam_marker.py _MISCONCEPTIONS), for a mark point's misconceptions and a check's failIf.
   const MARKER_MISTAKES = ["always-true-or", "or-constant", "missing-variable", "wrong-way-round", "stop-zero-gt"];
 
@@ -1913,7 +1915,17 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     if (gaps.every(Boolean)) {
       res.innerHTML = '<p class="running">Running your program…</p>';
       const tests = f.tests.map((id) => q.tests.find((t) => t.id === id));
-      const results = await runner.run(X.fillCode(f, fillAnswers.a), tests.map((t) => t.inputs.concat(t.spare || [])));
+      // Batch 5 (C3): the question's given code (a test's own replaces it) runs first, as in the marker, so the arrays exist.
+      const code = X.fillCode(f, fillAnswers.a);
+      const withGiven = (t) => { const g = t.given != null ? t.given : q.given; return g ? String(g).replace(/\s+$/, "") + "\n" + code : code; };
+      let results = [];
+      if (tests.some((t) => t.given != null || q.given)) {
+        for (const t of tests) {
+          const r = await runner.run(withGiven(t), [t.inputs.concat(t.spare || [])]);
+          if (!r) { results = null; break; }
+          results.push(r[0]);
+        }
+      } else results = await runner.run(code, tests.map((t) => t.inputs.concat(t.spare || [])));
       if (!results) { res.innerHTML = '<p class="problem" role="alert">Python couldn\'t be loaded. Check your internet connection and reload the page.</p>'; return; }
       runOk = tests.every((t, i) => X.runPasses(t, results[i]));
     }
