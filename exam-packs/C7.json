@@ -1,7 +1,7 @@
 {
  "id": "C7",
  "kind": "combination",
- "status": "draft",
+ "status": "live",
  "title": "Quiz with random numbers",
  "display": {
   "title": "Quiz with random numbers"
@@ -5443,6 +5443,38 @@
      "expectNumbers": [
       0
      ]
+    },
+    {
+     "id": "d",
+     "inputs": [
+      "believ",
+      "weir",
+      "Februar",
+      "becaus",
+      "science"
+     ],
+     "spare": [
+      "xyz"
+     ],
+     "random": {
+      "randint": [
+       3,
+       6,
+       8,
+       1,
+       7
+      ],
+      "choice": [
+       "believe",
+       "weird",
+       "February",
+       "because",
+       "science"
+      ]
+     },
+     "expectNumbers": [
+      1
+     ]
     }
    ],
    "markPoints": [
@@ -5520,15 +5552,13 @@
        },
        {
         "rule": "update_in_if",
-        "op": "add",
-        "noResetInLoop": true
+        "op": "add"
        },
        {
         "rule": "prints_expected",
         "tests": [
-         "a",
-         "b",
-         "c"
+         "c",
+         "d"
         ]
        }
       ],
@@ -5540,8 +5570,7 @@
         },
         {
          "rule": "update_in_if",
-         "op": "add",
-         "noResetInLoop": true
+         "op": "add"
         }
        ]
       }
@@ -5571,13 +5600,17 @@
       "MP2",
       "MP3",
       "MP4"
-     ]
+     ],
+     "misconceptions": {
+      "count-reset": "Set correct = 0 once, before the loop, so the count isn't wiped each time."
+     }
     }
    ],
    "guidance": [
     "The tests give the random index (or, for random.choice, the word).",
     "random.choice(words) is fine for MP2. randint(0, 10) or randint(1, 10) isn't penalised.",
-    "MP4 is judged by running: the count must be right for the words picked."
+    "MP4 is judged by running, on a test where only the last word is typed right and one where none is, so comparing with words[i] loses it but a count set to 0 inside the loop doesn't.",
+    "correct = 0 inside the loop loses MP5 (the count output), not MP4: the compare is right (decision 41)."
    ],
    "testAnswers": [
     {
@@ -5654,12 +5687,15 @@
       "MP1": 1,
       "MP2": 1,
       "MP3": 1,
-      "MP4": 0,
-      "MP5": 1
+      "MP4": 1,
+      "MP5": 0
      },
      "total": 4,
-     "what": "correct = 0 inside the loop (MP5 follows through)",
-     "mistake": "score-reset"
+     "what": "correct = 0 inside the loop: the compare is right, the count is wiped each time (decision 41)",
+     "mistake": "score-reset",
+     "misconception": {
+      "MP5": "count-reset"
+     }
     },
     {
      "id": "P",
@@ -5697,7 +5733,7 @@
    "text": "Dice race: the bullet names the three outputs (Player 1 wins, Player 2 wins, Draw) so they can be checked by running; the brief says \"output who wins, or Draw\". \"Compared after the loop\" is a new rule (compares_after_loop): two totals compared in an if that isn't inside a loop. Showing the winner after every roll loses that mark and keeps the outcomes mark (each line is right for the rolls so far)."
   },
   {
-   "text": "Spelling test: \"compare\" is judged by running (the count must be right for the words picked), so comparing with words[i] loses it; the count output follows through. Its title is the same as B6-R3B (Spelling test, a rung 3 context in B6); kept as the brief wrote it."
+   "text": "Spelling test: \"compare\" is judged by running, on tests where only the last word is typed right or none is, so comparing with words[i] loses it; the count output follows through. correct = 0 inside the loop loses the count output (MP5) only, with its own feedback line (decision 41). Its title is the same as B6-R3B (Spelling test, a rung 3 context in B6); kept as the brief wrote it."
   }
  ]
 }

@@ -395,3 +395,38 @@ Claude Code built B7 (151/151) and B9 (117/117) as drafts; gate 4886/4886, agree
   - B9: the tests swap in the given function, so redefining it or working the value out another way loses the calling mark ("do not accept definitions of a function", ER 2025); `vat(40) = tax` and `==` lose the storing mark only.
   - The Delivery overlap with B2 is accepted.
   - Two fixes: (1) the B7-R1A guidance says no parameters "loses MP1 only", but the marks (correctly) lose MP1 and MP2, so fix the guidance; (2) B7-R2B Star ratings uses `"*" * n`, which isn't ERL (no string repetition), so rewrite the program with ERL-valid code that still asks procedure-vs-function and print-vs-return.
+
+## 39. Batch 4 built (1 Dec 2026)
+Claude Code built B13 (118), B14 (94), B15 (121), B16 (131) and B17 (127) as drafts; gate 6465/6465, agreement 2590/2590 (earlier packs unchanged at 1999).
+- New rules for tables, casting, files, highest/lowest and random.
+- ERL forms the exam accepts but Python can't run (`marks[i, 2]`, `random(1, 6)`, a missing `import random`) get full marks with a note.
+- The batch 2 "+ with no str()" rerun no longer fires on number + text, such as adding a table's text values.
+- Python file code is shown in Python with a note; B15's Read programs are hand-written ERL.
+- B13 Rainfall stem says the values are "as text" (as OCR 2023 6(f)(ii)).
+- The B14 "generic definition" and B15 "ERL file statements" mistakes are used as untagged Read-rung options (written-answer mistakes, so no rung 5 test answer).
+- **Accepted from the report:**
+  - B14: a missing cast loses the mark that asks for it (elsewhere a missing `int()` is still ignored).
+  - B13: swapped row and column loses both the row and the column mark (Cinema seat: the order mark only).
+  - B15: "w" or "a" for writing, "a" needed for "add to"; a `with` block counts as closing.
+  - B16: a start value that can't be beaten loses the running-highest mark; counting the stop 0 loses only "ignores the 0"; storing everything then searching gets full marks; `>=` is accepted on ties.
+  - B17: an off-by-one range is accepted (OCR 2023); a missing import and ERL `random()` get full marks with a note.
+- **Change (Claude's recommendation):** B15 `f.write(name)` with no `"\n"` keeps the "new line" mark (ERL's writeLine adds it, and that's what the exam expects), but with a note: "In Python, write(name + "\n") so each name goes on its own line."
+
+## 40. Batch 5 built (1 Dec 2026)
+Claude Code built C2 (494), C3 (476) and C4 (522) as drafts; gate 8190/8190, agreement 4088/4088 (earlier packs unchanged at 2596). The decision 39 B15 note was confirmed in. Combination-pack gate checks (rung 4 steps, rung 3 gaps, a rung 5 test answer for every named mistake) now run on every combination pack. Fixed a page bug: Fill's "program works" check now runs the question's given code first.
+- **Accepted:**
+  - C4 Ticket price (b) becomes two marks, and Grade has a mark per boundary (6 marks each).
+  - The C2 "Long jump" name is kept despite B12-R3B; C4-R1C is renamed "Cloud storage".
+  - C2's one-mistake-one-mark calls.
+  - C3: `count = 0` inside the loop loses only the count-set mark.
+  - C4: no parameter loses the header and calling marks (the input can't be passed in).
+  - C4: a function never called, with its working copied out, keeps a correct output mark (it loses the calling mark).
+- **Changes (Claude's recommendations):**
+  - **C4 Ticket price:** `<= 12` loses the check mark only; the output mark follows through, as in B3 (decision 34).
+  - **C3 Stock check:** printing the count with every item loses only the "count after the loop" mark; the item-output mark is judged on the items shown.
+- **C2–C4 reviewed (1 Dec 2026):** the decision 40 changes are in, and the judgement calls agree. One fix: in C4 Grade, `> 40` loses MP3 and MP6, but `> 70` loses only MP2. That's inconsistent, because the run with 40 fails MP6. MP6 (output result) should follow through on MP2 and MP3, so `> 40` loses MP3 only.
+
+## 41. Batch 6 built (1 Dec 2026)
+Claude Code built C5 (412), C6 (389), C7 (505) and C8 (544) as drafts; gate 10509/10509, agreement 5938/5938 (earlier packs unchanged at 4088). New rules: `compares_len`, `compares_all`, `compares_expr`, `compares_cell`, `compares_after_loop`; options `compares_bound` `eitherWay`, `running_extreme` `alsoSets: "*"`, `loops_over_row` row typed in; a named mistake `and-or-swapped`; a rerun for an uncast input compared with a sum. Fixed a page bug: Parsons, Fill and the Steps Run now run each test's given code and random numbers first (`ExamMode.testProgram`), so C3's live Parsons rung, which always failed with a NameError, can be passed. Synced as drafts so that fix went live.
+- **Change:** C7 Spelling test: `correct = 0` inside the loop loses MP5 (count output), not MP4 (the compare is right). Feedback: "Set correct = 0 once, before the loop, so the count isn't wiped each time." (A general named mistake, `count-reset`, gives MP5 that line.)
+- **Approved:** C5, C6, C7 and C8.

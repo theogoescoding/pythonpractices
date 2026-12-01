@@ -18,7 +18,7 @@
   // that changes the packs is a new address and no browser keeps serving the old pack list from its cache. They fetch it
   // with cache: "no-cache" as well: GitHub Pages lets browsers keep this file (with its version) for 10 minutes, so the
   // browser checks with the server each time (a small "not changed" reply when it hasn't).
-  const DATA_VERSION = "f7798dda1f";
+  const DATA_VERSION = "61077c7f1d";
   const DATA_URL = "exam-mode.json?v=" + DATA_VERSION;
 
   // The mark-point rules exam_marker.py knows (its _rule). A rule not in this list is an error in exam-mode.json.
@@ -37,7 +37,7 @@
       "loops_input_times", "average_after_loop", "prints_message", "sets_constant", "range_count", "counter_used_in_loop", "init_before_loop", "loops_over",
       "compares_len", "compares_all", "compares_expr", "compares_cell", "compares_after_loop"];
   // The mistakes the marker can name (exam_marker.py _MISCONCEPTIONS), for a mark point's misconceptions and a check's failIf.
-  const MARKER_MISTAKES = ["always-true-or", "or-constant", "missing-variable", "wrong-way-round", "stop-zero-gt", "and-or-swapped"];
+  const MARKER_MISTAKES = ["always-true-or", "or-constant", "missing-variable", "wrong-way-round", "stop-zero-gt", "and-or-swapped", "count-reset"];
 
   // What each of the marker's notes tells the student (the int() note is decision 3's wording).
   const NOTE_TEXT = {

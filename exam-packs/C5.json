@@ -1,7 +1,7 @@
 {
  "id": "C5",
  "kind": "combination",
- "status": "draft",
+ "status": "live",
  "title": "Check an input is valid",
  "display": {
   "title": "Check an input is valid"

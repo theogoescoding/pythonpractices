@@ -855,6 +855,10 @@ console.log("Marker rules (EM4)");
     ["a = int(input())\nwhile a < 11 and a > 18:\n    a = int(input())\n", "a = int(input())\nif a >= 11 or a <= 18:\n    print(1)\n", "a = int(input())\nif 11 > a and 18 < a:\n    print(1)\n"]);
   add6("failIf and-or-swapped: a right range check isn't flagged", qAge, { rule: "input_stored", failIf: ["and-or-swapped"] },
     "a = int(input())\nif a >= 11 and a <= 18:\n    print(1)\n", []);
+  add6("failIf count-reset (decision 41): a count set back to 0 inside the loop that adds to it", qAge, { rule: "input_stored", failIf: ["count-reset"] },
+    "c = 0\nfor i in range(3):\n    a = input()\n    c = c + 1\n", ["for i in range(3):\n    c = 0\n    a = input()\n    c = c + 1\n", "c = 0\nwhile c < 3:\n    a = input()\n    c += 1\n    c = 0\n"]);
+  add6("failIf count-reset: a value set inside a loop but never added to isn't a reset count", qAge, { rule: "input_stored", failIf: ["count-reset"] },
+    "c = 0\nfor i in range(3):\n    a = input()\n    best = 0\n    c = c + 1\n", []);
   add6("compares_bound eitherWay: the test for an invalid value, with the same boundary, counts", qAge, { rule: "compares_bound", atLeast: 11, eitherWay: true },
     "a = int(input())\nwhile a < 11 or a > 18:\n    a = int(input())\n", ["a = int(input())\nwhile a <= 11 or a > 18:\n    a = int(input())\n", "a = int(input())\nwhile a < 10:\n    a = int(input())\n"]);
   add6("compares_bound eitherWay atMost: a > 18 (or a >= 19) counts for at most 18", qAge, { rule: "compares_bound", atMost: 18, eitherWay: true },

@@ -480,8 +480,14 @@ def _and_or_swapped(ctx):
     return False
 
 
+def _count_reset(ctx):
+    """correct = 0 inside the loop that adds to it (decision 41, C7): the count or total is wiped every time round."""
+    return any(_reset_in(loop, name) for loop in _loops(ctx["tree"]) for name in _accumulated(loop))
+
+
 _MISCONCEPTIONS = {"always-true-or": _always_true_or, "or-constant": _or_constant, "missing-variable": _missing_variable,
-                   "wrong-way-round": _wrong_way_round, "stop-zero-gt": _stop_zero_gt, "and-or-swapped": _and_or_swapped}
+                   "wrong-way-round": _wrong_way_round, "stop-zero-gt": _stop_zero_gt, "and-or-swapped": _and_or_swapped,
+                   "count-reset": _count_reset}
 
 
 # ---------- Running (given code, function calls, files, random, the marker's own results) ----------
