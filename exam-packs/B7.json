@@ -1,0 +1,2420 @@
+{
+ "id": "B7",
+ "kind": "block",
+ "status": "live",
+ "title": "Write your own function",
+ "display": {
+  "title": "Write your own function"
+ },
+ "blocks": [
+  "B7",
+  "B2",
+  "B11",
+  "B12",
+  "B1",
+  "B10"
+ ],
+ "pnl": [
+  {
+   "unit": "functions-basic",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "unit": "functions-return",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "no-parameter",
+   "text": "no parameter: the values come from input() instead (ER 2024, 2025)"
+  },
+  {
+   "id": "input-overwrites",
+   "text": "input() overwriting the parameter (ER 2024, 2025)"
+  },
+  {
+   "id": "print-not-return",
+   "text": "print instead of return (ER 2025)"
+  },
+  {
+   "id": "code-outside",
+   "text": "code that belongs in the function written outside it (not indented)"
+  },
+  {
+   "id": "space-in-name",
+   "text": "a space in the function name (def to Minutes)"
+  },
+  {
+   "id": "procedure-returns",
+   "text": "a procedure that returns a value it should output"
+  }
+ ],
+ "questions": [
+  {
+   "id": "B7-R1A",
+   "title": "Garden fence",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a function that:",
+   "stem": "A garden centre works out how much fencing a rectangular garden needs.",
+   "bullets": [
+    "is called perimeter() and takes the length and width of the garden as parameters",
+    "works out 2 × (length + width) from its parameters, not from input()",
+    "returns the result."
+   ],
+   "sayItSimply": "Write def perimeter(length, width):. Inside it, work out 2 * (length + width) using the parameters, then return it.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B7",
+    "B12"
+   ],
+   "modelPython": "def perimeter(length, width):\n    total = 2 * (length + width)\n    return total\n",
+   "modelERL": "function perimeter(length, width)\n    total = 2 * (length + width)\n    return total\nendfunction",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "perimeter",
+      "args": [
+       5,
+       3
+      ]
+     },
+     "expectReturn": 16
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "perimeter",
+      "args": [
+       10,
+       2.5
+      ]
+     },
+     "expectReturn": 25
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named perimeter with 2 parameters",
+     "feedback": "Give the function two parameters in its header: def perimeter(length, width):.",
+     "check": {
+      "kind": "code",
+      "rule": "defines_function",
+      "name": "perimeter",
+      "params": 2
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B7",
+     "text": "Works out 2 × (length + width) using the parameters (not input())",
+     "feedback": "Use the parameters the function is given: total = 2 * (length + width). Don't ask for them with input().",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "computes_with_params",
+        "name": "perimeter",
+        "op": "+"
+       },
+       {
+        "rule": "param_not_input",
+        "name": "perimeter"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns the result",
+     "feedback": "Send the answer back with return total (not print).",
+     "check": {
+      "kind": "test",
+      "rule": "returns",
+      "name": "perimeter",
+      "tests": [
+       "c1",
+       "c2"
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "perimeter"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "return 2 * (length + width) on one line is fine.",
+    "A function with no parameters loses MP1 and MP2 (MP2 needs the parameters; MP3 follows through); one that asks for its values with input() loses MP2 only."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def perimeter(length, width):\n    total = 2 * (length + width)\n    return total\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "def perimeter(length, width):\n    return 2 * (length + width)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "def perimeter(length, width):\n    length = float(input(\"Length: \"))\n    width = float(input(\"Width: \"))\n    return 2 * (length + width)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: input() overwrites the parameters",
+     "mistake": "input-overwrites"
+    },
+    {
+     "id": "G2",
+     "code": "def perimeter(length, width):\n    fence = 2 * (length + width)\n    return fence\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "def perimeter(length, width):\n    fence = 2 * (length + width)\n    print(fence)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: print instead of return",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "N",
+     "code": "def perimeter():\n    length = float(input(\"Length: \"))\n    width = float(input(\"Width: \"))\n    return 2 * (length + width)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 1,
+     "what": "No parameters: the values come from input() instead (MP3 follows through)",
+     "mistake": "no-parameter"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "def perimeter(length, width):",
+        "right": true
+       },
+       {
+        "code": "def perimeter():",
+        "mistake": "no-parameter",
+        "why": "The brackets are empty, so the function can't be given the length and width. Put them in: def perimeter(length, width):."
+       },
+       {
+        "code": "def peri meter(length, width):",
+        "mistake": "space-in-name",
+        "why": "A function name can't have a space in it. Write perimeter as one word."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    total = 2 * (length + width)",
+        "right": true
+       },
+       {
+        "code": "    length = float(input(\"Length: \"))",
+        "mistake": "input-overwrites",
+        "why": "This throws away the length the function was given and asks again. Use the parameters as they are."
+       },
+       {
+        "code": "    total = 2 * length + width",
+        "why": "Without brackets only the length is doubled. Write 2 * (length + width)."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    return total",
+        "erl": "    return total",
+        "right": true
+       },
+       {
+        "code": "    print(total)",
+        "erl": "    print(total)",
+        "mistake": "print-not-return",
+        "why": "print shows the answer but doesn't send it back to the code that called the function. Use return total."
+       },
+       {
+        "code": "return total",
+        "erl": "return total",
+        "mistake": "code-outside",
+        "why": "Without the indent this line isn't inside the function. Indent it so it belongs to perimeter()."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "input-overwrites",
+      "reasons": [
+       {
+        "text": "B uses the parameters it was given. A replaces them with input(), so the length and width passed in are never used.",
+        "right": true
+       },
+       {
+        "text": "A, because it asks the user for the values."
+       },
+       {
+        "text": "Both earn it: they both work out 2 × (length + width)."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "mistake": "print-not-return",
+      "reasons": [
+       {
+        "text": "A returns the answer to the code that called it. B only prints it, so nothing is returned.",
+        "right": true
+       },
+       {
+        "text": "B, because the user can see the answer."
+       },
+       {
+        "text": "Both earn it: return and print do the same thing."
+       }
+      ]
+     }
+    ]
+   },
+   "subprogram": "function"
+  },
+  {
+   "id": "B7-R1B",
+   "title": "Laundrette",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a function that:",
+   "stem": "A laundrette's machine works out the change to give a customer.",
+   "bullets": [
+    "is called change() and takes the money paid and the cost as parameters",
+    "works out paid − cost from its parameters",
+    "returns the change."
+   ],
+   "sayItSimply": "Write def change(paid, cost):. Take the cost away from the money paid, then return it.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B7",
+    "B12"
+   ],
+   "modelPython": "def change(paid, cost):\n    money = paid - cost\n    return money\n",
+   "modelERL": "function change(paid, cost)\n    money = paid - cost\n    return money\nendfunction",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "change",
+      "args": [
+       10,
+       6.5
+      ]
+     },
+     "expectReturn": 3.5
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "change",
+      "args": [
+       20,
+       20
+      ]
+     },
+     "expectReturn": 0
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named change with 2 parameters",
+     "feedback": "Put both parameters in the header: def change(paid, cost):.",
+     "check": {
+      "kind": "code",
+      "rule": "defines_function",
+      "name": "change",
+      "params": 2
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B7",
+     "text": "Works out paid − cost using the parameters (not input())",
+     "feedback": "Use the parameters: money = paid - cost.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "computes_with_params",
+        "name": "change",
+        "op": "-"
+       },
+       {
+        "rule": "param_not_input",
+        "name": "change"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns the change",
+     "feedback": "Send the change back: return money.",
+     "check": {
+      "kind": "test",
+      "rule": "returns",
+      "name": "change",
+      "tests": [
+       "c1",
+       "c2"
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "change"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "return paid - cost on one line is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def change(paid, cost):\n    money = paid - cost\n    return money\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "def change(paid, cost):\n    return paid - cost\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP1"
+    },
+    {
+     "id": "P1",
+     "code": "def change():\n    paid = float(input(\"Paid: \"))\n    cost = float(input(\"Cost: \"))\n    return paid - cost\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 1,
+     "what": "Spot it pair 1: no parameters (MP2 needs them; MP3 follows through)",
+     "mistake": "no-parameter"
+    },
+    {
+     "id": "G2",
+     "code": "def change(paid, cost):\n    left = paid - cost\n    return left\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "def change(paid, cost):\n    left = paid - cost\n    print(\"Change:\", left)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: print instead of return",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "W",
+     "code": "def change(paid, cost):\n    return cost - paid\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "cost − paid: the wrong way round, so the change is negative"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "def change(paid, cost):",
+        "right": true
+       },
+       {
+        "code": "def change():",
+        "mistake": "no-parameter",
+        "why": "With empty brackets the function can't be given the money paid and the cost. Write def change(paid, cost):."
+       },
+       {
+        "code": "def change(paid cost):",
+        "why": "Parameters are separated by a comma: def change(paid, cost):."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    money = paid - cost",
+        "right": true
+       },
+       {
+        "code": "    cost = float(input(\"Cost: \"))",
+        "mistake": "input-overwrites",
+        "why": "This replaces the cost the function was given with a new input. Use the parameter."
+       },
+       {
+        "code": "    money = 10 - 6.5",
+        "why": "These are fixed numbers, so it only works for one sale. Use the parameters: paid - cost."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    return money",
+        "right": true
+       },
+       {
+        "code": "    print(money)",
+        "mistake": "print-not-return",
+        "why": "print shows the change but doesn't send it back. Use return money."
+       },
+       {
+        "code": "    return",
+        "why": "A return on its own sends nothing back. Write return money."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "G1",
+      "b": "P1",
+      "right": "a",
+      "mistake": "no-parameter",
+      "reasons": [
+       {
+        "text": "A has two parameters in its header. B has none, so it can't be given the money paid and the cost.",
+        "right": true
+       },
+       {
+        "text": "B, because it asks the user for both values."
+       },
+       {
+        "text": "Both earn it: they are both called change."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "mistake": "print-not-return",
+      "reasons": [
+       {
+        "text": "B returns the change. A only prints it, so the code that called it gets nothing back.",
+        "right": true
+       },
+       {
+        "text": "A, because a message is more helpful."
+       },
+       {
+        "text": "Neither: a function can't return a number with a decimal point."
+       }
+      ]
+     }
+    ]
+   },
+   "subprogram": "function"
+  },
+  {
+   "id": "B7-R1C",
+   "title": "Oven timer",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "A cooker's screen shows how long until the food is ready.",
+   "bullets": [
+    "defines a procedure timer() that takes the number of minutes as a parameter",
+    "outputs Ready in, the minutes, then minutes, inside the procedure, for example Ready in 7 minutes",
+    "calls timer() with 7."
+   ],
+   "sayItSimply": "Write def timer(minutes):. Inside it, print the message using the parameter. Then call it: timer(7).",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B7",
+    "B11"
+   ],
+   "modelPython": "def timer(minutes):\n    print(\"Ready in\", minutes, \"minutes\")\n\ntimer(7)\n",
+   "modelERL": "procedure timer(minutes)\n    print(\"Ready in \" + str(minutes) + \" minutes\")\nendprocedure\n\ntimer(7)",
+   "tests": [
+    {
+     "id": "run",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Ready in 7 minutes"
+     ]
+    },
+    {
+     "id": "t25",
+     "inputs": [],
+     "spare": [
+      "99"
+     ],
+     "call": {
+      "name": "timer",
+      "args": [
+       25
+      ]
+     },
+     "expectLine": [
+      "Ready in 25 minutes"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Procedure header named timer with a parameter",
+     "feedback": "Give the procedure a parameter: def timer(minutes):.",
+     "check": {
+      "kind": "code",
+      "rule": "defines_function",
+      "name": "timer",
+      "params": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B7",
+     "text": "Outputs the message using the parameter, inside the procedure",
+     "feedback": "Inside the procedure, print the message with the parameter: print(\"Ready in\", minutes, \"minutes\").",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_param",
+        "name": "timer"
+       },
+       {
+        "rule": "shows_text",
+        "text": "Ready in"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Calls timer() with 7",
+     "feedback": "Call the procedure with the value: timer(7).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "timer",
+      "args": [
+       7
+      ],
+      "allowDefined": true
+     }
+    }
+   ],
+   "guidance": [
+    "A procedure outputs; it doesn't need to return anything.",
+    "An f-string is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def timer(minutes):\n    print(\"Ready in\", minutes, \"minutes\")\n\ntimer(7)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "def timer(minutes):\n    print(f\"Ready in {minutes} minutes\")\n\ntimer(7)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "def timer(minutes):\n    return \"Ready in \" + str(minutes) + \" minutes\"\n\ntimer(7)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: returns the message instead of outputting it",
+     "mistake": "procedure-returns"
+    },
+    {
+     "id": "G2",
+     "code": "def timer(minutes):\n    print(\"Ready in \" + str(minutes) + \" minutes\")\n\ntimer(7)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "def timer(minutes):\n    print(\"Ready in \" + str(minutes) + \" minutes\")\n\ntimer(minutes)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: calls it with minutes, which only exists inside the procedure"
+    },
+    {
+     "id": "O",
+     "code": "def timer(minutes):\n    message = \"Ready in \" + str(minutes) + \" minutes\"\nprint(message)\ntimer(7)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "The print is outside the procedure (not indented)",
+     "mistake": "code-outside"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "def timer(minutes):",
+        "right": true
+       },
+       {
+        "code": "def timer():",
+        "mistake": "no-parameter",
+        "why": "With empty brackets the procedure can't be given the minutes. Write def timer(minutes):."
+       },
+       {
+        "code": "def timer(7):",
+        "why": "A parameter is a name, not a value. Write def timer(minutes): and pass 7 when you call it."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    print(\"Ready in\", minutes, \"minutes\")",
+        "erl": "    print(\"Ready in \" + str(minutes) + \" minutes\")",
+        "right": true
+       },
+       {
+        "code": "    return \"Ready in \" + str(minutes) + \" minutes\"",
+        "erl": "    return \"Ready in \" + str(minutes) + \" minutes\"",
+        "mistake": "procedure-returns",
+        "why": "This sends the message back but nothing shows it. A procedure that outputs uses print."
+       },
+       {
+        "code": "print(\"Ready in\", minutes, \"minutes\")",
+        "erl": "print(\"Ready in \" + str(minutes) + \" minutes\")",
+        "mistake": "code-outside",
+        "why": "Without the indent this line isn't part of the procedure. Indent it."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "timer(7)",
+        "right": true
+       },
+       {
+        "code": "timer(minutes)",
+        "why": "minutes only exists inside the procedure. Call it with the value: timer(7)."
+       },
+       {
+        "code": "def timer(7)",
+        "why": "def writes a procedure. To run it, call it by name: timer(7)."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "procedure-returns",
+      "reasons": [
+       {
+        "text": "B outputs the message inside the procedure. A only returns it, so nothing is shown.",
+        "right": true
+       },
+       {
+        "text": "A, because returning is always better than printing."
+       },
+       {
+        "text": "Both earn it: they both make the same message."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A calls the procedure with 7. B uses minutes, which only exists inside the procedure, so Python stops with an error.",
+        "right": true
+       },
+       {
+        "text": "B, because the parameter is called minutes."
+       },
+       {
+        "text": "Both earn it: they both call timer()."
+       }
+      ]
+     }
+    ]
+   },
+   "subprogram": "procedure"
+  },
+  {
+   "id": "B7-R2A",
+   "title": "Pool prices",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A swimming pool's till works out the price of a swim.",
+   "blocks": [
+    "B7",
+    "B2"
+   ],
+   "rung": 2,
+   "variant": "A",
+   "modelPython": "def poolPrice(age):\n    if age < 16:\n        return 3\n    else:\n        return 5\n\nprice = poolPrice(16)\nprint(price)\n",
+   "tests": [],
+   "activity": {
+    "code": "def poolPrice(age):\n    if age < 16:\n        return 3\n    else:\n        return 5\n\nprice = poolPrice(16)\nprint(price)\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "What does poolPrice(10) return?",
+      "options": [
+       {
+        "text": "3",
+        "right": true
+       },
+       {
+        "text": "5",
+        "why": "10 is less than 16, so the first return runs: 3."
+       },
+       {
+        "text": "10",
+        "why": "10 is the age passed in. The function returns a price."
+       },
+       {
+        "text": "Nothing",
+        "why": "Both branches have a return, so it always sends a value back."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "Why is poolPrice a function, not a procedure?",
+      "options": [
+       {
+        "text": "It returns a value",
+        "right": true
+       },
+       {
+        "text": "It has a parameter",
+        "why": "Procedures can have parameters too. A function returns a value."
+       },
+       {
+        "text": "It uses if",
+        "why": "Anything can use if. A function returns a value."
+       },
+       {
+        "text": "It is called with a number",
+        "why": "A procedure can be called with a number too. A function returns a value."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What does the program output?",
+      "inputs": [],
+      "accept": [
+       "5"
+      ],
+      "why": "16 is not less than 16, so the else runs and the function returns 5."
+     }
+    ]
+   },
+   "subprogram": "function"
+  },
+  {
+   "id": "B7-R2B",
+   "title": "Star ratings",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A review site shows each rating as a message.",
+   "blocks": [
+    "B7",
+    "B11"
+   ],
+   "rung": 2,
+   "variant": "B",
+   "modelPython": "def stars(n):\n    print(\"Rating: \" + str(n) + \" stars\")\n\nstars(4)\nstars(2)\n",
+   "tests": [],
+   "activity": {
+    "code": "def stars(n):\n    print(\"Rating: \" + str(n) + \" stars\")\n\nstars(4)\nstars(2)\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "Why is stars a procedure, not a function?",
+      "options": [
+       {
+        "text": "It doesn't return a value: it outputs",
+        "right": true
+       },
+       {
+        "text": "It has a parameter",
+        "why": "Functions have parameters too. stars is a procedure because nothing is returned."
+       },
+       {
+        "text": "It is called twice",
+        "why": "A function can be called many times too. stars returns nothing."
+       },
+       {
+        "text": "It uses str()",
+        "why": "str() turns the number into text for the message. What makes it a procedure is that nothing is returned."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "A pupil changes print(…) to return \"Rating: \" + str(n) + \" stars\". What does the program output now?",
+      "options": [
+       {
+        "text": "Nothing",
+        "right": true,
+        "mistake": "procedure-returns"
+       },
+       {
+        "text": "Rating: 4 stars and Rating: 2 stars",
+        "why": "The messages are returned, but nothing prints what comes back, so nothing is shown."
+       },
+       {
+        "text": "4 and 2",
+        "why": "Nothing is printed: the returned messages are thrown away."
+       },
+       {
+        "text": "Python stops with an error",
+        "why": "It runs; the returned text just isn't used."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What is the last line the program outputs?",
+      "inputs": [],
+      "lastLine": true,
+      "accept": [
+       "Rating: 2 stars"
+      ],
+      "why": "The last call is stars(2), which outputs Rating: 2 stars."
+     }
+    ]
+   },
+   "subprogram": "procedure"
+  },
+  {
+   "id": "B7-R2C",
+   "title": "Puzzle bonus",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A puzzle game doubles a player's bonus. The program is run and the user types 7.",
+   "blocks": [
+    "B7",
+    "B1"
+   ],
+   "rung": 2,
+   "variant": "C",
+   "modelPython": "def double(points):\n    points = int(input(\"Points: \"))\n    return points * 2\n\nprint(double(5))\n",
+   "tests": [],
+   "activity": {
+    "code": "def double(points):\n    points = int(input(\"Points: \"))\n    return points * 2\n\nprint(double(5))\n",
+    "items": [
+     {
+      "type": "typed",
+      "prompt": "The user types 7. What does the program output?",
+      "inputs": [
+       "7"
+      ],
+      "accept": [
+       "14"
+      ],
+      "why": "Line 2 replaces the 5 with what the user types (7), so it returns 7 × 2 = 14."
+     },
+     {
+      "type": "choice",
+      "prompt": "What happens to the 5 passed to double()?",
+      "options": [
+       {
+        "text": "It is replaced by what the user types, so it is never used",
+        "right": true,
+        "mistake": "input-overwrites"
+       },
+       {
+        "text": "It is doubled to 10",
+        "why": "Line 2 overwrites points with the input before it is doubled."
+       },
+       {
+        "text": "It is added to what the user types",
+        "why": "Line 2 replaces points; nothing is added."
+       },
+       {
+        "text": "Python stops with an error",
+        "why": "It runs, but the 5 is thrown away."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "What should the function do instead?",
+      "options": [
+       {
+        "text": "Use the parameter: delete the input() line",
+        "right": true
+       },
+       {
+        "text": "Print points * 2 instead of returning it",
+        "mistake": "print-not-return",
+        "why": "Then nothing is returned to the print that called it. Keep the return; remove the input()."
+       },
+       {
+        "text": "Take away the parameter",
+        "mistake": "no-parameter",
+        "why": "Then double(5) can't pass 5 in. Keep the parameter and use it."
+       },
+       {
+        "text": "Nothing: it works as it should",
+        "why": "It ignores the 5 it is given, so double(5) doesn't give 10."
+       }
+      ]
+     }
+    ]
+   },
+   "subprogram": "function"
+  },
+  {
+   "id": "B7-R3A",
+   "title": "Hours to days",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A holiday planner turns a number of hours into days.",
+   "bullets": [
+    "defines a function toDays() that takes a number of hours as a parameter",
+    "returns the hours divided by 24",
+    "outputs toDays(48)."
+   ],
+   "sayItSimply": "Fill each gap: the parameter, return (not print), then the function's name in the call.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B7"
+   ],
+   "modelPython": "def toDays(hours):\n    days = hours / 24\n    return days\n\nprint(toDays(48))\n",
+   "modelERL": "function toDays(hours)\n    days = hours / 24\n    return days\nendfunction\n\nprint(toDays(48))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      2
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "complete",
+    "code": "def toDays(____):\n    days = hours / 24\n    ____ days\n\nprint(____(48))",
+    "gaps": [
+     {
+      "accept": [
+       "hours"
+      ],
+      "why": "The parameter is hours: the name the next line uses.",
+      "wrong": [
+       {
+        "answer": "48",
+        "why": "A parameter is a name, not a value. The 48 is passed in when it is called."
+       },
+       {
+        "answer": "days",
+        "why": "The next line uses hours, so the parameter must be called hours."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "return"
+      ],
+      "why": "return sends days back to the code that called the function.",
+      "wrong": [
+       {
+        "answer": "print",
+        "mistake": "print-not-return",
+        "why": "print shows days but returns nothing, so print(toDays(48)) shows None. Use return."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "toDays"
+      ],
+      "why": "Call the function by its name: toDays(48).",
+      "wrong": [
+       {
+        "answer": "days",
+        "why": "days only exists inside the function. Call the function: toDays(48)."
+       },
+       {
+        "answer": "def toDays",
+        "why": "def is only used once, to write the function. To use it, write toDays(48)."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   },
+   "subprogram": "function"
+  },
+  {
+   "id": "B7-R3B",
+   "title": "Sale price",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A shop takes 20% off everything in a sale.",
+   "bullets": [
+    "defines a function salePrice() that takes a price as a parameter and returns 80% of it",
+    "outputs the sale price of an item that costs 50."
+   ],
+   "sayItSimply": "Fill each gap: the parameter, return, then the variable that holds what the function gave back.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B7",
+    "B12"
+   ],
+   "modelPython": "def salePrice(price):\n    newPrice = price * 0.8\n    return newPrice\n\ncost = salePrice(50)\nprint(cost)\n",
+   "modelERL": "function salePrice(price)\n    newPrice = price * 0.8\n    return newPrice\nendfunction\n\ncost = salePrice(50)\nprint(cost)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      40
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "complete",
+    "code": "def salePrice(____):\n    newPrice = price * 0.8\n    ____ newPrice\n\ncost = salePrice(50)\nprint(____)",
+    "gaps": [
+     {
+      "accept": [
+       "price"
+      ],
+      "why": "The parameter is price: the name the next line uses.",
+      "wrong": [
+       {
+        "answer": "50",
+        "why": "A parameter is a name. 50 is passed in when salePrice is called."
+       },
+       {
+        "answer": "input()",
+        "mistake": "input-overwrites",
+        "why": "The price comes from the call, salePrice(50), not from input(). Write price."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "return"
+      ],
+      "why": "return sends the new price back.",
+      "wrong": [
+       {
+        "answer": "print",
+        "mistake": "print-not-return",
+        "why": "print shows it but returns nothing, so cost would be None. Use return."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "cost"
+      ],
+      "why": "cost holds what salePrice(50) returned.",
+      "wrong": [
+       {
+        "answer": "newPrice",
+        "why": "newPrice only exists inside the function. Outside, the result is in cost."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   },
+   "subprogram": "function"
+  },
+  {
+   "id": "B7-R3C",
+   "title": "Welcome sign",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A hotel's screen welcomes each guest by name.",
+   "bullets": [
+    "defines a procedure welcome() that takes a visitor's name as a parameter and outputs Welcome, followed by the name",
+    "calls it for Priya."
+   ],
+   "sayItSimply": "Fill each gap: the procedure's name, the parameter in the print, then the call.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B7",
+    "B11"
+   ],
+   "modelPython": "def welcome(visitor):\n    print(\"Welcome,\", visitor)\n\nwelcome(\"Priya\")\n",
+   "modelERL": "procedure welcome(visitor)\n    print(\"Welcome, \" + str(visitor))\nendprocedure\n\nwelcome(\"Priya\")",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Welcome, Priya"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "complete",
+    "code": "def ____(visitor):\n    print(\"Welcome,\", ____)\n\n____(\"Priya\")",
+    "gaps": [
+     {
+      "accept": [
+       "welcome"
+      ],
+      "why": "The procedure is called welcome.",
+      "wrong": [
+       {
+        "answer": "wel come",
+        "mistake": "space-in-name",
+        "why": "A name can't have a space in it. Write welcome."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "visitor"
+      ],
+      "why": "Use the parameter, visitor, so it shows the name passed in.",
+      "wrong": [
+       {
+        "answer": "\"visitor\"",
+        "why": "In quote marks it shows the word visitor. Write visitor with no quote marks."
+       },
+       {
+        "answer": "input()",
+        "mistake": "input-overwrites",
+        "why": "The name is passed in as visitor. Don't ask for it again."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "welcome"
+      ],
+      "why": "Call the procedure by its name.",
+      "wrong": [
+       {
+        "answer": "print",
+        "why": "print(\"Priya\") would only show Priya. Call the procedure: welcome(\"Priya\")."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   },
+   "subprogram": "procedure"
+  },
+  {
+   "id": "B7-R4A",
+   "title": "Speed check",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should output Speed: 5.0 (100 metres in 20 seconds). There is one error in the program.",
+   "blocks": [
+    "B7",
+    "B12"
+   ],
+   "rung": 4,
+   "variant": "A",
+   "modelPython": "def speed(distance, time):\n    return distance / time\n\nresult = speed(100, 20)\nprint(\"Speed:\", result)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Speed: 5"
+     ],
+     "expectNotText": [
+      "None"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "def speed(distance, time):\n    print(distance / time)\n\nresult = speed(100, 20)\nprint(\"Speed:\", result)",
+    "errors": [
+     {
+      "line": 2,
+      "fix": [
+       "return distance / time"
+      ],
+      "mistake": "print-not-return",
+      "why": "print shows the speed but returns nothing, so result is None. Send it back: return distance / time."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 2,
+      "code": "return distance * time",
+      "why": "Speed is distance divided by time, not multiplied."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   },
+   "subprogram": "function"
+  },
+  {
+   "id": "B7-R4B",
+   "title": "Robot voice",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should output HELLO! (the word passed in, in capitals, with ! after it). There is one error in the program.",
+   "blocks": [
+    "B7",
+    "B10"
+   ],
+   "rung": 4,
+   "variant": "B",
+   "modelPython": "def robotSay(word):\n    loud = word.upper()\n    return loud + \"!\"\n\nprint(robotSay(\"hello\"))\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [
+      "beep"
+     ],
+     "expectCase": [
+      "HELLO!"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "def robotSay(word):\n    loud = input(\"Word: \").upper()\n    return loud + \"!\"\n\nprint(robotSay(\"hello\"))",
+    "errors": [
+     {
+      "line": 2,
+      "fix": [
+       "loud = word.upper()"
+      ],
+      "mistake": "input-overwrites",
+      "why": "This asks for a new word instead of using the parameter. Use the word passed in: loud = word.upper()."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 2,
+      "code": "loud = word",
+      "why": "This keeps the word in lower case. Use word.upper()."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   },
+   "subprogram": "function"
+  },
+  {
+   "id": "B7-R4C",
+   "title": "Carpet fitter",
+   "marks": 4,
+   "context": "exam",
+   "stem": "This program should output Carpet needed: 40 square metres, for a room 10 m by 4 m. There are two errors in the program.",
+   "blocks": [
+    "B7",
+    "B12"
+   ],
+   "rung": 4,
+   "variant": "C",
+   "modelPython": "def carpetArea(length, width):\n    return length * width\n\narea = carpetArea(10, 4)\nprint(\"Carpet needed:\", area, \"square metres\")\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Carpet needed: 40"
+     ],
+     "expectNotText": [
+      "None"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "def carpetArea():\n    print(length * width)\n\narea = carpetArea(10, 4)\nprint(\"Carpet needed:\", area, \"square metres\")",
+    "errors": [
+     {
+      "line": 1,
+      "fix": [
+       "def carpetArea(length, width):"
+      ],
+      "mistake": "no-parameter",
+      "why": "The header has no parameters, so carpetArea(10, 4) can't pass the sizes in. Write def carpetArea(length, width):."
+     },
+     {
+      "line": 2,
+      "fix": [
+       "return length * width"
+      ],
+      "mistake": "print-not-return",
+      "why": "print returns nothing, so area would be None. Write return length * width."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 2,
+      "code": "print(10 * 4)",
+      "why": "This still returns nothing, and only works for one room. Return length * width."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   },
+   "subprogram": "function"
+  },
+  {
+   "id": "B7-Q1",
+   "title": "Area",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a function that:",
+   "stem": "A program needs to work out the area of rectangles.",
+   "bullets": [
+    "is called area() and takes the length and width of a rectangle as parameters",
+    "returns the area."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B7",
+    "B12"
+   ],
+   "modelPython": "def area(length, width):\n    return length * width\n",
+   "modelERL": "function area(length, width)\n    return length * width\nendfunction",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "area",
+      "args": [
+       3,
+       4
+      ]
+     },
+     "expectReturn": 12
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "area",
+      "args": [
+       2.5,
+       2
+      ]
+     },
+     "expectReturn": 5
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named area with 2 parameters",
+     "feedback": "Name the function area and give it two parameters: def area(length, width):.",
+     "check": {
+      "kind": "code",
+      "rule": "defines_function",
+      "name": "area",
+      "params": 2
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B7",
+     "text": "Calculates length × width using the parameters",
+     "feedback": "Multiply the two parameters: length * width.",
+     "check": {
+      "kind": "code",
+      "rule": "computes_with_params",
+      "name": "area",
+      "op": "*"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns the result",
+     "feedback": "Send the area back with return (not print): return length * width.",
+     "check": {
+      "kind": "test",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "returns",
+        "name": "area",
+        "tests": [
+         "c1",
+         "c2"
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "not",
+          "check": {
+           "rule": "param_not_input",
+           "name": "area"
+          }
+         },
+         {
+          "rule": "returns",
+          "name": "area"
+         }
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "area"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B7",
+     "text": "Does not overwrite the parameters with input",
+     "feedback": "Use the length and width the function is given. Don't replace them with input().",
+     "check": {
+      "kind": "code",
+      "rule": "param_not_input",
+      "name": "area"
+     }
+    }
+   ],
+   "guidance": [
+    "The tests call area(3, 4) and area(2.5, 2). When the parameters are overwritten with input(), MP3 is judged on the code (a return with a value), so that answer loses MP4 only.",
+    "No parameters loses MP1 and MP2 (MP2 needs the parameters); MP3 follows through, and MP4 is kept (there is no parameter to overwrite).",
+    "Storing the area in a variable first, then returning it, is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def area(length, width):\n    return length * width\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "def area(l, w):\n    result = l * w\n    return result\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: other parameter names and a variable"
+    },
+    {
+     "id": "N",
+     "code": "def area():\n    length = float(input(\"Length: \"))\n    width = float(input(\"Width: \"))\n    return length * width\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 2,
+     "what": "No parameters: the values come from input() (MP3 follows through)",
+     "mistake": "no-parameter"
+    },
+    {
+     "id": "I",
+     "code": "def area(length, width):\n    length = float(input(\"Length: \"))\n    width = float(input(\"Width: \"))\n    return length * width\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "input() overwrites the parameters",
+     "mistake": "input-overwrites"
+    },
+    {
+     "id": "P",
+     "code": "def area(length, width):\n    print(length * width)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "print instead of return",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "W",
+     "code": "def area(length, width):\n    return length + width\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Adds instead of multiplying (MP3 follows through)"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5,
+   "subprogram": "function"
+  },
+  {
+   "id": "B7-Q2",
+   "title": "Delivery",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a function that:",
+   "stem": "A shop charges £3 delivery on orders under £30, and nothing on orders of £30 or more.",
+   "bullets": [
+    "is called delivery() and takes the order total as a parameter",
+    "returns the delivery charge."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B7",
+    "B2"
+   ],
+   "modelPython": "def delivery(total):\n    if total < 30:\n        return 3\n    else:\n        return 0\n",
+   "modelERL": "function delivery(total)\n    if total < 30 then\n        return 3\n    else\n        return 0\n    endif\nendfunction",
+   "tests": [
+    {
+     "id": "r1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "delivery",
+      "args": [
+       29.99
+      ]
+     },
+     "expectReturn": 3
+    },
+    {
+     "id": "r2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "delivery",
+      "args": [
+       30
+      ]
+     },
+     "expectReturn": 0
+    },
+    {
+     "id": "r3",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "delivery",
+      "args": [
+       10
+      ]
+     },
+     "expectReturn": 3
+    },
+    {
+     "id": "r4",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "delivery",
+      "args": [
+       45
+      ]
+     },
+     "expectReturn": 0
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named delivery with a parameter",
+     "feedback": "Give the function a parameter for the order total: def delivery(total):.",
+     "check": {
+      "kind": "code",
+      "rule": "defines_function",
+      "name": "delivery",
+      "params": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Checks for an order under 30 (< 30, or >= 30 for no charge)",
+     "feedback": "Under £30 means less than 30: if total < 30:. An order of exactly 30 has no charge.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atMost": 29
+       },
+       {
+        "rule": "compares_bound",
+        "atLeast": 30
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Gives 3 and 0 correctly",
+     "feedback": "3 for an order under 30, otherwise 0.",
+     "check": {
+      "kind": "test",
+      "rule": "returns_or_prints",
+      "name": "delivery",
+      "tests": [
+       "r1",
+       "r2",
+       "r3",
+       "r4"
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "delivery"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B7",
+     "text": "Uses return, not print",
+     "feedback": "Send the charge back with return: return 3 and return 0.",
+     "check": {
+      "kind": "code",
+      "rule": "returns",
+      "name": "delivery"
+     }
+    }
+   ],
+   "guidance": [
+    "MP3 is checked by calling delivery(29.99), delivery(30), delivery(10) and delivery(45). Printing the right charges instead of returning them keeps MP3 and loses MP4.",
+    "A charge variable set to 0 and changed to 3, then returned, is fine.",
+    "<= 30 makes an order of exactly 30 pay delivery: it loses MP2 (MP3 follows through)."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def delivery(total):\n    if total < 30:\n        return 3\n    else:\n        return 0\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "def delivery(order):\n    charge = 0\n    if order < 30:\n        charge = 3\n    return charge\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: a charge variable"
+    },
+    {
+     "id": "B",
+     "code": "def delivery(total):\n    if total <= 30:\n        return 3\n    else:\n        return 0\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "<= 30: an order of exactly 30 pays delivery (MP3 follows through)"
+    },
+    {
+     "id": "P",
+     "code": "def delivery(total):\n    if total < 30:\n        print(3)\n    else:\n        print(0)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "print instead of return",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "N",
+     "code": "def delivery():\n    total = float(input(\"Order total: \"))\n    if total < 30:\n        return 3\n    else:\n        return 0\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "No parameter (MP3 follows through)",
+     "mistake": "no-parameter"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5,
+   "subprogram": "function"
+  },
+  {
+   "id": "B7-Q3",
+   "title": "Greeting procedure",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a procedure that:",
+   "stem": "A program greets people by name.",
+   "bullets": [
+    "is called greet() and takes a name as a parameter",
+    "outputs Hello followed by the name."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B7",
+    "B11"
+   ],
+   "modelPython": "def greet(name):\n    print(\"Hello\", name)\n",
+   "modelERL": "procedure greet(name)\n    print(\"Hello \" + str(name))\nendprocedure",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [
+      "99"
+     ],
+     "call": {
+      "name": "greet",
+      "args": [
+       "Ada"
+      ]
+     },
+     "expectLine": [
+      "Hello Ada"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [
+      "99"
+     ],
+     "call": {
+      "name": "greet",
+      "args": [
+       "Raj"
+      ]
+     },
+     "expectLine": [
+      "Hello Raj"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Procedure header named greet with a parameter",
+     "feedback": "Give the procedure a parameter: def greet(name):.",
+     "check": {
+      "kind": "code",
+      "rule": "defines_function",
+      "name": "greet",
+      "params": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B7",
+     "text": "Output uses the parameter (Hello and the name, inside the procedure)",
+     "feedback": "Inside the procedure, print Hello with the parameter: print(\"Hello\", name).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_param",
+        "name": "greet"
+       },
+       {
+        "rule": "shows_text",
+        "text": "Hello"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "No input inside the procedure",
+     "feedback": "The name comes from the parameter. Take out the input().",
+     "check": {
+      "kind": "code",
+      "rule": "no_input_in_function",
+      "name": "greet"
+     }
+    }
+   ],
+   "guidance": [
+    "An f-string or + is fine.",
+    "Returning the greeting instead of outputting it loses MP2.",
+    "The procedure doesn't need calling in the answer."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def greet(name):\n    print(\"Hello\", name)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "def greet(person):\n    print(f\"Hello {person}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: an f-string and another parameter name"
+    },
+    {
+     "id": "O",
+     "code": "def greet(name):\n    message = \"Hello \" + name\nprint(message)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "The print is outside the procedure (not indented)",
+     "mistake": "code-outside"
+    },
+    {
+     "id": "R",
+     "code": "def greet(name):\n    return \"Hello \" + name\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Returns the greeting instead of outputting it",
+     "mistake": "procedure-returns"
+    },
+    {
+     "id": "I",
+     "code": "def greet(name):\n    name = input(\"Name: \")\n    print(\"Hello\", name)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "input() overwrites the parameter",
+     "mistake": "input-overwrites"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5,
+   "subprogram": "procedure"
+  },
+  {
+   "id": "B7-Q4",
+   "title": "Minutes",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a function that:",
+   "stem": "A timetable app works in minutes.",
+   "bullets": [
+    "is called toMinutes() and takes a number of hours as a parameter",
+    "returns that number of hours in minutes."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B7",
+    "B12"
+   ],
+   "modelPython": "def toMinutes(hours):\n    return hours * 60\n",
+   "modelERL": "function toMinutes(hours)\n    return hours * 60\nendfunction",
+   "tests": [
+    {
+     "id": "c1",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "toMinutes",
+      "args": [
+       2
+      ]
+     },
+     "expectReturn": 120
+    },
+    {
+     "id": "c2",
+     "inputs": [],
+     "spare": [],
+     "call": {
+      "name": "toMinutes",
+      "args": [
+       1.5
+      ]
+     },
+     "expectReturn": 90
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B7",
+     "text": "Function header named toMinutes with a parameter",
+     "feedback": "Write the name as one word with a parameter: def toMinutes(hours):.",
+     "check": {
+      "kind": "code",
+      "rule": "defines_function",
+      "name": "toMinutes",
+      "params": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B12",
+     "text": "Works out hours × 60",
+     "feedback": "Multiply the parameter by 60: hours * 60.",
+     "check": {
+      "kind": "code",
+      "rule": "computes_with_params",
+      "name": "toMinutes",
+      "op": "*",
+      "value": 60
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B7",
+     "text": "Returns the minutes",
+     "feedback": "Send the answer back: return hours * 60.",
+     "check": {
+      "kind": "test",
+      "rule": "returns",
+      "name": "toMinutes",
+      "tests": [
+       "c1",
+       "c2"
+      ],
+      "structure": {
+       "rule": "returns",
+       "name": "toMinutes"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP1",
+   "guidance": [
+    "A space in the name (def to Minutes(hours):) is a slip: it is joined up for marking and loses MP1 once.",
+    "60 * hours is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "def toMinutes(hours):\n    return hours * 60\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "def toMinutes(h):\n    minutes = 60 * h\n    return minutes\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: 60 * h and a variable"
+    },
+    {
+     "id": "S",
+     "code": "def to Minutes(hours):\n    return hours * 60\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "A space in the function name: joined up for marking, loses MP1 once",
+     "mistake": "space-in-name",
+     "note": "syntax-fixed"
+    },
+    {
+     "id": "P",
+     "code": "def toMinutes(hours):\n    print(hours * 60)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "print instead of return",
+     "mistake": "print-not-return"
+    },
+    {
+     "id": "W",
+     "code": "def toMinutes(hours):\n    return hours * 100\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "× 100: an hour is 60 minutes (MP3 follows through)"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5,
+   "subprogram": "function"
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "Functions are tested by calling them (area(3, 4) returns 12); only the answer's definitions run first, so code outside the function doesn't stop the call. When an answer overwrites its parameters with input(), the call can't run without input, so its return mark is judged on the code instead: it loses only the mark for overwriting."
+  },
+  {
+   "text": "Area: no parameters loses MP1 and MP2 (\"using the parameters\" can't be earned without any), MP3 follows through on the code, and MP4 is kept: there is no parameter to overwrite. That is 2/4, as ER 2024 and 2025 report for typical answers."
+  },
+  {
+   "text": "\"Returns\" is checked by calling the function; when the header or the working is wrong it follows through, judged on the code (a return with a value). print instead of return loses the return mark only."
+  },
+  {
+   "text": "Delivery: \"3 and 0 correctly\" is checked by calling delivery(29.99), delivery(30), delivery(10) and delivery(45): the charge returned, or printed instead (returns_or_prints). So print instead of return loses MP4 only, and <= 30 loses MP2 only (MP3 follows through). The checks for under 30 are < 30 or >= 30 (judged on the code)."
+  },
+  {
+   "text": "Greeting procedure: the output mark is judged on the code: a print inside greet() that uses its parameter, with Hello. A print outside the procedure, or a return instead, loses it; input() inside loses MP3."
+  },
+  {
+   "text": "Minutes: a space in the function name (def to Minutes) is joined up for marking and penalised once, on MP1, like other slips. hours * 60 is checked on the code (60 * hours or a variable is fine)."
+  },
+  {
+   "text": "The ERL view shows every def as what the question asks for (decision 38): function … endfunction in a function question, even when the student prints instead of returning, and procedure … endprocedure in a procedure question (Oven timer, Star ratings, Welcome sign, Greeting procedure)."
+  },
+  {
+   "text": "Delivery (rung 5, from the brief) is close to B2's Read the ERL Delivery charge (free delivery from £25). Kept as written."
+  }
+ ]
+}

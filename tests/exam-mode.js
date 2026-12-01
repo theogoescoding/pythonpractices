@@ -695,6 +695,46 @@ console.log("Marker rules (EM4)");
     "repair (batch 2): \"Score \" + score and += with a number are run again with str() added (note str-added); a misspelt name isn't");
   check(sx[3].passed && sx[3].notes.includes("syntax-fixed") && sx[4].passed && !sx[4].notes.length && sx[5].passed && sx[5].notes.includes("syntax-fixed"),
     "repair (batch 2): 4 x 15 becomes 4 * 15 (note syntax-fixed); \"4 x 15\" in quotes is untouched; for x in … isn't changed when another slip is repaired");
+
+  // Content batch 3 (B7, B9): the function rules and repairs, each with an answer that passes and ones that fail.
+  const r3 = [];
+  const add3 = (what, q, chk, pass, fail) => {
+    r3.push({ what: what + ": passes", code: pass, question: q, check: chk, want: true });
+    for (const f of [].concat(fail)) r3.push({ what: what + ": fails " + JSON.stringify(f.slice(0, 60)), code: f, question: q, check: chk, want: false });
+  };
+  const qvat = Q([T("v", {})], "def vat(price):\n    return price * 0.2\n");
+  add3("calls_given args: the given function called with 40 (or a variable set to 40), not redefined", qvat, { rule: "calls_given", name: "vat", args: [40] },
+    "price = 40\ntax = vat(price)\n", ["tax = vat(30)\n", "def vat(p):\n    return p * 0.2\ntax = vat(40)\n", "tax = 40 * 0.2\n"]);
+  add3("calls_given argFromInput: called with the value typed in", Q([T("i", { inputs: ["5"], spare: ["9"] })], "def vat(price):\n    return price * 0.2\n"),
+    { rule: "calls_given", name: "vat", argFromInput: true }, "p = float(input())\nprint(vat(p))\n", ["p = float(input())\nprint(vat(\"p\"))\n", "p = float(input())\nprint(vat(5))\n"]);
+  add3("calls_given allowDefined: the answer's own procedure, called", Q([T("t", {})]), { rule: "calls_given", name: "timer", args: [7], allowDefined: true },
+    "def timer(m):\n    print(m)\ntimer(7)\n", ["def timer(m):\n    print(m)\n", "def timer(m):\n    print(m)\ntimer(8)\n"]);
+  add3("assigns_call: tax holds a call to vat (not written the wrong way round)", qvat, { rule: "assigns_call", name: "tax", func: "vat" },
+    "tax = vat(40) + 1\n", ["vat(40) = tax\n", "tax = 8\n", "t = vat(40)\n"]);
+  add3("computes_with_params: two different parameters multiplied", qvat, { rule: "computes_with_params", name: "area", op: "*" },
+    "def area(l, w):\n    r = w * l\n    return r\n", ["def area(l, w):\n    return l + w\n", "def area():\n    return 3 * 4\n", "def area(l, w):\n    return l * l\n"]);
+  add3("computes_with_params value: a parameter and the number", qvat, { rule: "computes_with_params", name: "toMinutes", op: "*", value: 60 },
+    "def toMinutes(h):\n    return 60 * h\n", ["def toMinutes(h):\n    return h * 100\n", "def toMinutes(h):\n    return 2 * 60\n"]);
+  add3("prints_param: a print in the procedure shows its parameter", qvat, { rule: "prints_param", name: "greet" },
+    "def greet(n):\n    print(f\"Hello {n}\")\n", ["def greet(n):\n    return \"Hello \" + n\n", "def greet(n):\n    m = \"Hello \" + n\nprint(m)\n", "def greet():\n    print(\"Hello\")\n"]);
+  add3("no_input_in_function: the values come from the parameters", qvat, { rule: "no_input_in_function", name: "greet" },
+    "def greet(n):\n    print(n)\nx = input()\n", ["def greet(n):\n    n = input()\n    print(n)\n", "x = input()\n"]);
+  add3("not: the check inside fails", qvat, { rule: "not", check: { rule: "param_not_input", name: "f" } }, "def f(a):\n    a = input()\n", "def f(a):\n    return a\n");
+  const qd = Q([T("r1", { call: { name: "delivery", args: [29.99] }, expectReturn: 3 }), T("r2", { call: { name: "delivery", args: [30] }, expectReturn: 0 })]);
+  add3("returns_or_prints: each call returns its value, or prints it as the only number", qd, { rule: "returns_or_prints", name: "delivery", tests: ["r1", "r2"] },
+    "def delivery(t):\n    if t < 30:\n        print(3)\n    else:\n        print(0)\n", ["def delivery(t):\n    if t <= 30:\n        return 3\n    return 0\n", "def delivery(t):\n    print(\"Charge:\", 3, \"of\", 30)\n"]);
+  const rr3 = runMarker(r3);
+  r3.forEach((j, i) => check(rr3[i].passed === j.want, j.what + " (got " + rr3[i].passed + ")"));
+  // The batch 3 repairs: any call written on the left of the = is turned round (note wrong-way-round, not stored); a
+  // space in a def name is joined up, and a given function called without brackets gets them (both syntax slips).
+  const qm2 = Q([T("m", { call: { name: "toMinutes", args: [2] }, expectReturn: 120 })]);
+  const rp = runMarker([{ code: "vat(40) = tax\n", question: qvat, check: { rule: "calls_given", name: "vat", args: [40] } },
+    { code: "def to Minutes(hours):\n    return hours * 60\n", question: qm2, check: { rule: "returns", name: "toMinutes", tests: ["m"] } },
+    { code: "tax = vat 40\nprint(tax)\n", question: Q([T("b", { expectNumbers: [8] })], "def vat(price):\n    return price * 0.2\n"), check: { rule: "prints_expected", tests: ["b"] } },
+    { code: "x = \"vat 40\"\nprint(x)\n", question: Q([T("q", { expectText: ["vat 40"] })], "def vat(price):\n    return price * 0.2\n"), check: { rule: "prints_text", tests: ["q"] } }]);
+  check(rp[0].passed && rp[0].notes.join() === "wrong-way-round", "repair (batch 3): vat(40) = tax is turned round so the call is marked (note wrong-way-round)");
+  check(rp[1].passed && rp[1].notes.includes("syntax-fixed") && rp[2].passed && rp[2].notes.includes("syntax-fixed") && rp[3].passed && !rp[3].notes.length,
+    "repair (batch 3): def to Minutes( is joined up, and vat 40 becomes vat(40) for a given function (note syntax-fixed); \"vat 40\" in quotes is untouched");
 }
 
 // ---------- 5. The page's own logic (exam.js) ----------
@@ -759,6 +799,21 @@ check(Exam.toErl("for t in temps:\n    if t > 20:\n        print(t)") === "for t
 check(Exam.fillErl({ code: "print(\"Delayed by\", ____, ____)", gaps: [{ accept: ["minutes"] }, { accept: ["\"minutes\""] }] }) === "print(\"Delayed by \" + str(____) + \" \" + ____)" &&
   Exam.fillErl({ code: "x = ____", gaps: [{ accept: ["0"] }] }) === "x = ____",
   "ERL view (decision 37): a Complete gap that takes text is shown as text (no str() round it), with its space kept");
+// Batch 3 (B7): a def with no return value is a procedure in ERL; the end line comes straight after the body.
+check(Exam.toErl("def greet(name):\n    print(name)\n\ngreet(\"Ada\")") === "procedure greet(name)\n    print(name)\nendprocedure\n\ngreet(\"Ada\")" &&
+  Exam.toErl("def area(l, w):\n    return l * w\n\nprint(area(3, 4))") === "function area(l, w)\n    return l * w\nendfunction\n\nprint(area(3, 4))" &&
+  Exam.toErl("def f(x):\n    ____ x * 2") === "function f(x)\n    ____ x * 2\nendfunction",
+  "ERL view (batch 3): procedure … endprocedure when nothing is returned, function … endfunction when it is (a gap where the return goes counts); end lines before a blank line");
+// Decision 38: where the question says what it asks for, every def is shown as that, whatever the body does.
+check(Exam.toErl("def area(l, w):\n    print(l * w)", "function") === "function area(l, w)\n    print(l * w)\nendfunction" &&
+  Exam.toErl("def greet(n):\n    return \"Hi \" + n", "procedure") === "procedure greet(n)\n    return \"Hi \" + n\nendprocedure" &&
+  Exam.toErlLine("def timer(minutes):", "procedure") === "procedure timer(minutes)" && Exam.toErlLine("def timer(minutes):") === "function timer(minutes)" &&
+  Exam.numberedLines("def f(a):\n    print(a)", false, "function")[2].text === "endfunction" &&
+  Exam.fillErl({ code: "def f(____):\n    print(x)", gaps: [{ accept: ["x"] }] }, "function").startsWith("function f(____)"),
+  "ERL view (decision 38): with the question's kind, a function that prints is still function … endfunction, and a procedure question shows procedure");
+check(questions.filter((q) => q.id.startsWith("B7-")).every((q) => q.subprogram === "function" || q.subprogram === "procedure") &&
+  ["B7-R1C", "B7-R2B", "B7-R3C", "B7-Q3"].every((id) => questions.find((q) => q.id === id).subprogram === "procedure"),
+  "B7 (decision 38): every question says whether it asks for a function or a procedure (R1C, R2B, R3C and Q3 are procedures)");
 const att = [
   { questionId: "C1-Q1", rung: 5, attempt: 1, first: true, total: 3, max: 6, recorded: true },
   { questionId: "C1-Q1", rung: 5, attempt: 2, first: false, total: 6, max: 6, recorded: true },
@@ -903,7 +958,7 @@ check(["rd-", "fx-"].every((p) => new RegExp('actionsHtml\\(S\\.st, \\{ prefix: 
   "exam.js: Read the ERL and Fix have decision 27's buttons; Next after a wrong check puts the answer in and moves on; one record each; Fix marks corrections with the marker's tests");
 {
   const readSrc = pageSrc.slice(pageSrc.indexOf("function showRead("), pageSrc.indexOf("function showFix("));
-  check(readSrc.length > 100 && !/langToggleHtml|sayItSimplyHtml/.test(readSrc) && /numberedHtml\(act\.code, false\)/.test(readSrc),
+  check(readSrc.length > 100 && !/langToggleHtml|sayItSimplyHtml/.test(readSrc) && /numberedHtml\(act\.code, false(, q\.subprogram)?\)/.test(readSrc),
     "exam.js: Read the ERL shows the code in ERL only, numbered, with no \"Show in Python\" or \"Say it simply\" (a reading rung)");
 }
 // EM3: where the new pieces live (tests/backend-client.js checks their rules; the browser checks were run by hand).

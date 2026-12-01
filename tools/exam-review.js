@@ -65,6 +65,7 @@ const MISTAKE_TEXT = (pack) => Object.fromEntries((pack.mistakes || []).map((m) 
 function paper(q) {
   const out = [];
   out.push("> " + q.stem);
+  if (q.showGiven && q.given) out.push(">\n> Already written (shown in ERL):\n>\n" + Exam.toErl(q.given).split("\n").map((l) => ">     " + l).join("\n"));
   if (q.opening) out.push(">\n> " + q.opening);
   if (q.bullets && q.bullets.length) out.push(">\n" + q.bullets.map((b) => "> - " + b).join("\n"));
   if (q.rider) out.push(">\n> _" + q.rider + "_");
@@ -91,7 +92,7 @@ function markPointsMd(q) {
 const erlNote = (code) => (Exam.hasForEach(code) ? "_" + Exam.FOREACH_NOTE + "_\n\n" : "");
 
 function modelMd(q) {
-  const erl = q.modelERL || Exam.toErl(q.modelPython);
+  const erl = q.modelERL || Exam.toErl(q.modelPython, q.subprogram);
   return "**Model answer (Python):**\n\n" + fence(q.modelPython, "python") + "\n\n**Model answer (OCR Exam Reference Language):**\n\n" + erlNote(erl) + fence(erl);
 }
 
@@ -122,14 +123,14 @@ function decodeMd(q, pack, marked) {
   const d = q.activity, mt = MISTAKE_TEXT(pack);
   const opts = d.bulletToCode.map((item, i) => "**Bullet " + (i + 1) + ":** " + q.bullets[i] + " (mark point " + item.point + ")\n\n" +
     table(["Option, as shown (ERL)", "Python (Show in Python)", "", "Why it doesn't earn the mark"], Exam.sortedOptions(item).map((o) => [
-      codeCell(o.erl || (o.code.includes("\n") ? Exam.toErl(o.code) : Exam.toErlLine(o.code))), codeCell(o.code), o.right ? "**right**" : "",
+      codeCell(o.erl || (o.code.includes("\n") ? Exam.toErl(o.code, q.subprogram) : Exam.toErlLine(o.code, q.subprogram))), codeCell(o.code), o.right ? "**right**" : "",
       o.right ? "" : cell(o.why) + (o.mistake ? " _(named mistake: " + o.mistake + ")_" : "")])) +
     (item.options.some((o) => !o.erl && Exam.hasForEach(o.code)) ? "\n\n_An option with a for-each loop: " + Exam.FOREACH_NOTE + "_" : "")).join("\n\n");
   const pairs = d.examiner.map((pair, i) => {
     const A = q.testAnswers.find((a) => a.id === pair.a), B = q.testAnswers.find((a) => a.id === pair.b);
     const mp = q.markPoints.find((m) => m.id === pair.point);
     return "**Pair " + (i + 1) + "** (mark point " + pair.point + ": " + mp.text + ")" + (pair.mistake ? " _(named mistake: " + pair.mistake + ")_" : "") +
-      "\n\nAnswer A (test answer " + pair.a + "), as shown in ERL:\n\n" + erlNote(A.code) + fence(Exam.toErl(A.code)) + "\n\nAnswer B (test answer " + pair.b + "):\n\n" + erlNote(B.code) + fence(Exam.toErl(B.code)) +
+      "\n\nAnswer A (test answer " + pair.a + "), as shown in ERL:\n\n" + erlNote(A.code) + fence(Exam.toErl(A.code, q.subprogram)) + "\n\nAnswer B (test answer " + pair.b + "):\n\n" + erlNote(B.code) + fence(Exam.toErl(B.code, q.subprogram)) +
       "\n\nThe answer that earns it: **" + pair.right.toUpperCase() + "**. Reasons offered:\n" + Exam.sortedReasons(pair).map((r) => "- " + (r.right ? "**(right)** " : "") + r.text).join("\n");
   }).join("\n\n");
   return paper(q) + "\n\n#### Part 1: Bullet to code\n\n" + opts + "\n\n#### Part 2: Mark it like an examiner\n\n" + pairs +
@@ -138,7 +139,7 @@ function decodeMd(q, pack, marked) {
 
 function readMd(q, pack, marked) {
   const a = q.activity;
-  const prog = Exam.numberedLines(a.code, false).map((l) => String(l.n).padStart(2) + "  " + l.text).join("\n");
+  const prog = Exam.numberedLines(a.code, false, q.subprogram).map((l) => String(l.n).padStart(2) + "  " + l.text).join("\n");
   const items = a.items.map((it, i) => {
     const head = "**" + (i + 1) + ". " + it.prompt + "**" + (it.inputs && it.inputs.length ? " (the program is run with " + it.inputs.map((x) => "`" + x + "`").join(", ") + ")" : it.inputs ? " (the program needs no input)" : "");
     if (it.type === "typed") {
@@ -155,7 +156,7 @@ function readMd(q, pack, marked) {
 
 function completeMd(q, pack) {
   const f = q.activity;
-  const shown = Exam.fillErl(f);
+  const shown = Exam.fillErl(f, q.subprogram);
   const gaps = f.gaps.map((g, i) => ["Gap " + (i + 1), (g.accept || []).map((x) => "`" + x + "`").join(", "), (g.acceptErl || []).map((x) => "`" + x + "`").join(", ") || "(the same)",
     cell(g.why) + (g.mistake ? " _(named mistake: " + g.mistake + ")_" : ""), (g.wrong || []).map((w) => "`" + w.answer + "`: " + cell(w.why) + (w.mistake ? " _(" + w.mistake + ")_" : "")).join("<br>")]);
   return paper(q) + "\n\nThe algorithm, as shown (ERL; \"Show in Python\" switches):\n\n" + erlNote(f.code) + fence(shown) + "\n\n" +
@@ -166,7 +167,7 @@ function completeMd(q, pack) {
 
 function fixMd(q, pack, marked) {
   const a = q.activity;
-  const erlLines = Exam.numberedLines(a.code, false);
+  const erlLines = Exam.numberedLines(a.code, false, q.subprogram);
   const prog = erlLines.map((l) => String(l.n).padStart(2) + "  " + l.text).join("\n");
   const py = Exam.numberedLines(a.code, true).map((l) => String(l.n).padStart(2) + "  " + l.text).join("\n");
   const shownN = (pyLine) => (erlLines.find((l) => l.py === pyLine) || {}).n;
@@ -190,7 +191,7 @@ function skeletonMd(q, pack, marked) {
 function fillMd(q, pack, marked) {
   const f = q.activity;
   const ans = Exam.gapAnswers(f, q.modelPython) || [];
-  return paper(q) + "\n\nThe program with its gaps, as shown (ERL; \"Show in Python\" switches):\n\n" + erlNote(f.code) + fence(Exam.fillErl(f)) + "\n\nIn Python:\n\n" + fence(f.code, "python") +
+  return paper(q) + "\n\nThe program with its gaps, as shown (ERL; \"Show in Python\" switches):\n\n" + erlNote(f.code) + fence(Exam.fillErl(f, q.subprogram)) + "\n\nIn Python:\n\n" + fence(f.code, "python") +
     "\n\n" + table(["Gap", "Accepted", "Show answer puts in"], f.gaps.map((g, i) => ["Gap " + (i + 1), g.accept ? g.accept.map((x) => "`" + x + "`").join(", ") : "pattern `" + g.acceptPattern + "`", "`" + (ans[i] || "") + "`"])) +
     "\n\nA mark per gap, and one for the completed program working on " + f.tests.join(" and ") + ".\n\n" + modelMd(q) + "\n\n" + testsMd(q) + "\n\n" + answersMd(q, marked);
 }

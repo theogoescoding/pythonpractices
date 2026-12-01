@@ -18,7 +18,7 @@
   // that changes the packs is a new address and no browser keeps serving the old pack list from its cache. They fetch it
   // with cache: "no-cache" as well: GitHub Pages lets browsers keep this file (with its version) for 10 minutes, so the
   // browser checks with the server each time (a small "not changed" reply when it hasn't).
-  const DATA_VERSION = "936ef275fa";
+  const DATA_VERSION = "967351bc01";
   const DATA_URL = "exam-mode.json?v=" + DATA_VERSION;
 
   // The mark-point rules exam_marker.py knows (its _rule). A rule not in this list is an error in exam-mode.json.
@@ -30,7 +30,7 @@
     // Content batch 1 (B1, B2, B4, B6, B8).
     "shows_text", "prints_nothing", "has_loop", "any", "prints_in_loop", "indexes_with_counter",
     // Content batch 2 (B5, B10, B11, B12).
-    "compares_bound", "input_not_cast", "adds_terms", "assigns_op", "prints_variable", "stores_in_array", "prints_after_loop", "range_count", "counter_used_in_loop", "init_before_loop", "loops_over"];
+    "compares_bound", "input_not_cast", "adds_terms", "assigns_op", "prints_variable", "stores_in_array", "prints_after_loop", "assigns_call", "computes_with_params", "prints_param", "no_input_in_function", "not", "returns_or_prints", "range_count", "counter_used_in_loop", "init_before_loop", "loops_over"];
   // The mistakes the marker can name (exam_marker.py _MISCONCEPTIONS), for a mark point's misconceptions and a check's failIf.
   const MARKER_MISTAKES = ["always-true-or", "or-constant", "missing-variable", "wrong-way-round", "stop-zero-gt"];
 
@@ -199,7 +199,9 @@
       })
       .replace(/\s*\/\/\s*/g, " DIV ").replace(/\s*%\s*/g, " MOD ").replace(/\s*\*\*\s*/g, " ^ ");
   }
-  function toErlLine(text) {
+  // kind (decision 38): "function" or "procedure", what the question asks for; every def is shown as that. Left out,
+  // a def is a function when its body returns a value.
+  function toErlLine(text, kind) {
     const t = String(text).trim();
     let m;
     if (hasForEach(t)) return t;
@@ -215,14 +217,14 @@
       const last = (end) => (/^-?\d+$/.test(end) ? String(Number(end) - 1) : /\s*\+\s*1$/.test(end) ? end.replace(/\s*\+\s*1$/, "") : end + " - 1");
       return a.length === 1 ? "for " + m[1] + " = 0 to " + last(a[0]) : "for " + m[1] + " = " + a[0] + " to " + last(a[1]);
     }
-    if ((m = /^def\s+(.*):$/.exec(t))) return "function " + m[1];
+    if ((m = /^def\s+(.*):$/.exec(t))) return (kind === "procedure" ? "procedure " : "function ") + m[1];
     // ERL has no += (batch 1): total += x shows as total = total + x.
     if ((m = /^([A-Za-z_]\w*(?:\[[^\]]*\])?)\s*([+\-*/])=\s*(.+)$/.exec(t))) return erlExpr(m[1] + " = " + m[1] + " " + m[2] + " " + (/^[\w.]+$|^\(.*\)$/.test(m[3].trim()) ? m[3].trim() : "(" + m[3].trim() + ")"));
     return erlExpr(t);
   }
   // EM4: each ERL line with the Python line it shows (py, 1-based), or null for the end lines ERL adds (endif, endwhile,
   // next, endfunction), so a rung that numbers its lines (Fix, Read the ERL) can number the view the student sees.
-  function toErlMapped(code) {
+  function toErlMapped(code, kind) {
     // Code with a for-each loop stays in Python, line for line (decision 37: ERL has no for-each).
     if (hasForEach(code)) return String(code).replace(/\s+$/, "").split("\n").map((text, i) => ({ text, py: i + 1 }));
     const out = [];
@@ -232,38 +234,55 @@
         const top = open[open.length - 1];
         if (keepIf && top.indent === upTo && top.kind === "if") break;
         open.pop();
-        out.push({ text: " ".repeat(top.indent) + top.end, py: null });
+        // Batch 3: the end line goes before any blank lines (endfunction straight after the body, not after the gap).
+        let k = out.length;
+        while (k > 0 && out[k - 1].text === "" && out[k - 1].py != null) k--;
+        out.splice(k, 0, { text: " ".repeat(top.indent) + top.end, py: null });
       }
     };
-    String(code).replace(/\s+$/, "").split("\n").forEach((line, i) => {
+    const lines = String(code).replace(/\s+$/, "").split("\n");
+    lines.forEach((line, i) => {
       if (!line.trim()) { out.push({ text: "", py: i + 1 }); return; }
       const indent = line.length - line.trimStart().length;
       const t = line.trim();
       close(indent, /^(elif\b|else\s*:)/.test(t));
-      out.push({ text: " ".repeat(indent) + toErlLine(t), py: i + 1 });
+      // Batch 3 (B7): a def whose body never returns a value is a procedure in ERL (procedure … endprocedure).
+      // Decision 38: where the question says which it asks for (kind), every def is shown as that.
+      const proc = /^def\b.*:$/.test(t) && (kind ? kind === "procedure" : !isFunctionBody(lines, i, indent));
+      out.push({ text: " ".repeat(indent) + (proc ? toErlLine(t).replace(/^function\b/, "procedure") : toErlLine(t, kind)), py: i + 1 });
       let m;
       if (/^while\b.*:$/.test(t)) open.push({ indent, kind: "while", end: "endwhile" });
       else if (/^if\b.*:$/.test(t)) open.push({ indent, kind: "if", end: "endif" });
       else if ((m = /^for\s+(\w+)\b.*:$/.exec(t))) open.push({ indent, kind: "for", end: "next " + m[1] });
-      else if (/^def\b.*:$/.test(t)) open.push({ indent, kind: "def", end: "endfunction" });
+      else if (/^def\b.*:$/.test(t)) open.push({ indent, kind: "def", end: proc ? "endprocedure" : "endfunction" });
     });
     close(0, false);
     return out;
   }
-  const toErl = (code) => toErlMapped(code).map((l) => l.text).join("\n");
+  // The def at line i (indent d): does its body return a value (return x), so it is a function rather than a procedure?
+  function isFunctionBody(lines, i, d) {
+    for (let j = i + 1; j < lines.length; j++) {
+      const l = lines[j];
+      if (!l.trim()) continue;
+      if (l.length - l.trimStart().length <= d) break;
+      if (/^\s*(return|____)\s+\S/.test(l)) return true; // a Complete gap where the return goes counts too
+    }
+    return false;
+  }
+  const toErl = (code, kind) => toErlMapped(code, kind).map((l) => l.text).join("\n");
   // A Complete rung's code in ERL (decision 37): a gap whose answer is text in quote marks is converted as text, so
   // print("Delayed by", minutes, ____) doesn't show str() round the gap that takes the word "minutes".
-  function fillErl(fill) {
+  function fillErl(fill, kind) {
     const parts = String(fill.code).split("____");
     const src = parts.reduce((acc, part, i) => {
       const g = (fill.gaps || [])[i - 1];
       return acc + (g && isText(String((g.accept || [""])[0])) ? '"GAP' + i + '"' : "____") + part;
     });
-    return toErl(src).replace(/"(\s*)GAP\d+(\s*)"/g, (m, a, b) => (a ? '" " + ' : "") + "____" + (b ? ' + " "' : ""));
+    return toErl(src, kind).replace(/"(\s*)GAP\d+(\s*)"/g, (m, a, b) => (a ? '" " + ' : "") + "____" + (b ? ' + " "' : ""));
   }
   // The lines a student sees, numbered from 1: [{ n, text, py }] (py: the Python line, null for an ERL end line).
-  function numberedLines(code, python) {
-    const lines = python ? String(code).replace(/\s+$/, "").split("\n").map((text, i) => ({ text, py: i + 1 })) : toErlMapped(code);
+  function numberedLines(code, python, kind) {
+    const lines = python ? String(code).replace(/\s+$/, "").split("\n").map((text, i) => ({ text, py: i + 1 })) : toErlMapped(code, kind);
     return lines.map((l, i) => ({ n: i + 1, text: l.text, py: l.py }));
   }
 
@@ -1209,6 +1228,8 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
   function paperHtml(q, noFormat) {
     return '<div class="exam-paper">' +
       '<p class="exam-stem">' + esc(q.stem) + "</p>" +
+      // Batch 3 (B9): a function the question supplies is shown, in ERL (Python with "Show in Python"), as on the paper.
+      (q.showGiven && q.given ? '<p class="small">Already written:</p><pre class="code exam-given" tabindex="0">' + highlight(showPython ? q.given.trim() : X.toErl(q.given)) + "</pre>" : "") +
       "<p>" + esc(q.opening) + "</p>" +
       '<ul class="exam-bullets">' + q.bullets.map((b) => "<li>" + esc(b) + "</li>").join("") + "</ul>" +
       (q.rider ? '<p class="exam-rider">' + esc(q.rider) + "</p>" : "") +
@@ -1237,7 +1258,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
 
   // "Show in Python" (rungs 1-3): code is shown in ERL by default (decision 3); the button switches to Python and back.
   let showPython = false;
-  const viewCode = (code) => (showPython ? code : X.toErl(code));
+  const viewCode = (code, kind) => (showPython ? code : X.toErl(code, kind));
   const viewLine = (line) => (showPython ? line : X.toErlLine(line));
   // Decision 37: in the ERL view, code with a for-each loop is shown in Python, with one line saying why.
   const erlNote = (code, python) => (!(python == null ? showPython : python) && X.hasForEach(code) ? '<p class="small em-erl-note">' + esc(X.FOREACH_NOTE) + "</p>" : "");
@@ -1557,7 +1578,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const codeHtml = (c) => {
       const o = optionOf(c);
       const multi = String(c).includes("\n");
-      const text = showPython ? c : o.erl || (multi ? X.toErl(c) : X.toErlLine(c));
+      const text = showPython ? c : o.erl || (multi ? X.toErl(c, q.subprogram) : X.toErlLine(c, q.subprogram));
       return "<code" + (multi ? ' class="em-option-code"' : "") + ">" + highlight(text) + "</code>";
     };
 
@@ -1588,7 +1609,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
       const part2 = !s.part2Open ? "" : '<form id="examiner-form" class="em-part" novalidate><h3 id="p2-title" tabindex="-1">Part 2: Mark it like an examiner</h3>' +
         '<p class="small">Two students answered the question. For each mark point, pick the answer that earns it, and why.</p>' +
         d.examiner.map((pair, i) => '<fieldset class="em-q"><legend>Mark point: ' + esc(pointOf(pair.point).text) + "</legend>" +
-          '<div class="em-answers">' + ["a", "b"].map((w) => '<figure><figcaption>Answer ' + up(w) + '</figcaption>' + erlNote(answerCode(pair[w])) + '<pre class="code">' + highlight(viewCode(answerCode(pair[w]))) + "</pre></figure>").join("") + "</div>" +
+          '<div class="em-answers">' + ["a", "b"].map((w) => '<figure><figcaption>Answer ' + up(w) + '</figcaption>' + erlNote(answerCode(pair[w])) + '<pre class="code">' + highlight(viewCode(answerCode(pair[w]), q.subprogram)) + "</pre></figure>").join("") + "</div>" +
           '<fieldset class="em-q"><legend>Which answer earns this mark?</legend>' + ["a", "b"].map((w) => '<label class="em-check"><input type="radio" name="w' + i + '" value="' + w + '"' +
             (s.picks[i].which === w ? " checked" : "") + (s.part2 ? " disabled" : "") + "> Answer " + up(w) + "</label>").join("") + "</fieldset>" +
           '<fieldset class="em-q"><legend>Why?</legend>' + X.sortedReasons(pair).map((r) => '<label class="em-check"><input type="radio" name="r' + i + '" value="' + esc(r.text) + '"' +
@@ -1804,7 +1825,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const rightNow = () => (complete ? X.completeAnswers(f, showPython) : X.gapAnswers(f, q.modelPython) || f.gaps.map((g) => (g.accept || [""])[0]));
     if (!fillAnswers || fillAnswers.q !== q.id) fillAnswers = { q: q.id, a: f.gaps.map(() => ""), st: stepState(q.id, 3, null), result: "", filled: false };
     const draw = () => {
-      const parts = (showPython ? f.code : X.fillErl(f)).split("____");
+      const parts = (showPython ? f.code : X.fillErl(f, q.subprogram)).split("____");
       let code = '<pre class="code fill-code">' + highlight(parts[0]);
       for (let i = 1; i < parts.length; i++) {
         const v = fillAnswers.a[i - 1];
@@ -1985,8 +2006,8 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
 
   // Code with its lines numbered as the student sees them (EM4: Read the ERL and Fix ask about line numbers). In ERL the
   // numbering includes the end lines ERL adds (endif), as an exam paper's code would.
-  function numberedHtml(code, python) {
-    const lines = X.numberedLines(code, python);
+  function numberedHtml(code, python, kind) {
+    const lines = X.numberedLines(code, python, kind);
     const w = String(lines.length).length;
     return erlNote(code, python) + '<pre class="code em-numbered" tabindex="0">' + lines.map((l) => '<span class="em-ln">' + String(l.n).padStart(w, " ") + "</span>  " + highlight(l.text)).join("\n") + "</pre>";
   }
@@ -2004,7 +2025,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const draw = () => {
       const r = S.result;
       setView("<h2>" + esc(rungLabel(2)) + " – " + esc(q.title) + "</h2>" +
-        '<div class="exam-paper"><p class="exam-stem">' + esc(q.stem) + '</p><p class="small">The program, in OCR Exam Reference Language:</p>' + numberedHtml(act.code, false) + "</div>" +
+        '<div class="exam-paper"><p class="exam-stem">' + esc(q.stem) + '</p><p class="small">The program, in OCR Exam Reference Language:</p>' + numberedHtml(act.code, false, q.subprogram) + "</div>" +
         '<form id="read-form" class="em-part" novalidate>' + act.items.map((it, i) => {
           const p = r ? r.points[i] : null;
           const body = it.type === "typed"
@@ -2058,15 +2079,15 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
       const left = act.errors.filter((e) => !plan.some((p) => p.line === e.line));
       return plan.map((p) => (p.line != null ? act.errors.find((e) => e.line === p.line) : left.shift()));
     };
-    const shownNumber = (py) => { const l = X.numberedLines(act.code, showPython).find((x) => x.py === py); return l ? l.n : py; };
+    const shownNumber = (py) => { const l = X.numberedLines(act.code, showPython, q.subprogram).find((x) => x.py === py); return l ? l.n : py; };
     const draw = () => {
-      const lines = X.numberedLines(act.code, showPython);
+      const lines = X.numberedLines(act.code, showPython, q.subprogram);
       const r = S.result;
       const errs = r ? errorFor() : [];
       setView("<h2>" + esc(rungLabel(4)) + " – " + esc(q.title) + "</h2>" +
         '<div class="exam-paper"><p class="exam-stem">' + esc(q.stem) + "</p><p>" + (many ? "For each error, give" : "Give") +
         " the line number and write the line so that it works.</p>" + '<p class="exam-marks">[' + q.marks + "]</p></div>" +
-        langToggleHtml() + numberedHtml(act.code, showPython) +
+        langToggleHtml() + numberedHtml(act.code, showPython, q.subprogram) +
         '<form id="fix-form" class="em-part" novalidate>' + act.errors.map((_, i) => {
           const pick = S.picks[i];
           let fb = "";

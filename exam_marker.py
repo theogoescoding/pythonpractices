@@ -39,6 +39,9 @@
 # (note str-added, no penalty: the exam ignores casting); x for multiply is repaired as a slip (penalised once);
 # indexes_with_counter (an array indexed by the loop's counter, or a for-each over it), compares_bound (a condition
 # tests at least / at most n), input_not_cast, adds_terms, assigns_op, prints_variable and stores_in_array.
+# Content batch 3 (B7, B9): calls_given with args / argFromInput, assigns_call, computes_with_params, prints_param and
+# no_input_in_function; any call written the wrong way round (vat(40) = tax); repairs for a space in a def name and a
+# given function called without brackets (vat 40).
 # Marks a student's Python answer against one question from exam-mode.json, one mark point at a time.
 # Runs in local Python next to harness.py (import harness) and in Pyodide too (worker.js loads it after harness.py).
 #
@@ -92,11 +95,20 @@ _DUMP_PRELUDE = (
 _BLOCK_START = re.compile(r"^(\s*)(if|elif|else|while|for|def)\b(.*?)\s*$")
 
 
-def _repair_syntax(src):
-    """Add a missing ':', turn => and =< into >= and <=, and '=' into '==' in if/elif/while conditions.
-    Returns (new_src, changed)."""
+def _repair_syntax(src, funcs=()):
+    """Add a missing ':', turn => and =< into >= and <=, and '=' into '==' in if/elif/while conditions; batch 3: join a
+    function name written with a space in its def line (def to Minutes( -> def toMinutes(), and put the brackets round
+    the argument of a call to a given function written without them (vat 40 -> vat(40)). Returns (new_src, changed)."""
     out, changed = [], False
     for line in src.split("\n"):
+        d = re.match(r"^(\s*def\s+)([A-Za-z_]\w*(?:[ \t]+[A-Za-z_]\w*)+)(\s*\()", line)
+        if d:
+            line = d.group(1) + re.sub(r"\s+", "", d.group(2)) + d.group(3) + line[d.end():]
+            changed = True
+        bracketed = _fix_brackets(line, funcs)
+        if bracketed != line:
+            line = bracketed
+            changed = True
         m = _BLOCK_START.match(line)
         if m and not line.rstrip().endswith(":") and not line.strip().startswith("#"):
             line = line.rstrip() + ":"
@@ -122,6 +134,25 @@ def _repair_syntax(src):
 _TIMES_X = re.compile(r"(?<=[\w)\]])\s+x\s+(?=[\w(\[])")
 _KEYWORDS = {"for", "in", "if", "elif", "else", "while", "and", "or", "not", "is", "return", "import", "from", "def", "lambda",
              "del", "global", "with", "as", "print"}
+
+
+def _fix_brackets(line, funcs):
+    """A call to one of `funcs` (the given functions) with no brackets: name, a space, then one value (a number, a name
+    or quoted text) gets the brackets put round that value. Outside quoted text only."""
+    for name in funcs:
+        pat = re.compile(r"(?<![\w.])" + re.escape(name) + r"[ \t]+(\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'|[A-Za-z_0-9.]+)")
+        pos = 0
+        while True:
+            m = pat.search(line, pos)
+            if not m:
+                break
+            before = line[:m.start()]
+            if before.count('"') % 2 or before.count("'") % 2 or re.search(r"\bdef\s*$", before):
+                pos = m.end()
+                continue
+            line = line[:m.start()] + name + "(" + m.group(1) + ")" + line[m.end():]
+            pos = m.start() + len(name) + len(m.group(1)) + 2
+    return line
 
 
 def _fix_times(line):
@@ -169,7 +200,8 @@ def _repair_missing_variable(src):
 # read it, so the line is turned round and the rest can be marked; the variable it was meant to store doesn't count as
 # stored (input_stored), so only the mark point that names it is lost, with the mistake's own feedback line
 # ("wrong-way-round"). Never a syntax slip, so nothing is penalised once for it.
-_WRONG_WAY = re.compile(r"^(\s*)((?:(?:int|float|str)\(\s*)?input\(.*\)(?:\s*\))?)\s*=(?!=)\s*([A-Za-z_]\w*)\s*$")
+# Batch 3 (B9): any call on the left counts the same way (vat(40) = tax), not only input().
+_WRONG_WAY = re.compile(r"^(\s*)((?:(?:int|float|str)\(\s*)?[A-Za-z_][\w.]*\(.*\)(?:\s*\))?)\s*=(?!=)\s*([A-Za-z_]\w*)\s*$")
 
 
 def _repair_wrong_way(src):
@@ -849,7 +881,80 @@ def _rule(rule, chk, ctx):
                 return False
         return True
     if rule == "calls_given":
-        return bool(_calls_named(tree, chk["name"])) and _function(tree, chk["name"]) is None
+        # The given function is called, not redefined. Batch 3 (B9): with args, a call with exactly those values (vat(40),
+        # freeSeats("Red")); with argFromInput, a call whose first argument is a value read from input().
+        calls = _calls_named(tree, chk["name"])
+        # allowDefined (batch 3, B7): the answer's own function, called (timer(7) after def timer(minutes):).
+        if not calls or (_function(tree, chk["name"]) is not None and not chk.get("allowDefined")):
+            return False
+        if "args" in chk:
+            # A variable set to a constant counts as that value (price = 40, then vat(price)).
+            consts = dict(kv for s in ast.walk(tree) for kv in _constant_assigns(s))
+
+            def value(a):
+                if _is_constant(a):
+                    return ast.literal_eval(a), True
+                if isinstance(a, ast.Name) and a.id in consts:
+                    return consts[a.id], True
+                return None, False
+            calls = [c for c in calls if len(c.args) == len(chk["args"]) and
+                     all(value(a)[1] and _same_value(value(a)[0], v) for a, v in zip(c.args, chk["args"]))]
+        if chk.get("argFromInput"):
+            ivars = set(_input_vars(tree))
+            calls = [c for c in calls if c.args and (_contains_input(c.args[0]) or
+                                                     any(isinstance(x, ast.Name) and x.id in ivars for x in ast.walk(c.args[0])))]
+        return bool(calls)
+    # ----- Content batch 3 (B7, B9) -----
+    if rule == "assigns_call":
+        # The variable `name` is given the result of a call to `func` (tax = vat(40)); not a line written the wrong way
+        # round (vat(40) = tax), which is turned round for marking but doesn't count as stored.
+        swapped = _wrong_way_lines(ctx.get("code") or "")
+        return any(isinstance(n, ast.Assign) and n.lineno not in swapped and any(isinstance(x, ast.Name) and x.id == chk["name"] for x in n.targets)
+                   and _calls_named(n.value, chk["func"]) for n in ast.walk(tree))
+    if rule == "computes_with_params":
+        # Inside the function `name`, an `op` (* / + - …) works on its parameters: two different parameters (length *
+        # width), or, with `value`, a parameter and that number (hours * 60).
+        f = _function(tree, chk["name"])
+        if f is None:
+            return False
+        params = {a.arg for a in f.args.args}
+        ops = {"*": ast.Mult, "/": ast.Div, "+": ast.Add, "-": ast.Sub, "//": ast.FloorDiv, "%": ast.Mod, "**": ast.Pow}
+        isp = lambda e: isinstance(e, ast.Name) and e.id in params
+        isv = lambda e: _is_constant(e) and _same_value(ast.literal_eval(e), chk["value"])
+        for b in ast.walk(f):
+            if isinstance(b, ast.BinOp) and isinstance(b.op, ops[chk["op"]]):
+                if "value" in chk and ((isp(b.left) and isv(b.right)) or (isv(b.left) and isp(b.right))):
+                    return True
+                if "value" not in chk and isp(b.left) and isp(b.right) and b.left.id != b.right.id:
+                    return True
+        return False
+    if rule == "not":
+        # The check in `check` fails (batch 3: "the parameters are overwritten with input()", to judge a mark on the code).
+        return not _check(chk["check"], ctx)
+    if rule == "returns_or_prints":
+        # Each call test gets its expectReturn, returned or (B7 Delivery) printed as the only number output instead.
+        f = _function(tree, chk["name"])
+        if f is None:
+            return False
+        for t in tests:
+            r, want = runs[t][0], ctx["test_by_id"][t].get("expectReturn")
+            if r["error"]:
+                return False
+            if "ret" in r["dump"] and r["dump"]["ret"] is not None and _same_value(r["dump"]["ret"], want):
+                continue
+            if r["dump"].get("ret") is None and isinstance(want, (int, float)) and _numbers(r["output"]) == [float(want)]:
+                continue
+            return False
+        return True
+    if rule == "prints_param":
+        # A print() inside the function `name` shows one of its parameters (a procedure that outputs, B7).
+        f = _function(tree, chk["name"])
+        params = {a.arg for a in f.args.args} if f else set()
+        return bool(params) and any(_names_in(p) & params for p in _print_calls(f))
+    if rule == "no_input_in_function":
+        # The function `name` exists and has no input() inside it (its values come from its parameters).
+        f = _function(tree, chk["name"])
+        return f is not None and not _contains_input(f)
     if rule == "file_contains":
         for t in tests:
             r, want = runs[t][0], ctx["test_by_id"][t].get("expectFiles") or {}
@@ -1091,6 +1196,14 @@ def _check(chk, ctx):
 
 # ---------- Marking ----------
 
+def _given_functions(question):
+    """The names of the functions the question's given code defines (batch 3, B9)."""
+    try:
+        return [n.name for n in ast.walk(ast.parse(question.get("given") or "")) if isinstance(n, ast.FunctionDef)]
+    except SyntaxError:
+        return []
+
+
 def _prepare(code, question):
     """Parse (repairing small syntax slips once) and fix missing quotes. Returns (src, tree, notes); tree None = no parse."""
     notes = []
@@ -1113,7 +1226,7 @@ def _prepare(code, question):
             except SyntaxError:
                 pass
         if tree is None:
-            repaired, changed = _repair_syntax(fixed)
+            repaired, changed = _repair_syntax(fixed, _given_functions(question))
             try:
                 tree = ast.parse(repaired)
                 src = repaired

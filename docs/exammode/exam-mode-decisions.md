@@ -349,15 +349,44 @@ Changes:
   - The review tool no longer prints "undefined" for untagged errors.
   - The Postcode prompt check also ignores a missing colon.
 
+## 36. EM5 built (30 Nov 2026)
+Claude Code built EM5 (not yet deployed when reported). Migration `0022_exam_mixed.sql` (adds only), then `student-api`, `teacher-api`, site. Gate 2856/2856, backend-client 129/129 (including a server without 0022), features 978/978, validate, simulate; EM5 browser check 18/18 and EM4 62/62 at both widths. Marker 1180/1180 unchanged.
+- Built as the prompt: rung pass (80% first time over 3 completions, help half, paste excluded), nudges, "not done yet" warning, secured score via `secured.js` (top pass = rung 5 first attempt ≥80%, no help, no paste), Revisit, two-section landing page with Next up, mixed sets (3, 5 or 8; ≥1 C1; tier weights 3/2/1; blocks named after marking; count for leaderboard, homework, secured, not rungs), teacher grid and reports with passed/secured/mixed average, export columns `pack_passed`, `secured_pct`, `secured_band`, `mixed_set`.
+- **Accepted:**
+  - a `visit_id` per attempt defines a completion (leaving and returning is a new go; Retry stays in the same visit)
+  - a rung is judged on its latest 3 goes, and stays passed once passed
+  - pre-EM5 answers count once each, so existing students may show lower rung figures
+  - a combination pack takes its blocks' lowest tier number for weighting
+  - the teacher grid needs the server (Reports work in local mode)
+  - no SQL test for 0022
+- **Decided (Claude's recommendation):** the "not done yet" warning points at the first level where students *write* the construct (levels 8–9 in most units), not where it first appears (levels 1–3, mostly predict tasks). Exam Mode is all writing, so the earlier level would almost never warn.
+
 ## 37. Batch 2 review (30 Nov 2026)
-Changes to B5, B10, B11 and B12 after their review docs (with the earlier batch 2 change: B12 Egg boxes, MOD and DIV swapped loses MP2 and MP3, each mark being for the right operator, OCR 2023 1(c)):
-- **B10 tests:** R1B o1/o2, R1C o1/o2, R3B a/b and R4B a check the output with its case (`expectCase`); the review tool now shows it. Every B10 test checks something.
-- **B10-Q3 Shout guidance:** `print(message.upper())` loses MP1 only.
-- **ERL view, f-strings:** shown as text joined with + and str() (`"Due in " + str(minutes) + " minutes"`), everywhere.
-- **ERL view, for-each loops:** ERL has none, so code with one is shown in Python with the line "ERL has no for-each loop, so this is shown in Python." Everything else stays in ERL.
-- **B12-R2C Lockers:** "Only ticket 0" → "Only locker 0".
-- **B11-R3C:** no str() round gap 3 (the word "minutes" as text).
-- **Done and approved (30 Nov 2026):** all decision 37 changes made; B5, B10, B11 and B12 are live (11 packs). Marker agreement 1731/1731 across all packs, earlier packs unchanged.
-  - A Complete gap whose answer is text is shown as text in the ERL view (general, not only B11-R3C).
-  - Model answers keep a hand-written ERL translation (an index loop) where one was written (B5-R1C, B5-R3C, B6-Q2); only code without one is shown in Python.
-  - B11-R1C pair 2: the reason "f-strings aren't allowed" no longer fits the ERL view, so it was replaced.
+Claude checked the B5, B10, B11 and B12 review docs. The judgement calls agree with OCR's marking, apart from Egg boxes (below).
+Agreed:
+- `+` with no `str()` gets the marks with a note, and is never a Fix error.
+- `x` for times is penalised once.
+- `^` in Python (XOR) loses the working-out mark.
+- B12 Egg boxes is 4 marks, and Paving was added.
+- B5: "Not found" inside the loop loses MP4 only; changing a copy loses MP3.
+- B10: `int()` round a PIN loses MP1 only; `len(pin) = 4` is penalised once; the username slips lose one mark each.
+Changes:
+- **B12 Egg boxes:** MOD and DIV swapped loses both MP2 and MP3 (OCR gives a mark per right operator, 2023 1(c)).
+- **B12-R2C Lockers:** an option still says "Only ticket 0" from the old Raffle tickets context.
+- **B10-Q3 Shout:** the guidance says print(message.upper()) loses "MP2 only", but the mark scheme and test answer correctly lose MP1. Fix the guidance.
+- **B10 tests with no visible expectation:** R1B o1/o2, R1C o1/o2, R3B a/b and R4B a. Check that they really check the output (the case-sensitive `expectCase`) and that the review tool shows it.
+- **ERL view, f-strings:** B12-R1A pair 2 and B11-R1C pair 2 show Python f-strings in the ERL view. Show them as ERL `+ str(…) +`.
+- **ERL view, for-each:** B5 pairs, R3C and R4B show a hybrid (`for t in times:` … `then` … `next t`). ERL has no for-each, so show these items in Python with a one-line note ("ERL has no for-each loop, so this is shown in Python").
+- **B11-R3C:** gap 3 ("minutes" as text) sits inside `str(____)`. Remove the `str()` round that gap.
+
+## 38. Batch 3 built (30 Nov 2026)
+Claude Code built B7 (151/151) and B9 (117/117) as drafts; gate 4886/4886, agreement 1999/1999. New marker rules: `calls_given` options, `assigns_call`, `computes_with_params`, `prints_param`, `no_input_in_function`, `not`, `returns_or_prints`. New repairs: a call on the left of `=`; a space in a `def` name; a given function called without brackets (each penalised once). The given function is shown under "Already written:" (`showGiven`), and a `def` with no return is shown as `procedure … endprocedure` in ERL.
+- **Accepted from the report:**
+  - B7 Area with no parameters scores 2/4.
+  - Overwriting parameters with `input()` loses only the overwrite mark; the return mark is judged on the code.
+  - Delivery printing instead of returning loses MP4 only.
+  - B7-R1C bullet 3 changed to "calls timer() with 7".
+  - B9 tests swap in another version of the given function, so working the value out yourself doesn't earn the calling marks.
+  - A text argument without quotes is penalised once on MP1.
+- **Change (Claude's recommendation):** where the question asks for a function, a student's `def` is shown in ERL as `function … endfunction` even when it prints instead of returning (that's what the student wrote: a function with a mistake). `procedure` only where the question asks for a procedure. Otherwise the ERL view gives the examiner-pair answer away.
+- Claude Code briefly edited the pythonpractices copies of `exam_marker.py` and `exam.js` by mistake and restored them; check GitHub Desktop's change list before committing.

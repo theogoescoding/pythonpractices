@@ -1,0 +1,2218 @@
+{
+ "id": "B9",
+ "kind": "block",
+ "status": "live",
+ "title": "Use a function and keep its answer",
+ "display": {
+  "title": "Use a function and keep its answer"
+ },
+ "blocks": [
+  "B9",
+  "B1",
+  "B2",
+  "B11",
+  "B12",
+  "B14"
+ ],
+ "pnl": [
+  {
+   "unit": "functions-return",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "redefining",
+   "text": "writing the function again instead of calling the one given (ER 2025)"
+  },
+  {
+   "id": "another-way",
+   "text": "working the answer out another way instead of using the function (ER 2025)"
+  },
+  {
+   "id": "wrong-way-round",
+   "text": "vat(40) = tax: the call on the left of the ="
+  },
+  {
+   "id": "double-equals",
+   "text": "== for assignment (tax == vat(40))"
+  },
+  {
+   "id": "text-no-quotes",
+   "text": "a text argument with no quote marks (freeSeats(Red))"
+  },
+  {
+   "id": "missing-brackets",
+   "text": "missing brackets (vat 40, or vat with no brackets at all)"
+  }
+ ],
+ "questions": [
+  {
+   "id": "B9-R1A",
+   "title": "Shoe sizes",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "A shoe shop's website changes UK shoe sizes to European sizes. The function ukToEu(size) is already written: it returns the European size.",
+   "bullets": [
+    "takes a UK shoe size as input",
+    "uses ukToEu() to change it to a European size, and stores the result in eu",
+    "outputs eu."
+   ],
+   "sayItSimply": "Ask for the UK size. Call ukToEu() with it (don't write the function again) and keep the answer in eu. Then show eu.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B9",
+    "B1"
+   ],
+   "given": "def ukToEu(size):\n    return size + 33\n",
+   "showGiven": true,
+   "modelPython": "size = int(input(\"UK size: \"))\neu = ukToEu(size)\nprint(eu)\n",
+   "modelERL": "size = input(\"UK size: \")\neu = ukToEu(size)\nprint(eu)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "7"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      40
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "4"
+     ],
+     "spare": [
+      "99"
+     ],
+     "given": "def ukToEu(size):\n    return size + 30\n",
+     "expectNumbers": [
+      34
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the UK size as input and stores it",
+     "feedback": "Store the size: size = int(input(\"UK size: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B9",
+     "text": "Calls ukToEu() with the size and stores the result in eu",
+     "feedback": "Call the function that's already written, and store what it returns: eu = ukToEu(size).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "calls_given",
+        "name": "ukToEu",
+        "argFromInput": true
+       },
+       {
+        "rule": "assigns_call",
+        "name": "eu",
+        "func": "ukToEu"
+       }
+      ]
+     },
+     "misconceptions": {
+      "wrong-way-round": "The variable goes on the left of the =: eu = ukToEu(…). Written the other way round, nothing is stored in eu."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs eu",
+     "feedback": "Show the result: print(eu).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_value",
+      "name": "eu",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_value",
+       "name": "eu"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests swap in another ukToEu(), so working the size out another way (size + 33) doesn't count as using the function."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "size = int(input(\"UK size: \"))\neu = ukToEu(size)\nprint(eu)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "size = int(input(\"UK size: \"))\neu = ukToEu(size)\nprint(\"EU size:\", eu)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "def ukToEu(size):\n    return size + 33\n\nsize = int(input(\"UK size: \"))\neu = ukToEu(size)\nprint(\"EU size:\", eu)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: writes the function again instead of using the one given (MP3 follows through)",
+     "mistake": "redefining"
+    },
+    {
+     "id": "G2",
+     "code": "size = int(input(\"UK size: \"))\neu = ukToEu(size)\nprint(eu)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "size = int(input(\"UK size: \"))\neu = ukToEu(size)\nprint(size)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: outputs the UK size, not eu"
+    },
+    {
+     "id": "W",
+     "code": "size = int(input(\"UK size: \"))\neu = size + 33\nprint(eu)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Works the size out another way instead of calling ukToEu() (MP3 follows through)",
+     "mistake": "another-way"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "size = int(input(\"UK size: \"))",
+        "right": true
+       },
+       {
+        "code": "size = int(\"UK size: \")",
+        "why": "Without input() nothing is typed in: Python tries to turn the words UK size: into a number."
+       },
+       {
+        "code": "int(input(\"UK size: \"))",
+        "why": "This reads the size but doesn't store it. Store it in size."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "eu = ukToEu(size)",
+        "right": true
+       },
+       {
+        "code": "ukToEu(size) = eu",
+        "mistake": "wrong-way-round",
+        "why": "The variable goes on the left of the =: eu = ukToEu(size)."
+       },
+       {
+        "code": "eu == ukToEu(size)",
+        "mistake": "double-equals",
+        "why": "== compares. To store the result, use one =."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(eu)",
+        "right": true
+       },
+       {
+        "code": "print(ukToEu)",
+        "mistake": "missing-brackets",
+        "why": "Without brackets the function isn't run. Show the result you stored: print(eu)."
+       },
+       {
+        "code": "print(\"eu\")",
+        "why": "In quote marks this shows the letters eu. Write eu with no quote marks."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "redefining",
+      "reasons": [
+       {
+        "text": "B calls the ukToEu() that is already written. A writes its own copy of the function, which the question doesn't ask for.",
+        "right": true
+       },
+       {
+        "text": "A, because it shows the examiner how the function works."
+       },
+       {
+        "text": "Both earn it: they both store the size in eu."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A outputs eu, the European size. B outputs size, the UK size that was typed in.",
+        "right": true
+       },
+       {
+        "text": "B, because the size is what the user wanted."
+       },
+       {
+        "text": "Both earn it: they both output a number."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B9-R1B",
+   "title": "Roast dinner",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "A recipe app works out how long to roast a joint of meat. The function cookTime(weight) is already written: it returns the cooking time in minutes.",
+   "bullets": [
+    "takes the weight of the joint in kg as input",
+    "uses cookTime() to work out the cooking time, and stores the result in minutes",
+    "outputs minutes in a message, for example Cook for 100 minutes."
+   ],
+   "sayItSimply": "Ask for the weight. Call cookTime() with it and keep the answer in minutes. Then show it in a message.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "given": "def cookTime(weight):\n    return weight * 40 + 20\n",
+   "showGiven": true,
+   "modelPython": "weight = float(input(\"Weight in kg: \"))\nminutes = cookTime(weight)\nprint(\"Cook for\", minutes, \"minutes\")\n",
+   "modelERL": "weight = input(\"Weight in kg: \")\nminutes = cookTime(weight)\nprint(\"Cook for \" + str(minutes) + \" minutes\")",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "2"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      100
+     ],
+     "expectText": [
+      "minutes"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "3"
+     ],
+     "spare": [
+      "99"
+     ],
+     "given": "def cookTime(weight):\n    return weight * 30 + 10\n",
+     "expectNumbers": [
+      100
+     ],
+     "expectText": [
+      "minutes"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the weight as input and stores it",
+     "feedback": "Store the weight: weight = float(input(\"Weight in kg: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B9",
+     "text": "Calls cookTime() with the weight and stores the result in minutes",
+     "feedback": "Use the function and store what it returns: minutes = cookTime(weight).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "calls_given",
+        "name": "cookTime",
+        "argFromInput": true
+       },
+       {
+        "rule": "assigns_call",
+        "name": "minutes",
+        "func": "cookTime"
+       }
+      ]
+     },
+     "misconceptions": {
+      "wrong-way-round": "The variable goes on the left of the =: minutes = cookTime(…). Written the other way round, nothing is stored in minutes."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs minutes in a message",
+     "feedback": "Show it with some words: print(\"Cook for\", minutes, \"minutes\").",
+     "check": {
+      "kind": "test",
+      "rule": "prints_value",
+      "name": "minutes",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_value",
+       "name": "minutes"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests swap in another cookTime(), so weight * 40 + 20 written out doesn't count as using the function."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "weight = float(input(\"Weight in kg: \"))\nminutes = cookTime(weight)\nprint(\"Cook for\", minutes, \"minutes\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "weight = float(input(\"Weight: \"))\nminutes = cookTime(weight)\nprint(\"Cook for\", minutes, \"minutes\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "weight = float(input(\"Weight: \"))\nminutes == cookTime(weight)\nprint(\"Cook for\", minutes, \"minutes\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: == instead of =, so nothing is stored (MP3 follows through)",
+     "mistake": "double-equals"
+    },
+    {
+     "id": "G2",
+     "code": "weight = float(input(\"Weight: \"))\nminutes = cookTime(weight)\nprint(\"Cook for \" + str(minutes) + \" minutes\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP2"
+    },
+    {
+     "id": "P2",
+     "code": "weight = float(input(\"Weight: \"))\nminutes = weight * 40 + 20\nprint(\"Cook for \" + str(minutes) + \" minutes\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: works the time out another way instead of calling cookTime() (MP3 follows through)",
+     "mistake": "another-way"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "weight = float(input(\"Weight in kg: \"))",
+        "right": true
+       },
+       {
+        "code": "input(\"Weight in kg: \") = weight",
+        "mistake": "wrong-way-round",
+        "why": "The variable goes on the left of the =: weight = float(input(\"Weight in kg: \"))."
+       },
+       {
+        "code": "weight = print(\"Weight in kg: \")",
+        "why": "print only shows the words; it doesn't wait for an answer. Use input()."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "minutes = cookTime(weight)",
+        "right": true
+       },
+       {
+        "code": "minutes == cookTime(weight)",
+        "mistake": "double-equals",
+        "why": "== compares. To store the result, use one =."
+       },
+       {
+        "code": "minutes = weight * 40 + 20",
+        "mistake": "another-way",
+        "why": "This works it out again instead of using the function that's already written. Call cookTime(weight)."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(\"Cook for\", minutes, \"minutes\")",
+        "right": true
+       },
+       {
+        "code": "print(\"Cook for\", cookTime, \"minutes\")",
+        "mistake": "missing-brackets",
+        "why": "Without brackets the function isn't run. Show the result you stored: minutes."
+       },
+       {
+        "code": "print(\"Cook for minutes minutes\")",
+        "why": "minutes is inside the quote marks, so it shows the word. Put the variable outside them."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "G1",
+      "b": "P1",
+      "right": "a",
+      "mistake": "double-equals",
+      "reasons": [
+       {
+        "text": "A stores the result with =. B uses ==, which compares instead, so minutes is never given a value.",
+        "right": true
+       },
+       {
+        "text": "B, because == makes sure the two are the same."
+       },
+       {
+        "text": "Both earn it: they both call cookTime(weight)."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "mistake": "another-way",
+      "reasons": [
+       {
+        "text": "B uses cookTime(), the function that's already written. A works the time out itself, so the function is never used.",
+        "right": true
+       },
+       {
+        "text": "A, because it shows the working."
+       },
+       {
+        "text": "Both earn it: they give the same answer."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B9-R1C",
+   "title": "Village hall",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "A village hall hires out its rooms. The function roomCost(room) is already written: it returns the cost of hiring \"Hall\", \"Studio\" or \"Kitchen\".",
+   "bullets": [
+    "uses roomCost() to find the cost of the \"Hall\", and stores it in hall",
+    "uses roomCost() to find the cost of the \"Studio\", and stores it in studio",
+    "outputs the total cost of both."
+   ],
+   "sayItSimply": "Call roomCost(\"Hall\") and keep the answer in hall. Call roomCost(\"Studio\") and keep it in studio. Show hall + studio.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B9",
+    "B11",
+    "B12"
+   ],
+   "given": "def roomCost(room):\n    if room == \"Hall\":\n        return 60\n    elif room == \"Studio\":\n        return 35\n    else:\n        return 20\n",
+   "showGiven": true,
+   "modelPython": "hall = roomCost(\"Hall\")\nstudio = roomCost(\"Studio\")\nprint(hall + studio)\n",
+   "modelERL": "hall = roomCost(\"Hall\")\nstudio = roomCost(\"Studio\")\nprint(hall + studio)",
+   "expectedWords": [
+    "Hall",
+    "Studio",
+    "Kitchen"
+   ],
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      95
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "def roomCost(room):\n    if room == \"Hall\":\n        return 75\n    elif room == \"Studio\":\n        return 40\n    else:\n        return 20\n",
+     "expectNumbers": [
+      115
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B9",
+     "text": "Calls roomCost(\"Hall\") (in quotes) and stores it in hall",
+     "feedback": "Text goes in quote marks: hall = roomCost(\"Hall\").",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "calls_given",
+        "name": "roomCost",
+        "args": [
+         "Hall"
+        ]
+       },
+       {
+        "rule": "assigns_call",
+        "name": "hall",
+        "func": "roomCost"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B9",
+     "text": "Calls roomCost(\"Studio\") and stores it in studio",
+     "feedback": "Store the Studio's cost: studio = roomCost(\"Studio\").",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "calls_given",
+        "name": "roomCost",
+        "args": [
+         "Studio"
+        ]
+       },
+       {
+        "rule": "assigns_call",
+        "name": "studio",
+        "func": "roomCost"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B12",
+     "text": "Outputs the total of both",
+     "feedback": "Add them and show the total: print(hall + studio).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   ],
+   "penaliseOnceOn": "MP1",
+   "guidance": [
+    "\"Hall\" without quote marks is a slip: it is treated as text for marking and loses MP1 once.",
+    "The tests swap in other prices, so print(95) doesn't get MP3."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "hall = roomCost(\"Hall\")\nstudio = roomCost(\"Studio\")\nprint(hall + studio)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "hall = roomCost(\"Hall\")\nstudio = roomCost(\"Studio\")\nprint(\"Total:\", hall + studio)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP1"
+    },
+    {
+     "id": "P1",
+     "code": "hall = roomCost(Hall)\nstudio = roomCost(\"Studio\")\nprint(\"Total:\", hall + studio)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: Hall with no quote marks (a slip, penalised once)",
+     "mistake": "text-no-quotes",
+     "note": "quotes-fixed"
+    },
+    {
+     "id": "G2",
+     "code": "hall = roomCost(\"Hall\")\nstudio = roomCost(\"Studio\")\ntotal = hall + studio\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "hall = roomCost(\"Hall\")\nstudio = roomCost(\"Studio\")\nprint(hall, studio)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: shows both costs but doesn't add them"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "hall = roomCost(\"Hall\")",
+        "right": true
+       },
+       {
+        "code": "hall = roomCost(Hall)",
+        "mistake": "text-no-quotes",
+        "why": "Without quote marks, Hall is read as a variable that doesn't exist. Write roomCost(\"Hall\")."
+       },
+       {
+        "code": "roomCost(\"Hall\") = hall",
+        "mistake": "wrong-way-round",
+        "why": "The variable goes on the left of the =: hall = roomCost(\"Hall\")."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "studio = roomCost(\"Studio\")",
+        "right": true
+       },
+       {
+        "code": "studio = roomCost",
+        "mistake": "missing-brackets",
+        "why": "Without brackets the function isn't run, so nothing is worked out. Write roomCost(\"Studio\")."
+       },
+       {
+        "code": "studio = 35",
+        "mistake": "another-way",
+        "why": "This types in today's price instead of using the function, so it's wrong when the prices change. Call roomCost(\"Studio\")."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(hall + studio)",
+        "right": true
+       },
+       {
+        "code": "print(hall, studio)",
+        "why": "This shows the two costs, not their total. Add them: hall + studio."
+       },
+       {
+        "code": "print(\"hall + studio\")",
+        "why": "In quote marks this shows the words hall + studio. Take the quote marks away."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "text-no-quotes",
+      "reasons": [
+       {
+        "text": "B passes the text \"Hall\" in quote marks. A has no quote marks, so Hall is read as a variable that doesn't exist.",
+        "right": true
+       },
+       {
+        "text": "A, because the function adds the quote marks itself."
+       },
+       {
+        "text": "Both earn it: they both call roomCost()."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A outputs the total of both costs. B shows them side by side without adding them.",
+        "right": true
+       },
+       {
+        "text": "B, because it shows more information."
+       },
+       {
+        "text": "Both earn it: they both show the hall and studio costs."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B9-R2A",
+   "title": "Allowance",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A family gives each child a weekly allowance that depends on their age.",
+   "blocks": [
+    "B9"
+   ],
+   "rung": 2,
+   "variant": "A",
+   "modelPython": "def weekly(age):\n    return age * 0.5\n\nmoney = weekly(12)\nprint(money)\n",
+   "tests": [],
+   "activity": {
+    "code": "def weekly(age):\n    return age * 0.5\n\nmoney = weekly(12)\nprint(money)\n",
+    "items": [
+     {
+      "type": "typed",
+      "prompt": "What does the program output?",
+      "inputs": [],
+      "accept": [
+       "6.0",
+       "6"
+      ],
+      "why": "weekly(12) returns 12 × 0.5 = 6.0, which is stored in money and output."
+     },
+     {
+      "type": "choice",
+      "prompt": "Which line uses the function and keeps its answer?",
+      "options": [
+       {
+        "text": "money = weekly(12)",
+        "right": true
+       },
+       {
+        "text": "function weekly(age)",
+        "why": "That line writes the function. money = weekly(12) uses it."
+       },
+       {
+        "text": "return age * 0.5",
+        "why": "That line is inside the function: it sends the answer back."
+       },
+       {
+        "text": "print(money)",
+        "why": "That shows the answer. It was worked out and stored on the line before."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "A pupil writes money == weekly(12) instead. What happens?",
+      "options": [
+       {
+        "text": "money is never given a value, so print(money) stops with an error",
+        "right": true,
+        "mistake": "double-equals"
+       },
+       {
+        "text": "It works the same",
+        "why": "== compares; it doesn't store anything in money."
+       },
+       {
+        "text": "It outputs True",
+        "why": "money doesn't exist yet, so it can't even be compared: Python stops with an error."
+       },
+       {
+        "text": "It outputs 12",
+        "why": "Nothing is stored in money, so there is nothing to output."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B9-R2B",
+   "title": "Pass mark",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A test is passed with 40 marks or more.",
+   "blocks": [
+    "B9",
+    "B2"
+   ],
+   "rung": 2,
+   "variant": "B",
+   "modelPython": "def passed(mark):\n    if mark >= 40:\n        return True\n    else:\n        return False\n\nresult = passed(40)\nif result == True:\n    print(\"Pass\")\nelse:\n    print(\"Resit\")\n",
+   "tests": [],
+   "activity": {
+    "code": "def passed(mark):\n    if mark >= 40:\n        return True\n    else:\n        return False\n\nresult = passed(40)\nif result == True:\n    print(\"Pass\")\nelse:\n    print(\"Resit\")\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "What does passed(39) return?",
+      "options": [
+       {
+        "text": "False",
+        "right": true
+       },
+       {
+        "text": "True",
+        "why": "39 is not 40 or more, so the else runs: False."
+       },
+       {
+        "text": "Resit",
+        "why": "Resit is output by the code after the call. The function returns False."
+       },
+       {
+        "text": "39",
+        "why": "39 is the mark passed in. The function returns True or False."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "What is stored in result?",
+      "options": [
+       {
+        "text": "True",
+        "right": true
+       },
+       {
+        "text": "Pass",
+        "why": "Pass is output afterwards. result holds what passed(40) returned: True."
+       },
+       {
+        "text": "40",
+        "why": "40 is passed in. result holds what comes back: True."
+       },
+       {
+        "text": "passed(40)",
+        "why": "The function is run, and result holds what it returns: True."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What does the program output?",
+      "inputs": [],
+      "accept": [
+       "Pass"
+      ],
+      "why": "40 >= 40 is true, so passed(40) returns True and the program outputs Pass."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B9-R2C",
+   "title": "Paint colours",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A DIY shop prices its tins of paint by colour.",
+   "blocks": [
+    "B9",
+    "B12"
+   ],
+   "rung": 2,
+   "variant": "C",
+   "modelPython": "def tinPrice(colour):\n    if colour == \"White\":\n        return 12\n    else:\n        return 15\n\ntotal = tinPrice(\"White\") + tinPrice(\"Blue\")\nprint(total)\n",
+   "tests": [],
+   "activity": {
+    "code": "def tinPrice(colour):\n    if colour == \"White\":\n        return 12\n    else:\n        return 15\n\ntotal = tinPrice(\"White\") + tinPrice(\"Blue\")\nprint(total)\n",
+    "items": [
+     {
+      "type": "typed",
+      "prompt": "What does the program output?",
+      "inputs": [],
+      "accept": [
+       "27"
+      ],
+      "why": "tinPrice(\"White\") returns 12 and tinPrice(\"Blue\") returns 15: 12 + 15 = 27."
+     },
+     {
+      "type": "choice",
+      "prompt": "A pupil writes tinPrice(White) with no quote marks. What happens?",
+      "options": [
+       {
+        "text": "Python stops: White is read as a variable that doesn't exist",
+        "right": true,
+        "mistake": "text-no-quotes"
+       },
+       {
+        "text": "It returns 12",
+        "why": "Without quote marks White isn't text, so it never reaches the function."
+       },
+       {
+        "text": "It returns 15",
+        "why": "Python stops before the function runs, because White isn't a variable."
+       },
+       {
+        "text": "It works the same",
+        "why": "Text must be in quote marks: tinPrice(\"White\")."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "What does tinPrice(\"Red\") return?",
+      "options": [
+       {
+        "text": "15",
+        "right": true
+       },
+       {
+        "text": "12",
+        "why": "Only \"White\" returns 12. Any other colour goes to the else: 15."
+       },
+       {
+        "text": "Nothing",
+        "why": "The else returns 15 for every other colour."
+       },
+       {
+        "text": "Red",
+        "why": "The function returns a price, not the colour."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B9-R3A",
+   "title": "Holiday money",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A travel agent changes pounds into euros. The function toEuros(pounds) is already written: it returns the amount in euros.",
+   "bullets": [
+    "takes an amount in pounds as input",
+    "uses toEuros() to change it into euros and stores the result in euros",
+    "outputs euros in a message."
+   ],
+   "sayItSimply": "Fill each gap: call the function with what was typed in, then show the stored result.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B9",
+    "B1",
+    "B11"
+   ],
+   "given": "def toEuros(pounds):\n    return pounds * 1.2\n",
+   "showGiven": true,
+   "modelPython": "amount = float(input(\"Pounds: \"))\neuros = toEuros(amount)\nprint(\"Euros:\", euros)\n",
+   "modelERL": "amount = input(\"Pounds: \")\neuros = toEuros(amount)\nprint(\"Euros: \" + str(euros))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "10"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      12
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "complete",
+    "code": "amount = float(input(\"Pounds: \"))\neuros = ____(____)\nprint(\"Euros:\", ____)",
+    "gaps": [
+     {
+      "accept": [
+       "toEuros"
+      ],
+      "why": "Call the function that's already written: toEuros.",
+      "wrong": [
+       {
+        "answer": "def toEuros",
+        "mistake": "redefining",
+        "why": "def writes a function. It's already written, so just call it: toEuros(amount)."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "amount"
+      ],
+      "why": "Pass in the amount typed in, stored in amount.",
+      "wrong": [
+       {
+        "answer": "\"amount\"",
+        "why": "In quote marks this is the word amount, not the number. Write amount."
+       },
+       {
+        "answer": "pounds",
+        "why": "pounds only exists inside the function. Out here the amount is in amount."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "euros"
+      ],
+      "why": "Show the result stored in euros.",
+      "wrong": [
+       {
+        "answer": "toEuros",
+        "mistake": "missing-brackets",
+        "why": "Without brackets the function isn't run. Show the result you stored: euros."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B9-R3B",
+   "title": "Pancake recipe",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A recipe for 4 people uses 200 g of flour. The function scale(grams, people) is already written: it returns the grams needed for that many people.",
+   "bullets": [
+    "takes the number of people as input",
+    "uses scale() to work out the flour for that many people, and stores it in flour",
+    "outputs flour."
+   ],
+   "sayItSimply": "Fill each gap: turn the input into a number, store the result with one =, and call the function.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B9",
+    "B1",
+    "B14"
+   ],
+   "given": "def scale(grams, people):\n    return grams * people / 4\n",
+   "showGiven": true,
+   "modelPython": "people = int(input(\"How many people? \"))\nflour = scale(200, people)\nprint(flour)\n",
+   "modelERL": "people = input(\"How many people? \")\nflour = scale(200, people)\nprint(flour)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "6"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      300
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "complete",
+    "code": "people = ____(input(\"How many people? \"))\nflour ____ ____(200, people)\nprint(flour)",
+    "gaps": [
+     {
+      "accept": [
+       "int"
+      ],
+      "why": "int() turns what is typed into a whole number.",
+      "wrong": [
+       {
+        "answer": "str",
+        "why": "str() makes text. The number of people needs to be a number: int()."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "="
+      ],
+      "why": "One = stores the result in flour.",
+      "wrong": [
+       {
+        "answer": "==",
+        "mistake": "double-equals",
+        "why": "== compares. To store the result, use one =."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "scale"
+      ],
+      "why": "Call the function that's already written: scale.",
+      "wrong": [
+       {
+        "answer": "def scale",
+        "mistake": "redefining",
+        "why": "def writes a function, and scale() is already written. Just call it: scale(200, people)."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B9-R3C",
+   "title": "Sports hall",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A sports hall shows whether it has a court free. The function courtsFree(day) is already written: it returns how many courts are free that day.",
+   "bullets": [
+    "uses courtsFree() to find how many courts are free on \"Monday\"",
+    "outputs Book now if any are free, otherwise Fully booked."
+   ],
+   "sayItSimply": "Fill each gap: call the function with the day in quote marks, then the message in quote marks.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B9",
+    "B2"
+   ],
+   "given": "def courtsFree(day):\n    if day == \"Monday\":\n        return 2\n    else:\n        return 0\n",
+   "showGiven": true,
+   "modelPython": "free = courtsFree(\"Monday\")\nif free > 0:\n    print(\"Book now\")\nelse:\n    print(\"Fully booked\")\n",
+   "modelERL": "free = courtsFree(\"Monday\")\nif free > 0 then\n    print(\"Book now\")\nelse\n    print(\"Fully booked\")\nendif",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Book now"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "complete",
+    "code": "free = ____(____)\nif free > 0:\n    print(\"Book now\")\nelse:\n    print(____)",
+    "gaps": [
+     {
+      "accept": [
+       "courtsFree"
+      ],
+      "why": "Call the function by its name: courtsFree.",
+      "wrong": [
+       {
+        "answer": "def courtsFree",
+        "mistake": "redefining",
+        "why": "It's already written. Just call it: courtsFree(\"Monday\")."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "\"Monday\"",
+       "'Monday'"
+      ],
+      "why": "The day is text, so it goes in quote marks: \"Monday\".",
+      "wrong": [
+       {
+        "answer": "Monday",
+        "mistake": "text-no-quotes",
+        "why": "Without quote marks, Monday is read as a variable that doesn't exist. Write \"Monday\"."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "\"Fully booked\"",
+       "'Fully booked'"
+      ],
+      "why": "The message is text, in quote marks.",
+      "wrong": [
+       {
+        "answer": "Fully booked",
+        "mistake": "text-no-quotes",
+        "why": "Text needs quote marks: \"Fully booked\"."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B9-R4A",
+   "title": "Parking meter",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should use parkingCost() to work out the cost of 4 hours and output Cost: 6.0. There is one error in the program.",
+   "blocks": [
+    "B9"
+   ],
+   "rung": 4,
+   "variant": "A",
+   "modelPython": "def parkingCost(hours):\n    return hours * 1.5\n\ncost = parkingCost(4)\nprint(\"Cost:\", cost)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Cost: 6"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "def parkingCost(hours):\n    return hours * 1.5\n\ncost == parkingCost(4)\nprint(\"Cost:\", cost)",
+    "errors": [
+     {
+      "line": 4,
+      "fix": [
+       "cost = parkingCost(4)"
+      ],
+      "mistake": "double-equals",
+      "why": "== compares, so nothing is stored in cost. Use one =: cost = parkingCost(4)."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 4,
+      "code": "cost = parkingCost",
+      "why": "Without brackets the function isn't run, so cost holds the function, not 6.0. Write parkingCost(4)."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B9-R4B",
+   "title": "Library loans",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should use loanDays() to output Loan: 21 days for a book. There is one error in the program.",
+   "blocks": [
+    "B9",
+    "B11"
+   ],
+   "rung": 4,
+   "variant": "B",
+   "modelPython": "def loanDays(item):\n    if item == \"Book\":\n        return 21\n    else:\n        return 7\n\ndays = loanDays(\"Book\")\nprint(\"Loan:\", days, \"days\")\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Loan: 21 days"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "def loanDays(item):\n    if item == \"Book\":\n        return 21\n    else:\n        return 7\n\ndays = loanDays(Book)\nprint(\"Loan:\", days, \"days\")",
+    "errors": [
+     {
+      "line": 7,
+      "fix": [
+       "days = loanDays(\"Book\")"
+      ],
+      "mistake": "text-no-quotes",
+      "why": "Without quote marks, Book is read as a variable that doesn't exist. Write loanDays(\"Book\")."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 7,
+      "code": "days = loanDays(\"DVD\")",
+      "why": "A DVD is lent for 7 days. The question is about a book: loanDays(\"Book\")."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B9-R4C",
+   "title": "Gym membership",
+   "marks": 4,
+   "context": "exam",
+   "stem": "This program should use monthly() to output how much more Gold costs than Silver each month: Gold costs 12 more. There are two errors in the program.",
+   "blocks": [
+    "B9",
+    "B12"
+   ],
+   "rung": 4,
+   "variant": "C",
+   "modelPython": "def monthly(plan):\n    if plan == \"Gold\":\n        return 30\n    else:\n        return 18\n\ngold = monthly(\"Gold\")\nsilver = monthly(\"Silver\")\nprint(\"Gold costs\", gold - silver, \"more\")\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Gold costs 12 more"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "def monthly(plan):\n    if plan == \"Gold\":\n        return 30\n    else:\n        return 18\n\ngold = monthly(Gold)\nsilver == monthly(\"Silver\")\nprint(\"Gold costs\", gold - silver, \"more\")",
+    "errors": [
+     {
+      "line": 7,
+      "fix": [
+       "gold = monthly(\"Gold\")"
+      ],
+      "mistake": "text-no-quotes",
+      "why": "Without quote marks, Gold is read as a variable that doesn't exist. Write monthly(\"Gold\")."
+     },
+     {
+      "line": 8,
+      "fix": [
+       "silver = monthly(\"Silver\")"
+      ],
+      "mistake": "double-equals",
+      "why": "== compares, so nothing is stored in silver. Use one =."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 8,
+      "code": "silver = monthly(Silver)",
+      "mistake": "text-no-quotes",
+      "why": "Silver needs quote marks too: monthly(\"Silver\")."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B9-Q1",
+   "title": "VAT",
+   "marks": 2,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The function vat(price) returns the VAT on a price.",
+   "bullets": [
+    "uses vat() to work out the VAT on 40",
+    "stores it in the variable tax."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B9"
+   ],
+   "given": "def vat(price):\n    return price * 0.2\n",
+   "showGiven": true,
+   "modelPython": "tax = vat(40)\n",
+   "modelERL": "tax = vat(40)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectVars": {
+      "tax": 8
+     }
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "def vat(price):\n    return price * 0.05\n",
+     "expectVars": {
+      "tax": 2
+     }
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B9",
+     "text": "vat(40) called",
+     "feedback": "Call the function that's already written, with 40: vat(40).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "vat",
+      "args": [
+       40
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B9",
+     "text": "Result stored in tax",
+     "feedback": "Store what it returns, with the variable on the left of one =: tax = vat(40).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "assigns_call",
+        "name": "tax",
+        "func": "vat"
+       },
+       {
+        "rule": "var_holds",
+        "tests": [
+         "a",
+         "b"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "assigns_call",
+       "name": "tax",
+       "func": "vat"
+      }
+     },
+     "followThroughOn": [
+      "MP1"
+     ],
+     "misconceptions": {
+      "wrong-way-round": "The variable goes on the left of the =: tax = vat(40). Written the other way round, nothing is stored in tax."
+     }
+    }
+   ],
+   "penaliseOnceOn": "MP1",
+   "guidance": [
+    "price = 40 then tax = vat(price) is fine.",
+    "The tests swap in another vat(), so tax = 40 * 0.2 (working it out another way) gets neither mark.",
+    "vat 40 (no brackets) is a slip: the brackets are put in for marking and MP1 is lost once."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "tax = vat(40)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "price = 40\ntax = vat(price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Correct, written differently: the price in a variable first"
+    },
+    {
+     "id": "R",
+     "code": "def vat(price):\n    return price * 0.2\n\ntax = vat(40)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "Writes vat() again instead of using the one given (MP2 follows through)",
+     "mistake": "redefining"
+    },
+    {
+     "id": "W",
+     "code": "tax = 40 * 0.2\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0
+     },
+     "total": 0,
+     "what": "Works the VAT out another way: vat() is never used",
+     "mistake": "another-way"
+    },
+    {
+     "id": "Q",
+     "code": "vat(40) = tax\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0
+     },
+     "total": 1,
+     "what": "Written the wrong way round: nothing is stored in tax",
+     "mistake": "wrong-way-round",
+     "note": "wrong-way-round",
+     "misconception": {
+      "MP2": "wrong-way-round"
+     }
+    },
+    {
+     "id": "D",
+     "code": "tax == vat(40)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0
+     },
+     "total": 1,
+     "what": "== instead of =: nothing is stored in tax",
+     "mistake": "double-equals"
+    },
+    {
+     "id": "B",
+     "code": "tax = vat 40\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "No brackets: put in for marking, MP1 lost once",
+     "mistake": "missing-brackets",
+     "note": "syntax-fixed"
+    },
+    {
+     "id": "P",
+     "code": "print(vat(40))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0
+     },
+     "total": 1,
+     "what": "Outputs the VAT but doesn't store it in tax"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B9-Q2",
+   "title": "Free seats",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The function freeSeats(colour) returns how many seats are free in a section of a theatre (\"Red\", \"Blue\" or \"Green\").",
+   "bullets": [
+    "outputs the total number of free seats in the Red and Blue sections."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B9",
+    "B12"
+   ],
+   "given": "def freeSeats(colour):\n    if colour == \"Red\":\n        return 12\n    elif colour == \"Blue\":\n        return 30\n    else:\n        return 7\n",
+   "showGiven": true,
+   "modelPython": "total = freeSeats(\"Red\") + freeSeats(\"Blue\")\nprint(total)\n",
+   "modelERL": "total = freeSeats(\"Red\") + freeSeats(\"Blue\")\nprint(total)",
+   "expectedWords": [
+    "Red",
+    "Blue",
+    "Green"
+   ],
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      42
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "def freeSeats(colour):\n    if colour == \"Red\":\n        return 5\n    elif colour == \"Blue\":\n        return 9\n    else:\n        return 40\n",
+     "expectNumbers": [
+      14
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B9",
+     "text": "Called with \"Red\" (in quotes)",
+     "feedback": "Pass the section as text, in quote marks: freeSeats(\"Red\").",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "freeSeats",
+      "args": [
+       "Red"
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B9",
+     "text": "Called with \"Blue\"",
+     "feedback": "Call it again for the Blue section: freeSeats(\"Blue\").",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "freeSeats",
+      "args": [
+       "Blue"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B12",
+     "text": "Results added and output",
+     "feedback": "Add the two results and output the total: print(freeSeats(\"Red\") + freeSeats(\"Blue\")).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "adds_terms",
+         "count": 2
+        },
+        {
+         "rule": "calls_given",
+         "name": "freeSeats"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP1",
+   "guidance": [
+    "Storing each result in a variable first is fine.",
+    "Red or Blue without quote marks is a slip: treated as text for marking, penalised once (on MP1).",
+    "The tests swap in other numbers of seats, so print(42) doesn't get MP3."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = freeSeats(\"Red\") + freeSeats(\"Blue\")\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "red = freeSeats(\"Red\")\nblue = freeSeats(\"Blue\")\nprint(\"Free seats:\", red + blue)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: each result stored first, and a message"
+    },
+    {
+     "id": "N",
+     "code": "print(freeSeats(Red) + freeSeats(Blue))\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "No quote marks round Red and Blue: a slip, penalised once",
+     "mistake": "text-no-quotes",
+     "note": "quotes-fixed"
+    },
+    {
+     "id": "G",
+     "code": "print(freeSeats(\"Red\") + freeSeats(\"Green\"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Green instead of Blue (MP3 follows through)"
+    },
+    {
+     "id": "S",
+     "code": "print(freeSeats(\"Red\"), freeSeats(\"Blue\"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Both shown, but not added"
+    },
+    {
+     "id": "W",
+     "code": "print(12 + 30)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Works it out another way: freeSeats() is never used",
+     "mistake": "another-way"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B9-Q3",
+   "title": "Check code",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "The function validCode(code) returns True if a code is valid.",
+   "bullets": [
+    "takes a code as input",
+    "outputs Accepted if validCode() returns True, otherwise Rejected."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B9",
+    "B1",
+    "B2"
+   ],
+   "given": "def validCode(code):\n    if len(code) == 6:\n        return True\n    else:\n        return False\n",
+   "showGiven": true,
+   "modelPython": "code = input(\"Enter a code: \")\nif validCode(code) == True:\n    print(\"Accepted\")\nelse:\n    print(\"Rejected\")\n",
+   "modelERL": "code = input(\"Enter a code: \")\nif validCode(code) == true then\n    print(\"Accepted\")\nelse\n    print(\"Rejected\")\nendif",
+   "tests": [
+    {
+     "id": "v",
+     "inputs": [
+      "AB1234"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Accepted"
+     ],
+     "expectNotText": [
+      "Rejected"
+     ]
+    },
+    {
+     "id": "x",
+     "inputs": [
+      "AB12"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Rejected"
+     ],
+     "expectNotText": [
+      "Accepted"
+     ]
+    },
+    {
+     "id": "o",
+     "inputs": [
+      "OPEN"
+     ],
+     "spare": [
+      "99"
+     ],
+     "given": "def validCode(code):\n    if code == \"OPEN\":\n        return True\n    else:\n        return False\n",
+     "expectText": [
+      "Accepted"
+     ],
+     "expectNotText": [
+      "Rejected"
+     ]
+    },
+    {
+     "id": "n",
+     "inputs": [
+      "AB1234"
+     ],
+     "spare": [
+      "99"
+     ],
+     "given": "def validCode(code):\n    if code == \"OPEN\":\n        return True\n    else:\n        return False\n",
+     "expectText": [
+      "Rejected"
+     ],
+     "expectNotText": [
+      "Accepted"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the code as input and stores it",
+     "feedback": "Store the code: code = input(\"Enter a code: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B9",
+     "text": "validCode() called with the input",
+     "feedback": "Call the function with the code that was typed in: validCode(code).",
+     "check": {
+      "kind": "code",
+      "rule": "calls_given",
+      "name": "validCode",
+      "argFromInput": true
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B2",
+     "text": "Correct outputs from its result",
+     "feedback": "Accepted when it returns True, otherwise Rejected.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "v",
+       "x",
+       "o",
+       "n"
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "shows_text",
+         "text": "Accepted"
+        },
+        {
+         "rule": "shows_text",
+         "text": "Rejected"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "if validCode(code): (without == True) is fine.",
+    "The tests swap in another validCode(), so checking len(code) == 6 yourself doesn't count as using the function.",
+    "validCode code (no brackets) is a slip: the brackets are put in for marking and MP2 is lost once."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "code = input(\"Enter a code: \")\nif validCode(code) == True:\n    print(\"Accepted\")\nelse:\n    print(\"Rejected\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "entered = input(\"Code: \")\nok = validCode(entered)\nif ok:\n    print(\"Accepted\")\nelse:\n    print(\"Rejected\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: the result stored, and if ok: without == True"
+    },
+    {
+     "id": "W",
+     "code": "code = input(\"Code: \")\nif len(code) == 6:\n    print(\"Accepted\")\nelse:\n    print(\"Rejected\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Checks the length itself instead of calling validCode() (MP3 follows through)",
+     "mistake": "another-way"
+    },
+    {
+     "id": "B",
+     "code": "code = input(\"Code: \")\nif validCode code == True:\n    print(\"Accepted\")\nelse:\n    print(\"Rejected\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "No brackets: put in for marking, MP2 lost once",
+     "mistake": "missing-brackets",
+     "note": "syntax-fixed"
+    },
+    {
+     "id": "Q",
+     "code": "code = input(\"Code: \")\nif validCode(\"code\") == True:\n    print(\"Accepted\")\nelse:\n    print(\"Rejected\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Passes the word \"code\", not what was typed in (MP3 follows through)"
+    },
+    {
+     "id": "O",
+     "code": "code = input(\"Code: \")\nif validCode(code) == True:\n    print(\"Accepted\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Accepted only: nothing is shown for an invalid code"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "The given function is shown on the paper in ERL (\"Already written\"), and runs behind the scenes. The tests swap in a different version of it (other prices, another rule), so an answer that works the value out itself, or prints a number, doesn't pass: only calling the function does."
+  },
+  {
+   "text": "\"Called\" is marked on the code: a call to the given function (with 40, with \"Red\", or with the value input), and the function not written again in the answer. Writing it again loses the calling mark; the next mark follows through, judged on the code."
+  },
+  {
+   "text": "VAT: vat(40) = tax (the wrong way round) is turned round for marking, but tax doesn't count as stored, so it loses MP2 only, with its own feedback line (as input() = x in B1). tax == vat(40) also loses MP2 only. price = 40 then vat(price) counts as vat(40)."
+  },
+  {
+   "text": "Missing brackets (vat 40, validCode code) are put in for marking and penalised once, on the calling mark, as other slips are. A text argument without quote marks (freeSeats(Red)) is treated as text and penalised once, on MP1, even when only Blue is missing them."
+  },
+  {
+   "text": "Free seats: working the total out another way (print(12 + 30)) gets no marks: the function is never called and the tests' other seat numbers don't match."
+  },
+  {
+   "text": "Check code: \"correct outputs from its result\" is checked by running with valid and invalid codes, and again with another validCode(). Checking len(code) == 6 yourself loses MP2; MP3 follows through on the code."
+  }
+ ]
+}
