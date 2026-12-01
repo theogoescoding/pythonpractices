@@ -1,0 +1,2035 @@
+{
+ "id": "B14",
+ "kind": "block",
+ "status": "live",
+ "title": "Change the data type",
+ "display": {
+  "title": "Change the data type"
+ },
+ "blocks": [
+  "B14",
+  "B1",
+  "B10",
+  "B11",
+  "B12"
+ ],
+ "pnl": [
+  {
+   "unit": "data-types",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "no-str",
+   "text": "joining a number to text with no str()"
+  },
+  {
+   "id": "int-decimal",
+   "text": "int() on text with a decimal point (int(\"2.5\"): Python stops)"
+  },
+  {
+   "id": "text-add",
+   "text": "adding two inputs as text: \"3\" + \"4\" gives 34"
+  }
+ ],
+ "questions": [
+  {
+   "id": "B14-R1A",
+   "title": "Lemonade stand",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A lemonade stand works out its takings from the number of cups sold and the price of a cup.",
+   "bullets": [
+    "takes the number of cups sold as input, as a whole number",
+    "takes the price of a cup as input, as a real number (for example 0.5)",
+    "outputs the takings: cups × price."
+   ],
+   "sayItSimply": "Ask for the cups and use int(). Ask for the price and use float(), because it has a decimal point. Show cups * price.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B14",
+    "B1",
+    "B12"
+   ],
+   "modelPython": "cups = int(input(\"Cups sold: \"))\nprice = float(input(\"Price of a cup: \"))\nprint(cups * price)\n",
+   "modelERL": "cups = int(input(\"Cups sold: \"))\nprice = float(input(\"Price of a cup: \"))\nprint(cups * price)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "3",
+      "0.5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      1.5
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "10",
+      "1.25"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      12.5
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B14",
+     "text": "Converts the cups to a whole number (int)",
+     "feedback": "Cups are whole numbers: cups = int(input(\"Cups sold: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "casts",
+      "func": "int",
+      "input": true
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B14",
+     "text": "Converts the price to a real number (float)",
+     "feedback": "A price has a decimal point, so use float(): price = float(input(\"Price of a cup: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "casts",
+      "func": "float",
+      "input": true
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B12",
+     "text": "Outputs cups × price",
+     "feedback": "Multiply and show it: print(cups * price).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "In this pack casting is what's being tested, so a missing int() or float() loses its mark (it isn't ignored as elsewhere)."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "cups = int(input(\"Cups sold: \"))\nprice = float(input(\"Price of a cup: \"))\nprint(cups * price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "cups = int(input(\"Cups: \"))\nprice = float(input(\"Price: \"))\nprint(\"Takings:\", cups * price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "cups = int(input(\"Cups: \"))\nprice = int(input(\"Price: \"))\nprint(\"Takings:\", cups * price)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: int() on a price such as 0.5, so Python stops (MP3 follows through)",
+     "mistake": "int-decimal"
+    },
+    {
+     "id": "G2",
+     "code": "cups = int(input(\"Cups: \"))\nprice = float(input(\"Price: \"))\ntakings = cups * price\nprint(takings)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP1"
+    },
+    {
+     "id": "P2",
+     "code": "cups = input(\"Cups: \")\nprice = float(input(\"Price: \"))\ntakings = cups * price\nprint(takings)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: the cups aren't converted (MP3 still works, with the int note)",
+     "note": "int"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "cups = int(input(\"Cups sold: \"))",
+        "right": true
+       },
+       {
+        "code": "cups = input(\"Cups sold: \")",
+        "why": "input() gives text. Turn it into a whole number: int(input(…))."
+       },
+       {
+        "code": "cups = str(input(\"Cups sold: \"))",
+        "why": "str() makes text, which it already is. Use int() for a whole number."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "price = float(input(\"Price of a cup: \"))",
+        "right": true
+       },
+       {
+        "code": "price = int(input(\"Price of a cup: \"))",
+        "mistake": "int-decimal",
+        "why": "int() can't convert text with a decimal point, such as \"0.5\": Python stops. Use float()."
+       },
+       {
+        "code": "price = float(\"Price of a cup: \")",
+        "why": "Without input() nothing is typed in: float() is given the words Price of a cup:."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(cups * price)",
+        "right": true
+       },
+       {
+        "code": "print(cups + price)",
+        "why": "+ adds the price to the number of cups. The takings are cups * price."
+       },
+       {
+        "code": "print(\"cups * price\")",
+        "why": "In quote marks this shows the words. Take the quote marks away."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "int-decimal",
+      "reasons": [
+       {
+        "text": "B uses float() for the price. A uses int(), which can't convert text with a decimal point such as 0.5.",
+        "right": true
+       },
+       {
+        "text": "A, because prices are whole numbers of pence."
+       },
+       {
+        "text": "Both earn it: they both convert the price."
+       }
+      ]
+     },
+     {
+      "point": "MP1",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A converts the cups with int(). B leaves them as text.",
+        "right": true
+       },
+       {
+        "text": "B, because input() gives a number already."
+       },
+       {
+        "text": "Both earn it: they both ask for the cups."
+       }
+      ]
+     }
+    ]
+   },
+   "keepCasts": true
+  },
+  {
+   "id": "B14-R1B",
+   "title": "Game label",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "A game shows a label for each player, for example Zara Level 7. The variable player holds the player's name and level holds their level as an integer.",
+   "bullets": [
+    "converts level to text with str()",
+    "joins player, the word Level and the level into one label with +",
+    "stores the label in label and outputs it."
+   ],
+   "sayItSimply": "Turn level into text with str(level). Join player + \" Level \" + str(level). Keep it in label and show it.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B14",
+    "B10",
+    "B11"
+   ],
+   "given": "player = \"Zara\"\nlevel = 7\n",
+   "modelPython": "label = player + \" Level \" + str(level)\nprint(label)\n",
+   "modelERL": "label = player + \" Level \" + str(level)\nprint(label)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectLine": [
+      "Zara Level 7"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "player = \"Omar\"\nlevel = 12\n",
+     "expectLine": [
+      "Omar Level 12"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B14",
+     "text": "Converts level to text with str()",
+     "feedback": "Turn the number into text: str(level).",
+     "check": {
+      "kind": "code",
+      "rule": "casts",
+      "func": "str",
+      "name": "level"
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B10",
+     "text": "Joins player, Level and the level with +",
+     "feedback": "Join them with +: player + \" Level \" + str(level).",
+     "check": {
+      "kind": "code",
+      "rule": "adds_names",
+      "names": [
+       "player",
+       "level"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Stores the label in label and outputs it",
+     "feedback": "Store it, then show it: label = …, then print(label).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "uses_name",
+        "name": "label"
+       },
+       {
+        "rule": "prints_value",
+        "name": "label",
+        "tests": [
+         "a",
+         "b"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "uses_name",
+         "name": "label"
+        },
+        {
+         "rule": "prints_value",
+         "name": "label"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "An f-string is fine for MP1 and MP2.",
+    "+ with no str() gets MP2 and MP3 (the exam ignores casting there), but loses MP1, which asks for str()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "label = player + \" Level \" + str(level)\nprint(label)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "label = player + \" Level \" + str(level)\nprint(label)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP1"
+    },
+    {
+     "id": "P1",
+     "code": "label = player + \" Level \" + level\nprint(label)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: no str(), so MP1 is lost (the rest is marked with the str() note)",
+     "mistake": "no-str",
+     "note": "str-added"
+    },
+    {
+     "id": "G2",
+     "code": "label = f\"{player} Level {level}\"\nprint(label)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP2 (an f-string)"
+    },
+    {
+     "id": "P2",
+     "code": "label = player, \"Level\", str(level)\nprint(label)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: commas make three separate values, not one label (MP3 follows through)"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "levelText = str(level)",
+        "right": true
+       },
+       {
+        "code": "levelText = int(level)",
+        "why": "int() makes a whole number, which level already is. str() turns it into text."
+       },
+       {
+        "code": "levelText = \"level\"",
+        "why": "This is the word level, not the number. Write str(level)."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "label = player + \" Level \" + levelText",
+        "right": true
+       },
+       {
+        "code": "label = player, \" Level \", levelText",
+        "why": "Commas make separate values. Join with +."
+       },
+       {
+        "code": "label = player + \" Level \" + level",
+        "mistake": "no-str",
+        "why": "level is a number, so Python can't join it to text. Use the text version: str(level)."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(label)",
+        "right": true
+       },
+       {
+        "code": "print(player)",
+        "why": "This shows only the name. The whole label is in label."
+       },
+       {
+        "code": "print(\"label\")",
+        "why": "In quote marks this shows the word label."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "no-str",
+      "reasons": [
+       {
+        "text": "B converts level with str() before joining. A joins the number as it is, with no str().",
+        "right": true
+       },
+       {
+        "text": "A, because + converts it automatically."
+       },
+       {
+        "text": "Both earn it: they both make the same label."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A joins everything into one label. B uses commas, which make three separate values.",
+        "right": true
+       },
+       {
+        "text": "B, because commas add the spaces."
+       },
+       {
+        "text": "Both earn it: they both use player and level."
+       }
+      ]
+     }
+    ]
+   },
+   "keepCasts": true
+  },
+  {
+   "id": "B14-R1C",
+   "title": "Archery club",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "An archery club adds up the scores of a member's two arrows.",
+   "bullets": [
+    "takes the two arrow scores as input",
+    "converts both to whole numbers",
+    "outputs their total."
+   ],
+   "sayItSimply": "Ask for both scores. Use int() on each, so + adds them instead of joining them. Show the total.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B14",
+    "B1",
+    "B12"
+   ],
+   "modelPython": "first = int(input(\"First arrow: \"))\nsecond = int(input(\"Second arrow: \"))\nprint(first + second)\n",
+   "modelERL": "first = int(input(\"First arrow: \"))\nsecond = int(input(\"Second arrow: \"))\nprint(first + second)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "7",
+      "9"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      16
+     ],
+     "expectNotText": [
+      "79"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "10",
+      "4"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      14
+     ],
+     "expectNotText": [
+      "104"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes both scores as input and stores them",
+     "feedback": "Store each score in its own variable.",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 2
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B14",
+     "text": "Converts both to whole numbers (int)",
+     "feedback": "Use int() round each input, so + adds the numbers: int(input(…)).",
+     "check": {
+      "kind": "code",
+      "rule": "casts",
+      "func": "int",
+      "input": true,
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B12",
+     "text": "Outputs the total",
+     "feedback": "Add them and show the total: print(first + second).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "Casting is what's being tested here, so a missing int() loses MP2.",
+    "Adding two texts joins them: \"7\" + \"9\" is \"79\"."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "first = int(input(\"First arrow: \"))\nsecond = int(input(\"Second arrow: \"))\nprint(first + second)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "first = int(input(\"First: \"))\nsecond = int(input(\"Second: \"))\nprint(\"Total:\", first + second)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "first = input(\"First: \")\nsecond = input(\"Second: \")\nprint(\"Total:\", first + second)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: no int(), so + joins the texts: 79 (MP3 follows through)",
+     "mistake": "text-add"
+    },
+    {
+     "id": "G2",
+     "code": "first = int(input(\"First: \"))\nsecond = int(input(\"Second: \"))\ntotal = first + second\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "first = int(input(\"First: \"))\nsecond = int(input(\"Second: \"))\ntotal = first + second\nprint(\"total\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: shows the word total"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "first = input(\"First arrow: \")\nsecond = input(\"Second arrow: \")",
+        "erl": "first = input(\"First arrow: \")\nsecond = input(\"Second arrow: \")",
+        "right": true
+       },
+       {
+        "code": "first = input(\"First arrow: \")\nsecond = first",
+        "erl": "first = input(\"First arrow: \")\nsecond = first",
+        "why": "This copies the first score. Ask for the second with its own input()."
+       },
+       {
+        "code": "input(\"First arrow: \")\ninput(\"Second arrow: \")",
+        "erl": "input(\"First arrow: \")\ninput(\"Second arrow: \")",
+        "why": "The scores are read but never stored."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "first = int(first)\nsecond = int(second)",
+        "erl": "first = int(first)\nsecond = int(second)",
+        "right": true
+       },
+       {
+        "code": "first = str(first)\nsecond = str(second)",
+        "erl": "first = str(first)\nsecond = str(second)",
+        "mistake": "text-add",
+        "why": "They're already text, so + would join them (79). Use int() to make numbers."
+       },
+       {
+        "code": "first = int(first)",
+        "erl": "first = int(first)",
+        "why": "Only one is converted. Use int() on both."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(first + second)",
+        "right": true
+       },
+       {
+        "code": "print(\"first + second\")",
+        "why": "In quote marks this shows the words. Take the quote marks away."
+       },
+       {
+        "code": "print(first, second)",
+        "why": "This shows both scores, not their total. Add them."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "text-add",
+      "reasons": [
+       {
+        "text": "B converts both scores with int(), so + adds them. A leaves them as text, so + joins them: 79.",
+        "right": true
+       },
+       {
+        "text": "A, because input() always gives numbers."
+       },
+       {
+        "text": "Both earn it: they both use +."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A outputs the total. B has total in quote marks, so it shows the word total.",
+        "right": true
+       },
+       {
+        "text": "B, because a label is clearer."
+       },
+       {
+        "text": "Both earn it: they both work out the total."
+       }
+      ]
+     }
+    ]
+   },
+   "keepCasts": true
+  },
+  {
+   "id": "B14-R2A",
+   "title": "Door number",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A program makes a door code from two numbers.",
+   "blocks": [
+    "B14"
+   ],
+   "rung": 2,
+   "variant": "A",
+   "modelPython": "a = 7\nb = 3\nprint(str(a) + str(b))\n",
+   "tests": [],
+   "activity": {
+    "code": "a = 7\nb = 3\nprint(str(a) + str(b))\n",
+    "items": [
+     {
+      "type": "typed",
+      "prompt": "What does the program output?",
+      "inputs": [],
+      "accept": [
+       "73"
+      ],
+      "why": "str() turns 7 and 3 into the text \"7\" and \"3\", and + joins text: \"73\"."
+     },
+     {
+      "type": "choice",
+      "prompt": "Which line uses casting?",
+      "options": [
+       {
+        "text": "Line 3: str() turns a and b into text",
+        "right": true
+       },
+       {
+        "text": "Line 1: a = 7",
+        "why": "That stores a number. Casting is changing a value's type, as str() does on line 3."
+       },
+       {
+        "text": "Line 2: b = 3",
+        "why": "That stores a number. Casting happens on line 3, with str()."
+       },
+       {
+        "text": "None of them",
+        "why": "str() is casting: it changes a number into text."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "What would print(a + b) output?",
+      "options": [
+       {
+        "text": "10",
+        "right": true
+       },
+       {
+        "text": "73",
+        "mistake": "text-add",
+        "why": "a and b are numbers, so + adds them: 10. Only text is joined."
+       },
+       {
+        "text": "a + b",
+        "why": "There are no quote marks, so the values are added."
+       },
+       {
+        "text": "Python stops with an error",
+        "why": "Two numbers can be added."
+       }
+      ]
+     }
+    ]
+   },
+   "keepCasts": true
+  },
+  {
+   "id": "B14-R2B",
+   "title": "Recipe eggs",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A recipe app adds up the eggs for two recipes, stored as text.",
+   "blocks": [
+    "B14"
+   ],
+   "rung": 2,
+   "variant": "B",
+   "modelPython": "eggs = \"2\"\nextra = \"1\"\nprint(eggs + extra)\nprint(int(eggs) + int(extra))\n",
+   "tests": [],
+   "activity": {
+    "code": "eggs = \"2\"\nextra = \"1\"\nprint(eggs + extra)\nprint(int(eggs) + int(extra))\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "What does line 3 output?",
+      "options": [
+       {
+        "text": "21",
+        "right": true,
+        "mistake": "text-add"
+       },
+       {
+        "text": "3",
+        "why": "eggs and extra are text, so + joins them: \"2\" then \"1\" is \"21\"."
+       },
+       {
+        "text": "2 + 1",
+        "why": "There are no quote marks round the +, so the values are joined."
+       },
+       {
+        "text": "Python stops with an error",
+        "why": "Two pieces of text can be joined with +."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "Why does line 4 output 3?",
+      "options": [
+       {
+        "text": "int() turns \"2\" and \"1\" into the numbers 2 and 1, so + adds them",
+        "right": true
+       },
+       {
+        "text": "Casting changes the data type",
+        "why": "That's true, but it doesn't say what happens here. Say what int() does to these values: it turns \"2\" and \"1\" into 2 and 1, so + adds them."
+       },
+       {
+        "text": "int() rounds the numbers",
+        "why": "int() here turns text into a whole number; nothing is rounded."
+       },
+       {
+        "text": "+ always adds",
+        "why": "+ joins text; it only adds numbers. int() makes them numbers first."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What is the last line the program outputs?",
+      "inputs": [],
+      "lastLine": true,
+      "accept": [
+       "3"
+      ],
+      "why": "Line 4 adds the numbers 2 and 1: 3."
+     }
+    ]
+   },
+   "keepCasts": true
+  },
+  {
+   "id": "B14-R2C",
+   "title": "Fuel tank",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A car's fuel app stores the litres in the tank as text.",
+   "blocks": [
+    "B14",
+    "B12"
+   ],
+   "rung": 2,
+   "variant": "C",
+   "modelPython": "litres = \"12.5\"\nprint(float(litres) * 2)\n",
+   "tests": [],
+   "activity": {
+    "code": "litres = \"12.5\"\nprint(float(litres) * 2)\n",
+    "items": [
+     {
+      "type": "typed",
+      "prompt": "What does the program output?",
+      "inputs": [],
+      "accept": [
+       "25.0",
+       "25"
+      ],
+      "why": "float() turns \"12.5\" into the real number 12.5, and 12.5 × 2 is 25.0."
+     },
+     {
+      "type": "choice",
+      "prompt": "What would int(litres) do?",
+      "options": [
+       {
+        "text": "Python stops with an error: \"12.5\" isn't a whole number",
+        "right": true,
+        "mistake": "int-decimal"
+       },
+       {
+        "text": "It gives 12",
+        "why": "int() can't convert text with a decimal point. It works on a real number (int(12.5) is 12), not on the text \"12.5\"."
+       },
+       {
+        "text": "It gives 13",
+        "why": "int() doesn't round, and it can't convert \"12.5\" at all: Python stops."
+       },
+       {
+        "text": "It gives 12.5",
+        "why": "int() makes whole numbers. With the text \"12.5\" Python stops."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "What type of data does float() give?",
+      "options": [
+       {
+        "text": "A real number (a number with a decimal point)",
+        "right": true
+       },
+       {
+        "text": "An integer",
+        "why": "int() gives an integer. float() gives a real number."
+       },
+       {
+        "text": "A string",
+        "why": "str() gives a string. float() gives a real number."
+       },
+       {
+        "text": "A Boolean",
+        "why": "A Boolean is True or False. float() gives a real number."
+       }
+      ]
+     }
+    ]
+   },
+   "keepCasts": true
+  },
+  {
+   "id": "B14-R3A",
+   "title": "Shop till",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A shop's till works out the cost of several of the same item.",
+   "bullets": [
+    "takes the price as a real number and the quantity as a whole number",
+    "outputs Total: followed by price × quantity, joined with +."
+   ],
+   "sayItSimply": "Fill each gap: float() for the price, int() for the quantity, and str() to join the total to the text.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B14",
+    "B1",
+    "B11"
+   ],
+   "modelPython": "price = float(input(\"Price: \"))\nqty = int(input(\"How many? \"))\nprint(\"Total: \" + str(price * qty))\n",
+   "modelERL": "price = float(input(\"Price: \"))\nqty = int(input(\"How many? \"))\nprint(\"Total: \" + str(price * qty))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "1.5",
+      "4"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Total: 6.0"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "complete",
+    "code": "price = ____(input(\"Price: \"))\nqty = ____(input(\"How many? \"))\nprint(\"Total: \" + ____(price * qty))",
+    "gaps": [
+     {
+      "accept": [
+       "float"
+      ],
+      "why": "A price has a decimal point, so use float().",
+      "wrong": [
+       {
+        "answer": "int",
+        "mistake": "int-decimal",
+        "why": "int() can't convert \"1.5\": Python stops. Use float()."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "int"
+      ],
+      "why": "The quantity is a whole number: int().",
+      "wrong": [
+       {
+        "answer": "str",
+        "why": "str() makes text, which can't be multiplied by the price. Use int()."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "str"
+      ],
+      "why": "str() turns the total into text so + can join it to \"Total: \".",
+      "wrong": [
+       {
+        "answer": "int",
+        "mistake": "no-str",
+        "why": "The total needs to be text to join it with +. Use str()."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   },
+   "keepCasts": true
+  },
+  {
+   "id": "B14-R3B",
+   "title": "Javelin",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A javelin thrower's two throws, in metres, are added together.",
+   "bullets": [
+    "takes both throws as real numbers",
+    "outputs the total of the two throws."
+   ],
+   "sayItSimply": "Fill each gap: float() on each throw, then + to add them.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B14",
+    "B1",
+    "B12"
+   ],
+   "modelPython": "first = float(input(\"First throw: \"))\nsecond = float(input(\"Second throw: \"))\nprint(\"Total:\", first + second)\n",
+   "modelERL": "first = float(input(\"First throw: \"))\nsecond = float(input(\"Second throw: \"))\nprint(\"Total: \" + str(first + second))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "35.5",
+      "40.25"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      75.75
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "complete",
+    "code": "first = ____(input(\"First throw: \"))\nsecond = ____(input(\"Second throw: \"))\nprint(\"Total:\", first ____ second)",
+    "gaps": [
+     {
+      "accept": [
+       "float"
+      ],
+      "why": "Throws have decimal points: float().",
+      "wrong": [
+       {
+        "answer": "str",
+        "mistake": "text-add",
+        "why": "As text, + would join the throws (35.540.25). Use float()."
+       },
+       {
+        "answer": "int",
+        "mistake": "int-decimal",
+        "why": "int() can't convert \"35.5\": Python stops. Use float()."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "float"
+      ],
+      "why": "The second throw needs float() too.",
+      "wrong": [
+       {
+        "answer": "int",
+        "mistake": "int-decimal",
+        "why": "int() can't convert text with a decimal point. Use float()."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "+"
+      ],
+      "why": "+ adds the two numbers.",
+      "wrong": [
+       {
+        "answer": ",",
+        "why": "A comma shows both throws. To add them, use +."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   },
+   "keepCasts": true
+  },
+  {
+   "id": "B14-R3C",
+   "title": "Book club",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A book club works out how many pages a member read each day.",
+   "bullets": [
+    "takes the pages read and the number of days as whole numbers",
+    "outputs Pages a day: followed by the average, joined with +."
+   ],
+   "sayItSimply": "Fill each gap: int() on both inputs, then str() to join the average to the text.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B14",
+    "B12",
+    "B11"
+   ],
+   "modelPython": "pages = int(input(\"Pages read: \"))\ndays = int(input(\"Days: \"))\naverage = pages / days\nprint(\"Pages a day: \" + str(average))\n",
+   "modelERL": "pages = int(input(\"Pages read: \"))\ndays = int(input(\"Days: \"))\naverage = pages / days\nprint(\"Pages a day: \" + str(average))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "90",
+      "4"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Pages a day: 22.5"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "complete",
+    "code": "pages = ____(input(\"Pages read: \"))\ndays = ____(input(\"Days: \"))\naverage = pages / days\nprint(\"Pages a day: \" + ____(average))",
+    "gaps": [
+     {
+      "accept": [
+       "int"
+      ],
+      "why": "Pages are whole numbers: int().",
+      "wrong": [
+       {
+        "answer": "str",
+        "why": "Text can't be divided. Use int()."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "int"
+      ],
+      "why": "Days are whole numbers too: int().",
+      "wrong": [
+       {
+        "answer": "float",
+        "why": "float() would work, but days are whole numbers: int()."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "str"
+      ],
+      "why": "str() turns the average into text, so + can join it.",
+      "wrong": [
+       {
+        "answer": "int",
+        "mistake": "no-str",
+        "why": "A number can't be joined to text with +. Use str(average)."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   },
+   "keepCasts": true
+  },
+  {
+   "id": "B14-R4A",
+   "title": "Shop basket",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should take a price such as 2.5 as input and output the price of 3: Total: 7.5. There is one error in the program.",
+   "blocks": [
+    "B14"
+   ],
+   "rung": 4,
+   "variant": "A",
+   "modelPython": "price = float(input(\"Price: \"))\nprint(\"Total:\", price * 3)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "2.5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      7.5
+     ]
+    }
+   ],
+   "activity": {
+    "code": "price = int(input(\"Price: \"))\nprint(\"Total:\", price * 3)",
+    "errors": [
+     {
+      "line": 1,
+      "fix": [
+       "price = float(input(\"Price: \"))"
+      ],
+      "mistake": "int-decimal",
+      "why": "int() can't convert \"2.5\", so Python stops. A price needs float()."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 1,
+      "code": "price = input(\"Price: \")",
+      "why": "As text, price * 3 repeats it: 2.52.52.5. Use float()."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   },
+   "keepCasts": true
+  },
+  {
+   "id": "B14-R4B",
+   "title": "Puzzle points",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should add the points from two rounds of a puzzle game, for example 4 and 5 give Total: 9. There is one error in the program.",
+   "blocks": [
+    "B14"
+   ],
+   "rung": 4,
+   "variant": "B",
+   "modelPython": "first = input(\"Round 1 points: \")\nsecond = input(\"Round 2 points: \")\nprint(\"Total:\", int(first) + int(second))\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "4",
+      "5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      9
+     ],
+     "expectNotText": [
+      "45"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "first = input(\"Round 1 points: \")\nsecond = input(\"Round 2 points: \")\nprint(\"Total:\", first + second)",
+    "errors": [
+     {
+      "line": 3,
+      "fix": [
+       "print(\"Total:\", int(first) + int(second))"
+      ],
+      "mistake": "text-add",
+      "why": "first and second are text, so + joins them (45). Convert both: int(first) + int(second)."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 3,
+      "code": "print(\"Total:\", str(first) + str(second))",
+      "why": "str() keeps them as text, so + still joins them. Use int()."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   },
+   "keepCasts": true
+  },
+  {
+   "id": "B14-R4C",
+   "title": "Cycle hire",
+   "marks": 4,
+   "context": "exam",
+   "stem": "This program should output the hours hired over a weekend and the price per hour, for example Hours: 5 then Price per hour: 2.5. There are two errors in the program.",
+   "blocks": [
+    "B14"
+   ],
+   "rung": 4,
+   "variant": "C",
+   "modelPython": "rate = float(input(\"Price per hour: \"))\nfirst = input(\"Saturday hours: \")\nsecond = input(\"Sunday hours: \")\nprint(\"Hours:\", int(first) + int(second))\nprint(\"Price per hour:\", rate)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "2.5",
+      "2",
+      "3"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Hours: 5",
+      "Price per hour: 2.5"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "rate = int(input(\"Price per hour: \"))\nfirst = input(\"Saturday hours: \")\nsecond = input(\"Sunday hours: \")\nprint(\"Hours:\", first + second)\nprint(\"Price per hour:\", rate)",
+    "errors": [
+     {
+      "line": 1,
+      "fix": [
+       "rate = float(input(\"Price per hour: \"))"
+      ],
+      "mistake": "int-decimal",
+      "why": "int() can't convert \"2.5\": Python stops. Use float()."
+     },
+     {
+      "line": 4,
+      "fix": [
+       "print(\"Hours:\", int(first) + int(second))"
+      ],
+      "mistake": "text-add",
+      "why": "The hours are text, so + joins them (23). Convert both: int(first) + int(second)."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 4,
+      "code": "print(\"Hours:\", first, second)",
+      "why": "This shows both numbers (2 3), not their total. Convert and add them."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   },
+   "keepCasts": true
+  },
+  {
+   "id": "B14-Q1",
+   "title": "Staff ID",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "A staff ID is a surname joined to the year they started, for example Khan2019. The surname is stored in surname and the year is stored as an integer in year.",
+   "bullets": [
+    "makes the ID from surname and year",
+    "stores it in staffID."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B14",
+    "B10"
+   ],
+   "given": "surname = \"Khan\"\nyear = 2019\n",
+   "modelPython": "staffID = surname + str(year)\n",
+   "modelERL": "staffID = surname + str(year)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectVars": {
+      "staffID": "Khan2019"
+     }
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "surname = \"Lee\"\nyear = 2021\n",
+     "expectVars": {
+      "staffID": "Lee2021"
+     }
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B14",
+     "text": "Year converted with str()",
+     "feedback": "The year is a number: turn it into text with str(year).",
+     "check": {
+      "kind": "code",
+      "rule": "casts",
+      "func": "str",
+      "name": "year"
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B10",
+     "text": "Joined to surname",
+     "feedback": "Join the surname and the year with +: surname + str(year).",
+     "check": {
+      "kind": "code",
+      "rule": "adds_names",
+      "names": [
+       "surname",
+       "year"
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B10",
+     "text": "Stored in staffID",
+     "feedback": "Store it in staffID, spelt as the question gives it: staffID = surname + str(year).",
+     "check": {
+      "kind": "test",
+      "rule": "var_holds",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "uses_name",
+       "name": "staffID"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "An f-string (f\"{surname}{year}\") is fine for MP1 and MP2.",
+    "surname + year with no str(): MP1 is lost (it asks for str()); MP2 and MP3 are marked as if str() were there, with a note.",
+    "A comma instead of + loses MP2; MP3 follows through."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "staffID = surname + str(year)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "staffID = f\"{surname}{year}\"\nprint(staffID)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: an f-string (and output too)"
+    },
+    {
+     "id": "N",
+     "code": "staffID = surname + year\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "No str(): loses MP1 (MP3 marked with the str() note)",
+     "mistake": "no-str",
+     "note": "str-added"
+    },
+    {
+     "id": "C",
+     "code": "staffID = surname, str(year)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "A comma instead of +: two separate values (MP3 follows through)"
+    },
+    {
+     "id": "R",
+     "code": "staff_id = surname + str(year)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Stored in staff_id, not staffID"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5,
+   "keepCasts": true
+  },
+  {
+   "id": "B14-Q2",
+   "title": "Add two numbers",
+   "marks": 2,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A program adds two whole numbers.",
+   "bullets": [
+    "takes two whole numbers as input",
+    "outputs their sum (not the two joined together)."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B14",
+    "B1",
+    "B12"
+   ],
+   "modelPython": "a = int(input(\"First number: \"))\nb = int(input(\"Second number: \"))\nprint(a + b)\n",
+   "modelERL": "a = int(input(\"First number: \"))\nb = int(input(\"Second number: \"))\nprint(a + b)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "3",
+      "4"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      7
+     ],
+     "expectNotText": [
+      "34"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "10",
+      "25"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      35
+     ],
+     "expectNotText": [
+      "1025"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B14",
+     "text": "Both converted to integers",
+     "feedback": "Use int() round each input: a = int(input(\"First number: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "casts",
+      "func": "int",
+      "input": true,
+      "count": 2
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B12",
+     "text": "Sum output",
+     "feedback": "Add the two numbers and show the result: print(a + b).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "adds_terms",
+         "count": 2
+        },
+        {
+         "rule": "prints_variable"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1"
+     ]
+    }
+   ],
+   "guidance": [
+    "Casting is what this question tests, so a missing int() loses MP1 (it isn't ignored here).",
+    "Without int(), + joins the texts: 3 and 4 give 34. MP2 follows through on the code.",
+    "float() isn't \"converted to integers\": it loses MP1."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "a = int(input(\"First number: \"))\nb = int(input(\"Second number: \"))\nprint(a + b)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "total = int(input(\"First: \")) + int(input(\"Second: \"))\nprint(\"Sum:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Correct, written differently: converted and added on one line"
+    },
+    {
+     "id": "T",
+     "code": "a = input(\"First: \")\nb = input(\"Second: \")\nprint(a + b)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "No int(): + joins the texts (34). MP2 follows through",
+     "mistake": "text-add"
+    },
+    {
+     "id": "O",
+     "code": "a = int(input(\"First: \"))\nb = input(\"Second: \")\nprint(a + b)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "Only one converted (the sum is marked with the int note)",
+     "note": "int"
+    },
+    {
+     "id": "F",
+     "code": "a = float(input(\"First: \"))\nb = float(input(\"Second: \"))\nprint(a + b)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "float() instead of int(): not integers"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5,
+   "keepCasts": true
+  },
+  {
+   "id": "B14-Q3",
+   "title": "Price",
+   "marks": 2,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A shop doubles prices for a special edition.",
+   "bullets": [
+    "takes a price such as 2.49 as input",
+    "outputs it doubled."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B14",
+    "B1",
+    "B12"
+   ],
+   "modelPython": "price = float(input(\"Price: \"))\nprint(price * 2)\n",
+   "modelERL": "price = float(input(\"Price: \"))\nprint(price * 2)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "2.49"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      4.98
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "10"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      20
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B14",
+     "text": "Converted to a real (float)",
+     "feedback": "A price has a decimal point: price = float(input(\"Price: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "casts",
+      "func": "float",
+      "input": true
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B12",
+     "text": "Doubled and output",
+     "feedback": "Multiply by 2 and show it: print(price * 2).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1"
+     ]
+    }
+   ],
+   "guidance": [
+    "price + price is fine.",
+    "int() can't convert \"2.49\": it loses MP1, and MP2 follows through.",
+    "No float(): price * 2 repeats the text (2.492.49), losing MP1; MP2 follows through."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "price = float(input(\"Price: \"))\nprint(price * 2)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "price = float(input(\"Price: \"))\ndoubled = price + price\nprint(\"Doubled:\", doubled)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Correct, written differently: price + price and a message"
+    },
+    {
+     "id": "I",
+     "code": "price = int(input(\"Price: \"))\nprint(price * 2)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "int() on 2.49: Python stops (MP2 follows through)",
+     "mistake": "int-decimal"
+    },
+    {
+     "id": "N",
+     "code": "price = input(\"Price: \")\nprint(price * 2)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "No float(): the text is repeated, 2.492.49 (MP2 follows through)"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5,
+   "keepCasts": true
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "In this pack casting is what is being marked, so a missing int(), float() or str() loses the mark that asks for it (decision 3 ignores a missing int() everywhere else). The other marks still follow the usual rules: + with no str() is marked with the str() note, and a missing int() elsewhere in the answer gets the int note."
+  },
+  {
+   "text": "Add two numbers: without int(), + joins the texts (3 and 4 give 34). That loses MP1; MP2 follows through, judged on the code (an addition that is output). float() isn't \"converted to integers\": MP1 is lost."
+  },
+  {
+   "text": "Price: int() on \"2.49\" makes Python stop; that loses MP1, and MP2 follows through."
+  },
+  {
+   "text": "Staff ID: surname + year with no str() loses MP1 only; an f-string counts as str() and as joining."
+  },
+  {
+   "text": "The brief's fourth mistake, a generic definition where the context is asked for (2025 4(b)), is a written-answer mistake. It is a wrong option in Read the ERL (Recipe eggs, item 2) but isn't a named mistake of the pack, because it can't have a rung 5 test answer."
+  },
+  {
+   "text": "The ERL view keeps int(), float() and str() as they are, including round input() (elsewhere the view leaves out int() round input(), as casting isn't marked there). ERL has the same functions; real() is ERL's other name for float()."
+  }
+ ]
+}

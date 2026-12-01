@@ -18,7 +18,7 @@
   // that changes the packs is a new address and no browser keeps serving the old pack list from its cache. They fetch it
   // with cache: "no-cache" as well: GitHub Pages lets browsers keep this file (with its version) for 10 minutes, so the
   // browser checks with the server each time (a small "not changed" reply when it hasn't).
-  const DATA_VERSION = "967351bc01";
+  const DATA_VERSION = "da571dd381";
   const DATA_URL = "exam-mode.json?v=" + DATA_VERSION;
 
   // The mark-point rules exam_marker.py knows (its _rule). A rule not in this list is an error in exam-mode.json.
@@ -30,7 +30,9 @@
     // Content batch 1 (B1, B2, B4, B6, B8).
     "shows_text", "prints_nothing", "has_loop", "any", "prints_in_loop", "indexes_with_counter",
     // Content batch 2 (B5, B10, B11, B12).
-    "compares_bound", "input_not_cast", "adds_terms", "assigns_op", "prints_variable", "stores_in_array", "prints_after_loop", "assigns_call", "computes_with_params", "prints_param", "no_input_in_function", "not", "returns_or_prints", "range_count", "counter_used_in_loop", "init_before_loop", "loops_over"];
+    "compares_bound", "input_not_cast", "adds_terms", "assigns_op", "prints_variable", "stores_in_array", "prints_after_loop", "assigns_call", "computes_with_params", "prints_param", "no_input_in_function", "not", "returns_or_prints",
+      // Content batch 4 (B13–B17).
+      "indexes_2d", "loops_over_row", "uses_row", "casts", "adds_names", "opens_file", "closes_file", "writes_value", "reads_file_loop", "running_extreme", "stores_random", "random_index", "shows_random", "compares_product", "range_count", "counter_used_in_loop", "init_before_loop", "loops_over"];
   // The mistakes the marker can name (exam_marker.py _MISCONCEPTIONS), for a mark point's misconceptions and a check's failIf.
   const MARKER_MISTAKES = ["always-true-or", "or-constant", "missing-variable", "wrong-way-round", "stop-zero-gt"];
 
@@ -46,6 +48,12 @@
     "cast-unsure": "Python stopped when int() or float() was given a word such as \"done\", so some points couldn't be marked. Check them yourself.",
     // Content batch 2 (B11): text joined to a number with + and no str(). The exam ignores casting.
     "str-added": "Your answer would get the marks in the exam, which ignores casting. In real Python, put str() round a number before joining it to text with +, or use a comma: print(\"Score:\", score).",
+    // Content batch 4: forms the exam accepts, which Python can't run.
+    "erl-index": "marks[i, 2] is how ERL writes a table index, so it gets the marks. In Python, write marks[i][2].",
+    "erl-random": "random(1, 6) is ERL, so it gets the marks. In Python, write random.randint(1, 6).",
+    "import-added": "Your answer would get the marks in the exam. In real Python, put import random at the top of the program.",
+    // Decision 39 (B15): ERL's writeLine adds the new line; Python's write() doesn't.
+    "write-newline": "In Python, write(name + \"\\n\") so each name goes on its own line.",
   };
 
   // Numbers in a program's output, as the marker matches them: 7, 7.0, 7.00 and £7 are all 7.
@@ -157,9 +165,15 @@
   const FOREACH_NOTE = "ERL has no for-each loop, so this is shown in Python.";
   const FOREACH = /^\s*for\s+\w+(?:\s*,\s*\w+)*\s+in\s+(?!range\s*\()/m;
   const hasForEach = (code) => FOREACH.test(String(code == null ? "" : code));
-  function erlExpr(s) {
+  // Batch 4 (B15): Python's file code (a mode, readline, write, with open) looks different in ERL (open, readLine,
+  // writeLine, endOfFile, close), so it is shown in Python too, with its own note.
+  const FILE_NOTE = "ERL's file commands look different (open, readLine, writeLine, endOfFile, close), so this is shown in Python.";
+  const PY_FILE = /\bopen\s*\([^)]*,\s*["'][rwa]|\.readlines?\(|\.write\(|\bwith\s+open\b/;
+  const pythonOnlyNote = (code) => (hasForEach(code) ? FOREACH_NOTE : PY_FILE.test(String(code == null ? "" : code)) ? FILE_NOTE : "");
+  // keepCasts (batch 4, B14): int() and float() round input() are kept; elsewhere the view leaves them out (decision 3).
+  function erlExprBase(s, keepCasts) {
     s = fstrings(s);
-    s = s.replace(/\b(?:int|float)\(\s*(input\((?:[^()]|\([^()]*\))*\))\s*\)/g, "$1");
+    if (!keepCasts) s = s.replace(/\b(?:int|float)\(\s*(input\((?:[^()]|\([^()]*\))*\))\s*\)/g, "$1");
     const pr = /^print\((.*)\)$/.exec(s.trim());
     if (pr) {
       const args = splitArgs(pr[1]).map((a) => a.trim()).filter(Boolean);
@@ -188,6 +202,9 @@
   const SLICE = /([A-Za-z_]\w*)\[\s*(-?\w*)\s*:\s*(-?\w*)\s*\]/g;
   function erlOps(p) {
     return p
+      // Batch 4: a 2D index is marks[i, 2] in ERL; random.randint(1, 6) is random(1, 6).
+      .replace(/([A-Za-z_]\w*)\[([^\[\]:]+)\]\[([^\[\]:]+)\]/g, "$1[$2, $3]")
+      .replace(/\brandom\.randint\(/g, "random(")
       .replace(/\blen\(\s*([A-Za-z_][\w.]*(?:\[[^\]]*\])*)\s*\)/g, "$1.length")
       .replace(/\.(upper|lower)\(\)/g, ".$1")
       .replace(SLICE, (m, x, a, b) => {
@@ -201,10 +218,15 @@
   }
   // kind (decision 38): "function" or "procedure", what the question asks for; every def is shown as that. Left out,
   // a def is a function when its body returns a value.
-  function toErlLine(text, kind) {
+  function toErlLine(text, opts) {
+    // opts: what the question asks for ("function" or "procedure"), or { kind, keepCasts } (erlOpts).
+    const o = opts && typeof opts === "object" ? opts : { kind: opts };
+    const kind = o.kind;
+    const erlExpr = (s) => erlExprBase(s, o.keepCasts);
     const t = String(text).trim();
     let m;
-    if (hasForEach(t)) return t;
+    if (hasForEach(t) || PY_FILE.test(t)) return t;
+    if (/^import\s+random$/.test(t)) return "// import random: Python only (ERL has random() built in)";
     if (t.startsWith("#")) return "//" + t.slice(1);
     if ((m = /^while\s+(.*):$/.exec(t))) return "while " + erlExpr(m[1]);
     if ((m = /^if\s+(.*):$/.exec(t))) return "if " + erlExpr(m[1]) + " then";
@@ -224,9 +246,10 @@
   }
   // EM4: each ERL line with the Python line it shows (py, 1-based), or null for the end lines ERL adds (endif, endwhile,
   // next, endfunction), so a rung that numbers its lines (Fix, Read the ERL) can number the view the student sees.
-  function toErlMapped(code, kind) {
+  function toErlMapped(code, opts) {
+    const kind = opts && typeof opts === "object" ? opts.kind : opts;
     // Code with a for-each loop stays in Python, line for line (decision 37: ERL has no for-each).
-    if (hasForEach(code)) return String(code).replace(/\s+$/, "").split("\n").map((text, i) => ({ text, py: i + 1 }));
+    if (pythonOnlyNote(code)) return String(code).replace(/\s+$/, "").split("\n").map((text, i) => ({ text, py: i + 1 }));
     const out = [];
     const open = []; // { indent, kind, end }
     const close = (upTo, keepIf) => {
@@ -249,7 +272,7 @@
       // Batch 3 (B7): a def whose body never returns a value is a procedure in ERL (procedure … endprocedure).
       // Decision 38: where the question says which it asks for (kind), every def is shown as that.
       const proc = /^def\b.*:$/.test(t) && (kind ? kind === "procedure" : !isFunctionBody(lines, i, indent));
-      out.push({ text: " ".repeat(indent) + (proc ? toErlLine(t).replace(/^function\b/, "procedure") : toErlLine(t, kind)), py: i + 1 });
+      out.push({ text: " ".repeat(indent) + (proc ? toErlLine(t, opts).replace(/^function\b/, "procedure") : toErlLine(t, opts)), py: i + 1 });
       let m;
       if (/^while\b.*:$/.test(t)) open.push({ indent, kind: "while", end: "endwhile" });
       else if (/^if\b.*:$/.test(t)) open.push({ indent, kind: "if", end: "endif" });
@@ -269,7 +292,9 @@
     }
     return false;
   }
-  const toErl = (code, kind) => toErlMapped(code, kind).map((l) => l.text).join("\n");
+  const toErl = (code, opts) => toErlMapped(code, opts).map((l) => l.text).join("\n");
+  // The ERL view's options for a question (decision 38 and batch 4): what it asks for, and whether casts are kept.
+  const erlOpts = (q) => ({ kind: (q && q.subprogram) || undefined, keepCasts: !!(q && q.keepCasts) });
   // A Complete rung's code in ERL (decision 37): a gap whose answer is text in quote marks is converted as text, so
   // print("Delayed by", minutes, ____) doesn't show str() round the gap that takes the word "minutes".
   function fillErl(fill, kind) {
@@ -958,7 +983,7 @@
   }
 
   return { DATA_VERSION, DATA_URL, RULES, MARKER_MISTAKES, NOTE_TEXT, numbersIn, sortedOptions, markBullets, sortedReasons, markExaminer, gapRight, checkGaps, gapWhy, completeAnswers, fillCode, runPasses,
-    toErl, toErlLine, toErlMapped, numberedLines, splitArgs, squash, fillErl, hasForEach, FOREACH_NOTE,
+    toErl, toErlLine, toErlMapped, erlOpts, numberedLines, splitArgs, squash, fillErl, hasForEach, FOREACH_NOTE, FILE_NOTE, pythonOnlyNote,
     RUNG_SETS, kindOf, rungsOf, rungName, rungNameOf, isLive, livePacks, packOfQuestion, questionOf, questionsAt, doneCount, pickVariant, poolShown, stepsTotalOf,
     normTyped, typedRight, readShown, readOptions, markRead, withLine, fixPlan, markFix, fixedCode,
     scoreSummary, packProgress, fullQuestionsOf, TUTORIAL, STORAGE_PREFIX, RUNG_NAMES, RUNG_KEYS,
@@ -1261,7 +1286,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
   const viewCode = (code, kind) => (showPython ? code : X.toErl(code, kind));
   const viewLine = (line) => (showPython ? line : X.toErlLine(line));
   // Decision 37: in the ERL view, code with a for-each loop is shown in Python, with one line saying why.
-  const erlNote = (code, python) => (!(python == null ? showPython : python) && X.hasForEach(code) ? '<p class="small em-erl-note">' + esc(X.FOREACH_NOTE) + "</p>" : "");
+  const erlNote = (code, python) => (!(python == null ? showPython : python) && X.pythonOnlyNote(code) ? '<p class="small em-erl-note">' + esc(X.pythonOnlyNote(code)) + "</p>" : "");
   function langToggleHtml() {
     return '<p class="lang-toggle"><button type="button" class="secondary" id="lang-btn" aria-pressed="' + showPython + '">' + (showPython ? "Show in ERL" : "Show in Python") + "</button> " +
       '<span class="small">The code is shown in ' + (showPython ? "Python" : "OCR Exam Reference Language (ERL), as in the exam") + ".</span></p>";
@@ -1578,7 +1603,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const codeHtml = (c) => {
       const o = optionOf(c);
       const multi = String(c).includes("\n");
-      const text = showPython ? c : o.erl || (multi ? X.toErl(c, q.subprogram) : X.toErlLine(c, q.subprogram));
+      const text = showPython ? c : o.erl || (multi ? X.toErl(c, X.erlOpts(q)) : X.toErlLine(c, X.erlOpts(q)));
       return "<code" + (multi ? ' class="em-option-code"' : "") + ">" + highlight(text) + "</code>";
     };
 
@@ -1609,7 +1634,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
       const part2 = !s.part2Open ? "" : '<form id="examiner-form" class="em-part" novalidate><h3 id="p2-title" tabindex="-1">Part 2: Mark it like an examiner</h3>' +
         '<p class="small">Two students answered the question. For each mark point, pick the answer that earns it, and why.</p>' +
         d.examiner.map((pair, i) => '<fieldset class="em-q"><legend>Mark point: ' + esc(pointOf(pair.point).text) + "</legend>" +
-          '<div class="em-answers">' + ["a", "b"].map((w) => '<figure><figcaption>Answer ' + up(w) + '</figcaption>' + erlNote(answerCode(pair[w])) + '<pre class="code">' + highlight(viewCode(answerCode(pair[w]), q.subprogram)) + "</pre></figure>").join("") + "</div>" +
+          '<div class="em-answers">' + ["a", "b"].map((w) => '<figure><figcaption>Answer ' + up(w) + '</figcaption>' + erlNote(answerCode(pair[w])) + '<pre class="code">' + highlight(viewCode(answerCode(pair[w]), X.erlOpts(q))) + "</pre></figure>").join("") + "</div>" +
           '<fieldset class="em-q"><legend>Which answer earns this mark?</legend>' + ["a", "b"].map((w) => '<label class="em-check"><input type="radio" name="w' + i + '" value="' + w + '"' +
             (s.picks[i].which === w ? " checked" : "") + (s.part2 ? " disabled" : "") + "> Answer " + up(w) + "</label>").join("") + "</fieldset>" +
           '<fieldset class="em-q"><legend>Why?</legend>' + X.sortedReasons(pair).map((r) => '<label class="em-check"><input type="radio" name="r' + i + '" value="' + esc(r.text) + '"' +
@@ -1825,7 +1850,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const rightNow = () => (complete ? X.completeAnswers(f, showPython) : X.gapAnswers(f, q.modelPython) || f.gaps.map((g) => (g.accept || [""])[0]));
     if (!fillAnswers || fillAnswers.q !== q.id) fillAnswers = { q: q.id, a: f.gaps.map(() => ""), st: stepState(q.id, 3, null), result: "", filled: false };
     const draw = () => {
-      const parts = (showPython ? f.code : X.fillErl(f, q.subprogram)).split("____");
+      const parts = (showPython ? f.code : X.fillErl(f, X.erlOpts(q))).split("____");
       let code = '<pre class="code fill-code">' + highlight(parts[0]);
       for (let i = 1; i < parts.length; i++) {
         const v = fillAnswers.a[i - 1];
@@ -2025,7 +2050,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const draw = () => {
       const r = S.result;
       setView("<h2>" + esc(rungLabel(2)) + " – " + esc(q.title) + "</h2>" +
-        '<div class="exam-paper"><p class="exam-stem">' + esc(q.stem) + '</p><p class="small">The program, in OCR Exam Reference Language:</p>' + numberedHtml(act.code, false, q.subprogram) + "</div>" +
+        '<div class="exam-paper"><p class="exam-stem">' + esc(q.stem) + '</p><p class="small">The program, in OCR Exam Reference Language:</p>' + (act.erl ? numberedHtml(act.erl, true) : numberedHtml(act.code, false, X.erlOpts(q))) + "</div>" +
         '<form id="read-form" class="em-part" novalidate>' + act.items.map((it, i) => {
           const p = r ? r.points[i] : null;
           const body = it.type === "typed"
@@ -2079,15 +2104,15 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
       const left = act.errors.filter((e) => !plan.some((p) => p.line === e.line));
       return plan.map((p) => (p.line != null ? act.errors.find((e) => e.line === p.line) : left.shift()));
     };
-    const shownNumber = (py) => { const l = X.numberedLines(act.code, showPython, q.subprogram).find((x) => x.py === py); return l ? l.n : py; };
+    const shownNumber = (py) => { const l = X.numberedLines(act.code, showPython, X.erlOpts(q)).find((x) => x.py === py); return l ? l.n : py; };
     const draw = () => {
-      const lines = X.numberedLines(act.code, showPython, q.subprogram);
+      const lines = X.numberedLines(act.code, showPython, X.erlOpts(q));
       const r = S.result;
       const errs = r ? errorFor() : [];
       setView("<h2>" + esc(rungLabel(4)) + " – " + esc(q.title) + "</h2>" +
         '<div class="exam-paper"><p class="exam-stem">' + esc(q.stem) + "</p><p>" + (many ? "For each error, give" : "Give") +
         " the line number and write the line so that it works.</p>" + '<p class="exam-marks">[' + q.marks + "]</p></div>" +
-        langToggleHtml() + numberedHtml(act.code, showPython, q.subprogram) +
+        langToggleHtml() + numberedHtml(act.code, showPython, X.erlOpts(q)) +
         '<form id="fix-form" class="em-part" novalidate>' + act.errors.map((_, i) => {
           const pick = S.picks[i];
           let fb = "";

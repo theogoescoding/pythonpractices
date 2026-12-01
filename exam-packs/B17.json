@@ -1,0 +1,2234 @@
+{
+ "id": "B17",
+ "kind": "block",
+ "status": "live",
+ "title": "Pick a random number",
+ "display": {
+  "title": "Pick a random number"
+ },
+ "blocks": [
+  "B17",
+  "B1",
+  "B2",
+  "B4",
+  "B5",
+  "B6",
+  "B11",
+  "B12"
+ ],
+ "pnl": [
+  {
+   "unit": "random",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "once-before-loop",
+   "text": "generating the random numbers once, before the loop, so every question is the same (OCR 2023 5(c))"
+  },
+  {
+   "id": "no-import",
+   "text": "no import random (not marked by OCR; Python stops, so the marker puts it in and notes it)"
+  },
+  {
+   "id": "off-by-one",
+   "text": "an off-by-one range, such as randint(0, 10) for 1 to 10: not penalised in OCR's 2023 scheme"
+  },
+  {
+   "id": "erl-random",
+   "text": "random(1, 10) in Python: that's ERL (accepted, with a note to write random.randint)"
+  }
+ ],
+ "questions": [
+  {
+   "id": "B17-R1A",
+   "title": "Lucky number",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "A game gives each player a lucky number from 1 to 50.",
+   "bullets": [
+    "uses the random module",
+    "makes a random whole number from 1 to 50 and stores it in lucky",
+    "outputs lucky in a message."
+   ],
+   "sayItSimply": "Put import random at the top. Store random.randint(1, 50) in lucky. Show it with some words.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B17",
+    "B11"
+   ],
+   "modelPython": "import random\nlucky = random.randint(1, 50)\nprint(\"Your lucky number is\", lucky)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nlucky = random(1, 50)\nprint(\"Your lucky number is \" + str(lucky))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       17
+      ]
+     },
+     "expectNumbers": [
+      17
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       42
+      ]
+     },
+     "expectNumbers": [
+      42
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B17",
+     "text": "Uses the random module (import random)",
+     "feedback": "Put import random at the top of the program.",
+     "check": {
+      "kind": "code",
+      "rule": "uses_name",
+      "name": "random"
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Stores a random number from 1 to 50 in lucky",
+     "feedback": "Make the number with random.randint(1, 50) and store it: lucky = random.randint(1, 50).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "stores_random",
+        "name": "lucky"
+       },
+       {
+        "rule": "randint_range",
+        "lo": 1,
+        "hi": 50,
+        "tolerance": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs the lucky number in a message",
+     "feedback": "Show it with some words: print(\"Your lucky number is\", lucky).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   ],
+   "guidance": [
+    "randint(0, 50) or randint(1, 51) is accepted: an off-by-one range isn't penalised (OCR 2023).",
+    "from random import randint is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nlucky = random.randint(1, 50)\nprint(\"Your lucky number is\", lucky)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "import random\nlucky = random.randint(1, 50)\nprint(\"Lucky number:\", lucky)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "import random\nprint(\"Lucky number:\", random.randint(1, 50))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: made and shown, but never stored in lucky (MP3 is checked on the output)"
+    },
+    {
+     "id": "G2",
+     "code": "import random\nlucky = random.randint(1, 50)\nprint(\"Your number:\", lucky)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "import random\nlucky = random.randint(1, 50)\nprint(\"Your number: lucky\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: lucky inside the quote marks"
+    },
+    {
+     "id": "N",
+     "code": "lucky = random.randint(1, 50)\nprint(\"Lucky number:\", lucky)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "No import random: marked with the import put in (with the note)",
+     "mistake": "no-import",
+     "note": "import-added"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "import random",
+        "erl": "import random",
+        "right": true
+       },
+       {
+        "code": "random",
+        "erl": "random",
+        "why": "On its own this does nothing. Write import random to use the random module."
+       },
+       {
+        "code": "import randint",
+        "erl": "import randint",
+        "why": "randint is inside the random module: import random, then random.randint(…)."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "lucky = random.randint(1, 50)",
+        "right": true
+       },
+       {
+        "code": "lucky = random.random(1, 50)",
+        "why": "random.random() takes no numbers and gives a decimal. Use random.randint(1, 50)."
+       },
+       {
+        "code": "lucky = 1, 50",
+        "why": "This stores the two numbers, not a random one. Use random.randint(1, 50)."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(\"Your lucky number is\", lucky)",
+        "right": true
+       },
+       {
+        "code": "print(\"Your lucky number is lucky\")",
+        "why": "lucky is inside the quote marks, so it shows the word lucky."
+       },
+       {
+        "code": "print(\"Your lucky number is\", random.randint(1, 50))",
+        "why": "This makes a second random number, not the one stored in lucky. Show lucky."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "reasons": [
+       {
+        "text": "B stores the random number in lucky. A makes one and shows it, but never stores it in lucky.",
+        "right": true
+       },
+       {
+        "text": "A, because it's shorter."
+       },
+       {
+        "text": "Both earn it: they both use random.randint(1, 50)."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A shows the number in lucky. B has lucky inside the quote marks, so it shows the word lucky.",
+        "right": true
+       },
+       {
+        "text": "B, because the message is clearer."
+       },
+       {
+        "text": "Both earn it: they both print a message."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B17-R1B",
+   "title": "Team picker",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "The array teams stores the names of 5 teams. A sports day app picks one at random to go first.",
+   "bullets": [
+    "makes a random index from 0 to 4",
+    "uses it to pick a team from teams",
+    "outputs the team."
+   ],
+   "sayItSimply": "Make a random number from 0 to 4 (the first index is 0). Use it as the index: teams[pick]. Show the team.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B17",
+    "B5"
+   ],
+   "given": "teams = [\"Red\", \"Blue\", \"Green\", \"Gold\", \"Silver\"]\n",
+   "modelPython": "import random\npick = random.randint(0, 4)\nprint(teams[pick])\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\npick = random(0, 4)\nprint(teams[pick])",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       2
+      ],
+      "choice": [
+       "Green"
+      ]
+     },
+     "expectText": [
+      "Green"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       4
+      ],
+      "choice": [
+       "Silver"
+      ]
+     },
+     "expectText": [
+      "Silver"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B17",
+     "text": "Makes a random index from 0 to 4 (or uses random.choice)",
+     "feedback": "The indexes are 0 to 4: pick = random.randint(0, 4).",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "randint_range",
+        "lo": 0,
+        "hi": 4,
+        "tolerance": 1
+       },
+       {
+        "rule": "random_index",
+        "name": "teams"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Uses it as the index",
+     "feedback": "Use the random number to pick the team: teams[pick].",
+     "check": {
+      "kind": "code",
+      "rule": "random_index",
+      "name": "teams"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs the team",
+     "feedback": "Show the team: print(teams[pick]).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "random.choice(teams) gets all three marks.",
+    "randint(1, 5) is accepted: an off-by-one range isn't penalised (OCR 2023)."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\npick = random.randint(0, 4)\nprint(teams[pick])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "import random\npick = random.randint(0, 4)\nprint(\"First:\", teams[pick])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "import random\npick = random.randint(0, 4)\nprint(\"First:\", pick)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: shows the random number, not the team (MP3 follows through)"
+    },
+    {
+     "id": "G2",
+     "code": "import random\nprint(random.choice(teams))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3 (random.choice)"
+    },
+    {
+     "id": "P2",
+     "code": "import random\npick = random.randint(0, 4)\nteam = teams[pick]\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: the team is picked but never output"
+    },
+    {
+     "id": "O",
+     "code": "import random\npick = random.randint(1, 5)\nprint(teams[pick])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "randint(1, 5): off by one, but accepted (OCR 2023)",
+     "mistake": "off-by-one"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "pick = random.randint(0, 4)",
+        "right": true
+       },
+       {
+        "code": "pick = random.randint(0, 5)",
+        "why": "There is no index 5: the 5 teams are at 0 to 4. (OCR doesn't take a mark off for this, but Python can stop.)"
+       },
+       {
+        "code": "pick = random.randint(4)",
+        "why": "randint needs two numbers, the lowest and the highest: random.randint(0, 4)."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "team = teams[pick]",
+        "right": true
+       },
+       {
+        "code": "team = pick",
+        "why": "pick is the number. Use it as the index: teams[pick]."
+       },
+       {
+        "code": "team = teams",
+        "why": "That's every team. Pick one: teams[pick]."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(team)",
+        "right": true
+       },
+       {
+        "code": "print(pick)",
+        "why": "This shows the number, not the team."
+       },
+       {
+        "code": "print(\"team\")",
+        "why": "In quote marks this shows the word team."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "reasons": [
+       {
+        "text": "B uses the random number as the index, teams[pick]. A shows the number itself.",
+        "right": true
+       },
+       {
+        "text": "A, because the number tells you which team."
+       },
+       {
+        "text": "Both earn it: they both make pick."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A outputs the team it picks. B picks a team but never outputs it.",
+        "right": true
+       },
+       {
+        "text": "B, because storing the team is enough."
+       },
+       {
+        "text": "Both earn it: they both pick a team at random."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B17-R1C",
+   "title": "Maths warm-up",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A maths warm-up asks 3 adding questions, each with two new random numbers from 1 to 10.",
+   "bullets": [
+    "repeats 3 times",
+    "inside the loop, makes two random numbers from 1 to 10",
+    "shows the question and takes the answer as input."
+   ],
+   "sayItSimply": "Loop 3 times. Make both random numbers inside the loop, so each question is different. Ask the question with input().",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B1"
+   ],
+   "modelPython": "import random\nfor q in range(3):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nfor q = 0 to 2\n    a = random(1, 10)\n    b = random(1, 10)\n    answer = input(str(a) + \" + \" + str(b) + \" = \")\nnext q",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "1",
+      "2",
+      "3"
+     ],
+     "spare": [
+      "99"
+     ],
+     "random": {
+      "randint": [
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Repeats 3 times",
+     "feedback": "Loop 3 times: for q in range(3):.",
+     "check": {
+      "kind": "code",
+      "rule": "range_count",
+      "count": 3
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Makes two random numbers inside the loop",
+     "feedback": "Make both numbers inside the loop, so each question is new: a = random.randint(1, 10) and b = random.randint(1, 10), indented.",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Shows the question and takes the answer as input",
+     "feedback": "Put the numbers in the input() prompt: input(str(a) + \" + \" + str(b) + \" = \").",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "shows_random"
+       }
+      ]
+     }
+    }
+   ],
+   "guidance": [
+    "Showing the question with print() and then using input() is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nfor q in range(3):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "import random\nfor q in range(3):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    print(a, \"+\", b)\n    answer = int(input(\"Answer: \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "import random\na = random.randint(1, 10)\nb = random.randint(1, 10)\nfor q in range(3):\n    print(a, \"+\", b)\n    answer = int(input(\"Answer: \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: the numbers are made once, before the loop, so every question is the same",
+     "mistake": "once-before-loop"
+    },
+    {
+     "id": "G2",
+     "code": "import random\nfor q in range(3):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(f\"{a} + {b} = \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "import random\nfor q in range(3):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(\"What is the answer? \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: the question is never shown"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "for q in range(3):",
+        "right": true
+       },
+       {
+        "code": "for q in range(1, 3):",
+        "why": "range(1, 3) runs only twice (1 and 2). Use range(3)."
+       },
+       {
+        "code": "if q < 3:",
+        "why": "if checks once; it doesn't repeat. Use a for loop."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "for q in range(3):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)",
+        "erl": "for q = 0 to 2\n    a = random(1, 10)\n    b = random(1, 10)",
+        "right": true
+       },
+       {
+        "code": "a = random.randint(1, 10)\nb = random.randint(1, 10)\nfor q in range(3):",
+        "erl": "a = random(1, 10)\nb = random(1, 10)\nfor q = 0 to 2",
+        "mistake": "once-before-loop",
+        "why": "Made before the loop, the numbers never change, so every question is the same. Make them inside the loop."
+       },
+       {
+        "code": "for q in range(3):\n    a = random.randint(1, 10)\n    b = a",
+        "erl": "for q = 0 to 2\n    a = random(1, 10)\n    b = a",
+        "why": "b is a copy of a, so every question is a number plus itself. Make b with its own randint."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))",
+        "erl": "    answer = input(str(a) + \" + \" + str(b) + \" = \")",
+        "right": true
+       },
+       {
+        "code": "    answer = int(input(\"What is the answer? \"))",
+        "erl": "    answer = input(\"What is the answer? \")",
+        "why": "The question is never shown, so the user can't answer it. Put a and b in the prompt."
+       },
+       {
+        "code": "    print(a + b)",
+        "erl": "    print(a + b)",
+        "why": "This shows the answer and doesn't ask for one. Show the question and use input()."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "once-before-loop",
+      "reasons": [
+       {
+        "text": "B makes new numbers inside the loop, for each question. A makes them once, before the loop, so every question is the same.",
+        "right": true
+       },
+       {
+        "text": "A, because the numbers only need making once."
+       },
+       {
+        "text": "Both earn it: they both use random(1, 10)."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A shows the question in the prompt. B asks for an answer without showing the question.",
+        "right": true
+       },
+       {
+        "text": "B, because the prompt is clearer."
+       },
+       {
+        "text": "Both earn it: they both take the answer as input."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B17-R2A",
+   "title": "Board game dice",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A board game rolls a dice with random(1, 6).",
+   "blocks": [
+    "B17"
+   ],
+   "rung": 2,
+   "variant": "A",
+   "modelPython": "import random\nroll = random.randint(1, 6)\nprint(roll >= 1 and roll <= 6)\n",
+   "tests": [],
+   "activity": {
+    "code": "import random\nroll = random.randint(1, 6)\nprint(roll >= 1 and roll <= 6)\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "Which values can random(1, 6) give?",
+      "options": [
+       {
+        "text": "1, 2, 3, 4, 5 or 6",
+        "right": true
+       },
+       {
+        "text": "1, 2, 3, 4 or 5",
+        "why": "random(1, 6) includes both ends: 6 can come up too."
+       },
+       {
+        "text": "0 to 6",
+        "why": "It starts at 1, the first number given."
+       },
+       {
+        "text": "Any number with a decimal point between 1 and 6",
+        "why": "random(1, 6) gives whole numbers."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "How is random(1, 6) written in Python?",
+      "options": [
+       {
+        "text": "random.randint(1, 6), with import random at the top",
+        "right": true
+       },
+       {
+        "text": "random(1, 6)",
+        "mistake": "erl-random",
+        "why": "That's ERL. In Python, use random.randint(1, 6)."
+       },
+       {
+        "text": "randint(1 to 6)",
+        "why": "Python uses a comma: random.randint(1, 6)."
+       },
+       {
+        "text": "random.random(6)",
+        "why": "random.random() gives a decimal from 0 to 1. Use random.randint(1, 6)."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What does the program output, whatever is rolled?",
+      "inputs": [],
+      "accept": [
+       "True",
+       "true"
+      ],
+      "why": "Every roll is from 1 to 6, so roll >= 1 AND roll <= 6 is always true."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B17-R2B",
+   "title": "Prize spinner",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A fair has a prize spinner with 4 sections, numbered 1 to 4. Section 4 wins a prize.",
+   "blocks": [
+    "B17",
+    "B2"
+   ],
+   "rung": 2,
+   "variant": "B",
+   "modelPython": "import random\nspin = random.randint(1, 4)\nif spin == 4:\n    print(\"You win!\")\nelse:\n    print(\"Try again\")\nprint(spin <= 4)\n",
+   "tests": [],
+   "activity": {
+    "code": "import random\nspin = random.randint(1, 4)\nif spin == 4:\n    print(\"You win!\")\nelse:\n    print(\"Try again\")\nprint(spin <= 4)\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "What could spin be?",
+      "options": [
+       {
+        "text": "1, 2, 3 or 4",
+        "right": true
+       },
+       {
+        "text": "0, 1, 2 or 3",
+        "why": "random(1, 4) starts at 1."
+       },
+       {
+        "text": "Only 4",
+        "why": "Any of 1 to 4 can come up."
+       },
+       {
+        "text": "1, 2 or 3",
+        "why": "random(1, 4) includes 4."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "Why might the output be different each time it runs?",
+      "options": [
+       {
+        "text": "random(1, 4) can give a different number each time",
+        "right": true
+       },
+       {
+        "text": "The if changes each time",
+        "why": "The if is the same; the number it checks changes."
+       },
+       {
+        "text": "The user types the number",
+        "why": "Nothing is typed in: the number is random."
+       },
+       {
+        "text": "It isn't: it always outputs You win!",
+        "why": "Only a 4 wins; 1, 2 or 3 outputs Try again."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What is the last line the program outputs?",
+      "inputs": [],
+      "lastLine": true,
+      "accept": [
+       "True",
+       "true"
+      ],
+      "why": "spin is from 1 to 4, so spin <= 4 is always true."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B17-R2C",
+   "title": "Quiz repeats",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A pupil's quiz program should ask 3 different questions, but every question is the same.",
+   "blocks": [
+    "B17",
+    "B4"
+   ],
+   "rung": 2,
+   "variant": "C",
+   "modelPython": "import random\na = random.randint(1, 5)\nb = random.randint(1, 5)\nfor q in range(3):\n    print(a, \"x\", b)\nprint(\"Done\")\n",
+   "tests": [],
+   "activity": {
+    "code": "import random\na = random.randint(1, 5)\nb = random.randint(1, 5)\nfor q in range(3):\n    print(a, \"x\", b)\nprint(\"Done\")\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "Why is every question the same?",
+      "options": [
+       {
+        "text": "The random numbers are made once, before the loop",
+        "right": true,
+        "mistake": "once-before-loop"
+       },
+       {
+        "text": "random(1, 5) always gives the same number",
+        "why": "It gives a new number each time it's used. Here it's used only once for each of a and b."
+       },
+       {
+        "text": "The loop runs only once",
+        "why": "It runs 3 times; it shows the same a and b each time."
+       },
+       {
+        "text": "print shows the question twice",
+        "why": "print is fine: a and b just never change inside the loop."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "How would you fix it?",
+      "options": [
+       {
+        "text": "Move the two random lines inside the loop",
+        "right": true
+       },
+       {
+        "text": "Change range(3) to range(1)",
+        "why": "That would ask only one question. Make the numbers inside the loop instead."
+       },
+       {
+        "text": "Add import random again",
+        "why": "random is already imported. The numbers need making inside the loop."
+       },
+       {
+        "text": "Use random(1, 6)",
+        "why": "A different range doesn't help: the numbers still never change. Make them inside the loop."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What is the last line the program outputs?",
+      "inputs": [],
+      "lastLine": true,
+      "accept": [
+       "Done"
+      ],
+      "why": "After the 3 questions, the program shows Done."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B17-R3A",
+   "title": "Card draw",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A card game draws a random card value from 1 to 13.",
+   "bullets": [
+    "makes a random whole number from 1 to 13 and stores it in card",
+    "outputs card."
+   ],
+   "sayItSimply": "Fill each gap: the import, the function that makes a random whole number, and the top of the range.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B17"
+   ],
+   "modelPython": "import random\ncard = random.randint(1, 13)\nprint(\"You drew\", card)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\ncard = random(1, 13)\nprint(\"You drew \" + str(card))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       11
+      ]
+     },
+     "expectNumbers": [
+      11
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "complete",
+    "code": "import ____\ncard = random.____(1, ____)\nprint(\"You drew\", card)",
+    "gaps": [
+     {
+      "accept": [
+       "random"
+      ],
+      "why": "import random lets the program use random.randint().",
+      "wrong": [
+       {
+        "answer": "randint",
+        "mistake": "no-import",
+        "why": "randint is inside the random module. Write import random."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "randint"
+      ],
+      "why": "randint() gives a random whole number between the two numbers.",
+      "wrong": [
+       {
+        "answer": "random",
+        "mistake": "erl-random",
+        "why": "random.random() gives a decimal and takes no numbers. Use random.randint(1, 13)."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "13"
+      ],
+      "why": "Card values go up to 13, and randint includes the top number.",
+      "wrong": [
+       {
+        "answer": "12",
+        "why": "randint includes the top number, so 12 would never give 13."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B17-R3B",
+   "title": "Prize draw",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "The array tickets stores the names on 6 raffle-style draw tickets. A random one wins.",
+   "bullets": [
+    "makes a random index from 0 to 5",
+    "outputs the name at that index."
+   ],
+   "sayItSimply": "Fill each gap: the lowest index, the highest index, and the index to look up.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B17",
+    "B5"
+   ],
+   "given": "tickets = [\"Ana\", \"Ben\", \"Cy\", \"Dot\", \"Eve\", \"Fin\"]\n",
+   "modelPython": "import random\nwin = random.randint(0, 5)\nprint(\"Winner:\", tickets[win])\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nwin = random(0, 5)\nprint(\"Winner: \" + str(tickets[win]))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       3
+      ]
+     },
+     "expectText": [
+      "Winner: Dot"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "complete",
+    "code": "import random\nwin = random.randint(____, ____)\nprint(\"Winner:\", tickets[____])",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ],
+      "why": "The first index is 0.",
+      "wrong": [
+       {
+        "answer": "1",
+        "mistake": "off-by-one",
+        "why": "The first ticket is at index 0. (OCR doesn't take a mark off for this, but Ana could never win.)"
+       }
+      ]
+     },
+     {
+      "accept": [
+       "5"
+      ],
+      "why": "The last of 6 tickets is at index 5.",
+      "wrong": [
+       {
+        "answer": "6",
+        "mistake": "off-by-one",
+        "why": "There is no index 6: the last is 5. (OCR doesn't take a mark off, but Python can stop.)"
+       }
+      ]
+     },
+     {
+      "accept": [
+       "win"
+      ],
+      "why": "Use the random number as the index.",
+      "wrong": [
+       {
+        "answer": "0",
+        "why": "That's always the first ticket. Use win."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B17-R3C",
+   "title": "Doubles practice",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A times-tables app asks 4 doubling questions, each with a new random number from 1 to 20.",
+   "bullets": [
+    "repeats 4 times",
+    "makes a new random number inside the loop",
+    "shows the question."
+   ],
+   "sayItSimply": "Fill each gap: the number of times round, the random number made inside the loop, and the number in the question.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B17",
+    "B4"
+   ],
+   "modelPython": "import random\nfor q in range(4):\n    n = random.randint(1, 20)\n    print(\"Double\", n)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nfor q = 0 to 3\n    n = random(1, 20)\n    print(\"Double \" + str(n))\nnext q",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       5,
+       12,
+       7,
+       19
+      ]
+     },
+     "expectText": [
+      "Double 5",
+      "Double 12",
+      "Double 7",
+      "Double 19"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "complete",
+    "code": "import random\nfor q in range(____):\n    n = random.____(1, 20)\n    print(\"Double\", ____)",
+    "gaps": [
+     {
+      "accept": [
+       "4"
+      ],
+      "why": "4 questions: range(4).",
+      "wrong": [
+       {
+        "answer": "3",
+        "why": "range(3) asks only 3 questions."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "randint"
+      ],
+      "why": "randint() makes a new random whole number each time round.",
+      "wrong": [
+       {
+        "answer": "random",
+        "mistake": "erl-random",
+        "why": "random.random() gives a decimal from 0 to 1. Use random.randint(1, 20)."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "n"
+      ],
+      "why": "Show the random number in the question.",
+      "wrong": [
+       {
+        "answer": "q",
+        "why": "q is the question number (0 to 3), not the random number."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B17-R4A",
+   "title": "Dice game",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should roll a dice 3 times and show each roll, which should change each time. There is one error in the program.",
+   "blocks": [
+    "B17",
+    "B4"
+   ],
+   "rung": 4,
+   "variant": "A",
+   "modelPython": "import random\nroll = random.randint(1, 6)\nfor turn in range(3):\n    print(\"You rolled\", random.randint(1, 6))\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       2,
+       5,
+       3,
+       6
+      ]
+     },
+     "expectText": [
+      "You rolled 5",
+      "You rolled 3",
+      "You rolled 6"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "import random\nroll = random.randint(1, 6)\nfor turn in range(3):\n    print(\"You rolled\", roll)",
+    "errors": [
+     {
+      "line": 4,
+      "fix": [
+       "print(\"You rolled\", random.randint(1, 6))"
+      ],
+      "mistake": "once-before-loop",
+      "why": "roll is made once, before the loop, so every roll is the same. Roll a new number inside the loop: print(\"You rolled\", random.randint(1, 6))."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 4,
+      "code": "print(\"You rolled\", \"roll\")",
+      "why": "In quote marks this shows the word roll. Make a new random number each time."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B17-R4B",
+   "title": "Colour picker",
+   "marks": 2,
+   "context": "exam",
+   "stem": "The array colours stores 4 colours. This program should output a random colour, for example Colour: Green. There is one error in the program.",
+   "blocks": [
+    "B17",
+    "B5"
+   ],
+   "rung": 4,
+   "variant": "B",
+   "modelPython": "import random\ncolours = [\"Red\", \"Blue\", \"Green\", \"Gold\"]\npick = random.randint(0, 3)\nprint(\"Colour:\", colours[pick])\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       2
+      ]
+     },
+     "expectText": [
+      "Colour: Green"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "import random\ncolours = [\"Red\", \"Blue\", \"Green\", \"Gold\"]\npick = random.randint(0, 3)\nprint(\"Colour:\", pick)",
+    "errors": [
+     {
+      "line": 4,
+      "fix": [
+       "print(\"Colour:\", colours[pick])"
+      ],
+      "why": "pick is the random index (2), not the colour. Use it to look up the colour: colours[pick]."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 4,
+      "code": "print(\"Colour:\", colours)",
+      "why": "That shows every colour. Pick one: colours[pick]."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B17-R4C",
+   "title": "Dice total",
+   "marks": 4,
+   "context": "exam",
+   "stem": "This program should roll a dice 3 times, with a new roll each time, and output the total. There are two errors in the program.",
+   "blocks": [
+    "B17",
+    "B6"
+   ],
+   "rung": 4,
+   "variant": "C",
+   "modelPython": "import random\ntotal = 0\nroll = random.randint(1, 6)\nfor turn in range(3):\n    total = total + random.randint(1, 6)\nprint(\"Total:\", total)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       2,
+       5,
+       3,
+       6
+      ]
+     },
+     "expectText": [
+      "Total: 14"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "import random\ntotal = 0\nroll = random.randint(1, 6)\nfor turn in range(3):\n    total = total + roll\nprint(\"Total:\", random)",
+    "errors": [
+     {
+      "line": 5,
+      "fix": [
+       "total = total + random.randint(1, 6)"
+      ],
+      "mistake": "once-before-loop",
+      "why": "roll never changes, so the same roll is added 3 times. Roll inside the loop: random.randint(1, 6)."
+     },
+     {
+      "line": 6,
+      "fix": [
+       "print(\"Total:\", total)"
+      ],
+      "why": "This shows the random module, not the total. Show total."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 5,
+      "code": "total = roll + roll + roll",
+      "why": "This still adds the same roll 3 times. Roll a new number inside the loop."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B17-Q1",
+   "title": "Dice",
+   "marks": 2,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "A game needs a dice roll.",
+   "bullets": [
+    "stores a random whole number from 1 to 6 in the variable dice",
+    "outputs it."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B17",
+    "B11"
+   ],
+   "modelPython": "import random\ndice = random.randint(1, 6)\nprint(dice)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\ndice = random(1, 6)\nprint(dice)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       4
+      ]
+     },
+     "expectNumbers": [
+      4
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       6
+      ]
+     },
+     "expectNumbers": [
+      6
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B17",
+     "text": "Random number 1–6 stored in dice",
+     "feedback": "Store a random whole number from 1 to 6: dice = random.randint(1, 6).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "stores_random",
+        "name": "dice"
+       },
+       {
+        "rule": "randint_range",
+        "lo": 1,
+        "hi": 6,
+        "tolerance": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B11",
+     "text": "Output",
+     "feedback": "Show it: print(dice).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1"
+     ]
+    }
+   ],
+   "guidance": [
+    "randint(0, 6) or randint(1, 7) is accepted: an off-by-one range isn't penalised (OCR 2023).",
+    "random(1, 6) is ERL: it gets the marks, with a note to write random.randint(1, 6) in Python.",
+    "A missing import random gets the marks, with a note (OCR doesn't mark the import)."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\ndice = random.randint(1, 6)\nprint(dice)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "from random import randint\ndice = randint(1, 6)\nprint(\"You rolled\", dice)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Correct, written differently: from random import randint, and a message"
+    },
+    {
+     "id": "N",
+     "code": "dice = random.randint(1, 6)\nprint(dice)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "No import random: full marks, with the note",
+     "mistake": "no-import",
+     "note": "import-added"
+    },
+    {
+     "id": "R",
+     "code": "import random\ndice = random(1, 6)\nprint(dice)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "random(1, 6) (ERL): full marks, with the note",
+     "mistake": "erl-random",
+     "note": "erl-random"
+    },
+    {
+     "id": "O",
+     "code": "import random\ndice = random.randint(0, 6)\nprint(dice)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "randint(0, 6): off by one, accepted (OCR 2023)",
+     "mistake": "off-by-one"
+    },
+    {
+     "id": "P",
+     "code": "import random\nprint(random.randint(1, 6))\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "Shown but never stored in dice"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B17-Q2",
+   "title": "Times-table quiz",
+   "marks": 5,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A times-table quiz asks the user 5 multiplication questions.",
+   "bullets": [
+    "for each one, makes two random whole numbers from 1 to 12",
+    "shows the question and takes the answer as input",
+    "outputs Correct or Wrong."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B1",
+    "B2"
+   ],
+   "modelPython": "import random\nfor q in range(5):\n    a = random.randint(1, 12)\n    b = random.randint(1, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        print(\"Correct\")\n    else:\n        print(\"Wrong\")\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nfor q = 0 to 4\n    a = random(1, 12)\n    b = random(1, 12)\n    answer = input(str(a) + \" x \" + str(b) + \" = \")\n    if answer == a * b then\n        print(\"Correct\")\n    else\n        print(\"Wrong\")\n    endif\nnext q",
+   "tests": [
+    {
+     "id": "all",
+     "inputs": [
+      "12",
+      "30",
+      "56",
+      "18",
+      "36"
+     ],
+     "spare": [
+      "99"
+     ],
+     "random": {
+      "randint": [
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       2,
+       9,
+       6,
+       6
+      ]
+     },
+     "expectText": [
+      "Correct"
+     ],
+     "expectNotText": [
+      "Wrong"
+     ]
+    },
+    {
+     "id": "mix",
+     "inputs": [
+      "12",
+      "31",
+      "56",
+      "0",
+      "36"
+     ],
+     "spare": [
+      "99"
+     ],
+     "random": {
+      "randint": [
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       2,
+       9,
+       6,
+       6
+      ]
+     }
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Loop 5 times",
+     "feedback": "Repeat 5 times: for q in range(5):.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 5
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 5
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Two random numbers made inside the loop",
+     "feedback": "Make both numbers inside the loop, so each question is new: a = random.randint(1, 12) and b = random.randint(1, 12), indented.",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Question shown and answer input",
+     "feedback": "Show the two numbers in the input() prompt (or print them first): input(str(a) + \" x \" + str(b) + \" = \").",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "shows_random"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B12",
+     "text": "Checked against the product",
+     "feedback": "Compare the answer with a * b: if answer == a * b:.",
+     "check": {
+      "kind": "code",
+      "rule": "compares_product"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B2",
+     "text": "Correct outputs",
+     "feedback": "Output Correct when the answer is right, otherwise Wrong.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "correct",
+        "count": 5,
+        "tests": [
+         "all"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "correct",
+        "count": 3,
+        "tests": [
+         "mix"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "wrong",
+        "count": 2,
+        "tests": [
+         "mix"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "shows_text",
+         "text": "Correct"
+        },
+        {
+         "rule": "shows_text",
+         "text": "Wrong"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests give the random numbers in order (3 and 4, then 5 and 6, …) and type the answers, so the right number of Correct and Wrong lines shows the answers were checked.",
+    "Numbers made once, before the loop, ask the same question 5 times: that loses MP2; MP5 follows through on the code.",
+    "Ignore a missing int() round the input."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nfor q in range(5):\n    a = random.randint(1, 12)\n    b = random.randint(1, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        print(\"Correct\")\n    else:\n        print(\"Wrong\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "import random\ncount = 0\nwhile count < 5:\n    x = random.randint(1, 12)\n    y = random.randint(1, 12)\n    product = x * y\n    guess = int(input(f\"What is {x} x {y}? \"))\n    if guess == product:\n        print(\"Correct\")\n    else:\n        print(\"Wrong\")\n    count += 1\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop, an f-string and the product stored first"
+    },
+    {
+     "id": "O",
+     "code": "import random\na = random.randint(1, 12)\nb = random.randint(1, 12)\nfor q in range(5):\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        print(\"Correct\")\n    else:\n        print(\"Wrong\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The numbers are made once, before the loop: the same question 5 times (MP5 follows through)",
+     "mistake": "once-before-loop"
+    },
+    {
+     "id": "S",
+     "code": "import random\nfor q in range(5):\n    a = random.randint(1, 12)\n    b = random.randint(1, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a + b:\n        print(\"Correct\")\n    else:\n        print(\"Wrong\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Checked against a + b, not the product (MP5 follows through)"
+    },
+    {
+     "id": "Q",
+     "code": "import random\nfor q in range(5):\n    a = random.randint(1, 12)\n    b = random.randint(1, 12)\n    answer = int(input(\"Answer: \"))\n    if answer == a * b:\n        print(\"Correct\")\n    else:\n        print(\"Wrong\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The question is never shown"
+    },
+    {
+     "id": "N",
+     "code": "for q in range(5):\n    a = random.randint(1, 12)\n    b = random.randint(1, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        print(\"Correct\")\n    else:\n        print(\"Wrong\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "No import random: full marks, with the note",
+     "mistake": "no-import",
+     "note": "import-added"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B17-Q3",
+   "title": "Pick a winner",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The array entrants stores 20 names.",
+   "bullets": [
+    "outputs one name chosen at random."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B17",
+    "B5"
+   ],
+   "given": "entrants = [\"Ada\", \"Bo\", \"Cal\", \"Dev\", \"Eve\", \"Finn\", \"Gia\", \"Hal\", \"Ivy\", \"Jon\", \"Kai\", \"Lea\", \"Max\", \"Nia\", \"Oto\", \"Pia\", \"Quy\", \"Rex\", \"Sol\", \"Tia\"]\n",
+   "modelPython": "import random\nindex = random.randint(0, 19)\nprint(entrants[index])\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nindex = random(0, 19)\nprint(entrants[index])",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       7
+      ],
+      "choice": [
+       "Hal"
+      ]
+     },
+     "expectText": [
+      "Hal"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       19
+      ],
+      "choice": [
+       "Tia"
+      ]
+     },
+     "expectText": [
+      "Tia"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B17",
+     "text": "Random index from 0 to 19 (or random.choice)",
+     "feedback": "The indexes are 0 to 19: random.randint(0, 19). random.choice(entrants) is fine too.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "randint_range",
+        "lo": 0,
+        "hi": 19,
+        "tolerance": 1
+       },
+       {
+        "rule": "random_index",
+        "name": "entrants"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Used as the index",
+     "feedback": "Use the random number to pick the name: entrants[index].",
+     "check": {
+      "kind": "code",
+      "rule": "random_index",
+      "name": "entrants"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Output",
+     "feedback": "Show the name: print(entrants[index]).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "randint(1, 20) is accepted: an off-by-one range isn't penalised (OCR 2023), though in Python it can't pick Ada and can stop at 20.",
+    "random.choice(entrants) gets all three marks."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nindex = random.randint(0, 19)\nprint(entrants[index])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "import random\nprint(\"The winner is\", random.choice(entrants))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: random.choice and a message"
+    },
+    {
+     "id": "O",
+     "code": "import random\nindex = random.randint(1, 20)\nprint(entrants[index])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "randint(1, 20): off by one, accepted (OCR 2023)",
+     "mistake": "off-by-one"
+    },
+    {
+     "id": "W",
+     "code": "import random\nprint(random.randint(0, 19))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Outputs the random number, not a name (MP3 follows through)"
+    },
+    {
+     "id": "N",
+     "code": "index = random.randint(0, 19)\nprint(entrants[index])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "No import random: full marks, with the note",
+     "mistake": "no-import",
+     "note": "import-added"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "Random numbers are tested with a fixed sequence the test gives (random.randint returns 4, then 6, …), so answers are checked by what they output. The range is marked on the code, with an off-by-one range accepted (OCR 2023)."
+  },
+  {
+   "text": "A missing import random is put in for marking, with a note; ERL's random(1, 6) in a Python answer is rewritten as random.randint(1, 6), with a note. Neither loses a mark, and neither can be a Fix error (the marker repairs both)."
+  },
+  {
+   "text": "Times-table quiz: \"checked against the product\" is marked on the code (an if comparing with a * b, or a variable holding it). \"Correct outputs\" is checked by running with two sets of typed answers (all right; three right and two wrong) and counting the Correct and Wrong lines. Numbers made once before the loop lose MP2; comparing with a + b loses MP4; MP5 follows through on both."
+  },
+  {
+   "text": "Times-table quiz: \"question shown\" is marked on the code: the input() prompt or a print() inside the loop shows a random number."
+  },
+  {
+   "text": "Pick a winner: random.choice(entrants) gets all three marks; outputting the random number instead of the name loses MP2 (MP3 follows through)."
+  },
+  {
+   "text": "The ERL view shows random.randint(1, 6) as random(1, 6), and import random as a comment (ERL has random() built in)."
+  }
+ ]
+}

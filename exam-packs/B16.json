@@ -1,0 +1,2189 @@
+{
+ "id": "B16",
+ "kind": "block",
+ "status": "live",
+ "title": "Find the biggest or smallest",
+ "display": {
+  "title": "Find the biggest or smallest"
+ },
+ "blocks": [
+  "B16",
+  "B1",
+  "B4",
+  "B5",
+  "B8",
+  "B11"
+ ],
+ "pnl": [
+  {
+   "unit": "lists",
+   "levels": [
+    9
+   ]
+  },
+  {
+   "unit": "arrays-2d",
+   "levels": [
+    8
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "wrong-start",
+   "text": "starting highest or lowest at a value that can't be beaten (0 for a lowest, 10 for heights, 100 for lap times)"
+  },
+  {
+   "id": "name-outside-if",
+   "text": "updating the name outside the if, so it ends as the last one"
+  },
+  {
+   "id": "store-then-search",
+   "text": "storing everything in an array and then searching it (it works, but a running highest is shorter; ER 2024)"
+  },
+  {
+   "id": "ties",
+   "text": "> or >= on a tie: either is accepted unless the question says which of the tied values wins"
+  }
+ ],
+ "questions": [
+  {
+   "id": "B16-R1A",
+   "title": "Pole vault",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write a program that:",
+   "stem": "A pole vaulter has 5 jumps. The program finds the best (highest) jump, in metres.",
+   "bullets": [
+    "takes the 5 heights as input, in a loop",
+    "keeps the highest height so far",
+    "outputs the highest after the loop."
+   ],
+   "sayItSimply": "Start highest at 0. Loop 5 times: ask for a height, and if it beats highest, store it. Show highest once, after the loop.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B16",
+    "B4",
+    "B1"
+   ],
+   "modelPython": "highest = 0\nfor jump in range(5):\n    height = float(input(\"Height: \"))\n    if height > highest:\n        highest = height\nprint(highest)\n",
+   "modelERL": "highest = 0\nfor jump = 0 to 4\n    height = input(\"Height: \")\n    if height > highest then\n        highest = height\n    endif\nnext jump\nprint(highest)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "3.1",
+      "4.2",
+      "3.9",
+      "4.0",
+      "2.5"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      4.2
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "4.5",
+      "3.0",
+      "3.2",
+      "3.3",
+      "3.4"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      4.5
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [
+      "2.0",
+      "2.1",
+      "2.2",
+      "2.3",
+      "4.8"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      4.8
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Takes the 5 heights as input, in a loop",
+     "feedback": "Ask for each height inside a loop of 5: for jump in range(5):.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop",
+        "withInput": true
+       },
+       {
+        "rule": "range_count",
+        "count": 5
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Keeps the highest so far (starting where it can be beaten)",
+     "feedback": "Start at 0 (or the first height). If a height beats highest, store it: if height > highest: highest = height.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "safeStart": 0
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Outputs the highest once, after the loop",
+     "feedback": "Show it after the loop has finished: print(highest), not indented.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ]
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    ">= is fine as well as > (a tie gives the same height).",
+    "Starting at the first height typed in is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "highest = 0\nfor jump in range(5):\n    height = float(input(\"Height: \"))\n    if height > highest:\n        highest = height\nprint(highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "best = 0\nfor jump in range(5):\n    height = float(input(\"Height: \"))\n    if height > best:\n        best = height\nprint(\"Best:\", best)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "best = 10\nfor jump in range(5):\n    height = float(input(\"Height: \"))\n    if height > best:\n        best = height\nprint(\"Best:\", best)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: starts at 10, which no jump beats (MP3 follows through)",
+     "mistake": "wrong-start"
+    },
+    {
+     "id": "G2",
+     "code": "best = 0\nfor jump in range(5):\n    height = float(input(\"Height: \"))\n    if height > best:\n        best = height\nprint(best)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "best = 0\nfor jump in range(5):\n    height = float(input(\"Height: \"))\n    if height > best:\n        best = height\n    print(best)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: the print is inside the loop, so it shows a value every time"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "for jump in range(5):\n    height = float(input(\"Height: \"))",
+        "erl": "for jump = 0 to 4\n    height = input(\"Height: \")",
+        "right": true
+       },
+       {
+        "code": "height = float(input(\"Height: \"))\nfor jump in range(5):",
+        "erl": "height = input(\"Height: \")\nfor jump = 0 to 4",
+        "why": "The height is asked for once, before the loop, so the same height is checked 5 times. Ask inside the loop."
+       },
+       {
+        "code": "for jump in range(4):\n    height = float(input(\"Height: \"))",
+        "erl": "for jump = 0 to 3\n    height = input(\"Height: \")",
+        "why": "range(4) only asks 4 times. There are 5 jumps: range(5)."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    if height > highest:\n        highest = height",
+        "erl": "    if height > highest then\n        highest = height\n    endif",
+        "right": true
+       },
+       {
+        "code": "    highest = height",
+        "erl": "    highest = height",
+        "why": "This replaces highest every time, so it ends up as the last height. Only store it when it's higher: if height > highest."
+       },
+       {
+        "code": "    if height < highest:\n        highest = height",
+        "erl": "    if height < highest then\n        highest = height\n    endif",
+        "why": "< keeps the lowest. To keep the highest, use >."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(highest)",
+        "erl": "print(highest)",
+        "right": true
+       },
+       {
+        "code": "    print(highest)",
+        "erl": "    print(highest)",
+        "why": "Indented, it shows highest after every jump. Show it once, after the loop."
+       },
+       {
+        "code": "print(height)",
+        "erl": "print(height)",
+        "why": "height is only the last jump. The best is in highest."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "wrong-start",
+      "reasons": [
+       {
+        "text": "B starts best at 0, so any jump can beat it. A starts at 10, which no jump beats, so best stays 10.",
+        "right": true
+       },
+       {
+        "text": "A, because 10 is a safe high starting value."
+       },
+       {
+        "text": "Both earn it: they both compare height with best."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A shows the best once, after the loop. B's print is inside the loop, so it shows a value after every jump.",
+        "right": true
+       },
+       {
+        "text": "B, because the user sees how the best changes."
+       },
+       {
+        "text": "Both earn it: they both show best."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B16-R1B",
+   "title": "Phone deals",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "The arrays deals and prices store the names and monthly prices of 5 phone deals (the same index for the same deal).",
+   "bullets": [
+    "keeps the lowest price so far, starting at the first price",
+    "keeps the name of that deal, changed at the same time as the price",
+    "outputs the name of the cheapest deal after the loop."
+   ],
+   "sayItSimply": "Start lowest at prices[0]. Loop through every deal: if a price is lower, store it and the deal's name together. Show the name after the loop.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B16",
+    "B5"
+   ],
+   "given": "deals = [\"Spark\", \"Tellco\", \"Mobi\", \"Zoom\", \"Linx\"]\nprices = [12, 9, 15, 10, 11]\n",
+   "modelPython": "lowest = prices[0]\ncheapest = deals[0]\nfor i in range(5):\n    if prices[i] < lowest:\n        lowest = prices[i]\n        cheapest = deals[i]\nprint(cheapest)\n",
+   "modelERL": "lowest = prices[0]\ncheapest = deals[0]\nfor i = 0 to 4\n    if prices[i] < lowest then\n        lowest = prices[i]\n        cheapest = deals[i]\n    endif\nnext i\nprint(cheapest)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Tellco"
+     ],
+     "expectNotText": [
+      "Spark"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "deals = [\"Alpha\", \"Beta\", \"Gamma\", \"Delta\", \"Echo\"]\nprices = [20, 21, 22, 23, 8]\n",
+     "expectText": [
+      "Echo"
+     ],
+     "expectNotText": [
+      "Alpha"
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [],
+     "spare": [],
+     "given": "deals = [\"Pine\", \"Quay\", \"Reed\", \"Sage\", \"Teal\"]\nprices = [5, 9, 7, 8, 6]\n",
+     "expectText": [
+      "Pine"
+     ],
+     "expectNotText": [
+      "Teal"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B16",
+     "text": "Keeps the lowest price so far, starting where it can be beaten",
+     "feedback": "Start at the first price, and store a price when it's lower: if prices[i] < lowest: lowest = prices[i].",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "min",
+      "safeStart": 1000
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Changes the deal's name at the same time (inside the same if)",
+     "feedback": "Inside the same if, store the name too: cheapest = deals[i].",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "min",
+      "alsoSets": "deals"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs the name of the cheapest deal after the loop",
+     "feedback": "Show the name once, after the loop: print(cheapest).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ],
+      "structure": {
+       "rule": "prints_after_loop"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "Starting at a very large number (9999) is fine; 0 isn't, because no price is lower."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "lowest = prices[0]\ncheapest = deals[0]\nfor i in range(5):\n    if prices[i] < lowest:\n        lowest = prices[i]\n        cheapest = deals[i]\nprint(cheapest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "lowest = prices[0]\nname = deals[0]\nfor i in range(5):\n    if prices[i] < lowest:\n        lowest = prices[i]\n        name = deals[i]\nprint(\"Cheapest:\", name)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "lowest = prices[0]\nname = deals[0]\nfor i in range(5):\n    if prices[i] < lowest:\n        lowest = prices[i]\n    name = deals[i]\nprint(\"Cheapest:\", name)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: the name is changed outside the if, so it ends as the last deal (MP3 follows through)",
+     "mistake": "name-outside-if"
+    },
+    {
+     "id": "G2",
+     "code": "lowest = 9999\nname = \"\"\nfor i in range(5):\n    if prices[i] < lowest:\n        lowest = prices[i]\n        name = deals[i]\nprint(name)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP1"
+    },
+    {
+     "id": "P2",
+     "code": "lowest = 0\nname = \"\"\nfor i in range(5):\n    if prices[i] < lowest:\n        lowest = prices[i]\n        name = deals[i]\nprint(name)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: starts at 0, so no price is ever lower (MP3 follows through)",
+     "mistake": "wrong-start"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "lowest = prices[0]",
+        "right": true
+       },
+       {
+        "code": "lowest = 0",
+        "mistake": "wrong-start",
+        "why": "No price is lower than 0, so lowest never changes. Start at the first price: prices[0]."
+       },
+       {
+        "code": "lowest = prices",
+        "why": "That's the whole array. Start at one price: prices[0]."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    if prices[i] < lowest:\n        lowest = prices[i]\n        cheapest = deals[i]",
+        "erl": "    if prices[i] < lowest then\n        lowest = prices[i]\n        cheapest = deals[i]\n    endif",
+        "right": true
+       },
+       {
+        "code": "    if prices[i] < lowest:\n        lowest = prices[i]\n    cheapest = deals[i]",
+        "erl": "    if prices[i] < lowest then\n        lowest = prices[i]\n    endif\n    cheapest = deals[i]",
+        "mistake": "name-outside-if",
+        "why": "The name is changed every time round, not only when the price is lower, so it ends as the last deal. Indent it inside the if."
+       },
+       {
+        "code": "    if prices[i] < lowest:\n        lowest = prices[i]\n        cheapest = deals[0]",
+        "erl": "    if prices[i] < lowest then\n        lowest = prices[i]\n        cheapest = deals[0]\n    endif",
+        "why": "deals[0] is always the first deal. Use the same index as the price: deals[i]."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(cheapest)",
+        "erl": "print(cheapest)",
+        "right": true
+       },
+       {
+        "code": "print(lowest)",
+        "erl": "print(lowest)",
+        "why": "That's the lowest price, not the deal's name."
+       },
+       {
+        "code": "    print(cheapest)",
+        "erl": "    print(cheapest)",
+        "why": "Indented, it shows a name every time round. Show it once, after the loop."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "name-outside-if",
+      "reasons": [
+       {
+        "text": "B changes the name inside the if, with the price. A changes it every time round, so it ends as the last deal.",
+        "right": true
+       },
+       {
+        "text": "A, because the name should be checked every time."
+       },
+       {
+        "text": "Both earn it: they both store deals[i]."
+       }
+      ]
+     },
+     {
+      "point": "MP1",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "mistake": "wrong-start",
+      "reasons": [
+       {
+        "text": "A starts lowest at 9999, so any price is lower. B starts at 0, which no price beats.",
+        "right": true
+       },
+       {
+        "text": "B, because counting should start at 0."
+       },
+       {
+        "text": "Both earn it: they both compare with lowest."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B16-R1C",
+   "title": "Spelling champion",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "The arrays pupils and scores store 4 pupils' names and spelling scores. If two pupils tie for the top score, the first of them is the champion.",
+   "bullets": [
+    "goes through all 4 pupils",
+    "keeps the top score and the name of that pupil, changed together",
+    "outputs the champion's name (the first one, if there's a tie)."
+   ],
+   "sayItSimply": "Loop through all 4. If a score is higher (not equal), store it and the name. A tie doesn't change the champion. Show the name after the loop.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B16",
+    "B5"
+   ],
+   "given": "pupils = [\"Amy\", \"Ben\", \"Cara\", \"Dan\"]\nscores = [15, 18, 18, 12]\n",
+   "modelPython": "top = scores[0]\nchampion = pupils[0]\nfor i in range(4):\n    if scores[i] > top:\n        top = scores[i]\n        champion = pupils[i]\nprint(champion)\n",
+   "modelERL": "top = scores[0]\nchampion = pupils[0]\nfor i = 0 to 3\n    if scores[i] > top then\n        top = scores[i]\n        champion = pupils[i]\n    endif\nnext i\nprint(champion)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Ben"
+     ],
+     "expectNotText": [
+      "Cara"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "pupils = [\"Wren\", \"Xan\", \"Yara\", \"Zak\"]\nscores = [20, 3, 20, 5]\n",
+     "expectText": [
+      "Wren"
+     ],
+     "expectNotText": [
+      "Yara"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B5",
+     "text": "Goes through all 4 pupils",
+     "feedback": "Loop over every pupil: for i in range(4):.",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "scores",
+      "length": 4
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Keeps the top score and the name together",
+     "feedback": "Inside one if, store both: top = scores[i] and champion = pupils[i].",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "alsoSets": "pupils"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Outputs the champion (the first one in a tie)",
+     "feedback": "Use > so a tie doesn't replace the first champion, then print(champion).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_after_loop"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "The question says what happens in a tie, so >= (which picks the last) loses MP3. Where a question doesn't say, > and >= are both fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "top = scores[0]\nchampion = pupils[0]\nfor i in range(4):\n    if scores[i] > top:\n        top = scores[i]\n        champion = pupils[i]\nprint(champion)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "top = 0\nchampion = \"\"\nfor i in range(4):\n    if scores[i] > top:\n        top = scores[i]\n        champion = pupils[i]\nprint(champion)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP3"
+    },
+    {
+     "id": "P1",
+     "code": "top = 0\nchampion = \"\"\nfor i in range(4):\n    if scores[i] >= top:\n        top = scores[i]\n        champion = pupils[i]\nprint(champion)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 1: >= picks the last of the pupils who tie",
+     "mistake": "ties"
+    },
+    {
+     "id": "G2",
+     "code": "top = scores[0]\nchampion = pupils[0]\nfor i in range(4):\n    if scores[i] > top:\n        top = scores[i]\n        champion = pupils[i]\nprint(\"Champion:\", champion)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP2"
+    },
+    {
+     "id": "P2",
+     "code": "top = scores[0]\nchampion = pupils[0]\nfor i in range(4):\n    if scores[i] > top:\n        top = scores[i]\n    champion = pupils[i]\nprint(\"Champion:\", champion)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: the name is changed outside the if (MP3 follows through)",
+     "mistake": "name-outside-if"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "for i in range(4):",
+        "right": true
+       },
+       {
+        "code": "for i in range(3):",
+        "why": "range(3) misses the last pupil. There are 4: range(4)."
+       },
+       {
+        "code": "for i in range(1, 5):",
+        "why": "This starts at index 1 and goes past the end (index 4). Use range(4)."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    if scores[i] > top:\n        top = scores[i]\n        champion = pupils[i]",
+        "erl": "    if scores[i] > top then\n        top = scores[i]\n        champion = pupils[i]\n    endif",
+        "right": true
+       },
+       {
+        "code": "    if scores[i] > top:\n        top = scores[i]\n    champion = pupils[i]",
+        "erl": "    if scores[i] > top then\n        top = scores[i]\n    endif\n    champion = pupils[i]",
+        "mistake": "name-outside-if",
+        "why": "The name changes every time round, so it ends as the last pupil. Indent it inside the if."
+       },
+       {
+        "code": "    if scores[i] >= top:\n        top = scores[i]\n        champion = pupils[i]",
+        "erl": "    if scores[i] >= top then\n        top = scores[i]\n        champion = pupils[i]\n    endif",
+        "mistake": "ties",
+        "why": ">= replaces the champion on a tie, so the last of them wins. The question says the first wins: use >."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(champion)",
+        "right": true
+       },
+       {
+        "code": "print(top)",
+        "why": "That's the top score, not the name."
+       },
+       {
+        "code": "print(pupils)",
+        "why": "That shows every pupil. Show champion."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP3",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "ties",
+      "reasons": [
+       {
+        "text": "B uses >, so when Cara ties with Ben, Ben stays champion. A uses >=, so Cara replaces him: the last of the tie wins.",
+        "right": true
+       },
+       {
+        "text": "A, because >= includes the highest score."
+       },
+       {
+        "text": "Both earn it: they both find the top score."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "mistake": "name-outside-if",
+      "reasons": [
+       {
+        "text": "A changes the name inside the if. B changes it every time round, so it ends as the last pupil.",
+        "right": true
+       },
+       {
+        "text": "B, because every pupil should be looked at."
+       },
+       {
+        "text": "Both earn it: they both use pupils[i]."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B16-R2A",
+   "title": "Talent show",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A talent show finds the act with the most votes.",
+   "blocks": [
+    "B16",
+    "B5"
+   ],
+   "rung": 2,
+   "variant": "A",
+   "modelPython": "votes = [12, 30, 25]\nacts = [\"Juggler\", \"Singer\", \"Dancer\"]\nhighest = 0\nwinner = \"\"\nfor i in range(3):\n    if votes[i] > highest:\n        highest = votes[i]\n        winner = acts[i]\nprint(winner, highest)\n",
+   "tests": [],
+   "activity": {
+    "code": "votes = [12, 30, 25]\nacts = [\"Juggler\", \"Singer\", \"Dancer\"]\nhighest = 0\nwinner = \"\"\nfor i in range(3):\n    if votes[i] > highest:\n        highest = votes[i]\n        winner = acts[i]\nprint(winner, highest)\n",
+    "items": [
+     {
+      "type": "typed",
+      "prompt": "What does the program output?",
+      "inputs": [],
+      "accept": [
+       "Singer 30"
+      ],
+      "why": "30 is the most votes, and winner was changed to Singer at the same time."
+     },
+     {
+      "type": "choice",
+      "prompt": "What is winner after the first time round the loop?",
+      "options": [
+       {
+        "text": "Juggler",
+        "right": true
+       },
+       {
+        "text": "Singer",
+        "why": "The first time round, i is 0: 12 beats 0, so winner becomes acts[0], Juggler."
+       },
+       {
+        "text": "Nothing (\"\")",
+        "why": "12 > 0 is true, so winner is changed to Juggler."
+       },
+       {
+        "text": "Dancer",
+        "why": "Dancer is the last act, looked at the third time round."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "If winner = acts[i] were moved out of the if (but still in the loop), what would winner be at the end?",
+      "options": [
+       {
+        "text": "Dancer: the last act",
+        "right": true,
+        "mistake": "name-outside-if"
+       },
+       {
+        "text": "Singer",
+        "why": "Outside the if, winner changes every time round, so it ends as the last act."
+       },
+       {
+        "text": "Juggler",
+        "why": "It would change every time round, ending as Dancer."
+       },
+       {
+        "text": "Nothing: Python stops",
+        "why": "It runs; winner is just set every time round."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B16-R2B",
+   "title": "Golf scores",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "In golf the lowest score wins. This program should find the lowest of 4 rounds.",
+   "blocks": [
+    "B16",
+    "B5"
+   ],
+   "rung": 2,
+   "variant": "B",
+   "modelPython": "scores = [72, 68, 75, 70]\nlowest = 0\nfor i in range(4):\n    if scores[i] < lowest:\n        lowest = scores[i]\nprint(lowest)\n",
+   "tests": [],
+   "activity": {
+    "code": "scores = [72, 68, 75, 70]\nlowest = 0\nfor i in range(4):\n    if scores[i] < lowest:\n        lowest = scores[i]\nprint(lowest)\n",
+    "items": [
+     {
+      "type": "typed",
+      "prompt": "What does the program output?",
+      "inputs": [],
+      "accept": [
+       "0"
+      ],
+      "why": "lowest starts at 0, and no score is less than 0, so it never changes."
+     },
+     {
+      "type": "choice",
+      "prompt": "Why doesn't it output 68?",
+      "options": [
+       {
+        "text": "lowest starts at 0, and no score is lower than 0",
+        "right": true,
+        "mistake": "wrong-start"
+       },
+       {
+        "text": "The loop misses the second score",
+        "why": "The loop checks all 4 scores; none of them is less than 0."
+       },
+       {
+        "text": "< should be >",
+        "why": "< is right for the lowest. The problem is the starting value."
+       },
+       {
+        "text": "print is in the wrong place",
+        "why": "print is after the loop, which is right. lowest never changes from 0."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "What should lowest start at?",
+      "options": [
+       {
+        "text": "scores[0], the first score",
+        "right": true
+       },
+       {
+        "text": "100",
+        "why": "100 works for these scores, but not for every list. The first score always works."
+       },
+       {
+        "text": "-1",
+        "why": "No score is lower than -1 either."
+       },
+       {
+        "text": "68",
+        "why": "That's the answer, typed in. Start at the first score, scores[0]."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B16-R2C",
+   "title": "Book sales",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "A bookshop finds the day of the week with the most sales.",
+   "blocks": [
+    "B16",
+    "B5"
+   ],
+   "rung": 2,
+   "variant": "C",
+   "modelPython": "sales = [5, 9, 9, 4]\nbest = 0\nday = 0\nfor i in range(4):\n    if sales[i] >= best:\n        best = sales[i]\n        day = i\nprint(day)\n",
+   "tests": [],
+   "activity": {
+    "code": "sales = [5, 9, 9, 4]\nbest = 0\nday = 0\nfor i in range(4):\n    if sales[i] >= best:\n        best = sales[i]\n        day = i\nprint(day)\n",
+    "items": [
+     {
+      "type": "typed",
+      "prompt": "What does the program output?",
+      "inputs": [],
+      "accept": [
+       "2"
+      ],
+      "why": "Days 1 and 2 both sold 9. With >=, the second of them, day 2, replaces day 1."
+     },
+     {
+      "type": "choice",
+      "prompt": "If >= were changed to >, what would be output?",
+      "options": [
+       {
+        "text": "1",
+        "right": true,
+        "mistake": "ties"
+       },
+       {
+        "text": "2",
+        "why": "With >, the 9 on day 2 doesn't beat the 9 on day 1, so day stays 1."
+       },
+       {
+        "text": "3",
+        "why": "Day 3 sold 4, which is less."
+       },
+       {
+        "text": "0",
+        "why": "Day 0 sold 5; 9 beats it on day 1."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "What is best at the end?",
+      "options": [
+       {
+        "text": "9",
+        "right": true
+       },
+       {
+        "text": "4",
+        "why": "4 is the last day's sales; it doesn't beat 9."
+       },
+       {
+        "text": "2",
+        "why": "2 is the day. best holds the sales: 9."
+       },
+       {
+        "text": "27",
+        "why": "best keeps the highest, not the total."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B16-R3A",
+   "title": "High tide",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A harbour's sign shows the highest tide of the week, in metres.",
+   "bullets": [
+    "starts highest at the first tide",
+    "keeps the highest tide",
+    "outputs it after the loop."
+   ],
+   "sayItSimply": "Fill each gap: where highest starts, the comparison for higher, and what to store.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B16",
+    "B5"
+   ],
+   "given": "tides = [3.2, 4.1, 3.8, 4.6, 2.9]\n",
+   "modelPython": "highest = tides[0]\nfor i in range(5):\n    if tides[i] > highest:\n        highest = tides[i]\nprint(highest)\n",
+   "modelERL": "highest = tides[0]\nfor i = 0 to 4\n    if tides[i] > highest then\n        highest = tides[i]\n    endif\nnext i\nprint(highest)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      4.6
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "complete",
+    "code": "highest = ____\nfor i in range(5):\n    if tides[i] ____ highest:\n        highest = ____\nprint(highest)",
+    "gaps": [
+     {
+      "accept": [
+       "tides[0]",
+       "0"
+      ],
+      "why": "Start at the first tide (or 0, which any tide beats).",
+      "wrong": [
+       {
+        "answer": "10",
+        "mistake": "wrong-start",
+        "why": "No tide is higher than 10, so highest would never change. Start at tides[0]."
+       }
+      ]
+     },
+     {
+      "accept": [
+       ">",
+       ">="
+      ],
+      "why": "> keeps the higher one.",
+      "wrong": [
+       {
+        "answer": "<",
+        "why": "< keeps the lower one. For the highest, use >."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "tides[i]"
+      ],
+      "why": "Store the tide that beat it: tides[i].",
+      "wrong": [
+       {
+        "answer": "i",
+        "why": "i is the day number, not the tide. Store tides[i]."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B16-R3B",
+   "title": "Lightest suitcase",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "An airline finds the lightest suitcase and who owns it.",
+   "bullets": [
+    "keeps the lightest weight and its owner, changed together",
+    "outputs the owner after the loop."
+   ],
+   "sayItSimply": "Fill each gap: the comparison for lighter, the owner at the same index, and what to show.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B16",
+    "B5"
+   ],
+   "given": "weights = [18.5, 21, 15.2, 19.9]\nowners = [\"Ali\", \"Bea\", \"Cy\", \"Di\"]\n",
+   "modelPython": "lightest = weights[0]\nowner = owners[0]\nfor i in range(4):\n    if weights[i] < lightest:\n        lightest = weights[i]\n        owner = owners[i]\nprint(owner)\n",
+   "modelERL": "lightest = weights[0]\nowner = owners[0]\nfor i = 0 to 3\n    if weights[i] < lightest then\n        lightest = weights[i]\n        owner = owners[i]\n    endif\nnext i\nprint(owner)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Cy"
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "complete",
+    "code": "lightest = weights[0]\nowner = owners[0]\nfor i in range(4):\n    if weights[i] ____ lightest:\n        lightest = weights[i]\n        owner = ____\nprint(____)",
+    "gaps": [
+     {
+      "accept": [
+       "<",
+       "<="
+      ],
+      "why": "< keeps the lighter one.",
+      "wrong": [
+       {
+        "answer": ">",
+        "why": "> keeps the heavier one. For the lightest, use <."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "owners[i]"
+      ],
+      "why": "The owner at the same index as the weight: owners[i].",
+      "wrong": [
+       {
+        "answer": "owners[0]",
+        "why": "That's always the first owner. Use the same index as the weight: owners[i]."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "owner"
+      ],
+      "why": "Show the owner of the lightest suitcase.",
+      "wrong": [
+       {
+        "answer": "lightest",
+        "why": "That's the weight. The question asks who owns it: owner."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B16-R3C",
+   "title": "Chess ratings",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "A chess club finds the best rating among the members it types in. 0 stops the input.",
+   "bullets": [
+    "takes ratings as input until 0 is entered",
+    "keeps the highest rating",
+    "outputs it after the loop."
+   ],
+   "sayItSimply": "Fill each gap: where best starts, the int() for each new rating, and what to show.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B16",
+    "B8"
+   ],
+   "modelPython": "rating = int(input(\"Rating: \"))\nbest = rating\nwhile rating != 0:\n    if rating > best:\n        best = rating\n    rating = int(input(\"Rating: \"))\nprint(\"Best:\", best)\n",
+   "modelERL": "rating = input(\"Rating: \")\nbest = rating\nwhile rating != 0\n    if rating > best then\n        best = rating\n    endif\n    rating = input(\"Rating: \")\nendwhile\nprint(\"Best: \" + str(best))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "1200",
+      "1550",
+      "1400",
+      "0"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      1550
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "complete",
+    "code": "rating = int(input(\"Rating: \"))\nbest = ____\nwhile rating != 0:\n    if rating > best:\n        best = rating\n    rating = ____(input(\"Rating: \"))\nprint(\"Best:\", ____)",
+    "gaps": [
+     {
+      "accept": [
+       "rating",
+       "0"
+      ],
+      "why": "Start at the first rating typed in (or 0, which any rating beats).",
+      "wrong": [
+       {
+        "answer": "10000",
+        "mistake": "wrong-start",
+        "why": "No rating beats 10000, so best would never change. Start at the first rating."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "int"
+      ],
+      "why": "int() turns each new rating into a number.",
+      "wrong": [
+       {
+        "answer": "str",
+        "why": "A rating has to be a number to compare it. Use int()."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "best"
+      ],
+      "why": "Show the best rating.",
+      "wrong": [
+       {
+        "answer": "rating",
+        "why": "rating is the 0 that stopped the loop. The best is in best."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B16-R4A",
+   "title": "Quickest reaction",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should output the quickest (lowest) reaction time: Fastest: 0.35. There is one error in the program.",
+   "blocks": [
+    "B16",
+    "B5"
+   ],
+   "rung": 4,
+   "variant": "A",
+   "modelPython": "times = [0.42, 0.38, 0.51, 0.35]\nfastest = times[0]\nfor i in range(4):\n    if times[i] < fastest:\n        fastest = times[i]\nprint(\"Fastest:\", fastest)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      0.35
+     ]
+    }
+   ],
+   "activity": {
+    "code": "times = [0.42, 0.38, 0.51, 0.35]\nfastest = 0\nfor i in range(4):\n    if times[i] < fastest:\n        fastest = times[i]\nprint(\"Fastest:\", fastest)",
+    "errors": [
+     {
+      "line": 2,
+      "fix": [
+       "fastest = times[0]",
+       "fastest = 9999"
+      ],
+      "mistake": "wrong-start",
+      "why": "No time is lower than 0, so fastest never changes. Start at the first time: fastest = times[0]."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 2,
+      "code": "fastest = 0.3",
+      "why": "No time here is lower than 0.3 either. Start at the first time, times[0]."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B16-R4B",
+   "title": "Science fair",
+   "marks": 2,
+   "context": "exam",
+   "stem": "This program should output the team with the top mark. In a tie, the first team wins, so it should output Blue. There is one error in the program.",
+   "blocks": [
+    "B16",
+    "B5"
+   ],
+   "rung": 4,
+   "variant": "B",
+   "modelPython": "marks = [14, 19, 19]\nteams = [\"Red\", \"Blue\", \"Green\"]\nbest = 0\nwinner = \"\"\nfor i in range(3):\n    if marks[i] > best:\n        best = marks[i]\n        winner = teams[i]\nprint(winner)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Blue"
+     ],
+     "expectNotText": [
+      "Green"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "marks = [14, 19, 19]\nteams = [\"Red\", \"Blue\", \"Green\"]\nbest = 0\nwinner = \"\"\nfor i in range(3):\n    if marks[i] >= best:\n        best = marks[i]\n        winner = teams[i]\nprint(winner)",
+    "errors": [
+     {
+      "line": 6,
+      "fix": [
+       "if marks[i] > best:"
+      ],
+      "mistake": "ties",
+      "why": ">= lets Green replace Blue on the tie. The first team should win, so use >."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 6,
+      "code": "if marks[i] < best:",
+      "why": "< looks for a lower mark. Use > for the top mark."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B16-R4C",
+   "title": "Longest walk",
+   "marks": 4,
+   "context": "exam",
+   "stem": "This program should output the longest of 4 walks, in km: Longest: 8.2. There are two errors in the program.",
+   "blocks": [
+    "B16",
+    "B5"
+   ],
+   "rung": 4,
+   "variant": "C",
+   "modelPython": "walks = [5.5, 8.2, 3.1, 7.4]\nlongest = 0\nfor i in range(4):\n    if walks[i] > longest:\n        longest = walks[i]\nprint(\"Longest:\", longest)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      8.2
+     ]
+    }
+   ],
+   "activity": {
+    "code": "walks = [5.5, 8.2, 3.1, 7.4]\nlongest = 10\nfor i in range(4):\n    if walks[i] < longest:\n        longest = walks[i]\nprint(\"Longest:\", longest)",
+    "errors": [
+     {
+      "line": 2,
+      "fix": [
+       "longest = 0",
+       "longest = walks[0]"
+      ],
+      "mistake": "wrong-start",
+      "why": "No walk is longer than 10, so longest would never change. Start at 0 (or the first walk)."
+     },
+     {
+      "line": 4,
+      "fix": [
+       "if walks[i] > longest:"
+      ],
+      "why": "< finds a shorter walk. For the longest, use >."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 4,
+      "code": "if walks[i] == longest:",
+      "why": "== only matches an equal walk. Use > to find a longer one."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B16-Q1",
+   "title": "Fastest lap",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A go-kart track records lap times in seconds.",
+   "bullets": [
+    "keeps taking lap times as input until 0 is entered",
+    "then outputs the fastest (lowest) time."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B16",
+    "B8",
+    "B1"
+   ],
+   "modelPython": "lap = float(input(\"Lap time: \"))\nlowest = lap\nwhile lap != 0:\n    if lap < lowest:\n        lowest = lap\n    lap = float(input(\"Lap time: \"))\nprint(\"Fastest lap:\", lowest)\n",
+   "modelERL": "lap = input(\"Lap time: \")\nlowest = lap\nwhile lap != 0\n    if lap < lowest then\n        lowest = lap\n    endif\n    lap = input(\"Lap time: \")\nendwhile\nprint(\"Fastest lap: \" + str(lowest))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "75.2",
+      "80.1",
+      "73.9",
+      "0"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectNumbers": [
+      73.9
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "105",
+      "112",
+      "108",
+      "0"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectNumbers": [
+      105
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [
+      "90",
+      "0"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectNumbers": [
+      90
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B8",
+     "text": "Loop until 0",
+     "feedback": "Keep asking inside the loop until 0 is entered: while lap != 0:.",
+     "check": {
+      "kind": "test",
+      "rule": "finishes_on_stop",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ],
+      "spareUnused": true,
+      "failIf": [
+       "stop-zero-gt"
+      ]
+     },
+     "misconceptions": {
+      "stop-zero-gt": "while lap > 0 doesn't stop on exactly 0 the way the question says. Use while lap != 0."
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Keeps a running lowest (starting where it can be beaten)",
+     "feedback": "Start at the first time (or a very large number), and store a time when it's lower: if lap < lowest: lowest = lap.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "min",
+      "safeStart": 1000
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Compares each time (and ignores the 0)",
+     "feedback": "Compare every lap with lowest, but not the 0 that stops the loop: check for 0 before comparing.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ],
+      "structure": {
+       "rule": "running_extreme",
+       "find": "min",
+       "compareOnly": true
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B16",
+     "text": "Outputs after the loop",
+     "feedback": "Show the fastest once, after the loop: print(lowest), not indented.",
+     "check": {
+      "kind": "code",
+      "rule": "prints_after_loop",
+      "notInLoop": true
+     }
+    }
+   ],
+   "guidance": [
+    "<= is fine as well as < (a tie gives the same time).",
+    "Storing every lap in an array and then finding the lowest works and gets the marks, but a running lowest is shorter.",
+    "Starting lowest at 100 is wrong when every lap is over 100 seconds (one test has 105, 112, 108): it loses MP2, and MP3 follows through.",
+    "Counting the 0 as a lap (the comparison before the check for 0) makes 0 the lowest: it loses MP3."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "lap = float(input(\"Lap time: \"))\nlowest = lap\nwhile lap != 0:\n    if lap < lowest:\n        lowest = lap\n    lap = float(input(\"Lap time: \"))\nprint(\"Fastest lap:\", lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "lowest = 9999\nwhile True:\n    lap = float(input(\"Lap: \"))\n    if lap == 0:\n        break\n    if lap < lowest:\n        lowest = lap\nprint(lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: while True with break, starting at 9999"
+    },
+    {
+     "id": "S",
+     "code": "lowest = 100\nlap = float(input(\"Lap: \"))\nwhile lap != 0:\n    if lap < lowest:\n        lowest = lap\n    lap = float(input(\"Lap: \"))\nprint(lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Starts at 100: wrong when every lap is over 100 seconds (MP3 follows through)",
+     "mistake": "wrong-start"
+    },
+    {
+     "id": "Z",
+     "code": "lowest = 9999\nlap = 1\nwhile lap != 0:\n    lap = float(input(\"Lap: \"))\n    if lap < lowest:\n        lowest = lap\nprint(lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The 0 is compared too, so 0 becomes the lowest"
+    },
+    {
+     "id": "T",
+     "code": "lap = float(input(\"Lap: \"))\nlowest = lap\nwhile lap != 0:\n    if lap <= lowest:\n        lowest = lap\n    lap = float(input(\"Lap: \"))\nprint(lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "<= instead of <: fine, a tie gives the same time",
+     "mistake": "ties"
+    },
+    {
+     "id": "L",
+     "code": "laps = []\nlap = float(input(\"Lap: \"))\nwhile lap != 0:\n    laps.append(lap)\n    lap = float(input(\"Lap: \"))\nlowest = laps[0]\nfor t in laps:\n    if t < lowest:\n        lowest = t\nprint(lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Stores every lap, then finds the lowest: works, so full marks (a running lowest is shorter)",
+     "mistake": "store-then-search"
+    },
+    {
+     "id": "P",
+     "code": "lap = float(input(\"Lap: \"))\nlowest = lap\nwhile lap != 0:\n    if lap < lowest:\n        lowest = lap\n    print(lowest)\n    lap = float(input(\"Lap: \"))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Outputs inside the loop, after every lap"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B16-Q2",
+   "title": "Top seller",
+   "marks": 5,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The arrays names and sales store the names and sales of 6 salespeople (the same index for the same person).",
+   "bullets": [
+    "outputs the name of the person with the highest sales."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B16",
+    "B5"
+   ],
+   "given": "names = [\"Ava\", \"Ben\", \"Cal\", \"Dee\", \"Eli\", \"Fay\"]\nsales = [120, 95, 210, 180, 60, 150]\n",
+   "modelPython": "highest = sales[0]\nbest = names[0]\nfor i in range(6):\n    if sales[i] > highest:\n        highest = sales[i]\n        best = names[i]\nprint(best)\n",
+   "modelERL": "highest = sales[0]\nbest = names[0]\nfor i = 0 to 5\n    if sales[i] > highest then\n        highest = sales[i]\n        best = names[i]\n    endif\nnext i\nprint(best)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Cal"
+     ],
+     "expectNotText": [
+      "Fay",
+      "Dee"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "names = [\"Gus\", \"Hal\", \"Ivy\", \"Jo\", \"Kit\", \"Lou\"]\nsales = [300, 10, 20, 30, 40, 50]\n",
+     "expectText": [
+      "Gus"
+     ],
+     "expectNotText": [
+      "Lou"
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [],
+     "spare": [],
+     "given": "names = [\"Mo\", \"Ned\", \"Oz\", \"Pip\", \"Quin\", \"Rae\"]\nsales = [5, 6, 7, 8, 9, 99]\n",
+     "expectText": [
+      "Rae"
+     ],
+     "expectNotText": [
+      "Quin"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B5",
+     "text": "Loop through all 6",
+     "feedback": "Go through every person: for i in range(6):.",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "sales",
+      "length": 6
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Compares sales[i] with highest",
+     "feedback": "Compare each person's sales with the highest so far: if sales[i] > highest:.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "compareOnly": true
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Updates highest",
+     "feedback": "When sales[i] is higher, store it: highest = sales[i].",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B16",
+     "text": "Updates the name at the same time",
+     "feedback": "In the same if, store the name too: best = names[i].",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "alsoSets": "names"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the name after the loop",
+     "feedback": "Show the name once, after the loop: print(best).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ],
+      "structure": {
+       "rule": "prints_after_loop"
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    ">= is fine as well as > (the question doesn't say what happens in a tie, and the tests have none).",
+    "Starting highest at 0 is fine: sales can't be negative.",
+    "The tests swap in other arrays, with the top seller first, in the middle and last."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "highest = sales[0]\nbest = names[0]\nfor i in range(6):\n    if sales[i] > highest:\n        highest = sales[i]\n        best = names[i]\nprint(best)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "i = 0\nhighest = 0\ntop = \"\"\nwhile i < 6:\n    if sales[i] > highest:\n        highest = sales[i]\n        top = names[i]\n    i = i + 1\nprint(\"Top seller:\", top)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop, starting at 0, and a message"
+    },
+    {
+     "id": "O",
+     "code": "highest = 0\nbest = \"\"\nfor i in range(6):\n    if sales[i] > highest:\n        highest = sales[i]\n    best = names[i]\nprint(best)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The name is updated outside the if, so it ends as the last person (MP5 follows through)",
+     "mistake": "name-outside-if"
+    },
+    {
+     "id": "P",
+     "code": "highest = 0\nbest = \"\"\nfor i in range(6):\n    if sales[i] > highest:\n        highest = sales[i]\n        best = names[i]\n    print(best)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "Outputs inside the loop, every time round"
+    },
+    {
+     "id": "T",
+     "code": "highest = 0\nbest = \"\"\nfor i in range(6):\n    if sales[i] >= highest:\n        highest = sales[i]\n        best = names[i]\nprint(best)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": ">= instead of >: fine, as the question says nothing about ties",
+     "mistake": "ties"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B16-Q3",
+   "title": "Coldest day",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The array temps stores 7 temperatures.",
+   "bullets": [
+    "outputs the lowest."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B16",
+    "B5"
+   ],
+   "given": "temps = [4, -2, 3, -5, 0, 2, 1]\n",
+   "modelPython": "lowest = temps[0]\nfor i in range(7):\n    if temps[i] < lowest:\n        lowest = temps[i]\nprint(lowest)\n",
+   "modelERL": "lowest = temps[0]\nfor i = 0 to 6\n    if temps[i] < lowest then\n        lowest = temps[i]\n    endif\nnext i\nprint(lowest)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      -5
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "temps = [12, 15, 9, 11, 14, 10, 13]\n",
+     "expectNumbers": [
+      9
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [],
+     "spare": [],
+     "given": "temps = [-8, 1, 2, 3, 4, 5, -1]\n",
+     "expectNumbers": [
+      -8
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B16",
+     "text": "Starts from the first item (or a very large value)",
+     "feedback": "Start at the first temperature: lowest = temps[0] (or a very large number such as 1000).",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "min",
+      "safeStart": 1000
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Compares each",
+     "feedback": "Go through every temperature and compare it with lowest: if temps[i] < lowest:.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "loops_over",
+        "name": "temps",
+        "length": 7
+       },
+       {
+        "rule": "running_extreme",
+        "find": "min",
+        "compareOnly": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Outputs once after the loop",
+     "feedback": "Show the lowest once, after the loop: print(lowest).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "Starting at 0 is wrong: when every day is above 0 (one test is 9 to 15), 0 is never beaten. It loses MP1; MP3 follows through."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "lowest = temps[0]\nfor i in range(7):\n    if temps[i] < lowest:\n        lowest = temps[i]\nprint(lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "lowest = 1000\nfor t in temps:\n    if t < lowest:\n        lowest = t\nprint(\"Coldest:\", lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: for each, starting at 1000, and a message"
+    },
+    {
+     "id": "W",
+     "code": "lowest = 0\nfor i in range(7):\n    if temps[i] < lowest:\n        lowest = temps[i]\nprint(lowest)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Starts at 0, which a warm week never beats (MP3 follows through)",
+     "mistake": "wrong-start"
+    },
+    {
+     "id": "P",
+     "code": "lowest = temps[0]\nfor i in range(7):\n    if temps[i] < lowest:\n        lowest = temps[i]\n    print(lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Outputs inside the loop, 7 times"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "\"Keeps a running highest / lowest\" is marked on the code: inside a loop, an if compares a value with the variable and stores the value in it. The start must be one the values can beat: the first value (an input or temps[0]), or a number no value can beat (a lowest from 1000 up; a highest from 0 down for heights and sales)."
+  },
+  {
+   "text": "Fastest lap: starting lowest at 100 loses MP2 (the test with laps of 105, 112 and 108 shows it); MP3 follows through on the code. Counting the stopping 0 as a lap makes 0 the lowest: that loses MP3 only."
+  },
+  {
+   "text": "Storing every value in an array and then searching it works, so it gets full marks (ER 2024 calls it over-complicated); the feedback points to the running lowest."
+  },
+  {
+   "text": "> and >= are both accepted unless the question says which of the tied values wins (Spelling champion and Science fair do: the first)."
+  },
+  {
+   "text": "Top seller: the name updated outside the if loses MP4 only; MP5 follows through on the code (a print after the loop). Outputting inside the loop loses MP5."
+  },
+  {
+   "text": "Outputs \"after the loop\" (Fastest lap MP4) is marked on the code: a print after the loop and none inside it."
+  }
+ ]
+}

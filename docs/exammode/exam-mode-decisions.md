@@ -390,3 +390,8 @@ Claude Code built B7 (151/151) and B9 (117/117) as drafts; gate 4886/4886, agree
   - A text argument without quotes is penalised once on MP1.
 - **Change (Claude's recommendation):** where the question asks for a function, a student's `def` is shown in ERL as `function … endfunction` even when it prints instead of returning (that's what the student wrote: a function with a mistake). `procedure` only where the question asks for a procedure. Otherwise the ERL view gives the examiner-pair answer away.
 - Claude Code briefly edited the pythonpractices copies of `exam_marker.py` and `exam.js` by mistake and restored them; check GitHub Desktop's change list before committing.
+- **B7 and B9 reviewed (1 Dec 2026):** the judgement calls agree with OCR.
+  - B7 Area: 2/4 with no parameters; overwriting with input() loses one mark; print instead of return loses only the return mark.
+  - B9: the tests swap in the given function, so redefining it or working the value out another way loses the calling mark ("do not accept definitions of a function", ER 2025); `vat(40) = tax` and `==` lose the storing mark only.
+  - The Delivery overlap with B2 is accepted.
+  - Two fixes: (1) the B7-R1A guidance says no parameters "loses MP1 only", but the marks (correctly) lose MP1 and MP2, so fix the guidance; (2) B7-R2B Star ratings uses `"*" * n`, which isn't ERL (no string repetition), so rewrite the program with ERL-valid code that still asks procedure-vs-function and print-vs-return.

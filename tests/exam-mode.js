@@ -158,7 +158,7 @@ for (const pack of data.packs) {
       check(q1.markPoints.some((m) => m.id === item.point), q1.id + " bullet " + (i + 1) + ": its mark point exists");
       check(item.options.every((o) => !o.code.includes("\n") || typeof o.erl === "string"), q1.id + " bullet " + (i + 1) + ": a several-line option has its own ERL");
       // Decision 34: in the ERL view (the default) no two options may look the same (B3-R1B's int() option did).
-      const shownErl = item.options.map((o) => o.erl || (o.code.includes("\n") ? Exam.toErl(o.code) : Exam.toErlLine(o.code)));
+      const shownErl = item.options.map((o) => o.erl || (o.code.includes("\n") ? Exam.toErl(o.code, Exam.erlOpts(q1)) : Exam.toErlLine(o.code, Exam.erlOpts(q1))));
       check(new Set(shownErl).size === shownErl.length, q1.id + " bullet " + (i + 1) + ": every option looks different in ERL too " + JSON.stringify(shownErl));
     }
     for (const [i, pair] of d.examiner.entries()) {
@@ -735,6 +735,77 @@ console.log("Marker rules (EM4)");
   check(rp[0].passed && rp[0].notes.join() === "wrong-way-round", "repair (batch 3): vat(40) = tax is turned round so the call is marked (note wrong-way-round)");
   check(rp[1].passed && rp[1].notes.includes("syntax-fixed") && rp[2].passed && rp[2].notes.includes("syntax-fixed") && rp[3].passed && !rp[3].notes.length,
     "repair (batch 3): def to Minutes( is joined up, and vat 40 becomes vat(40) for a given function (note syntax-fixed); \"vat 40\" in quotes is untouched");
+
+  // Content batch 4 (B13–B17): the new rules, each with an answer that passes and ones that fail.
+  const r4 = [];
+  const add4 = (what, q, chk, pass, fail) => {
+    r4.push({ what: what + ": passes", code: pass, question: q, check: chk, want: true });
+    for (const f of [].concat(fail)) r4.push({ what: what + ": fails " + JSON.stringify(f.slice(0, 60)), code: f, question: q, check: chk, want: false });
+  };
+  const q2d = Q([T("t", { inputs: ["1", "2"], spare: ["9"] })], "g = [[1, 2, 3], [4, 5, 6]]\n");
+  add4("indexes_2d: row from the first input, column from the second", q2d, { rule: "indexes_2d", name: "g", row: { input: 1 }, col: { input: 2 } },
+    "r = int(input())\nc = int(input())\nprint(g[r][c])\n", ["r = int(input())\nc = int(input())\nprint(g[c][r])\n", "r = int(input())\nc = int(input())\nprint(g[r])\n"]);
+  add4("indexes_2d: ERL's g[r, c] counts (rewritten for marking)", q2d, { rule: "indexes_2d", name: "g", row: { input: 1 }, col: { input: 2 } }, "r = int(input())\nc = int(input())\nprint(g[r, c])\n", "print(g)\n");
+  add4("indexes_2d colsCover: row 0's columns 0, 1 and 2 (or sum of the row)", q2d, { rule: "indexes_2d", name: "g", row: 0, colsCover: [0, 1, 2] },
+    "print(g[0][0] + g[0][2] + g[0][1])\n", ["print(g[0][0] + g[1][0])\n", "print(g[0][0] + g[0][1])\n"]);
+  add4("indexes_2d col counter: the column from the loop's counter", q2d, { rule: "indexes_2d", name: "g", row: 1, col: "counter" },
+    "for d in range(3):\n    print(g[1][d])\n", "for d in range(2):\n    print(g[d][1])\n");
+  add4("loops_over_row: for x in g[1], or range(len(g[1]))", q2d, { rule: "loops_over_row", name: "g", row: 1 }, "for x in g[1]:\n    print(x)\n",
+    ["for x in g:\n    print(x)\n", "for x in g[0]:\n    print(x)\n"]);
+  add4("loops_over_row: range(len(g[1]))", q2d, { rule: "loops_over_row", name: "g", row: 1 }, "for i in range(len(g[1])):\n    print(g[1][i])\n", "for i in range(len(g)):\n    print(g[i][1])\n");
+  add4("uses_row: only row 0 (sum(g[0]) or g[0][…])", q2d, { rule: "uses_row", name: "g", row: 0 }, "print(sum(g[0]))\n", ["print(g[0][0] + g[1][0])\n", "print(g[1])\n"]);
+  add4("casts: int() round two inputs", q2d, { rule: "casts", func: "int", input: true, count: 2 }, "a = int(input())\nb = int(input())\n", ["a = int(input())\nb = input()\n", "a = float(input())\nb = float(input())\n"]);
+  add4("casts str: str(year), an f-string, or the item of a for-each", Q([T("s", {})], "year = 2019\nsurname = \"Khan\"\n"), { rule: "casts", func: "str", name: "year" },
+    "x = f\"{surname}{year}\"\n", ["x = surname + year\n", "x = str(surname)\n"]);
+  add4("adds_names: one + (or f-string) with both names", Q([T("s", {})], "year = 2019\nsurname = \"Khan\"\n"), { rule: "adds_names", names: ["surname", "year"] },
+    "x = surname + str(year)\n", ["x = surname, str(year)\n", "x = surname + \"2019\"\n"]);
+  add4("opens_file paramOf mode w: the parameter as the file name", qvat, { rule: "opens_file", paramOf: "save", mode: "w" },
+    "def save(n, fn):\n    f = open(fn, \"w\")\n", ["def save(n, fn):\n    f = open(\"x.txt\", \"w\")\n", "def save(n, fn):\n    f = open(fn, \"r\")\n"]);
+  add4("opens_file file: no mode counts as reading", qvat, { rule: "opens_file", file: "g.txt", mode: "r" }, "f = open(\"g.txt\")\n", ["f = open(\"g.txt\", \"w\")\n", "f = open(\"h.txt\")\n"]);
+  add4("closes_file: close() or a with block", qvat, { rule: "closes_file" }, "with open(\"a.txt\", \"w\") as f:\n    f.write(\"x\")\n", ["f = open(\"a.txt\", \"w\")\nf.close\n", "f = open(\"a.txt\", \"w\")\n"]);
+  add4("writes_value paramOf: a write uses a parameter", qvat, { rule: "writes_value", paramOf: "save" }, "def save(n, fn):\n    f = open(fn, \"w\")\n    print(n, file=f)\n",
+    ["def save(n, fn):\n    f = open(fn, \"w\")\n    f.write(\"n\")\n", "def save(n, fn):\n    print(n)\n"]);
+  add4("reads_file_loop: for line in f, or readline() in a while loop", qvat, { rule: "reads_file_loop" }, "f = open(\"g.txt\")\nline = f.readline()\nwhile line != \"\":\n    line = f.readline()\n",
+    ["f = open(\"g.txt\")\nline = f.readline()\nprint(line)\n", "for line in \"g.txt\":\n    print(line)\n"]);
+  const qmm = Q([T("m", {})], "sales = [3, 9, 4]\nnames = [\"A\", \"B\", \"C\"]\n");
+  add4("running_extreme max alsoSets: the name changed in the same if", qmm, { rule: "running_extreme", find: "max", alsoSets: "names" },
+    "hi = 0\nfor i in range(3):\n    if sales[i] >= hi:\n        hi = sales[i]\n        who = names[i]\n",
+    ["hi = 0\nfor i in range(3):\n    if sales[i] > hi:\n        hi = sales[i]\n    who = names[i]\n", "hi = 0\nfor i in range(3):\n    if sales[i] < hi:\n        hi = sales[i]\n        who = names[i]\n"]);
+  add4("running_extreme min safeStart: a start no value can beat fails", qmm, { rule: "running_extreme", find: "min", safeStart: 1000 },
+    "lo = sales[0]\nfor s in sales:\n    if lo > s:\n        lo = s\n", ["lo = 0\nfor s in sales:\n    if s < lo:\n        lo = s\n", "lo = 9999\nfor s in sales:\n    lo = s\n"]);
+  add4("running_extreme max safeStart 0: starting above every value fails", qmm, { rule: "running_extreme", find: "max", safeStart: 0 },
+    "hi = 0\nfor s in sales:\n    if s > hi:\n        hi = s\n", "hi = 10\nfor s in sales:\n    if s > hi:\n        hi = s\n");
+  const qrn = Q([T("r", { random: { randint: [2, 3, 4, 5] } })], "teams = [\"A\", \"B\", \"C\"]\n");
+  add4("stores_random: the variable set from randint or choice", qrn, { rule: "stores_random", name: "dice" }, "import random\ndice = random.randint(1, 6)\n", ["import random\nprint(random.randint(1, 6))\n", "dice = 4\n"]);
+  add4("random_index: an item picked by a random index (or random.choice)", qrn, { rule: "random_index", name: "teams" },
+    "import random\ni = random.randint(0, 2)\nprint(teams[i])\n", ["import random\ni = random.randint(0, 2)\nprint(teams[0])\n", "import random\nprint(random.randint(0, 2))\n"]);
+  add4("call_in_loop count 2: two random numbers made inside the loop", qrn, { rule: "call_in_loop", name: "randint", count: 2 },
+    "import random\nfor q in range(2):\n    a = random.randint(1, 9)\n    b = random.randint(1, 9)\n", "import random\na = random.randint(1, 9)\nfor q in range(2):\n    b = random.randint(1, 9)\n");
+  add4("shows_random: the question shows a random number inside the loop", qrn, { rule: "shows_random" },
+    "import random\nfor q in range(2):\n    a = random.randint(1, 9)\n    x = input(f\"{a} x 2 = \")\n", "import random\nfor q in range(2):\n    a = random.randint(1, 9)\n    x = input(\"Answer: \")\n");
+  add4("compares_product: the answer compared with a * b (or a variable holding it)", qrn, { rule: "compares_product" },
+    "a = 2\nb = 3\np = a * b\nif 6 == p:\n    print(1)\n", ["a = 2\nb = 3\nif 6 == a + b:\n    print(1)\n", "a = 2\nb = 3\nprint(a * b)\n"]);
+  const rr4 = runMarker(r4);
+  r4.forEach((j, i) => check(rr4[i].passed === j.want, j.what + " (got " + rr4[i].passed + ")"));
+  // The batch 4 rewrites: ERL's 2D index and random(), and a missing import random, are accepted with a note; a number +
+  // text (adding a table's text values) is not run again with str() added, but text + a number still is.
+  const qd6 = Q([T("d", { random: { randint: [4] }, expectNumbers: [4] })]);
+  const rw = runMarker([{ code: "import random\ndice = random(1, 6)\nprint(dice)\n", question: qd6, check: { rule: "prints_expected", tests: ["d"] } },
+    { code: "dice = random.randint(1, 6)\nprint(dice)\n", question: qd6, check: { rule: "prints_expected", tests: ["d"] } },
+    { code: "print(g[1, 2])\n", question: Q([T("g", { expectNumbers: [6] })], "g = [[1, 2, 3], [4, 5, 6]]\n"), check: { rule: "prints_expected", tests: ["g"] } },
+    { code: "t = 0\nfor x in [\"1\", \"2\"]:\n    t = t + x\nprint(t)\n", question: Q([T("n", { expectNumbers: [3] })]), check: { rule: "prints_expected", tests: ["n"] } },
+    { code: "s = 5\nprint(\"Score \" + s)\n", question: Q([T("s", { expectText: ["Score 5"] })]), check: { rule: "prints_text", tests: ["s"] } }]);
+  check(rw[0].passed && rw[0].notes.includes("erl-random") && rw[1].passed && rw[1].notes.includes("import-added") && rw[2].passed && rw[2].notes.includes("erl-index"),
+    "rewrite (batch 4): random(1, 6) and a missing import random are put right for marking (notes erl-random, import-added); g[1, 2] is read as g[1][2] (note erl-index)");
+  check(!rw[3].passed && !rw[3].notes.includes("str-added") && rw[4].passed && rw[4].notes.includes("str-added"),
+    "str-added (batch 4): 0 + \"1\" (a number plus text from a table) isn't run again with str(); \"Score \" + 5 still is");
+  // Decision 39: f.write(name) with no "\n" keeps its marks; where the question asks for it, it gets the write-newline note.
+  const nlq = (on) => Object.assign({ id: "nl", marks: 1, tests: [T("v", { inputs: ["Ben"], spare: ["9"], files: { "v.txt": "Ava\n" }, expectFiles: { "v.txt": "Ava\nBen\n" } })],
+    markPoints: [{ id: "MP1", block: "B15", text: "", feedback: "f", check: { rule: "file_contains", tests: ["v"] } }] }, on ? { newlineNote: true } : {});
+  const nlCode = (w) => "n = input()\nf = open(\"v.txt\", \"a\")\nf.write(" + w + ")\nf.close()\n";
+  const nl = runMarker([{ code: nlCode("n"), question: nlq(true) }, { code: nlCode("n + \"\\n\""), question: nlq(true) }, { code: nlCode("n"), question: nlq(false) }]);
+  check(nl[0].total === 1 && nl[0].notes.includes("write-newline") && nl[1].total === 1 && !nl[1].notes.includes("write-newline") && !nl[2].notes.includes("write-newline"),
+    "write-newline (decision 39): f.write(name) with no \"\\n\" keeps the mark, with the note where the question asks (newlineNote); not with \"\\n\", or where the question doesn't ask");
 }
 
 // ---------- 5. The page's own logic (exam.js) ----------
@@ -811,6 +882,12 @@ check(Exam.toErl("def area(l, w):\n    print(l * w)", "function") === "function 
   Exam.numberedLines("def f(a):\n    print(a)", false, "function")[2].text === "endfunction" &&
   Exam.fillErl({ code: "def f(____):\n    print(x)", gaps: [{ accept: ["x"] }] }, "function").startsWith("function f(____)"),
   "ERL view (decision 38): with the question's kind, a function that prints is still function … endfunction, and a procedure question shows procedure");
+// Batch 4: ERL's 2D index and random(); Python file code shown in Python with a note; casts kept where a question says so.
+check(Exam.toErlLine("total = total + rain[2][day]") === "total = total + rain[2, day]" && Exam.toErlLine("dice = random.randint(1, 6)") === "dice = random(1, 6)" &&
+  /^\/\/ import random/.test(Exam.toErlLine("import random")) && Exam.toErlLine("f = open(\"g.txt\", \"r\")") === "f = open(\"g.txt\", \"r\")" &&
+  Exam.pythonOnlyNote("f = open(\"g.txt\", \"r\")\nprint(f.readline())") === Exam.FILE_NOTE && Exam.pythonOnlyNote("myFile = open(\"g.txt\")\nx = myFile.readLine()") === "" &&
+  Exam.toErlLine("x = int(input(\"N: \"))") === "x = input(\"N: \")" && Exam.toErlLine("x = int(input(\"N: \"))", { keepCasts: true }) === "x = int(input(\"N: \"))",
+  "ERL view (batch 4): g[i][j] is g[i, j]; random.randint is random; import random is a comment; Python file code stays Python (with its note, not for hand-written ERL); keepCasts keeps int() round input()");
 check(questions.filter((q) => q.id.startsWith("B7-")).every((q) => q.subprogram === "function" || q.subprogram === "procedure") &&
   ["B7-R1C", "B7-R2B", "B7-R3C", "B7-Q3"].every((id) => questions.find((q) => q.id === id).subprogram === "procedure"),
   "B7 (decision 38): every question says whether it asks for a function or a procedure (R1C, R2B, R3C and Q3 are procedures)");
@@ -958,7 +1035,7 @@ check(["rd-", "fx-"].every((p) => new RegExp('actionsHtml\\(S\\.st, \\{ prefix: 
   "exam.js: Read the ERL and Fix have decision 27's buttons; Next after a wrong check puts the answer in and moves on; one record each; Fix marks corrections with the marker's tests");
 {
   const readSrc = pageSrc.slice(pageSrc.indexOf("function showRead("), pageSrc.indexOf("function showFix("));
-  check(readSrc.length > 100 && !/langToggleHtml|sayItSimplyHtml/.test(readSrc) && /numberedHtml\(act\.code, false(, q\.subprogram)?\)/.test(readSrc),
+  check(readSrc.length > 100 && !/langToggleHtml|sayItSimplyHtml/.test(readSrc) && /numberedHtml\(act\.code, false(, (q\.subprogram|X\.erlOpts\(q\)))?\)/.test(readSrc),
     "exam.js: Read the ERL shows the code in ERL only, numbered, with no \"Show in Python\" or \"Say it simply\" (a reading rung)");
 }
 // EM3: where the new pieces live (tests/backend-client.js checks their rules; the browser checks were run by hand).

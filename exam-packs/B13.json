@@ -1,0 +1,2273 @@
+{
+ "id": "B13",
+ "kind": "block",
+ "status": "live",
+ "title": "Use a table of data",
+ "display": {
+  "title": "Use a table of data"
+ },
+ "blocks": [
+  "B13",
+  "B1",
+  "B2",
+  "B4",
+  "B6",
+  "B11",
+  "B14"
+ ],
+ "pnl": [
+  {
+   "unit": "arrays-2d",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "row-col-swapped",
+   "text": "row and column swapped (plan[desk][row])"
+  },
+  {
+   "id": "single-index",
+   "text": "a single index on a 2D array (plan[2]: a whole row)"
+  },
+  {
+   "id": "text-no-cast",
+   "text": "adding text from the table to a number without casting (OCR 2023 6(f)(ii))"
+  },
+  {
+   "id": "wrong-dimension",
+   "text": "looping over the wrong dimension (the rows instead of the columns)"
+  }
+ ],
+ "questions": [
+  {
+   "id": "B13-R1A",
+   "title": "Class seating plan",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "The 2D array plan stores the names on a class seating plan: a row for each of the 3 rows of desks, and a column for each of the 4 desks in a row.",
+   "bullets": [
+    "takes a row number and a desk number as input",
+    "uses them to look up the name at that row and desk",
+    "outputs the name."
+   ],
+   "sayItSimply": "Ask for the row, then the desk. The name is plan[row][desk]: the row first, then the desk. Show it.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B13",
+    "B1"
+   ],
+   "given": "plan = [[\"Ava\", \"Ben\", \"Cal\", \"Dev\"], [\"Eli\", \"Fay\", \"Gus\", \"Hal\"], [\"Isa\", \"Jay\", \"Kit\", \"Lee\"]]\n",
+   "modelPython": "row = int(input(\"Row: \"))\ndesk = int(input(\"Desk: \"))\nprint(plan[row][desk])\n",
+   "modelERL": "row = input(\"Row: \")\ndesk = input(\"Desk: \")\nprint(plan[row, desk])",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "1",
+      "2"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Gus"
+     ],
+     "expectNotText": [
+      "Kit"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "2",
+      "0"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Isa"
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [
+      "0",
+      "1"
+     ],
+     "spare": [
+      "99"
+     ],
+     "given": "plan = [[\"Mo\", \"Nia\", \"Oli\", \"Pat\"], [\"Quin\", \"Ros\", \"Sam\", \"Tia\"], [\"Uma\", \"Vic\", \"Wes\", \"Xia\"]]\n",
+     "expectText": [
+      "Nia"
+     ],
+     "expectNotText": [
+      "Quin"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the row and the desk as input and stores them",
+     "feedback": "Store each one: row = int(input(\"Row: \")) and desk = int(input(\"Desk: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 2
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B13",
+     "text": "Looks up plan[row][desk]: the row first, then the desk",
+     "feedback": "Put the row in the first brackets and the desk in the second: plan[row][desk].",
+     "check": {
+      "kind": "code",
+      "rule": "indexes_2d",
+      "name": "plan",
+      "row": {
+       "input": 1
+      },
+      "col": {
+       "input": 2
+      }
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs the name",
+     "feedback": "Show the name you looked up: print(plan[row][desk]).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "plan[row, desk] (ERL's way of writing it) is fine.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "row = int(input(\"Row: \"))\ndesk = int(input(\"Desk: \"))\nprint(plan[row][desk])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "row = int(input(\"Row: \"))\ndesk = int(input(\"Desk: \"))\nname = plan[row][desk]\nprint(name)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "row = int(input(\"Row: \"))\ndesk = int(input(\"Desk: \"))\nname = plan[desk][row]\nprint(name)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: the desk and the row swapped (MP3 follows through)",
+     "mistake": "row-col-swapped"
+    },
+    {
+     "id": "G2",
+     "code": "row = int(input(\"Row: \"))\ndesk = int(input(\"Desk: \"))\nprint(\"Sitting there:\", plan[row][desk])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP3"
+    },
+    {
+     "id": "P2",
+     "code": "row = int(input(\"Row: \"))\ndesk = int(input(\"Desk: \"))\nname = plan[row][desk]\nprint(row, desk)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0
+     },
+     "total": 2,
+     "what": "Spot it pair 2: outputs the row and desk numbers, not the name"
+    },
+    {
+     "id": "S",
+     "code": "row = int(input(\"Row: \"))\ndesk = int(input(\"Desk: \"))\nprint(plan[row])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "One index only: shows the whole row (MP3 follows through)",
+     "mistake": "single-index"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "row = int(input(\"Row: \"))\ndesk = int(input(\"Desk: \"))",
+        "erl": "row = int(input(\"Row: \"))\ndesk = int(input(\"Desk: \"))",
+        "right": true
+       },
+       {
+        "code": "row = int(input(\"Row: \"))\ndesk = row",
+        "erl": "row = int(input(\"Row: \"))\ndesk = row",
+        "why": "This copies the row into desk. Ask for the desk with its own input()."
+       },
+       {
+        "code": "row, desk = input(\"Row and desk: \")",
+        "erl": "row, desk = input(\"Row and desk: \")",
+        "why": "One input() gives one piece of text. Ask for each number separately."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "name = plan[row][desk]",
+        "right": true
+       },
+       {
+        "code": "name = plan[desk][row]",
+        "mistake": "row-col-swapped",
+        "why": "The first index is the row. Write plan[row][desk]."
+       },
+       {
+        "code": "name = plan[row]",
+        "mistake": "single-index",
+        "why": "One index gives the whole row of 4 names. Add the desk: plan[row][desk]."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(name)",
+        "right": true
+       },
+       {
+        "code": "print(row, desk)",
+        "why": "This shows the two numbers that were typed in, not the name."
+       },
+       {
+        "code": "print(\"name\")",
+        "why": "In quote marks this shows the word name. Write name with no quote marks."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "row-col-swapped",
+      "reasons": [
+       {
+        "text": "B uses plan[row, desk]: the row first. A has the desk and the row the wrong way round, plan[desk, row].",
+        "right": true
+       },
+       {
+        "text": "A, because the desk is more important than the row."
+       },
+       {
+        "text": "Both earn it: they both use row and desk."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "reasons": [
+       {
+        "text": "A outputs the name from the plan. B outputs the row and desk numbers that were typed in.",
+        "right": true
+       },
+       {
+        "text": "B, because the numbers tell you where the pupil sits."
+       },
+       {
+        "text": "Both earn it: they both output something after looking up the name."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B13-R1B",
+   "title": "Weekly timetable",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "The 2D array timetable stores a class's subjects: a row for each of the 5 days, and a column for each of the 4 lessons in a day.",
+   "bullets": [
+    "uses a loop to go through the 4 lessons",
+    "looks up each lesson on day 1",
+    "outputs each subject."
+   ],
+   "sayItSimply": "Loop 4 times, once for each lesson. Day 1 is row 1, so each subject is timetable[1][lesson]. Show each one.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B13",
+    "B4"
+   ],
+   "given": "timetable = [[\"Maths\", \"English\", \"Art\", \"PE\"], [\"Science\", \"History\", \"Music\", \"French\"], [\"Maths\", \"Drama\", \"Science\", \"English\"], [\"Geography\", \"Maths\", \"RE\", \"Computing\"], [\"English\", \"Science\", \"PE\", \"Maths\"]]\n",
+   "modelPython": "for lesson in range(4):\n    print(timetable[1][lesson])\n",
+   "modelERL": "for lesson = 0 to 3\n    print(timetable[1, lesson])\nnext lesson",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Science",
+      "History",
+      "Music",
+      "French"
+     ],
+     "expectNotText": [
+      "Drama",
+      "Art"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "timetable = [[\"A1\", \"A2\", \"A3\", \"A4\"], [\"B1\", \"B2\", \"B3\", \"B4\"], [\"C1\", \"C2\", \"C3\", \"C4\"], [\"D1\", \"D2\", \"D3\", \"D4\"], [\"E1\", \"E2\", \"E3\", \"E4\"]]\n",
+     "expectText": [
+      "B1",
+      "B2",
+      "B3",
+      "B4"
+     ],
+     "expectNotText": [
+      "A2",
+      "C2",
+      "E2"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Loops 4 times, once for each lesson",
+     "feedback": "There are 4 lessons in a day: for lesson in range(4):.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 4
+       },
+       {
+        "rule": "loops_over_row",
+        "name": "timetable",
+        "row": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B13",
+     "text": "Uses row 1 (day 1), with the lesson from the loop's counter",
+     "feedback": "The day is the row and the lesson is the column: timetable[1][lesson].",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "indexes_2d",
+        "name": "timetable",
+        "row": 1,
+        "col": "counter"
+       },
+       {
+        "rule": "loops_over_row",
+        "name": "timetable",
+        "row": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs each subject",
+     "feedback": "Show each subject inside the loop: print(timetable[1][lesson]).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_value",
+       "name": "timetable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "for subject in timetable[1]: is fine for MP1 and MP2."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "for lesson in range(4):\n    print(timetable[1][lesson])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "for subject in timetable[1]:\n    print(subject)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP1 (for each)"
+    },
+    {
+     "id": "P1",
+     "code": "for lesson in range(5):\n    print(timetable[1][lesson])\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: loops 5 times (the number of days), past the last lesson (MP3 follows through)",
+     "mistake": "wrong-dimension"
+    },
+    {
+     "id": "G2",
+     "code": "for lesson in range(4):\n    print(timetable[1][lesson])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP2"
+    },
+    {
+     "id": "P2",
+     "code": "for lesson in range(4):\n    print(timetable[lesson][1])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: goes down the days instead of along day 1 (MP3 follows through)",
+     "mistake": "wrong-dimension"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "for lesson in range(4):",
+        "right": true
+       },
+       {
+        "code": "for lesson in range(5):",
+        "mistake": "wrong-dimension",
+        "why": "5 is the number of days (rows). There are 4 lessons in a day: range(4)."
+       },
+       {
+        "code": "for lesson in range(1, 4):",
+        "why": "This starts at lesson 1, so the first lesson (column 0) is missed. Use range(4)."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    subject = timetable[1][lesson]",
+        "right": true
+       },
+       {
+        "code": "    subject = timetable[lesson][1]",
+        "mistake": "wrong-dimension",
+        "why": "This goes down the days, looking at lesson 1 each day. Day 1 is the row: timetable[1][lesson]."
+       },
+       {
+        "code": "    subject = timetable[lesson]",
+        "mistake": "single-index",
+        "why": "One index gives a whole day. Use two: timetable[1][lesson]."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    print(subject)",
+        "erl": "    print(subject)",
+        "right": true
+       },
+       {
+        "code": "print(subject)",
+        "erl": "print(subject)",
+        "why": "Not indented, so it only runs once, after the loop: only the last subject is shown. Indent it."
+       },
+       {
+        "code": "    print(lesson)",
+        "erl": "    print(lesson)",
+        "why": "lesson is the column number (0 to 3), not the subject."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "G1",
+      "b": "P1",
+      "right": "a",
+      "mistake": "wrong-dimension",
+      "reasons": [
+       {
+        "text": "A goes through the 4 lessons of day 1. B loops 5 times, the number of days, so it goes past the last lesson and Python stops.",
+        "right": true
+       },
+       {
+        "text": "B, because there are 5 days in the week."
+       },
+       {
+        "text": "Both earn it: they both loop over the timetable."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "P2",
+      "b": "G2",
+      "right": "b",
+      "mistake": "wrong-dimension",
+      "reasons": [
+       {
+        "text": "B looks along row 1, timetable[1, lesson]. A uses timetable[lesson, 1], which goes down the days instead.",
+        "right": true
+       },
+       {
+        "text": "A, because the counter should always go first."
+       },
+       {
+        "text": "Both earn it: they both use 1 and lesson."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B13-R1C",
+   "title": "Allotment plots",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write program code that:",
+   "stem": "The 2D array harvest stores the kg of vegetables picked from each plot of an allotment, as text: a row for each of 2 paths, and a column for each of the 3 plots on a path.",
+   "bullets": [
+    "goes through the 3 plots on path 0",
+    "converts each harvest to a number and adds it to a total",
+    "outputs the total after the loop."
+   ],
+   "sayItSimply": "Start a total at 0. Loop over the 3 plots on path 0. The values are text, so use int() before adding. Show the total at the end.",
+   "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B13",
+    "B6",
+    "B14"
+   ],
+   "given": "harvest = [[\"12\", \"7\", \"9\"], [\"4\", \"15\", \"6\"]]\n",
+   "modelPython": "total = 0\nfor plot in range(3):\n    total = total + int(harvest[0][plot])\nprint(total)\n",
+   "modelERL": "total = 0\nfor plot = 0 to 2\n    total = total + int(harvest[0, plot])\nnext plot\nprint(total)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      28
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "harvest = [[\"3\", \"3\", \"4\"], [\"20\", \"20\", \"20\"]]\n",
+     "expectNumbers": [
+      10
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B13",
+     "text": "Goes through the 3 plots on path 0 (row 0, the plot from the counter)",
+     "feedback": "Loop over the plots, with path 0 as the row: harvest[0][plot].",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "indexes_2d",
+        "name": "harvest",
+        "row": 0,
+        "col": "counter"
+       },
+       {
+        "rule": "loops_over_row",
+        "name": "harvest",
+        "row": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B14",
+     "text": "Converts each value to a number before adding",
+     "feedback": "The table holds text, so convert it: int(harvest[0][plot]).",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "casts",
+        "func": "int",
+        "name": "harvest"
+       },
+       {
+        "rule": "casts",
+        "func": "float",
+        "name": "harvest"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Outputs the total once, after the loop",
+     "feedback": "Show the total after the loop: print(total), not indented.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "float() is fine as well as int().",
+    "for kg in harvest[0]: total = total + int(kg) is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nfor plot in range(3):\n    total = total + int(harvest[0][plot])\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "total = 0\nfor plot in range(3):\n    total += float(harvest[0][plot])\nprint(\"Total:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 1, the answer that earns MP2"
+    },
+    {
+     "id": "P1",
+     "code": "total = 0\nfor plot in range(3):\n    total = total + harvest[0][plot]\nprint(\"Total:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: adds the text without converting it, so Python stops (MP3 follows through)",
+     "mistake": "text-no-cast"
+    },
+    {
+     "id": "G2",
+     "code": "total = 0\nfor plot in range(3):\n    total = total + int(harvest[0][plot])\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Spot it pair 2, the answer that earns MP1"
+    },
+    {
+     "id": "P2",
+     "code": "total = 0\nfor plot in range(3):\n    total = total + int(harvest[plot])\nprint(total)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 2: one index only, so int() is given a whole row (MP3 follows through)",
+     "mistake": "single-index"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "for plot in range(3):\n    kg = harvest[0][plot]",
+        "erl": "for plot = 0 to 2\n    kg = harvest[0, plot]",
+        "right": true
+       },
+       {
+        "code": "for plot in range(3):\n    kg = harvest[plot][0]",
+        "erl": "for plot = 0 to 2\n    kg = harvest[plot, 0]",
+        "mistake": "row-col-swapped",
+        "why": "This goes down the paths. Path 0 is the row: harvest[0][plot]."
+       },
+       {
+        "code": "for plot in range(3):\n    kg = harvest[plot]",
+        "erl": "for plot = 0 to 2\n    kg = harvest[plot]",
+        "mistake": "single-index",
+        "why": "One index gives a whole path. Use two: harvest[0][plot]."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    total = total + int(kg)",
+        "right": true
+       },
+       {
+        "code": "    total = total + kg",
+        "mistake": "text-no-cast",
+        "why": "kg is text, so Python can't add it to a number. Convert it: int(kg)."
+       },
+       {
+        "code": "    total = int(kg)",
+        "why": "This replaces the total each time. Add to it: total = total + int(kg)."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "print(total)",
+        "erl": "print(total)",
+        "right": true
+       },
+       {
+        "code": "    print(total)",
+        "erl": "    print(total)",
+        "why": "Indented, it shows a running total after every plot. Show it once, after the loop."
+       },
+       {
+        "code": "print(kg)",
+        "erl": "print(kg)",
+        "why": "kg is only the last plot's harvest. Show total."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "P1",
+      "b": "G1",
+      "right": "b",
+      "mistake": "text-no-cast",
+      "reasons": [
+       {
+        "text": "B converts each value with float() before adding. A adds the text as it is, so Python stops.",
+        "right": true
+       },
+       {
+        "text": "A, because the numbers are already in the table."
+       },
+       {
+        "text": "Both earn it: they both add up path 0."
+       }
+      ]
+     },
+     {
+      "point": "MP1",
+      "a": "G2",
+      "b": "P2",
+      "right": "a",
+      "mistake": "single-index",
+      "reasons": [
+       {
+        "text": "A uses two indexes, harvest[0, plot]: path 0 and the plot. B uses one, harvest[plot], which is a whole path.",
+        "right": true
+       },
+       {
+        "text": "B, because the plot number is all you need."
+       },
+       {
+        "text": "Both earn it: they both loop 3 times."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B13-R2A",
+   "title": "Spelling bee",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "The 2D array scores stores the scores of 2 spellers (rows) in 3 rounds (columns).",
+   "blocks": [
+    "B13"
+   ],
+   "rung": 2,
+   "variant": "A",
+   "modelPython": "scores = [[8, 9, 7], [10, 6, 4]]\nprint(scores[1][2])\n",
+   "tests": [],
+   "activity": {
+    "code": "scores = [[8, 9, 7], [10, 6, 4]]\nprint(scores[1][2])\n",
+    "items": [
+     {
+      "type": "typed",
+      "prompt": "What does the program output?",
+      "inputs": [],
+      "accept": [
+       "4"
+      ],
+      "why": "scores[1, 2] is row 1 (the second speller), column 2 (the third round): 4."
+     },
+     {
+      "type": "choice",
+      "prompt": "What is scores[0, 1]?",
+      "options": [
+       {
+        "text": "9",
+        "right": true
+       },
+       {
+        "text": "10",
+        "mistake": "row-col-swapped",
+        "why": "10 is scores[1, 0]. The row comes first: row 0, column 1 is 9."
+       },
+       {
+        "text": "8",
+        "why": "8 is scores[0, 0], the first round."
+       },
+       {
+        "text": "[8, 9, 7]",
+        "mistake": "single-index",
+        "why": "That's the whole of row 0, scores[0]. With two indexes you get one score."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "A pupil writes print(scores[1]). What is output?",
+      "options": [
+       {
+        "text": "[10, 6, 4]: the whole of row 1",
+        "right": true,
+        "mistake": "single-index"
+       },
+       {
+        "text": "10",
+        "why": "One index gives a whole row, not one score."
+       },
+       {
+        "text": "6",
+        "why": "One index gives a whole row. scores[1, 1] would be 6."
+       },
+       {
+        "text": "Nothing: Python stops with an error",
+        "why": "scores[1] is a whole row, so it shows the row."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "B13-R2B",
+   "title": "Lab readings",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "The 2D array temps stores temperatures from 3 experiments (rows), each read 3 times (columns).",
+   "blocks": [
+    "B13",
+    "B4"
+   ],
+   "rung": 2,
+   "variant": "B",
+   "modelPython": "temps = [[20, 21, 19], [25, 24, 26], [18, 17, 16]]\nfor t in range(3):\n    print(temps[1][t])\n",
+   "tests": [],
+   "activity": {
+    "code": "temps = [[20, 21, 19], [25, 24, 26], [18, 17, 16]]\nfor t in range(3):\n    print(temps[1][t])\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "Which row is the loop reading?",
+      "options": [
+       {
+        "text": "Row 1: 25, 24, 26",
+        "right": true
+       },
+       {
+        "text": "Row 0: 20, 21, 19",
+        "why": "temps[1, t] always uses row 1. Row 0 is the first experiment."
+       },
+       {
+        "text": "Column 1: 21, 24, 17",
+        "mistake": "wrong-dimension",
+        "why": "That would be temps[t, 1]. Here the row is 1 and the column changes."
+       },
+       {
+        "text": "Every row",
+        "why": "The row is always 1; only the column, t, changes."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "How many times does the loop run?",
+      "options": [
+       {
+        "text": "3",
+        "right": true
+       },
+       {
+        "text": "9",
+        "why": "The loop runs once for each column of one row: 3 times."
+       },
+       {
+        "text": "2",
+        "why": "t goes 0, 1, 2: 3 times."
+       },
+       {
+        "text": "1",
+        "why": "The print is inside the loop, so it runs for each t."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What is the last line the program outputs?",
+      "inputs": [],
+      "lastLine": true,
+      "accept": [
+       "26"
+      ],
+      "why": "The last time round t is 2, and temps[1, 2] is 26."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B13-R2C",
+   "title": "Museum floors",
+   "marks": 3,
+   "context": "familiar",
+   "stem": "The 2D array rooms stores the names of a museum's rooms: a row for each of 3 floors, and a column for each of 2 rooms on a floor.",
+   "blocks": [
+    "B13"
+   ],
+   "rung": 2,
+   "variant": "C",
+   "modelPython": "rooms = [[\"Fossils\", \"Dinosaurs\"], [\"Egypt\", \"Romans\"], [\"Space\", \"Oceans\"]]\nprint(rooms[2][0])\nprint(rooms[0][1])\n",
+   "tests": [],
+   "activity": {
+    "code": "rooms = [[\"Fossils\", \"Dinosaurs\"], [\"Egypt\", \"Romans\"], [\"Space\", \"Oceans\"]]\nprint(rooms[2][0])\nprint(rooms[0][1])\n",
+    "items": [
+     {
+      "type": "choice",
+      "prompt": "What is rooms[2, 0]?",
+      "options": [
+       {
+        "text": "Space",
+        "right": true
+       },
+       {
+        "text": "Egypt",
+        "why": "Egypt is rooms[1, 0]. Row 2 is the third floor: Space, Oceans."
+       },
+       {
+        "text": "Oceans",
+        "why": "Oceans is rooms[2, 1]. Column 0 is the first room on the floor."
+       },
+       {
+        "text": "Nothing: it doesn't exist",
+        "mistake": "row-col-swapped",
+        "why": "Row 2 is the third floor, which exists. rooms[0, 2] wouldn't: each floor has only 2 rooms."
+       }
+      ]
+     },
+     {
+      "type": "choice",
+      "prompt": "How many rows does rooms have?",
+      "options": [
+       {
+        "text": "3",
+        "right": true
+       },
+       {
+        "text": "2",
+        "mistake": "wrong-dimension",
+        "why": "2 is the number of columns (rooms on a floor). There are 3 rows, one for each floor."
+       },
+       {
+        "text": "6",
+        "why": "6 is how many rooms there are in all. There are 3 rows."
+       },
+       {
+        "text": "1",
+        "why": "Each [ … ] inside the outer brackets is a row: there are 3."
+       }
+      ]
+     },
+     {
+      "type": "typed",
+      "prompt": "What is the last line the program outputs?",
+      "inputs": [],
+      "lastLine": true,
+      "accept": [
+       "Dinosaurs"
+      ],
+      "why": "The last line shows rooms[0, 1]: floor 0, room 1, Dinosaurs."
+     }
+    ]
+   }
+  },
+  {
+   "id": "B13-R3A",
+   "title": "Orchard harvest",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "The 2D array apples stores how many apples were picked from 2 trees (rows) in each of 3 weeks (columns).",
+   "bullets": [
+    "adds up the apples picked from tree 1 in each of the 3 weeks",
+    "outputs the total."
+   ],
+   "sayItSimply": "Fill each gap: loop once for each week, then tree 1 is the row and the week is the column.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B13",
+    "B6"
+   ],
+   "given": "apples = [[12, 15, 9], [20, 18, 22]]\n",
+   "modelPython": "total = 0\nfor week in range(3):\n    total = total + apples[1][week]\nprint(total)\n",
+   "modelERL": "total = 0\nfor week = 0 to 2\n    total = total + apples[1, week]\nnext week\nprint(total)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      60
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "complete",
+    "code": "total = 0\nfor week in range(____):\n    total = total + apples[____][____]\nprint(total)",
+    "gaps": [
+     {
+      "accept": [
+       "3"
+      ],
+      "why": "There are 3 weeks (columns), so loop 3 times.",
+      "wrong": [
+       {
+        "answer": "2",
+        "mistake": "wrong-dimension",
+        "why": "2 is the number of trees (rows). There are 3 weeks: range(3)."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "1"
+      ],
+      "why": "Tree 1 is the row.",
+      "wrong": [
+       {
+        "answer": "week",
+        "mistake": "row-col-swapped",
+        "why": "The row is the tree, 1. The week goes in the second brackets."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "week"
+      ],
+      "why": "The column is the week, from the loop's counter.",
+      "wrong": [
+       {
+        "answer": "1",
+        "mistake": "row-col-swapped",
+        "why": "That would use the same week every time. The week is the counter: apples[1][week]."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B13-R3B",
+   "title": "Board game scores",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "The 2D array scores stores the scores of 3 players (rows) in each of 4 rounds (columns).",
+   "bullets": [
+    "takes a player number and a round number as input",
+    "outputs that player's score in that round."
+   ],
+   "sayItSimply": "Fill each gap: make the round a number, then the player is the row and the round is the column.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B13",
+    "B1"
+   ],
+   "given": "scores = [[5, 8, 2, 9], [7, 3, 6, 4], [1, 10, 8, 5]]\n",
+   "modelPython": "player = int(input(\"Player: \"))\nround = int(input(\"Round: \"))\nprint(scores[player][round])\n",
+   "modelERL": "player = input(\"Player: \")\nround = input(\"Round: \")\nprint(scores[player, round])",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "2",
+      "1"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      10
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "complete",
+    "code": "player = int(input(\"Player: \"))\nround = ____(input(\"Round: \"))\nprint(scores[____][____])",
+    "gaps": [
+     {
+      "accept": [
+       "int"
+      ],
+      "why": "int() turns the round into a whole number, so it can be used as an index.",
+      "wrong": [
+       {
+        "answer": "str",
+        "why": "An index must be a number. Use int()."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "player"
+      ],
+      "why": "The player is the row, so it goes first.",
+      "wrong": [
+       {
+        "answer": "round",
+        "mistake": "row-col-swapped",
+        "why": "The row comes first, and the rows are the players: scores[player][round]."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "round"
+      ],
+      "why": "The round is the column, so it goes second.",
+      "wrong": [
+       {
+        "answer": "player",
+        "mistake": "row-col-swapped",
+        "why": "The column is the round: scores[player][round]."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B13-R3C",
+   "title": "Weather station",
+   "marks": 3,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Complete the algorithm so that it:",
+   "stem": "The 2D array readings stores a weather station's temperatures as text: a row for each of 3 days, and a column for the morning (0) and the afternoon (1).",
+   "bullets": [
+    "adds up the 3 morning readings (column 0), converting each to a number",
+    "outputs the total."
+   ],
+   "sayItSimply": "Fill each gap: loop once for each day, convert the text to a number, and use column 0.",
+   "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
+   "blocks": [
+    "B13",
+    "B14",
+    "B6"
+   ],
+   "given": "readings = [[\"14\", \"16\"], [\"11\", \"13\"], [\"9\", \"12\"]]\n",
+   "modelPython": "total = 0\nfor day in range(3):\n    total = total + int(readings[day][0])\nprint(total)\n",
+   "modelERL": "total = 0\nfor day = 0 to 2\n    total = total + int(readings[day, 0])\nnext day\nprint(total)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      34
+     ]
+    }
+   ],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "complete",
+    "code": "total = 0\nfor day in range(____):\n    total = total + ____(readings[day][____])\nprint(total)",
+    "gaps": [
+     {
+      "accept": [
+       "3"
+      ],
+      "why": "There are 3 days (rows), so loop 3 times.",
+      "wrong": [
+       {
+        "answer": "2",
+        "mistake": "wrong-dimension",
+        "why": "2 is the number of readings in a day (columns). There are 3 days: range(3)."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "int",
+       "float"
+      ],
+      "why": "The readings are text, so convert each one before adding.",
+      "wrong": [
+       {
+        "answer": "str",
+        "mistake": "text-no-cast",
+        "why": "They're already text. To add them, convert to a number: int()."
+       }
+      ]
+     },
+     {
+      "accept": [
+       "0"
+      ],
+      "why": "The morning reading is column 0.",
+      "wrong": [
+       {
+        "answer": "1",
+        "why": "Column 1 is the afternoon. The morning is column 0."
+       },
+       {
+        "answer": "day",
+        "mistake": "row-col-swapped",
+        "why": "day is the row. The morning is a fixed column: 0."
+       }
+      ]
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B13-R4A",
+   "title": "Rowing times",
+   "marks": 2,
+   "context": "exam",
+   "stem": "The 2D array times stores the race times of 2 crews (rows) in 3 races (columns). This program should output crew 1's time in race 2: 8.0. There is one error in the program.",
+   "blocks": [
+    "B13"
+   ],
+   "rung": 4,
+   "variant": "A",
+   "modelPython": "times = [[7.5, 7.2, 7.4], [8.1, 7.9, 8.0]]\nprint(\"Crew 1, race 2:\", times[1][2])\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "race 2: 8.0"
+     ],
+     "expectNotText": [
+      "8.1"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "times = [[7.5, 7.2, 7.4], [8.1, 7.9, 8.0]]\nprint(\"Crew 1, race 2:\", times[1])",
+    "errors": [
+     {
+      "line": 2,
+      "fix": [
+       "print(\"Crew 1, race 2:\", times[1][2])"
+      ],
+      "mistake": "single-index",
+      "why": "times[1] is crew 1's whole row. Add the race as the column: times[1][2]."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 2,
+      "code": "print(\"Crew 1, race 2:\", times[2][1])",
+      "why": "There is no row 2: the crew is the row (1) and the race is the column (2)."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B13-R4B",
+   "title": "Food truck menu",
+   "marks": 2,
+   "context": "exam",
+   "stem": "The 2D array prices has a row for each of 3 dishes and a column for each size (0 small, 1 large). This program should output the price of dish 2, large: 5.5. There is one error in the program.",
+   "blocks": [
+    "B13"
+   ],
+   "rung": 4,
+   "variant": "B",
+   "modelPython": "prices = [[3.5, 4.0], [2.0, 2.5], [5.0, 5.5]]\ndish = 2\nsize = 1\nprint(prices[dish][size])\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      5.5
+     ],
+     "expectNotText": [
+      "["
+     ]
+    }
+   ],
+   "activity": {
+    "code": "prices = [[3.5, 4.0], [2.0, 2.5], [5.0, 5.5]]\ndish = 2\nsize = 1\nprint(prices[size][dish])",
+    "errors": [
+     {
+      "line": 4,
+      "fix": [
+       "print(prices[dish][size])"
+      ],
+      "mistake": "row-col-swapped",
+      "why": "The dish is the row and the size is the column, so the dish goes first: prices[dish][size]."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 4,
+      "code": "print(prices[dish])",
+      "why": "One index gives both sizes of the dish. Add the size: prices[dish][size]."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B13-R4C",
+   "title": "Hockey stats",
+   "marks": 4,
+   "context": "exam",
+   "stem": "The 2D array goals stores, as text, the goals 2 players (rows) scored in 4 games (columns). This program should output Player 0 scored 6. There are two errors in the program.",
+   "blocks": [
+    "B13",
+    "B14",
+    "B6"
+   ],
+   "rung": 4,
+   "variant": "C",
+   "modelPython": "goals = [[\"2\", \"0\", \"3\", \"1\"], [\"1\", \"1\", \"0\", \"2\"]]\ntotal = 0\nfor game in range(4):\n    total = total + int(goals[0][game])\nprint(\"Player 0 scored\", total)\n",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Player 0 scored 6"
+     ]
+    }
+   ],
+   "activity": {
+    "code": "goals = [[\"2\", \"0\", \"3\", \"1\"], [\"1\", \"1\", \"0\", \"2\"]]\ntotal = 0\nfor game in range(2):\n    total = total + goals[0][game]\nprint(\"Player 0 scored\", total)",
+    "errors": [
+     {
+      "line": 3,
+      "fix": [
+       "for game in range(4):"
+      ],
+      "mistake": "wrong-dimension",
+      "why": "2 is the number of players (rows). There are 4 games (columns): range(4)."
+     },
+     {
+      "line": 4,
+      "fix": [
+       "total = total + int(goals[0][game])"
+      ],
+      "mistake": "text-no-cast",
+      "why": "The goals are stored as text. Convert each one before adding: int(goals[0][game])."
+     }
+    ],
+    "wrongFixes": [
+     {
+      "line": 4,
+      "code": "total = total + int(goals[game][0])",
+      "why": "This goes down the players. Player 0 is the row: goals[0][game]."
+     }
+    ],
+    "tests": [
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "B13-Q1",
+   "title": "Pupil total",
+   "marks": 3,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The 2D array marks has a row for each pupil and a column for each of 3 tests.",
+   "bullets": [
+    "outputs the total of the 3 marks for pupil 0."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B13",
+    "B6"
+   ],
+   "given": "marks = [[55, 60, 70], [40, 45, 50], [80, 85, 90]]\n",
+   "modelPython": "total = marks[0][0] + marks[0][1] + marks[0][2]\nprint(total)\n",
+   "modelERL": "total = marks[0, 0] + marks[0, 1] + marks[0, 2]\nprint(total)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      185
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "marks = [[10, 20, 30], [1, 2, 3], [4, 5, 6]]\n",
+     "expectNumbers": [
+      60
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B13",
+     "text": "Uses row 0",
+     "feedback": "Pupil 0 is row 0, the first index: marks[0][…].",
+     "check": {
+      "kind": "code",
+      "rule": "uses_row",
+      "name": "marks",
+      "row": 0
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B6",
+     "text": "Adds all 3 columns",
+     "feedback": "Add the 3 tests: marks[0][0] + marks[0][1] + marks[0][2] (or a loop of 3).",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "indexes_2d",
+        "name": "marks",
+        "row": 0,
+        "colsCover": [
+         0,
+         1,
+         2
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "indexes_2d",
+          "name": "marks",
+          "row": 0,
+          "col": "counter"
+         },
+         {
+          "rule": "range_count",
+          "count": 3
+         }
+        ]
+       },
+       {
+        "rule": "all",
+        "checks": [
+         {
+          "rule": "loops_over_row",
+          "name": "marks",
+          "row": 0
+         },
+         {
+          "rule": "adds_terms",
+          "count": 2
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B11",
+     "text": "Outputs the total",
+     "feedback": "Show the total: print(total).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "a",
+       "b"
+      ],
+      "structure": {
+       "rule": "prints_variable"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    }
+   ],
+   "guidance": [
+    "marks[0, 0] (ERL's way of writing it) is fine.",
+    "A loop over the 3 columns, or sum(marks[0]), is fine.",
+    "Rows and columns swapped (marks[0][0] + marks[1][0] + marks[2][0]) adds test 0 for 3 pupils: it loses MP1 and MP2."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = marks[0][0] + marks[0][1] + marks[0][2]\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "total = 0\nfor test in range(3):\n    total = total + marks[0][test]\nprint(\"Total:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: a loop over the 3 columns"
+    },
+    {
+     "id": "F",
+     "code": "print(marks[0, 0] + marks[0, 1] + marks[0, 2])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 3,
+     "what": "Correct, written differently: ERL's marks[0, 0] (with the note)",
+     "note": "erl-index"
+    },
+    {
+     "id": "S",
+     "code": "total = marks[0][0] + marks[1][0] + marks[2][0]\nprint(total)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 1,
+     "what": "Rows and columns swapped: test 0 for 3 pupils (MP3 follows through)",
+     "mistake": "row-col-swapped"
+    },
+    {
+     "id": "I",
+     "code": "total = marks[0]\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "One index: shows pupil 0's whole row, not a total (MP3 follows through)",
+     "mistake": "single-index"
+    },
+    {
+     "id": "T",
+     "code": "total = marks[0][0] + marks[0][1]\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Only 2 of the 3 tests added (MP3 follows through)"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B13-Q2",
+   "title": "Cinema seat",
+   "marks": 2,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "The 2D array seats stores \"free\" or \"taken\" for each row and seat number in a cinema.",
+   "bullets": [
+    "takes a row and seat number as input",
+    "outputs whether that seat is free."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B13",
+    "B1"
+   ],
+   "given": "seats = [[\"free\", \"taken\", \"taken\"], [\"free\", \"free\", \"taken\"], [\"taken\", \"free\", \"free\"]]\n",
+   "modelPython": "row = int(input(\"Row: \"))\nseat = int(input(\"Seat: \"))\nprint(seats[row][seat])\n",
+   "modelERL": "row = input(\"Row: \")\nseat = input(\"Seat: \")\nprint(seats[row, seat])",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "0",
+      "1"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "taken"
+     ],
+     "expectNotText": [
+      "free"
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "1",
+      "2"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "taken"
+     ],
+     "expectNotText": [
+      "free"
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "2",
+      "2"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "free"
+     ],
+     "expectNotText": [
+      "taken"
+     ]
+    },
+    {
+     "id": "t4",
+     "inputs": [
+      "1",
+      "0"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "free"
+     ],
+     "expectNotText": [
+      "taken"
+     ]
+    },
+    {
+     "id": "t5",
+     "inputs": [
+      "0",
+      "1"
+     ],
+     "spare": [
+      "99"
+     ],
+     "given": "seats = [[\"taken\", \"free\", \"free\"], [\"taken\", \"taken\", \"free\"], [\"free\", \"taken\", \"taken\"]]\n",
+     "expectText": [
+      "free"
+     ],
+     "expectNotText": [
+      "taken"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B13",
+     "text": "Both inputs used as [row][seat], in the right order",
+     "feedback": "The row goes first, then the seat: seats[row][seat].",
+     "check": {
+      "kind": "code",
+      "rule": "indexes_2d",
+      "name": "seats",
+      "row": {
+       "input": 1
+      },
+      "col": {
+       "input": 2
+      }
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B2",
+     "text": "Correct output",
+     "feedback": "Output what's stored there (free or taken), or a message saying whether it's free.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "t1",
+       "t2",
+       "t3",
+       "t4",
+       "t5"
+      ],
+      "structure": {
+       "rule": "any",
+       "checks": [
+        {
+         "rule": "prints_value",
+         "name": "seats"
+        },
+        {
+         "rule": "shows_text",
+         "text": "free"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1"
+     ]
+    }
+   ],
+   "guidance": [
+    "print(seats[row][seat]) is enough; an if with Free / Taken messages is fine too.",
+    "Ignore a missing int().",
+    "seats[row, seat] (ERL's way) is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "row = int(input(\"Row: \"))\nseat = int(input(\"Seat: \"))\nprint(seats[row][seat])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "r = int(input(\"Row: \"))\ns = int(input(\"Seat: \"))\nif seats[r][s] == \"free\":\n    print(\"That seat is free\")\nelse:\n    print(\"Sorry, that seat is taken\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "Correct, written differently: an if with messages"
+    },
+    {
+     "id": "W",
+     "code": "row = int(input(\"Row: \"))\nseat = int(input(\"Seat: \"))\nprint(seats[seat][row])\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "Row and seat swapped (MP2 follows through)",
+     "mistake": "row-col-swapped"
+    },
+    {
+     "id": "I",
+     "code": "row = int(input(\"Row: \"))\nseat = int(input(\"Seat: \"))\nprint(seats[row])\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1
+     },
+     "total": 1,
+     "what": "One index: shows the whole row (MP2 follows through)",
+     "mistake": "single-index"
+    },
+    {
+     "id": "N",
+     "code": "row = input(\"Row: \")\nseat = input(\"Seat: \")\nprint(seats[row][seat])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1
+     },
+     "total": 2,
+     "what": "No int(): full marks, with the int note",
+     "note": "int"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "B13-Q3",
+   "title": "Rainfall",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The 2D array rain stores the rainfall in mm, as text, for 4 weeks (rows) and 7 days (columns).",
+   "bullets": [
+    "outputs the total rainfall for week 2."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B13",
+    "B6",
+    "B14"
+   ],
+   "given": "rain = [[\"0\", \"1\", \"0.5\", \"2\", \"0\", \"0\", \"1\"], [\"3\", \"2\", \"0\", \"0\", \"1\", \"4\", \"2\"], [\"1.5\", \"0\", \"2\", \"3.5\", \"0.5\", \"4\", \"1\"], [\"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\"]]\n",
+   "modelPython": "total = 0\nfor day in range(7):\n    total = total + float(rain[2][day])\nprint(total)\n",
+   "modelERL": "total = 0\nfor day = 0 to 6\n    total = total + float(rain[2, day])\nnext day\nprint(total)",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      12.5
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "rain = [[\"0\", \"1\", \"0.5\", \"2\", \"0\", \"0\", \"1\"], [\"3\", \"2\", \"0\", \"0\", \"1\", \"4\", \"2\"], [\"0\", \"0\", \"1\", \"2\", \"0\", \"3\", \"1\"], [\"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\"]]\n",
+     "expectNumbers": [
+      7
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Loops 7 times",
+     "feedback": "There are 7 days (columns): for day in range(7):.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 7
+       },
+       {
+        "rule": "loops_over_row",
+        "name": "rain",
+        "row": 2
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 7
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B13",
+     "text": "Uses row 2",
+     "feedback": "Week 2 is row 2, the first index: rain[2][…].",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "indexes_2d",
+        "name": "rain",
+        "row": 2,
+        "col": "any"
+       },
+       {
+        "rule": "loops_over_row",
+        "name": "rain",
+        "row": 2
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Column from the counter",
+     "feedback": "The day is the column, from the loop's counter: rain[2][day].",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "indexes_2d",
+        "name": "rain",
+        "row": "any",
+        "col": "counter"
+       },
+       {
+        "rule": "loops_over_row",
+        "name": "rain",
+        "row": 2
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Total output after the loop",
+     "feedback": "Convert each value (the table holds text) and show the total once, after the loop: total = total + float(rain[2][day]), then print(total).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b"
+      ]
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "The brief's question, with \"as text\" added to the stem (as OCR 2023 6(f)(ii)): the values must be converted before adding. Adding the text without float() makes Python stop: MP4 is lost.",
+    "for mm in rain[2]: (for each) is fine for MP1–MP3.",
+    "int() would lose the halves: float() is needed here (the tests have 0.5 values)."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nfor day in range(7):\n    total = total + float(rain[2][day])\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "total = 0\nfor mm in rain[2]:\n    total += float(mm)\nprint(\"Week 2:\", total, \"mm\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: for each over row 2, += and a message"
+    },
+    {
+     "id": "N",
+     "code": "total = 0\nfor day in range(7):\n    total = total + rain[2][day]\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "The text isn't converted, so Python stops",
+     "mistake": "text-no-cast"
+    },
+    {
+     "id": "D",
+     "code": "total = 0\nfor week in range(4):\n    total = total + float(rain[week][2])\nprint(total)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 1,
+     "what": "Loops over the 4 weeks and uses column 2: the wrong dimension (MP4 follows through)",
+     "mistake": "wrong-dimension"
+    },
+    {
+     "id": "S",
+     "code": "total = 0\nfor day in range(7):\n    total = total + float(rain[day][2])\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 2,
+     "what": "Row and column swapped: rain[day][2] (MP4 follows through)",
+     "mistake": "row-col-swapped"
+    },
+    {
+     "id": "I",
+     "code": "total = 0\nfor day in range(7):\n    total = total + float(rain[day])\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 2,
+     "what": "One index: float() is given a whole week (MP4 follows through)",
+     "mistake": "single-index"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "ERL writes a table index as marks[i, 2]. In a Python answer it is accepted (rewritten as marks[i][2] for marking, with a note), and the ERL view shows Python's marks[i][2] as marks[i, 2]."
+  },
+  {
+   "text": "Rainfall: the brief's question with \"as text\" added to the stem, so the casting mistake (OCR 2023 6(f)(ii)) has a full question. Adding the text without float() makes Python stop: it loses MP4 only. MP1–MP3 are judged on the code."
+  },
+  {
+   "text": "Rows and columns swapped is marked like MOD and DIV swapped (decision 37): in Pupil total and Rainfall it loses both the row mark and the column mark, because both indexes are wrong; the output mark follows through. In Cinema seat it loses MP1 only (the one mark for the order)."
+  },
+  {
+   "text": "Rainfall looping over the 4 weeks with column 2 (the wrong dimension) gets MP4 only: the loop, the row and the column are all wrong."
+  },
+  {
+   "text": "Pupil total: \"uses row 0\" is marked on the code: every index into marks is row 0 (marks[0], marks[0][…], sum(marks[0]) or for x in marks[0]). One index (marks[0]) keeps MP1 but loses \"adds all 3 columns\"."
+  },
+  {
+   "text": "Cinema seat: \"correct output\" is checked by running with five row and seat pairs (and another table): what's stored there, or a message with free or taken in it."
+  }
+ ]
+}

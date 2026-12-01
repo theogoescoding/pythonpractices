@@ -946,6 +946,218 @@ def _rule(rule, chk, ctx):
                 continue
             return False
         return True
+    # ----- Content batch 4 (B13–B17), judged on the code -----
+    if rule == "indexes_2d":
+        # A 2D index name[r][c] (ERL name[r, c] is rewritten to this) whose row and column match `row` and `col`: a number,
+        # "counter" (a loop's counter), "any", or {"input": k} (the variable the kth input() is stored in). With `every`,
+        # every 2D index of name must match; with colsCover [0, 1, 2], the constant columns used with that row cover them
+        # all (or sum(name[row]) is used).
+        name = chk["name"]
+        ivars = [v for v in _input_calls(tree) if v]
+
+        def fits(e, spec, counters):
+            if spec == "any":
+                return True
+            if spec == "counter":
+                return isinstance(e, ast.Name) and e.id in counters
+            if isinstance(spec, dict) and "input" in spec:
+                k = spec["input"]
+                return isinstance(e, ast.Name) and len(ivars) >= k and e.id == ivars[k - 1]
+            return _is_constant(e) and _same_value(ast.literal_eval(e), spec)
+        found, cols, bad = False, set(), False
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Subscript) and isinstance(n.value, ast.Subscript) and isinstance(n.value.value, ast.Name) and n.value.value.id == name:
+                counters = set()
+                for loop in _loops(tree):
+                    if any(x is n for x in ast.walk(loop)):
+                        counters |= _names_in(loop.target) if isinstance(loop, ast.For) else _names_in(loop.test)
+                ok = fits(n.value.slice, chk.get("row", "any"), counters) and fits(n.slice, chk.get("col", "any"), counters)
+                found = found or ok
+                bad = bad or not ok
+                if fits(n.value.slice, chk.get("row", "any"), counters) and _is_constant(n.slice):
+                    cols.add(ast.literal_eval(n.slice))
+        if chk.get("colsCover"):
+            summed = any(isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id == "sum" and c.args and
+                         isinstance(c.args[0], ast.Subscript) and isinstance(c.args[0].value, ast.Name) and c.args[0].value.id == name and
+                         fits(c.args[0].slice, chk.get("row", "any"), set()) for c in ast.walk(tree))
+            return summed or set(chk["colsCover"]) <= cols
+        return found and not (chk.get("every") and bad)
+    if rule == "loops_over_row":
+        # A loop over one row of a 2D array: for x in rain[2]:, or for d in range(len(rain[2])):.
+        def is_row(e):
+            return isinstance(e, ast.Subscript) and isinstance(e.value, ast.Name) and e.value.id == chk["name"] and \
+                _is_constant(e.slice) and _same_value(ast.literal_eval(e.slice), chk["row"])
+        for n in ast.walk(tree):
+            if isinstance(n, ast.For):
+                if is_row(n.iter):
+                    return True
+                it = n.iter
+                if isinstance(it, ast.Call) and isinstance(it.func, ast.Name) and it.func.id == "range" and len(it.args) == 1 and \
+                        isinstance(it.args[0], ast.Call) and isinstance(it.args[0].func, ast.Name) and it.args[0].func.id == "len" and \
+                        it.args[0].args and is_row(it.args[0].args[0]):
+                    return True
+        return False
+    if rule == "uses_row":
+        # Row `row` of the 2D array `name` is used (name[row], name[row][…], sum(name[row]), for x in name[row]), and no 2D
+        # index of it uses another row as a number.
+        name, row = chk["name"], chk["row"]
+        subs = [n for n in ast.walk(tree) if isinstance(n, ast.Subscript) and isinstance(n.value, ast.Name) and n.value.id == name]
+        if not any(_is_constant(s.slice) and _same_value(ast.literal_eval(s.slice), row) for s in subs):
+            return False
+        return not any(_is_constant(s.slice) and not _same_value(ast.literal_eval(s.slice), row) for s in subs)
+    if rule == "casts":
+        # At least `count` calls to `func` (int, float, str) round the variable `name`, or (input) round an input() or a
+        # variable read from input().
+        ivars = set(_input_vars(tree))
+        # The item of a for-each over the array counts as the array (for kg in harvest[0]: int(kg)).
+        aliases = {chk.get("name")} | {t for loop in _loops(tree) if isinstance(loop, ast.For) and chk.get("name") in _names_in(loop.iter)
+                                       for t in _names_in(loop.target)}
+        n_ok = 0
+        for c in _calls_named(tree, chk["func"]):
+            if not c.args or not isinstance(c.func, ast.Name):
+                continue
+            a = c.args[0]
+            if "name" in chk and _names_in(a) & aliases:
+                n_ok += 1
+            elif chk.get("input") and (_contains_input(a) or (_names_in(a) & ivars)):
+                n_ok += 1
+        if chk["func"] == "str" and "name" in chk:
+            # An f-string turns its values into text too: f"{surname}{year}".
+            n_ok += sum(1 for v in ast.walk(tree) if isinstance(v, ast.FormattedValue) and _names_in(v.value) & aliases)
+        return n_ok >= chk.get("count", 1)
+    if rule == "adds_names":
+        # One + expression that uses every variable in `names` (surname + str(year)).
+        for n in ast.walk(tree):
+            if isinstance(n, (ast.BinOp, ast.JoinedStr)) and (isinstance(n, ast.JoinedStr) or isinstance(n.op, ast.Add)) and set(chk["names"]) <= _names_in(n):
+                return True  # an f-string joins its values too
+        return False
+    if rule == "opens_file":
+        # open() with the file named `file`, or (paramOf) with a parameter of that function as its name, in `mode`
+        # ("r" counts when no mode is given); a with-statement's open() counts too.
+        f = _function(tree, chk["paramOf"]) if chk.get("paramOf") else None
+        params = {a.arg for a in f.args.args} if f else set()
+        for c in _calls_named(tree, "open"):
+            if not (isinstance(c.func, ast.Name) and c.args):
+                continue
+            first = c.args[0]
+            if chk.get("file") is not None and not (_is_constant(first) and ast.literal_eval(first) == chk["file"]):
+                continue
+            if chk.get("paramOf") and not (isinstance(first, ast.Name) and first.id in params):
+                continue
+            mode = c.args[1] if len(c.args) > 1 else next((k.value for k in c.keywords if k.arg == "mode"), None)
+            m = ast.literal_eval(mode) if mode is not None and _is_constant(mode) else ("r" if mode is None else None)
+            if m is not None and m.replace("t", "").replace("+", "") == chk.get("mode", "r"):
+                return True
+        return False
+    if rule == "closes_file":
+        # A file is closed: f.close(), or opened in a with-statement (which closes it).
+        return any(isinstance(c.func, ast.Attribute) for c in _calls_named(tree, "close")) or any(
+            isinstance(n, ast.With) and any(_calls_named(i.context_expr, "open") for i in n.items) for n in ast.walk(tree))
+    if rule == "writes_value":
+        # A write to a file (f.write(…), or print(…, file=f)) uses a parameter of the function `paramOf`, or (input) a
+        # value read from input().
+        f = _function(tree, chk["paramOf"]) if chk.get("paramOf") else None
+        ok_names = ({a.arg for a in f.args.args} if f else set()) | (set(_input_vars(tree)) if chk.get("input") else set())
+        for c in (n for n in ast.walk(f or tree) if isinstance(n, ast.Call)):
+            is_write = isinstance(c.func, ast.Attribute) and c.func.attr in ("write", "writelines")
+            is_print = isinstance(c.func, ast.Name) and c.func.id == "print" and any(k.arg == "file" for k in c.keywords)
+            if (is_write or is_print) and any(_names_in(a) & ok_names or (chk.get("input") and _contains_input(a)) for a in c.args):
+                return True
+        return False
+    if rule == "reads_file_loop":
+        # A loop that reads the file a line at a time: for line in f (or f.readlines(), or a list read from it), or a
+        # while loop with readline() inside.
+        files = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and _calls_named(n.value, "open") for t in n.targets if isinstance(t, ast.Name)}
+        files |= {i.optional_vars.id for n in ast.walk(tree) if isinstance(n, ast.With) for i in n.items
+                  if i.optional_vars is not None and isinstance(i.optional_vars, ast.Name) and _calls_named(i.context_expr, "open")}
+        lists = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and _calls_named(n.value, "readlines") for t in n.targets if isinstance(t, ast.Name)}
+        for n in ast.walk(tree):
+            if isinstance(n, ast.For):
+                it = n.iter
+                if (isinstance(it, ast.Name) and it.id in files | lists) or _calls_named(it, "open") or _calls_named(it, "readlines"):
+                    return True
+            if isinstance(n, ast.While) and _calls_named(n, "readline"):
+                return True
+        return False
+    if rule == "running_extreme":
+        # A running highest (find "max") or lowest ("min"): inside a loop, an if compares a value with a variable and sets
+        # the variable to that value (if t < lowest: lowest = t; > or >= for max). compareOnly: the comparison is enough.
+        # valueFrom: the value is an item of that array (sales[i]). alsoSets: the same if also sets something from that
+        # array (the name that goes with it). safeStart: the variable doesn't start at a number that could beat every
+        # value (for min, a number under safeStart; for max, a number over safeStart): it starts at an input, an item, or a
+        # number no value can beat.
+        mx = chk.get("find", "max") == "max"
+        hits = []
+        for loop in _loops(tree):
+            for n in ast.walk(loop):
+                if not (isinstance(n, ast.If) and isinstance(n.test, ast.Compare) and len(n.test.ops) == 1):
+                    continue
+                L, R, op = n.test.left, n.test.comparators[0], n.test.ops[0]
+                for var, val, flip in ((R, L, False), (L, R, True)):
+                    if not isinstance(var, ast.Name):
+                        continue
+                    if chk.get("valueFrom") and not (isinstance(val, ast.Subscript) and isinstance(val.value, ast.Name) and val.value.id == chk["valueFrom"]) and \
+                            not isinstance(val, ast.Name):
+                        continue
+                    want_gt = mx != flip  # max: value > var (var on the right); flipped: var < value
+                    if not isinstance(op, (ast.Gt, ast.GtE) if want_gt else (ast.Lt, ast.LtE)):
+                        continue
+                    sets = any(isinstance(s, ast.Assign) and any(isinstance(t, ast.Name) and t.id == var.id for t in s.targets) and
+                               ast.dump(s.value) == ast.dump(val) for b in n.body for s in ast.walk(b))
+                    if chk.get("compareOnly") or sets:
+                        hits.append((n, var.id))
+        if not hits:
+            return False
+        if chk.get("alsoSets"):
+            arr = chk["alsoSets"]
+            hits = [(n, v) for n, v in hits if any(isinstance(s, ast.Assign) and any(isinstance(t, ast.Name) and t.id != v for t in s.targets) and
+                                                   any(isinstance(x, ast.Subscript) and isinstance(x.value, ast.Name) and x.value.id == arr for x in ast.walk(s.value))
+                                                   for b in n.body for s in ast.walk(b))]
+            if not hits:
+                return False
+        if "safeStart" in chk:
+            lim = chk["safeStart"]
+            for _, v in hits:
+                starts = [s.value for s in tree.body if isinstance(s, ast.Assign) and any(isinstance(t, ast.Name) and t.id == v for t in s.targets)]
+                # min: a number start must be at least safeStart (9999); max: at most safeStart (0 for heights).
+                if any(_is_constant(e) and isinstance(ast.literal_eval(e), (int, float)) and
+                       (ast.literal_eval(e) < lim if not mx else ast.literal_eval(e) > lim) for e in starts):
+                    return False
+        return True
+    if rule == "shows_random":
+        # Inside a loop, an input() prompt or a print() shows a value made by randint (the question: 3 x 4 = ).
+        rvars = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and any(_calls_named(n.value, f) for f in ("randint", "randrange"))
+                 for t in n.targets if isinstance(t, ast.Name)}
+        for loop in _loops(tree):
+            for c in (n for n in ast.walk(loop) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("input", "print")):
+                if any(_names_in(a) & rvars for a in c.args):
+                    return True
+        return False
+    if rule == "compares_product":
+        # An if compares a value with the product of two variables (answer == a * b), or with a variable that holds it.
+        def is_prod(e):
+            return isinstance(e, ast.BinOp) and isinstance(e.op, ast.Mult) and isinstance(e.left, ast.Name) and isinstance(e.right, ast.Name)
+        prods = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and is_prod(n.value) for t in n.targets if isinstance(t, ast.Name)}
+        for t in _tests_of_conditions(tree):
+            for c in (x for x in ast.walk(t) if isinstance(x, ast.Compare)):
+                sides = [c.left] + list(c.comparators)
+                if any(is_prod(s) or (isinstance(s, ast.Name) and s.id in prods) for s in sides):
+                    return True
+        return False
+    if rule == "stores_random":
+        # The variable `name` is set from a random call (random.randint, randint, random.choice, randrange).
+        return any(isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == chk["name"] for t in n.targets) and
+                   any(_calls_named(n.value, f) for f in ("randint", "choice", "randrange")) for n in ast.walk(tree))
+    if rule == "random_index":
+        # An item of the array `name` picked at random: name[random.randint(…)] (or an index variable set from one), or
+        # random.choice(name).
+        rvars = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and any(_calls_named(n.value, f) for f in ("randint", "randrange"))
+                 for t in n.targets if isinstance(t, ast.Name)}
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Subscript) and isinstance(n.value, ast.Name) and n.value.id == chk["name"]:
+                if any(_calls_named(n.slice, f) for f in ("randint", "randrange")) or (_names_in(n.slice) & rvars):
+                    return True
+        return any(c.args and isinstance(c.args[0], ast.Name) and c.args[0].id == chk["name"] for c in _calls_named(tree, "choice"))
     if rule == "prints_param":
         # A print() inside the function `name` shows one of its parameters (a procedure that outputs, B7).
         f = _function(tree, chk["name"])
@@ -964,7 +1176,8 @@ def _rule(rule, chk, ctx):
                 return False
         return True
     if rule == "call_in_loop":
-        return any(_inside_loop(tree, c) for c in _calls_named(tree, chk["name"]))
+        # count (batch 4, B17): at least that many calls inside a loop (two random numbers made inside it).
+        return sum(1 for c in _calls_named(tree, chk["name"]) if _inside_loop(tree, c)) >= chk.get("count", 1)
     if rule == "randint_range":
         tol = chk.get("tolerance", 0)
         for c in _calls_named(tree, "randint"):
@@ -1251,7 +1464,66 @@ def _prepare(code, question):
             tree = ast.fix_missing_locations(new_tree)
             src = ast.unparse(tree)
             notes.append("quotes-fixed")
+
+    # 3. Batch 4: forms the exam accepts but Python can't run, rewritten for marking with a note and no penalty: ERL's
+    #    2D index (marks[i, 2] -> marks[i][2], note erl-index), ERL's random(1, 6) (-> random.randint(1, 6), note
+    #    erl-random), and a missing `import random` (put in, note import-added).
+    given_tree = None
+    try:
+        given_tree = ast.parse(question.get("given") or "")
+    except SyntaxError:
+        pass
+    changed = False
+    idx = _ErlIndex()
+    tree = idx.visit(tree)
+    if idx.changed:
+        notes.append("erl-index")
+        changed = True
+    defined = _assigned_names(tree) | {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+    rnd = _ErlRandom(defined)
+    tree = rnd.visit(tree)
+    if rnd.changed:
+        notes.append("erl-random")
+        changed = True
+    imported = {a.asname or a.name for t in (tree, given_tree) if t is not None for n in ast.walk(t)
+                if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names}
+    if "random" not in imported and "random" not in defined and any(
+            isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == "random" for n in ast.walk(tree)):
+        tree.body.insert(0, ast.Import(names=[ast.alias(name="random")]))
+        notes.append("import-added")
+        changed = True
+    if changed:
+        tree = ast.fix_missing_locations(tree)
+        src = ast.unparse(tree)
     return src, tree, notes
+
+
+class _ErlIndex(ast.NodeTransformer):
+    """marks[i, 2] (ERL's 2D index) -> marks[i][2]."""
+    def __init__(self):
+        self.changed = False
+
+    def visit_Subscript(self, node):
+        self.generic_visit(node)
+        if isinstance(node.slice, ast.Tuple) and len(node.slice.elts) == 2:
+            self.changed = True
+            inner = ast.Subscript(value=node.value, slice=node.slice.elts[0], ctx=ast.Load())
+            return ast.copy_location(ast.Subscript(value=inner, slice=node.slice.elts[1], ctx=node.ctx), node)
+        return node
+
+
+class _ErlRandom(ast.NodeTransformer):
+    """random(1, 6) (ERL) -> random.randint(1, 6), unless the answer defines its own random."""
+    def __init__(self, defined):
+        self.changed = False
+        self.defined = defined
+
+    def visit_Call(self, node):
+        self.generic_visit(node)
+        if isinstance(node.func, ast.Name) and node.func.id == "random" and len(node.args) == 2 and "random" not in self.defined:
+            self.changed = True
+            node.func = ast.Attribute(value=ast.Name(id="random", ctx=ast.Load()), attr="randint", ctx=ast.Load())
+        return node
 
 
 # Casting the input before checking for a text stop value (decision 34): books = int(input()) with while books != "done"
@@ -1371,7 +1643,16 @@ def _runs_with_int_fallback(src, question, notes, tree=None):
     # 3a. Content batch 2 (B11): text joined to a number with + and no str() ("Score: " + score). The exam ignores
     #     casting, so the answer is rerun with each + joining text and a number as if str() were there; when that runs
     #     with fewer errors, the marks stand with the note "str-added" (no penalty), as for a missing int().
-    if tree is not None and any(_concat_failed(r[0]) for r in runs.values()):
+    # Batch 4 (B13): a number + text (0 + "1.5", adding a table's text values without casting) is a real mistake, not a
+    # joined message, so it only counts when the code joins a quoted text with + somewhere (price + " pounds").
+    def joining(r):
+        m = (r.get("error") or {}).get("message") or ""
+        if "can only concatenate str" in m:
+            return True
+        return any(isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add) and any(
+            (isinstance(s, ast.Constant) and isinstance(s.value, str)) or isinstance(s, ast.JoinedStr) for s in (n.left, n.right))
+            for n in ast.walk(tree))
+    if tree is not None and any(_concat_failed(r[0]) and joining(r[0]) for r in runs.values()):
         t2 = ast.fix_missing_locations(_AddToConcat().visit(copy.deepcopy(tree)))
         ssrc = _ADD_PRELUDE + ast.unparse(t2)
         s_runs = _run_all(ssrc, question, ast.parse(ssrc), int_mode="int" in notes)
@@ -1461,8 +1742,21 @@ def mark_answer(code, question):
                     p["feedback"] = text
                     p["misconception"] = mid
                     break
+    # 6. Decision 39 (B15): ERL's writeLine adds the new line, so f.write(name) with no "\n" keeps its marks; where the
+    #    question asks for it (newlineNote), the answer gets a note to add "\n" in Python.
+    if question.get("newlineNote") and _write_without_newline(tree):
+        notes.append("write-newline")
     total = sum(p["awarded"] or 0 for p in points)
     return {"points": points, "total": total, "max": question["marks"], "notes": notes}
+
+
+def _write_without_newline(tree):
+    """A file is written with .write(…) and nothing written has a new line in it ("\\n" in a text or an f-string)."""
+    writes = [c for c in ast.walk(tree) if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr == "write"]
+    if not writes:
+        return False
+    has_nl = lambda n: any((isinstance(x, ast.Constant) and isinstance(x.value, str) and "\n" in x.value) for x in ast.walk(n))
+    return not any(has_nl(a) for c in writes for a in c.args)
 
 
 def mark_answer_json(code, question_json):
