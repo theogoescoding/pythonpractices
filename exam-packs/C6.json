@@ -1,0 +1,5431 @@
+{
+ "id": "C6",
+ "kind": "combination",
+ "status": "draft",
+ "title": "Find the highest",
+ "display": {
+  "title": "Find the highest"
+ },
+ "blocks": [
+  "B1",
+  "B8",
+  "B16",
+  "B11",
+  "B4",
+  "B6"
+ ],
+ "pnl": [
+  {
+   "unit": "loops-condition",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "unit": "lists",
+   "levels": [
+    9
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "wrong-start",
+   "text": "the highest starting at a value that could be wrong (100 for a lowest, or 0 when values can be below 0)"
+  },
+  {
+   "id": "name-outside-if",
+   "text": "the name updated outside the if, so it isn't the winner's"
+  },
+  {
+   "id": "store-then-search",
+   "text": "storing everything in arrays, then searching (works, but long)"
+  },
+  {
+   "id": "stop-counted",
+   "text": "the stop value counted as a value"
+  },
+  {
+   "id": "printed-in-loop",
+   "text": "the result printed inside the loop"
+  },
+  {
+   "id": "ties",
+   "text": "> or >= on ties (either is accepted unless the question says)"
+  }
+ ],
+ "questions": [
+  {
+   "id": "C6-R1A",
+   "title": "Cake contest",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "Judges give each cake in a contest a score out of 50.",
+   "bullets": [
+    "takes each baker and score as input, until stop is entered",
+    "keeps the highest score",
+    "keeps the name that goes with it",
+    "outputs the name and the highest score in a message after the loop."
+   ],
+   "sayItSimply": "Ask for a baker and a score until stop is typed. Keep the highest score and the baker with it. Show both after the loop.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B16",
+    "B11"
+   ],
+   "modelPython": "highest = 0\nwinner = \"\"\nname = input(\"Baker: \")\nwhile name != \"stop\":\n    score = int(input(\"Score: \"))\n    if score > highest:\n        highest = score\n        winner = name\n    name = input(\"Baker: \")\nprint(\"Best cake:\", winner, highest)\n",
+   "modelERL": "highest = 0\nwinner = \"\"\nname = input(\"Baker: \")\nwhile name != \"stop\"\n    score = input(\"Score: \")\n    if score > highest then\n        highest = score\n        winner = name\n    endif\n    name = input(\"Baker: \")\nendwhile\nprint(\"Best cake: \" + str(winner) + \" \" + str(highest))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Ivy",
+      "31",
+      "Noor",
+      "44",
+      "Zak",
+      "28",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Noor"
+     ],
+     "expectNotText": [
+      "Ivy",
+      "Zak"
+     ],
+     "expectNumbers": [
+      44
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Olu",
+      "47",
+      "Rhys",
+      "12",
+      "Tam",
+      "39",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Olu"
+     ],
+     "expectNotText": [
+      "Rhys",
+      "Tam"
+     ],
+     "expectNumbers": [
+      47
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Una",
+      "20",
+      "Vic",
+      "25",
+      "Wes",
+      "49",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Wes"
+     ],
+     "expectNotText": [
+      "Una",
+      "Vic"
+     ],
+     "expectNumbers": [
+      49
+     ]
+    },
+    {
+     "id": "t4",
+     "inputs": [
+      "Ivy",
+      "40",
+      "Zak",
+      "40",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectNumbers": [
+      40
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B8",
+     "text": "Takes each name and score as input inside a loop that ends when stop is entered (stop isn't counted)",
+     "feedback": "Ask for the first name before the loop and the next one at the end of it: while name != \"stop\": … name = input(\"Baker: \"). Then stop never gets a score.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Keeps the highest score so far, starting at a value every score beats",
+     "feedback": "Compare each one with the highest so far, and keep it if it is bigger: if score > highest: highest = score. Start highest at 0, which every score beats.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "safeStart": 0
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Keeps the name with it, inside the same if",
+     "feedback": "Inside the same if, keep the name too: winner = name. Outside the if it would be the last name, not the winner.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "compareOnly": true,
+      "alsoSets": "*"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the name and the highest score in a message, after the loop",
+     "feedback": "After the loop (not indented), show both with words: print(\"Best cake:\", winner, highest).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_expected",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_after_loop"
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "> or >= are both fine (a tie isn't decided by the question).",
+    "Storing every value in arrays and searching them afterwards works and gets the marks, but the running highest is shorter.",
+    "The tests put the highest first, in the middle and last, and have a tie."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "highest = 0\nwinner = \"\"\nname = input(\"Baker: \")\nwhile name != \"stop\":\n    score = int(input(\"Score: \"))\n    if score > highest:\n        highest = score\n        winner = name\n    name = input(\"Baker: \")\nprint(\"Best cake:\", winner, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "highest = 0\nwhile True:\n    name = input(\"Baker: \")\n    if name == \"stop\":\n        break\n    score = int(input(\"Score: \"))\n    if score >= highest:\n        highest = score\n        winner = name\nprint(f\"Best cake: {winner} {highest}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: while True with a break, >= (a tie goes to the later name) and an f-string",
+     "mistake": "ties"
+    },
+    {
+     "id": "G2",
+     "code": "names = []\nvalues = []\nname = input(\"Baker: \")\nwhile name != \"stop\":\n    names.append(name)\n    values.append(int(input(\"Score: \")))\n    name = input(\"Baker: \")\nhighest = values[0]\nwinner = names[0]\nfor i in range(len(values)):\n    if values[i] > highest:\n        highest = values[i]\n        winner = names[i]\nprint(\"Best cake:\", winner, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, but long: every value stored in arrays, then searched after the loop",
+     "mistake": "store-then-search"
+    },
+    {
+     "id": "W",
+     "code": "highest = 100\nwinner = \"\"\nname = input(\"Baker: \")\nwhile name != \"stop\":\n    score = int(input(\"Score: \"))\n    if score > highest:\n        highest = score\n        winner = name\n    name = input(\"Baker: \")\nprint(\"Best cake:\", winner, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "highest starts at 100, which no score beats (MP4 follows through)",
+     "mistake": "wrong-start"
+    },
+    {
+     "id": "O",
+     "code": "highest = 0\nwinner = \"\"\nname = input(\"Baker: \")\nwhile name != \"stop\":\n    score = int(input(\"Score: \"))\n    if score > highest:\n        highest = score\n    winner = name\n    name = input(\"Baker: \")\nprint(\"Best cake:\", winner, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The name is kept outside the if, so it is always the last name (MP4 follows through)",
+     "mistake": "name-outside-if"
+    },
+    {
+     "id": "S",
+     "code": "highest = 0\nwinner = \"\"\nname = \"\"\nwhile name != \"stop\":\n    name = input(\"Baker: \")\n    score = int(input(\"Score: \"))\n    if score > highest:\n        highest = score\n        winner = name\nprint(\"Best cake:\", winner, highest)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "stop is asked for a score and counted (MP4 follows through)",
+     "mistake": "stop-counted"
+    },
+    {
+     "id": "P",
+     "code": "highest = 0\nwinner = \"\"\nname = input(\"Baker: \")\nwhile name != \"stop\":\n    score = int(input(\"Score: \"))\n    if score > highest:\n        highest = score\n        winner = name\n    name = input(\"Baker: \")\n    print(\"Best cake:\", winner, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Output inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "name = input(\"Baker: \")\nwhile name != \"stop\":\n    score = int(input(\"Score: \"))",
+        "erl": "name = input(\"Baker: \")\nwhile name != \"stop\"\n    score = input(\"Score: \")",
+        "right": true
+       },
+       {
+        "code": "name = \"\"\nwhile name != \"stop\":\n    name = input(\"Baker: \")\n    score = int(input(\"Score: \"))",
+        "erl": "name = \"\"\nwhile name != \"stop\"\n    name = input(\"Baker: \")\n    score = input(\"Score: \")",
+        "mistake": "stop-counted",
+        "why": "This asks for a score after stop is typed, so stop is counted. Ask for the next name at the end of the loop."
+       },
+       {
+        "code": "name = input(\"Baker: \")\nwhile name == \"stop\":\n    score = int(input(\"Score: \"))",
+        "erl": "name = input(\"Baker: \")\nwhile name == \"stop\"\n    score = input(\"Score: \")",
+        "why": "This is the wrong way round: it only runs while stop is typed. Use !=."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "highest = 0\n    if score > highest:\n        highest = score",
+        "erl": "highest = 0\n    if score > highest then\n        highest = score",
+        "right": true
+       },
+       {
+        "code": "highest = 100\n    if score > highest:\n        highest = score",
+        "erl": "highest = 100\n    if score > highest then\n        highest = score",
+        "mistake": "wrong-start",
+        "why": "No score beats 100, so highest never changes. Start at 0."
+       },
+       {
+        "code": "highest = 0\n    if score < highest:\n        highest = score",
+        "erl": "highest = 0\n    if score < highest then\n        highest = score",
+        "why": "< finds the lowest. Use > to find the highest."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    if score > highest:\n        highest = score\n        winner = name",
+        "erl": "    if score > highest then\n        highest = score\n        winner = name",
+        "right": true
+       },
+       {
+        "code": "    if score > highest:\n        highest = score\n    winner = name",
+        "erl": "    if score > highest then\n        highest = score\n    winner = name",
+        "mistake": "name-outside-if",
+        "why": "Not inside the if, so it keeps the last name, not the winner's. Indent it under the if."
+       },
+       {
+        "code": "    if score > highest:\n        highest = score\n        winner = score",
+        "erl": "    if score > highest then\n        highest = score\n        winner = score",
+        "why": "This stores the score, not the name. Write winner = name."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "print(\"Best cake:\", winner, highest)",
+        "erl": "print(\"Best cake: \" + str(winner) + \" \" + str(highest))",
+        "right": true
+       },
+       {
+        "code": "    print(\"Best cake:\", winner, highest)",
+        "erl": "    print(\"Best cake: \" + str(winner) + \" \" + str(highest))",
+        "mistake": "printed-in-loop",
+        "why": "Indented, it shows a result every time round. Show it once, after the loop."
+       },
+       {
+        "code": "print(highest)",
+        "erl": "print(highest)",
+        "why": "This shows the number only, with no name and no words. Show both in a message."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP3",
+      "a": "O",
+      "b": "M",
+      "right": "b",
+      "mistake": "name-outside-if",
+      "reasons": [
+       {
+        "text": "B keeps the name inside the if, so it changes only when a new highest is found. A sets it every time round, so it ends as the last name.",
+        "right": true
+       },
+       {
+        "text": "A, because every name is stored."
+       },
+       {
+        "text": "Both earn it: they both store the name."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "M",
+      "b": "W",
+      "right": "a",
+      "mistake": "wrong-start",
+      "reasons": [
+       {
+        "text": "A starts at 0, which every score beats. B starts at 100, which none of them beats, so highest never changes.",
+        "right": true
+       },
+       {
+        "text": "B, because 100 is a safer start."
+       },
+       {
+        "text": "Both earn it: they both use >."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C6-R1B",
+   "title": "Fun run",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A fun run records each runner's time in minutes. The lowest time wins.",
+   "bullets": [
+    "takes each runner and time as input, until end is entered",
+    "keeps the lowest time",
+    "keeps the name that goes with it",
+    "outputs the name and the lowest time in a message after the loop."
+   ],
+   "sayItSimply": "Ask for a runner and a time until end is typed. Keep the lowest time and the runner with it. Show both after the loop.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B16",
+    "B11"
+   ],
+   "modelPython": "lowest = 1000\nfastest = \"\"\nname = input(\"Runner: \")\nwhile name != \"end\":\n    mins = int(input(\"Minutes: \"))\n    if mins < lowest:\n        lowest = mins\n        fastest = name\n    name = input(\"Runner: \")\nprint(\"Quickest:\", fastest, lowest)\n",
+   "modelERL": "lowest = 1000\nfastest = \"\"\nname = input(\"Runner: \")\nwhile name != \"end\"\n    mins = input(\"Minutes: \")\n    if mins < lowest then\n        lowest = mins\n        fastest = name\n    endif\n    name = input(\"Runner: \")\nendwhile\nprint(\"Quickest: \" + str(fastest) + \" \" + str(lowest))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Ada",
+      "41",
+      "Kofi",
+      "33",
+      "Lev",
+      "58",
+      "end"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Kofi"
+     ],
+     "expectNotText": [
+      "Ada",
+      "Lev"
+     ],
+     "expectNumbers": [
+      33
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Mei",
+      "29",
+      "Nia",
+      "44",
+      "Pip",
+      "31",
+      "end"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Mei"
+     ],
+     "expectNotText": [
+      "Nia",
+      "Pip"
+     ],
+     "expectNumbers": [
+      29
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Raj",
+      "50",
+      "Sol",
+      "47",
+      "Tia",
+      "36",
+      "end"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Tia"
+     ],
+     "expectNotText": [
+      "Raj",
+      "Sol"
+     ],
+     "expectNumbers": [
+      36
+     ]
+    },
+    {
+     "id": "t4",
+     "inputs": [
+      "Ada",
+      "40",
+      "Lev",
+      "40",
+      "end"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectNumbers": [
+      40
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B8",
+     "text": "Takes each name and time as input inside a loop that ends when end is entered (end isn't counted)",
+     "feedback": "Ask for the first name before the loop and the next one at the end of it: while name != \"end\": … name = input(\"Runner: \"). Then end never gets a time.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Keeps the lowest time so far, starting at a value every time beats",
+     "feedback": "Compare each one with the lowest so far, and keep it if it is smaller: if mins < lowest: lowest = mins. Start lowest at 1000, which every time beats.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "min",
+      "safeStart": 100
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Keeps the name with it, inside the same if",
+     "feedback": "Inside the same if, keep the name too: fastest = name. Outside the if it would be the last name, not the winner.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "min",
+      "compareOnly": true,
+      "alsoSets": "*"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the name and the lowest time in a message, after the loop",
+     "feedback": "After the loop (not indented), show both with words: print(\"Quickest:\", fastest, lowest).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_expected",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_after_loop"
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "< or <= are both fine (a tie isn't decided by the question).",
+    "Storing every value in arrays and searching them afterwards works and gets the marks, but the running lowest is shorter.",
+    "The tests put the lowest first, in the middle and last, and have a tie."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "lowest = 1000\nfastest = \"\"\nname = input(\"Runner: \")\nwhile name != \"end\":\n    mins = int(input(\"Minutes: \"))\n    if mins < lowest:\n        lowest = mins\n        fastest = name\n    name = input(\"Runner: \")\nprint(\"Quickest:\", fastest, lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "lowest = 1000\nwhile True:\n    name = input(\"Runner: \")\n    if name == \"end\":\n        break\n    mins = int(input(\"Minutes: \"))\n    if mins <= lowest:\n        lowest = mins\n        fastest = name\nprint(f\"Quickest: {fastest} {lowest}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: while True with a break, <= (a tie goes to the later name) and an f-string",
+     "mistake": "ties"
+    },
+    {
+     "id": "G2",
+     "code": "names = []\nvalues = []\nname = input(\"Runner: \")\nwhile name != \"end\":\n    names.append(name)\n    values.append(int(input(\"Minutes: \")))\n    name = input(\"Runner: \")\nlowest = values[0]\nfastest = names[0]\nfor i in range(len(values)):\n    if values[i] < lowest:\n        lowest = values[i]\n        fastest = names[i]\nprint(\"Quickest:\", fastest, lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, but long: every value stored in arrays, then searched after the loop",
+     "mistake": "store-then-search"
+    },
+    {
+     "id": "W",
+     "code": "lowest = 0\nfastest = \"\"\nname = input(\"Runner: \")\nwhile name != \"end\":\n    mins = int(input(\"Minutes: \"))\n    if mins < lowest:\n        lowest = mins\n        fastest = name\n    name = input(\"Runner: \")\nprint(\"Quickest:\", fastest, lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "lowest starts at 0, which no time beats (MP4 follows through)",
+     "mistake": "wrong-start"
+    },
+    {
+     "id": "O",
+     "code": "lowest = 1000\nfastest = \"\"\nname = input(\"Runner: \")\nwhile name != \"end\":\n    mins = int(input(\"Minutes: \"))\n    if mins < lowest:\n        lowest = mins\n    fastest = name\n    name = input(\"Runner: \")\nprint(\"Quickest:\", fastest, lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The name is kept outside the if, so it is always the last name (MP4 follows through)",
+     "mistake": "name-outside-if"
+    },
+    {
+     "id": "S",
+     "code": "lowest = 1000\nfastest = \"\"\nname = \"\"\nwhile name != \"end\":\n    name = input(\"Runner: \")\n    mins = int(input(\"Minutes: \"))\n    if mins < lowest:\n        lowest = mins\n        fastest = name\nprint(\"Quickest:\", fastest, lowest)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "end is asked for a time and counted (MP4 follows through)",
+     "mistake": "stop-counted"
+    },
+    {
+     "id": "P",
+     "code": "lowest = 1000\nfastest = \"\"\nname = input(\"Runner: \")\nwhile name != \"end\":\n    mins = int(input(\"Minutes: \"))\n    if mins < lowest:\n        lowest = mins\n        fastest = name\n    name = input(\"Runner: \")\n    print(\"Quickest:\", fastest, lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Output inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "name = input(\"Runner: \")\nwhile name != \"end\":\n    mins = int(input(\"Minutes: \"))",
+        "erl": "name = input(\"Runner: \")\nwhile name != \"end\"\n    mins = input(\"Minutes: \")",
+        "right": true
+       },
+       {
+        "code": "name = \"\"\nwhile name != \"end\":\n    name = input(\"Runner: \")\n    mins = int(input(\"Minutes: \"))",
+        "erl": "name = \"\"\nwhile name != \"end\"\n    name = input(\"Runner: \")\n    mins = input(\"Minutes: \")",
+        "mistake": "stop-counted",
+        "why": "This asks for a time after end is typed, so end is counted. Ask for the next name at the end of the loop."
+       },
+       {
+        "code": "name = input(\"Runner: \")\nwhile name == \"end\":\n    mins = int(input(\"Minutes: \"))",
+        "erl": "name = input(\"Runner: \")\nwhile name == \"end\"\n    mins = input(\"Minutes: \")",
+        "why": "This is the wrong way round: it only runs while end is typed. Use !=."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "lowest = 1000\n    if mins < lowest:\n        lowest = mins",
+        "erl": "lowest = 1000\n    if mins < lowest then\n        lowest = mins",
+        "right": true
+       },
+       {
+        "code": "lowest = 0\n    if mins < lowest:\n        lowest = mins",
+        "erl": "lowest = 0\n    if mins < lowest then\n        lowest = mins",
+        "mistake": "wrong-start",
+        "why": "No time beats 0, so lowest never changes. Start at 1000."
+       },
+       {
+        "code": "lowest = 1000\n    if mins > lowest:\n        lowest = mins",
+        "erl": "lowest = 1000\n    if mins > lowest then\n        lowest = mins",
+        "why": "> finds the highest. Use < to find the lowest."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    if mins < lowest:\n        lowest = mins\n        fastest = name",
+        "erl": "    if mins < lowest then\n        lowest = mins\n        fastest = name",
+        "right": true
+       },
+       {
+        "code": "    if mins < lowest:\n        lowest = mins\n    fastest = name",
+        "erl": "    if mins < lowest then\n        lowest = mins\n    fastest = name",
+        "mistake": "name-outside-if",
+        "why": "Not inside the if, so it keeps the last name, not the winner's. Indent it under the if."
+       },
+       {
+        "code": "    if mins < lowest:\n        lowest = mins\n        fastest = mins",
+        "erl": "    if mins < lowest then\n        lowest = mins\n        fastest = mins",
+        "why": "This stores the time, not the name. Write fastest = name."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "print(\"Quickest:\", fastest, lowest)",
+        "erl": "print(\"Quickest: \" + str(fastest) + \" \" + str(lowest))",
+        "right": true
+       },
+       {
+        "code": "    print(\"Quickest:\", fastest, lowest)",
+        "erl": "    print(\"Quickest: \" + str(fastest) + \" \" + str(lowest))",
+        "mistake": "printed-in-loop",
+        "why": "Indented, it shows a result every time round. Show it once, after the loop."
+       },
+       {
+        "code": "print(lowest)",
+        "erl": "print(lowest)",
+        "why": "This shows the number only, with no name and no words. Show both in a message."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP3",
+      "a": "O",
+      "b": "M",
+      "right": "b",
+      "mistake": "name-outside-if",
+      "reasons": [
+       {
+        "text": "B keeps the name inside the if, so it changes only when a new lowest is found. A sets it every time round, so it ends as the last name.",
+        "right": true
+       },
+       {
+        "text": "A, because every name is stored."
+       },
+       {
+        "text": "Both earn it: they both store the name."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "M",
+      "b": "W",
+      "right": "a",
+      "mistake": "wrong-start",
+      "reasons": [
+       {
+        "text": "A starts at 1000, which every time beats. B starts at 0, which none of them beats, so lowest never changes.",
+        "right": true
+       },
+       {
+        "text": "B, because 0 is a safer start."
+       },
+       {
+        "text": "Both earn it: they both use <."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C6-R1C",
+   "title": "Paper planes",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A science club measures how far, in metres, each paper plane flies.",
+   "bullets": [
+    "takes each pilot and distance as input, until stop is entered",
+    "keeps the highest distance",
+    "keeps the name that goes with it",
+    "outputs the name and the highest distance in a message after the loop."
+   ],
+   "sayItSimply": "Ask for a pilot and a distance until stop is typed. Keep the furthest distance and the pilot with it. Show both after the loop.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B16",
+    "B11"
+   ],
+   "modelPython": "highest = 0\npilot = \"\"\nname = input(\"Pilot: \")\nwhile name != \"stop\":\n    metres = int(input(\"Distance: \"))\n    if metres > highest:\n        highest = metres\n        pilot = name\n    name = input(\"Pilot: \")\nprint(\"Furthest flight:\", pilot, highest)\n",
+   "modelERL": "highest = 0\npilot = \"\"\nname = input(\"Pilot: \")\nwhile name != \"stop\"\n    metres = input(\"Distance: \")\n    if metres > highest then\n        highest = metres\n        pilot = name\n    endif\n    name = input(\"Pilot: \")\nendwhile\nprint(\"Furthest flight: \" + str(pilot) + \" \" + str(highest))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Ali",
+      "9",
+      "Bea",
+      "14",
+      "Cy",
+      "6",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Bea"
+     ],
+     "expectNotText": [
+      "Ali",
+      "Cy"
+     ],
+     "expectNumbers": [
+      14
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Dot",
+      "17",
+      "Eli",
+      "5",
+      "Fay",
+      "11",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Dot"
+     ],
+     "expectNotText": [
+      "Eli",
+      "Fay"
+     ],
+     "expectNumbers": [
+      17
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Gus",
+      "4",
+      "Hal",
+      "8",
+      "Ira",
+      "15",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Ira"
+     ],
+     "expectNotText": [
+      "Gus",
+      "Hal"
+     ],
+     "expectNumbers": [
+      15
+     ]
+    },
+    {
+     "id": "t4",
+     "inputs": [
+      "Ali",
+      "12",
+      "Cy",
+      "12",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectNumbers": [
+      12
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B8",
+     "text": "Takes each name and distance as input inside a loop that ends when stop is entered (stop isn't counted)",
+     "feedback": "Ask for the first name before the loop and the next one at the end of it: while name != \"stop\": … name = input(\"Pilot: \"). Then stop never gets a distance.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Keeps the highest distance so far, starting at a value every distance beats",
+     "feedback": "Compare each one with the highest so far, and keep it if it is bigger: if metres > highest: highest = metres. Start highest at 0, which every distance beats.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "safeStart": 0
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Keeps the name with it, inside the same if",
+     "feedback": "Inside the same if, keep the name too: pilot = name. Outside the if it would be the last name, not the winner.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "compareOnly": true,
+      "alsoSets": "*"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the name and the highest distance in a message, after the loop",
+     "feedback": "After the loop (not indented), show both with words: print(\"Furthest flight:\", pilot, highest).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_expected",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_after_loop"
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "> or >= are both fine (a tie isn't decided by the question).",
+    "Storing every value in arrays and searching them afterwards works and gets the marks, but the running highest is shorter.",
+    "The tests put the highest first, in the middle and last, and have a tie."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "highest = 0\npilot = \"\"\nname = input(\"Pilot: \")\nwhile name != \"stop\":\n    metres = int(input(\"Distance: \"))\n    if metres > highest:\n        highest = metres\n        pilot = name\n    name = input(\"Pilot: \")\nprint(\"Furthest flight:\", pilot, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "highest = 0\nwhile True:\n    name = input(\"Pilot: \")\n    if name == \"stop\":\n        break\n    metres = int(input(\"Distance: \"))\n    if metres >= highest:\n        highest = metres\n        pilot = name\nprint(f\"Furthest flight: {pilot} {highest}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: while True with a break, >= (a tie goes to the later name) and an f-string",
+     "mistake": "ties"
+    },
+    {
+     "id": "G2",
+     "code": "names = []\nvalues = []\nname = input(\"Pilot: \")\nwhile name != \"stop\":\n    names.append(name)\n    values.append(int(input(\"Distance: \")))\n    name = input(\"Pilot: \")\nhighest = values[0]\npilot = names[0]\nfor i in range(len(values)):\n    if values[i] > highest:\n        highest = values[i]\n        pilot = names[i]\nprint(\"Furthest flight:\", pilot, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, but long: every value stored in arrays, then searched after the loop",
+     "mistake": "store-then-search"
+    },
+    {
+     "id": "W",
+     "code": "highest = 50\npilot = \"\"\nname = input(\"Pilot: \")\nwhile name != \"stop\":\n    metres = int(input(\"Distance: \"))\n    if metres > highest:\n        highest = metres\n        pilot = name\n    name = input(\"Pilot: \")\nprint(\"Furthest flight:\", pilot, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "highest starts at 50, which no distance beats (MP4 follows through)",
+     "mistake": "wrong-start"
+    },
+    {
+     "id": "O",
+     "code": "highest = 0\npilot = \"\"\nname = input(\"Pilot: \")\nwhile name != \"stop\":\n    metres = int(input(\"Distance: \"))\n    if metres > highest:\n        highest = metres\n    pilot = name\n    name = input(\"Pilot: \")\nprint(\"Furthest flight:\", pilot, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The name is kept outside the if, so it is always the last name (MP4 follows through)",
+     "mistake": "name-outside-if"
+    },
+    {
+     "id": "S",
+     "code": "highest = 0\npilot = \"\"\nname = \"\"\nwhile name != \"stop\":\n    name = input(\"Pilot: \")\n    metres = int(input(\"Distance: \"))\n    if metres > highest:\n        highest = metres\n        pilot = name\nprint(\"Furthest flight:\", pilot, highest)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "stop is asked for a distance and counted (MP4 follows through)",
+     "mistake": "stop-counted"
+    },
+    {
+     "id": "P",
+     "code": "highest = 0\npilot = \"\"\nname = input(\"Pilot: \")\nwhile name != \"stop\":\n    metres = int(input(\"Distance: \"))\n    if metres > highest:\n        highest = metres\n        pilot = name\n    name = input(\"Pilot: \")\n    print(\"Furthest flight:\", pilot, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Output inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "name = input(\"Pilot: \")\nwhile name != \"stop\":\n    metres = int(input(\"Distance: \"))",
+        "erl": "name = input(\"Pilot: \")\nwhile name != \"stop\"\n    metres = input(\"Distance: \")",
+        "right": true
+       },
+       {
+        "code": "name = \"\"\nwhile name != \"stop\":\n    name = input(\"Pilot: \")\n    metres = int(input(\"Distance: \"))",
+        "erl": "name = \"\"\nwhile name != \"stop\"\n    name = input(\"Pilot: \")\n    metres = input(\"Distance: \")",
+        "mistake": "stop-counted",
+        "why": "This asks for a distance after stop is typed, so stop is counted. Ask for the next name at the end of the loop."
+       },
+       {
+        "code": "name = input(\"Pilot: \")\nwhile name == \"stop\":\n    metres = int(input(\"Distance: \"))",
+        "erl": "name = input(\"Pilot: \")\nwhile name == \"stop\"\n    metres = input(\"Distance: \")",
+        "why": "This is the wrong way round: it only runs while stop is typed. Use !=."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "highest = 0\n    if metres > highest:\n        highest = metres",
+        "erl": "highest = 0\n    if metres > highest then\n        highest = metres",
+        "right": true
+       },
+       {
+        "code": "highest = 50\n    if metres > highest:\n        highest = metres",
+        "erl": "highest = 50\n    if metres > highest then\n        highest = metres",
+        "mistake": "wrong-start",
+        "why": "No distance beats 50, so highest never changes. Start at 0."
+       },
+       {
+        "code": "highest = 0\n    if metres < highest:\n        highest = metres",
+        "erl": "highest = 0\n    if metres < highest then\n        highest = metres",
+        "why": "< finds the lowest. Use > to find the highest."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    if metres > highest:\n        highest = metres\n        pilot = name",
+        "erl": "    if metres > highest then\n        highest = metres\n        pilot = name",
+        "right": true
+       },
+       {
+        "code": "    if metres > highest:\n        highest = metres\n    pilot = name",
+        "erl": "    if metres > highest then\n        highest = metres\n    pilot = name",
+        "mistake": "name-outside-if",
+        "why": "Not inside the if, so it keeps the last name, not the winner's. Indent it under the if."
+       },
+       {
+        "code": "    if metres > highest:\n        highest = metres\n        pilot = metres",
+        "erl": "    if metres > highest then\n        highest = metres\n        pilot = metres",
+        "why": "This stores the distance, not the name. Write pilot = name."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "print(\"Furthest flight:\", pilot, highest)",
+        "erl": "print(\"Furthest flight: \" + str(pilot) + \" \" + str(highest))",
+        "right": true
+       },
+       {
+        "code": "    print(\"Furthest flight:\", pilot, highest)",
+        "erl": "    print(\"Furthest flight: \" + str(pilot) + \" \" + str(highest))",
+        "mistake": "printed-in-loop",
+        "why": "Indented, it shows a result every time round. Show it once, after the loop."
+       },
+       {
+        "code": "print(highest)",
+        "erl": "print(highest)",
+        "why": "This shows the number only, with no name and no words. Show both in a message."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP3",
+      "a": "O",
+      "b": "M",
+      "right": "b",
+      "mistake": "name-outside-if",
+      "reasons": [
+       {
+        "text": "B keeps the name inside the if, so it changes only when a new highest is found. A sets it every time round, so it ends as the last name.",
+        "right": true
+       },
+       {
+        "text": "A, because every name is stored."
+       },
+       {
+        "text": "Both earn it: they both store the name."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "a": "M",
+      "b": "W",
+      "right": "a",
+      "mistake": "wrong-start",
+      "reasons": [
+       {
+        "text": "A starts at 0, which every distance beats. B starts at 50, which none of them beats, so highest never changes.",
+        "right": true
+       },
+       {
+        "text": "B, because 50 is a safer start."
+       },
+       {
+        "text": "Both earn it: they both use >."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C6-R2A",
+   "title": "Hula hoop contest",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A fete times how many seconds each person keeps a hula hoop up.",
+   "bullets": [
+    "takes each person and time as input, until stop is entered",
+    "keeps the highest time",
+    "keeps the name that goes with it",
+    "outputs the name and the highest time in a message after the loop."
+   ],
+   "sayItSimply": "Put the lines in order: names and times until stop, the highest time and its name, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B16",
+    "B11"
+   ],
+   "modelPython": "highest = 0\nchamp = \"\"\nname = input(\"Name: \")\nwhile name != \"stop\":\n    secs = int(input(\"Seconds: \"))\n    if secs > highest:\n        highest = secs\n        champ = name\n    name = input(\"Name: \")\nprint(\"Longest spin:\", champ, highest)\n",
+   "modelERL": "highest = 0\nchamp = \"\"\nname = input(\"Name: \")\nwhile name != \"stop\"\n    secs = input(\"Seconds: \")\n    if secs > highest then\n        highest = secs\n        champ = name\n    endif\n    name = input(\"Name: \")\nendwhile\nprint(\"Longest spin: \" + str(champ) + \" \" + str(highest))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Jo",
+      "64",
+      "Kit",
+      "120",
+      "Lou",
+      "85",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Kit"
+     ],
+     "expectNotText": [
+      "Jo",
+      "Lou"
+     ],
+     "expectNumbers": [
+      120
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Max",
+      "140",
+      "Ned",
+      "33",
+      "Ola",
+      "97",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Max"
+     ],
+     "expectNotText": [
+      "Ned",
+      "Ola"
+     ],
+     "expectNumbers": [
+      140
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Pam",
+      "18",
+      "Quin",
+      "72",
+      "Rob",
+      "133",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Rob"
+     ],
+     "expectNotText": [
+      "Pam",
+      "Quin"
+     ],
+     "expectNumbers": [
+      133
+     ]
+    },
+    {
+     "id": "t4",
+     "inputs": [
+      "Jo",
+      "90",
+      "Lou",
+      "90",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectNumbers": [
+      90
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B8",
+     "text": "Takes each name and time as input inside a loop that ends when stop is entered (stop isn't counted)",
+     "feedback": "Ask for the first name before the loop and the next one at the end of it: while name != \"stop\": … name = input(\"Name: \"). Then stop never gets a time.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Keeps the highest time so far, starting at a value every time beats",
+     "feedback": "Compare each one with the highest so far, and keep it if it is bigger: if secs > highest: highest = secs. Start highest at 0, which every time beats.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "safeStart": 0
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Keeps the name with it, inside the same if",
+     "feedback": "Inside the same if, keep the name too: champ = name. Outside the if it would be the last name, not the champion.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "compareOnly": true,
+      "alsoSets": "*"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the name and the highest time in a message, after the loop",
+     "feedback": "After the loop (not indented), show both with words: print(\"Longest spin:\", champ, highest).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_expected",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_after_loop"
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "> or >= are both fine (a tie isn't decided by the question).",
+    "Storing every value in arrays and searching them afterwards works and gets the marks, but the running highest is shorter.",
+    "The tests put the highest first, in the middle and last, and have a tie."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "highest = 0\nchamp = \"\"\nname = input(\"Name: \")\nwhile name != \"stop\":\n    secs = int(input(\"Seconds: \"))\n    if secs > highest:\n        highest = secs\n        champ = name\n    name = input(\"Name: \")\nprint(\"Longest spin:\", champ, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "W",
+     "code": "highest = 500\nchamp = \"\"\nname = input(\"Name: \")\nwhile name != \"stop\":\n    secs = int(input(\"Seconds: \"))\n    if secs > highest:\n        highest = secs\n        champ = name\n    name = input(\"Name: \")\nprint(\"Longest spin:\", champ, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "highest starts at 500, which no time beats (MP4 follows through)",
+     "mistake": "wrong-start"
+    },
+    {
+     "id": "S",
+     "code": "highest = 0\nchamp = \"\"\nname = \"\"\nwhile name != \"stop\":\n    name = input(\"Name: \")\n    secs = int(input(\"Seconds: \"))\n    if secs > highest:\n        highest = secs\n        champ = name\nprint(\"Longest spin:\", champ, highest)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "stop is asked for a time and counted (MP4 follows through)",
+     "mistake": "stop-counted"
+    },
+    {
+     "id": "P",
+     "code": "highest = 0\nchamp = \"\"\nname = input(\"Name: \")\nwhile name != \"stop\":\n    secs = int(input(\"Seconds: \"))\n    if secs > highest:\n        highest = secs\n        champ = name\n    name = input(\"Name: \")\n    print(\"Longest spin:\", champ, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Output inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "A",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "highest = 0",
+     "champ = \"\"",
+     "name = input(\"Name: \")",
+     "while name != \"stop\":",
+     "    secs = int(input(\"Seconds: \"))",
+     "    if secs > highest:",
+     "        highest = secs",
+     "        champ = name",
+     "    name = input(\"Name: \")",
+     "print(\"Longest spin:\", champ, highest)"
+    ],
+    "distractors": [
+     {
+      "line": "highest = 500",
+      "why": "no time beats 500, so highest would never change"
+     },
+     {
+      "line": "    if secs < highest:",
+      "why": "< would find the lowest"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C6-R2B",
+   "title": "Swim gala",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A swim gala records each swimmer's time, in seconds. The lowest time wins.",
+   "bullets": [
+    "takes each swimmer and time as input, until done is entered",
+    "keeps the lowest time",
+    "keeps the name that goes with it",
+    "outputs the name and the lowest time in a message after the loop."
+   ],
+   "sayItSimply": "Put the lines in order: names and times until done, the lowest time and its name, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B16",
+    "B11"
+   ],
+   "modelPython": "lowest = 1000\nwinner = \"\"\nname = input(\"Swimmer: \")\nwhile name != \"done\":\n    secs = int(input(\"Seconds: \"))\n    if secs < lowest:\n        lowest = secs\n        winner = name\n    name = input(\"Swimmer: \")\nprint(\"Gold:\", winner, lowest)\n",
+   "modelERL": "lowest = 1000\nwinner = \"\"\nname = input(\"Swimmer: \")\nwhile name != \"done\"\n    secs = input(\"Seconds: \")\n    if secs < lowest then\n        lowest = secs\n        winner = name\n    endif\n    name = input(\"Swimmer: \")\nendwhile\nprint(\"Gold: \" + str(winner) + \" \" + str(lowest))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Ari",
+      "38",
+      "Bo",
+      "31",
+      "Cai",
+      "45",
+      "done"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Bo"
+     ],
+     "expectNotText": [
+      "Ari",
+      "Cai"
+     ],
+     "expectNumbers": [
+      31
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Dee",
+      "29",
+      "Eve",
+      "33",
+      "Finn",
+      "40",
+      "done"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Dee"
+     ],
+     "expectNotText": [
+      "Eve",
+      "Finn"
+     ],
+     "expectNumbers": [
+      29
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Gil",
+      "52",
+      "Hana",
+      "47",
+      "Isa",
+      "35",
+      "done"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Isa"
+     ],
+     "expectNotText": [
+      "Gil",
+      "Hana"
+     ],
+     "expectNumbers": [
+      35
+     ]
+    },
+    {
+     "id": "t4",
+     "inputs": [
+      "Ari",
+      "36",
+      "Cai",
+      "36",
+      "done"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectNumbers": [
+      36
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B8",
+     "text": "Takes each name and time as input inside a loop that ends when done is entered (done isn't counted)",
+     "feedback": "Ask for the first name before the loop and the next one at the end of it: while name != \"done\": … name = input(\"Swimmer: \"). Then done never gets a time.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Keeps the lowest time so far, starting at a value every time beats",
+     "feedback": "Compare each one with the lowest so far, and keep it if it is smaller: if secs < lowest: lowest = secs. Start lowest at 1000, which every time beats.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "min",
+      "safeStart": 100
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Keeps the name with it, inside the same if",
+     "feedback": "Inside the same if, keep the name too: winner = name. Outside the if it would be the last name, not the winner.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "min",
+      "compareOnly": true,
+      "alsoSets": "*"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the name and the lowest time in a message, after the loop",
+     "feedback": "After the loop (not indented), show both with words: print(\"Gold:\", winner, lowest).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_expected",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_after_loop"
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "< or <= are both fine (a tie isn't decided by the question).",
+    "Storing every value in arrays and searching them afterwards works and gets the marks, but the running lowest is shorter.",
+    "The tests put the lowest first, in the middle and last, and have a tie."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "lowest = 1000\nwinner = \"\"\nname = input(\"Swimmer: \")\nwhile name != \"done\":\n    secs = int(input(\"Seconds: \"))\n    if secs < lowest:\n        lowest = secs\n        winner = name\n    name = input(\"Swimmer: \")\nprint(\"Gold:\", winner, lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "W",
+     "code": "lowest = 0\nwinner = \"\"\nname = input(\"Swimmer: \")\nwhile name != \"done\":\n    secs = int(input(\"Seconds: \"))\n    if secs < lowest:\n        lowest = secs\n        winner = name\n    name = input(\"Swimmer: \")\nprint(\"Gold:\", winner, lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "lowest starts at 0, which no time beats (MP4 follows through)",
+     "mistake": "wrong-start"
+    },
+    {
+     "id": "S",
+     "code": "lowest = 1000\nwinner = \"\"\nname = \"\"\nwhile name != \"done\":\n    name = input(\"Swimmer: \")\n    secs = int(input(\"Seconds: \"))\n    if secs < lowest:\n        lowest = secs\n        winner = name\nprint(\"Gold:\", winner, lowest)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "done is asked for a time and counted (MP4 follows through)",
+     "mistake": "stop-counted"
+    },
+    {
+     "id": "P",
+     "code": "lowest = 1000\nwinner = \"\"\nname = input(\"Swimmer: \")\nwhile name != \"done\":\n    secs = int(input(\"Seconds: \"))\n    if secs < lowest:\n        lowest = secs\n        winner = name\n    name = input(\"Swimmer: \")\n    print(\"Gold:\", winner, lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Output inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "B",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "lowest = 1000",
+     "winner = \"\"",
+     "name = input(\"Swimmer: \")",
+     "while name != \"done\":",
+     "    secs = int(input(\"Seconds: \"))",
+     "    if secs < lowest:",
+     "        lowest = secs",
+     "        winner = name",
+     "    name = input(\"Swimmer: \")",
+     "print(\"Gold:\", winner, lowest)"
+    ],
+    "distractors": [
+     {
+      "line": "lowest = 0",
+      "why": "no time beats 0, so lowest would never change"
+     },
+     {
+      "line": "    if secs > lowest:",
+      "why": "> would find the highest"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C6-R2C",
+   "title": "Kite festival",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A kite festival measures how high, in metres, each kite flies.",
+   "bullets": [
+    "takes each flyer and height as input, until stop is entered",
+    "keeps the highest height",
+    "keeps the name that goes with it",
+    "outputs the name and the highest height in a message after the loop."
+   ],
+   "sayItSimply": "Put the lines in order: names and heights until stop, the highest and its name, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B16",
+    "B11"
+   ],
+   "modelPython": "highest = 0\nflyer = \"\"\nname = input(\"Flyer: \")\nwhile name != \"stop\":\n    height = int(input(\"Height: \"))\n    if height > highest:\n        highest = height\n        flyer = name\n    name = input(\"Flyer: \")\nprint(\"Highest kite:\", flyer, highest)\n",
+   "modelERL": "highest = 0\nflyer = \"\"\nname = input(\"Flyer: \")\nwhile name != \"stop\"\n    height = input(\"Height: \")\n    if height > highest then\n        highest = height\n        flyer = name\n    endif\n    name = input(\"Flyer: \")\nendwhile\nprint(\"Highest kite: \" + str(flyer) + \" \" + str(highest))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Ash",
+      "35",
+      "Bex",
+      "62",
+      "Col",
+      "48",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Bex"
+     ],
+     "expectNotText": [
+      "Ash",
+      "Col"
+     ],
+     "expectNumbers": [
+      62
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Dan",
+      "70",
+      "Ema",
+      "21",
+      "Fox",
+      "55",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Dan"
+     ],
+     "expectNotText": [
+      "Ema",
+      "Fox"
+     ],
+     "expectNumbers": [
+      70
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Gem",
+      "15",
+      "Hux",
+      "40",
+      "Ines",
+      "66",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Ines"
+     ],
+     "expectNotText": [
+      "Gem",
+      "Hux"
+     ],
+     "expectNumbers": [
+      66
+     ]
+    },
+    {
+     "id": "t4",
+     "inputs": [
+      "Ash",
+      "50",
+      "Col",
+      "50",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectNumbers": [
+      50
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B8",
+     "text": "Takes each name and height as input inside a loop that ends when stop is entered (stop isn't counted)",
+     "feedback": "Ask for the first name before the loop and the next one at the end of it: while name != \"stop\": … name = input(\"Flyer: \"). Then stop never gets a height.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Keeps the highest height so far, starting at a value every height beats",
+     "feedback": "Compare each one with the highest so far, and keep it if it is bigger: if height > highest: highest = height. Start highest at 0, which every height beats.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "safeStart": 0
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Keeps the name with it, inside the same if",
+     "feedback": "Inside the same if, keep the name too: flyer = name. Outside the if it would be the last name, not the winner.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "compareOnly": true,
+      "alsoSets": "*"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the name and the highest height in a message, after the loop",
+     "feedback": "After the loop (not indented), show both with words: print(\"Highest kite:\", flyer, highest).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_expected",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_after_loop"
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "> or >= are both fine (a tie isn't decided by the question).",
+    "Storing every value in arrays and searching them afterwards works and gets the marks, but the running highest is shorter.",
+    "The tests put the highest first, in the middle and last, and have a tie."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "highest = 0\nflyer = \"\"\nname = input(\"Flyer: \")\nwhile name != \"stop\":\n    height = int(input(\"Height: \"))\n    if height > highest:\n        highest = height\n        flyer = name\n    name = input(\"Flyer: \")\nprint(\"Highest kite:\", flyer, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "W",
+     "code": "highest = 200\nflyer = \"\"\nname = input(\"Flyer: \")\nwhile name != \"stop\":\n    height = int(input(\"Height: \"))\n    if height > highest:\n        highest = height\n        flyer = name\n    name = input(\"Flyer: \")\nprint(\"Highest kite:\", flyer, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "highest starts at 200, which no height beats (MP4 follows through)",
+     "mistake": "wrong-start"
+    },
+    {
+     "id": "S",
+     "code": "highest = 0\nflyer = \"\"\nname = \"\"\nwhile name != \"stop\":\n    name = input(\"Flyer: \")\n    height = int(input(\"Height: \"))\n    if height > highest:\n        highest = height\n        flyer = name\nprint(\"Highest kite:\", flyer, highest)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "stop is asked for a height and counted (MP4 follows through)",
+     "mistake": "stop-counted"
+    },
+    {
+     "id": "P",
+     "code": "highest = 0\nflyer = \"\"\nname = input(\"Flyer: \")\nwhile name != \"stop\":\n    height = int(input(\"Height: \"))\n    if height > highest:\n        highest = height\n        flyer = name\n    name = input(\"Flyer: \")\n    print(\"Highest kite:\", flyer, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Output inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "C",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "highest = 0",
+     "flyer = \"\"",
+     "name = input(\"Flyer: \")",
+     "while name != \"stop\":",
+     "    height = int(input(\"Height: \"))",
+     "    if height > highest:",
+     "        highest = height",
+     "        flyer = name",
+     "    name = input(\"Flyer: \")",
+     "print(\"Highest kite:\", flyer, highest)"
+    ],
+    "distractors": [
+     {
+      "line": "highest = 200",
+      "why": "no height beats 200, so highest would never change"
+     },
+     {
+      "line": "    if height < highest:",
+      "why": "< would find the lowest"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C6-R3A",
+   "title": "Apple bobbing",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "At a harvest party, each player has a minute to catch apples.",
+   "bullets": [
+    "takes each player and number of apples as input, until stop is entered",
+    "keeps the highest number of apples",
+    "keeps the name that goes with it",
+    "outputs the name and the highest number of apples in a message after the loop."
+   ],
+   "sayItSimply": "Fill each gap: where the highest starts, the stop word, the comparison, and what each if stores.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B16",
+    "B11"
+   ],
+   "modelPython": "highest = 0\nchamp = \"\"\nname = input(\"Player: \")\nwhile name != \"stop\":\n    apples = int(input(\"Apples: \"))\n    if apples > highest:\n        highest = apples\n        champ = name\n    name = input(\"Player: \")\nprint(\"Top bobber:\", champ, highest)\n",
+   "modelERL": "highest = 0\nchamp = \"\"\nname = input(\"Player: \")\nwhile name != \"stop\"\n    apples = input(\"Apples: \")\n    if apples > highest then\n        highest = apples\n        champ = name\n    endif\n    name = input(\"Player: \")\nendwhile\nprint(\"Top bobber: \" + str(champ) + \" \" + str(highest))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Ben",
+      "3",
+      "Cass",
+      "7",
+      "Dion",
+      "5",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Cass"
+     ],
+     "expectNotText": [
+      "Ben",
+      "Dion"
+     ],
+     "expectNumbers": [
+      7
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Elsa",
+      "9",
+      "Fen",
+      "2",
+      "Gray",
+      "4",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Elsa"
+     ],
+     "expectNotText": [
+      "Fen",
+      "Gray"
+     ],
+     "expectNumbers": [
+      9
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Hope",
+      "1",
+      "Ian",
+      "6",
+      "Jai",
+      "8",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Jai"
+     ],
+     "expectNotText": [
+      "Hope",
+      "Ian"
+     ],
+     "expectNumbers": [
+      8
+     ]
+    },
+    {
+     "id": "t4",
+     "inputs": [
+      "Ben",
+      "6",
+      "Dion",
+      "6",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectNumbers": [
+      6
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B8",
+     "text": "Takes each name and number of apples as input inside a loop that ends when stop is entered (stop isn't counted)",
+     "feedback": "Ask for the first name before the loop and the next one at the end of it: while name != \"stop\": … name = input(\"Player: \"). Then stop never gets a number of apples.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Keeps the highest number of apples so far, starting at a value every number of apples beats",
+     "feedback": "Compare each one with the highest so far, and keep it if it is bigger: if apples > highest: highest = apples. Start highest at 0, which every number of apples beats.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "safeStart": 0
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Keeps the name with it, inside the same if",
+     "feedback": "Inside the same if, keep the name too: champ = name. Outside the if it would be the last name, not the champion.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "compareOnly": true,
+      "alsoSets": "*"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the name and the highest number of apples in a message, after the loop",
+     "feedback": "After the loop (not indented), show both with words: print(\"Top bobber:\", champ, highest).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_expected",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_after_loop"
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "> or >= are both fine (a tie isn't decided by the question).",
+    "Storing every value in arrays and searching them afterwards works and gets the marks, but the running highest is shorter.",
+    "The tests put the highest first, in the middle and last, and have a tie."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "highest = 0\nchamp = \"\"\nname = input(\"Player: \")\nwhile name != \"stop\":\n    apples = int(input(\"Apples: \"))\n    if apples > highest:\n        highest = apples\n        champ = name\n    name = input(\"Player: \")\nprint(\"Top bobber:\", champ, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "W",
+     "code": "highest = 30\nchamp = \"\"\nname = input(\"Player: \")\nwhile name != \"stop\":\n    apples = int(input(\"Apples: \"))\n    if apples > highest:\n        highest = apples\n        champ = name\n    name = input(\"Player: \")\nprint(\"Top bobber:\", champ, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "highest starts at 30, which no number of apples beats (MP4 follows through)",
+     "mistake": "wrong-start"
+    },
+    {
+     "id": "O",
+     "code": "highest = 0\nchamp = \"\"\nname = input(\"Player: \")\nwhile name != \"stop\":\n    apples = int(input(\"Apples: \"))\n    if apples > highest:\n        highest = apples\n    champ = name\n    name = input(\"Player: \")\nprint(\"Top bobber:\", champ, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The name is kept outside the if, so it is always the last name (MP4 follows through)",
+     "mistake": "name-outside-if"
+    },
+    {
+     "id": "G1",
+     "code": "highest = 0\nwhile True:\n    name = input(\"Player: \")\n    if name == \"stop\":\n        break\n    apples = int(input(\"Apples: \"))\n    if apples >= highest:\n        highest = apples\n        champ = name\nprint(f\"Top bobber: {champ} {highest}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: while True with a break, >= (a tie goes to the later name) and an f-string",
+     "mistake": "ties"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "fill",
+    "code": "highest = ____\nchamp = \"\"\nname = input(\"Player: \")\nwhile name != ____:\n    apples = int(input(\"Apples: \"))\n    if apples ____ highest:\n        highest = ____\n        champ = ____\n    name = input(\"Player: \")\nprint(\"Top bobber:\", champ, highest)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "\"stop\"",
+       "'stop'"
+      ]
+     },
+     {
+      "accept": [
+       ">",
+       ">="
+      ]
+     },
+     {
+      "accept": [
+       "apples"
+      ]
+     },
+     {
+      "accept": [
+       "name"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C6-R3B",
+   "title": "Cross-country",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A cross-country race records each runner's time in minutes. The lowest time wins.",
+   "bullets": [
+    "takes each runner and time as input, until stop is entered",
+    "keeps the lowest time",
+    "keeps the name that goes with it",
+    "outputs the name and the lowest time in a message after the loop."
+   ],
+   "sayItSimply": "Fill each gap: where the lowest starts, the stop word, the comparison, and what each if stores.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B16",
+    "B11"
+   ],
+   "modelPython": "lowest = 9999\nfirst = \"\"\nname = input(\"Runner: \")\nwhile name != \"stop\":\n    mins = int(input(\"Minutes: \"))\n    if mins < lowest:\n        lowest = mins\n        first = name\n    name = input(\"Runner: \")\nprint(\"Race winner:\", first, lowest)\n",
+   "modelERL": "lowest = 9999\nfirst = \"\"\nname = input(\"Runner: \")\nwhile name != \"stop\"\n    mins = input(\"Minutes: \")\n    if mins < lowest then\n        lowest = mins\n        first = name\n    endif\n    name = input(\"Runner: \")\nendwhile\nprint(\"Race winner: \" + str(first) + \" \" + str(lowest))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Kai",
+      "27",
+      "Lin",
+      "22",
+      "Mo",
+      "31",
+      "stop"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Lin"
+     ],
+     "expectNotText": [
+      "Kai",
+      "Mo"
+     ],
+     "expectNumbers": [
+      22
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Nell",
+      "19",
+      "Oz",
+      "24",
+      "Pia",
+      "28",
+      "stop"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Nell"
+     ],
+     "expectNotText": [
+      "Oz",
+      "Pia"
+     ],
+     "expectNumbers": [
+      19
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Quill",
+      "35",
+      "Rue",
+      "30",
+      "Sky",
+      "21",
+      "stop"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Sky"
+     ],
+     "expectNotText": [
+      "Quill",
+      "Rue"
+     ],
+     "expectNumbers": [
+      21
+     ]
+    },
+    {
+     "id": "t4",
+     "inputs": [
+      "Kai",
+      "25",
+      "Mo",
+      "25",
+      "stop"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectNumbers": [
+      25
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B8",
+     "text": "Takes each name and time as input inside a loop that ends when stop is entered (stop isn't counted)",
+     "feedback": "Ask for the first name before the loop and the next one at the end of it: while name != \"stop\": … name = input(\"Runner: \"). Then stop never gets a time.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Keeps the lowest time so far, starting at a value every time beats",
+     "feedback": "Compare each one with the lowest so far, and keep it if it is smaller: if mins < lowest: lowest = mins. Start lowest at 9999, which every time beats.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "min",
+      "safeStart": 200
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Keeps the name with it, inside the same if",
+     "feedback": "Inside the same if, keep the name too: first = name. Outside the if it would be the last name, not the winner.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "min",
+      "compareOnly": true,
+      "alsoSets": "*"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the name and the lowest time in a message, after the loop",
+     "feedback": "After the loop (not indented), show both with words: print(\"Race winner:\", first, lowest).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_expected",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_after_loop"
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "< or <= are both fine (a tie isn't decided by the question).",
+    "Storing every value in arrays and searching them afterwards works and gets the marks, but the running lowest is shorter.",
+    "The tests put the lowest first, in the middle and last, and have a tie."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "lowest = 9999\nfirst = \"\"\nname = input(\"Runner: \")\nwhile name != \"stop\":\n    mins = int(input(\"Minutes: \"))\n    if mins < lowest:\n        lowest = mins\n        first = name\n    name = input(\"Runner: \")\nprint(\"Race winner:\", first, lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "W",
+     "code": "lowest = 0\nfirst = \"\"\nname = input(\"Runner: \")\nwhile name != \"stop\":\n    mins = int(input(\"Minutes: \"))\n    if mins < lowest:\n        lowest = mins\n        first = name\n    name = input(\"Runner: \")\nprint(\"Race winner:\", first, lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "lowest starts at 0, which no time beats (MP4 follows through)",
+     "mistake": "wrong-start"
+    },
+    {
+     "id": "O",
+     "code": "lowest = 9999\nfirst = \"\"\nname = input(\"Runner: \")\nwhile name != \"stop\":\n    mins = int(input(\"Minutes: \"))\n    if mins < lowest:\n        lowest = mins\n    first = name\n    name = input(\"Runner: \")\nprint(\"Race winner:\", first, lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The name is kept outside the if, so it is always the last name (MP4 follows through)",
+     "mistake": "name-outside-if"
+    },
+    {
+     "id": "G1",
+     "code": "lowest = 9999\nwhile True:\n    name = input(\"Runner: \")\n    if name == \"stop\":\n        break\n    mins = int(input(\"Minutes: \"))\n    if mins <= lowest:\n        lowest = mins\n        first = name\nprint(f\"Race winner: {first} {lowest}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: while True with a break, <= (a tie goes to the later name) and an f-string",
+     "mistake": "ties"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "fill",
+    "code": "lowest = ____\nfirst = \"\"\nname = input(\"Runner: \")\nwhile name != ____:\n    mins = int(input(\"Minutes: \"))\n    if mins ____ lowest:\n        lowest = ____\n        first = ____\n    name = input(\"Runner: \")\nprint(\"Race winner:\", first, lowest)",
+    "gaps": [
+     {
+      "accept": [
+       "9999"
+      ],
+      "acceptPattern": "^[1-9]\\d{2,}$"
+     },
+     {
+      "accept": [
+       "\"stop\"",
+       "'stop'"
+      ]
+     },
+     {
+      "accept": [
+       "<",
+       "<="
+      ]
+     },
+     {
+      "accept": [
+       "mins"
+      ]
+     },
+     {
+      "accept": [
+       "name"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C6-R3C",
+   "title": "Tower challenge",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "Teams build towers from card. Each tower's height is measured in cm.",
+   "bullets": [
+    "takes each team and height as input, until stop is entered",
+    "keeps the highest height",
+    "keeps the name that goes with it",
+    "outputs the name and the highest height in a message after the loop."
+   ],
+   "sayItSimply": "Fill each gap: where the highest starts, the stop word, the comparison, and what each if stores.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B16",
+    "B11"
+   ],
+   "modelPython": "highest = 0\nteam = \"\"\nname = input(\"Team: \")\nwhile name != \"stop\":\n    cm = int(input(\"Height in cm: \"))\n    if cm > highest:\n        highest = cm\n        team = name\n    name = input(\"Team: \")\nprint(\"Tallest tower:\", team, highest)\n",
+   "modelERL": "highest = 0\nteam = \"\"\nname = input(\"Team: \")\nwhile name != \"stop\"\n    cm = input(\"Height in cm: \")\n    if cm > highest then\n        highest = cm\n        team = name\n    endif\n    name = input(\"Team: \")\nendwhile\nprint(\"Tallest tower: \" + str(team) + \" \" + str(highest))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Reds",
+      "88",
+      "Blues",
+      "120",
+      "Greens",
+      "95",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Blues"
+     ],
+     "expectNotText": [
+      "Reds",
+      "Greens"
+     ],
+     "expectNumbers": [
+      120
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Golds",
+      "150",
+      "Pinks",
+      "60",
+      "Greys",
+      "110",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Golds"
+     ],
+     "expectNotText": [
+      "Pinks",
+      "Greys"
+     ],
+     "expectNumbers": [
+      150
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Reds",
+      "70",
+      "Blues",
+      "85",
+      "Golds",
+      "132",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Golds"
+     ],
+     "expectNotText": [
+      "Reds",
+      "Blues"
+     ],
+     "expectNumbers": [
+      132
+     ]
+    },
+    {
+     "id": "t4",
+     "inputs": [
+      "Reds",
+      "99",
+      "Greens",
+      "99",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectNumbers": [
+      99
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B8",
+     "text": "Takes each name and height as input inside a loop that ends when stop is entered (stop isn't counted)",
+     "feedback": "Ask for the first name before the loop and the next one at the end of it: while name != \"stop\": … name = input(\"Team: \"). Then stop never gets a height.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Keeps the highest height so far, starting at a value every height beats",
+     "feedback": "Compare each one with the highest so far, and keep it if it is bigger: if cm > highest: highest = cm. Start highest at 0, which every height beats.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "safeStart": 0
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Keeps the name with it, inside the same if",
+     "feedback": "Inside the same if, keep the name too: team = name. Outside the if it would be the last name, not the winning team.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "compareOnly": true,
+      "alsoSets": "*"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the name and the highest height in a message, after the loop",
+     "feedback": "After the loop (not indented), show both with words: print(\"Tallest tower:\", team, highest).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_expected",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_after_loop"
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "> or >= are both fine (a tie isn't decided by the question).",
+    "Storing every value in arrays and searching them afterwards works and gets the marks, but the running highest is shorter.",
+    "The tests put the highest first, in the middle and last, and have a tie."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "highest = 0\nteam = \"\"\nname = input(\"Team: \")\nwhile name != \"stop\":\n    cm = int(input(\"Height in cm: \"))\n    if cm > highest:\n        highest = cm\n        team = name\n    name = input(\"Team: \")\nprint(\"Tallest tower:\", team, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "W",
+     "code": "highest = 1000\nteam = \"\"\nname = input(\"Team: \")\nwhile name != \"stop\":\n    cm = int(input(\"Height in cm: \"))\n    if cm > highest:\n        highest = cm\n        team = name\n    name = input(\"Team: \")\nprint(\"Tallest tower:\", team, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "highest starts at 1000, which no height beats (MP4 follows through)",
+     "mistake": "wrong-start"
+    },
+    {
+     "id": "O",
+     "code": "highest = 0\nteam = \"\"\nname = input(\"Team: \")\nwhile name != \"stop\":\n    cm = int(input(\"Height in cm: \"))\n    if cm > highest:\n        highest = cm\n    team = name\n    name = input(\"Team: \")\nprint(\"Tallest tower:\", team, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The name is kept outside the if, so it is always the last name (MP4 follows through)",
+     "mistake": "name-outside-if"
+    },
+    {
+     "id": "G1",
+     "code": "highest = 0\nwhile True:\n    name = input(\"Team: \")\n    if name == \"stop\":\n        break\n    cm = int(input(\"Height in cm: \"))\n    if cm >= highest:\n        highest = cm\n        team = name\nprint(f\"Tallest tower: {team} {highest}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: while True with a break, >= (a tie goes to the later name) and an f-string",
+     "mistake": "ties"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "fill",
+    "code": "highest = ____\nteam = \"\"\nname = input(\"Team: \")\nwhile name != ____:\n    cm = int(input(\"Height in cm: \"))\n    if cm ____ highest:\n        highest = ____\n        team = ____\n    name = input(\"Team: \")\nprint(\"Tallest tower:\", team, highest)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "\"stop\"",
+       "'stop'"
+      ]
+     },
+     {
+      "accept": [
+       ">",
+       ">="
+      ]
+     },
+     {
+      "accept": [
+       "cm"
+      ]
+     },
+     {
+      "accept": [
+       "name"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C6-R4A",
+   "title": "Juggling contest",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A circus club counts how many catches each juggler makes before a drop.",
+   "bullets": [
+    "takes each juggler and number of catches as input, until stop is entered",
+    "keeps the highest number of catches",
+    "keeps the name that goes with it",
+    "outputs the name and the highest number of catches in a message after the loop."
+   ],
+   "sayItSimply": "Build it a step at a time: the loop of inputs, the highest so far, the name with it, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B16",
+    "B11"
+   ],
+   "modelPython": "highest = 0\nstar = \"\"\nname = input(\"Juggler: \")\nwhile name != \"stop\":\n    catches = int(input(\"Catches: \"))\n    if catches > highest:\n        highest = catches\n        star = name\n    name = input(\"Juggler: \")\nprint(\"Most catches:\", star, highest)\n",
+   "modelERL": "highest = 0\nstar = \"\"\nname = input(\"Juggler: \")\nwhile name != \"stop\"\n    catches = input(\"Catches: \")\n    if catches > highest then\n        highest = catches\n        star = name\n    endif\n    name = input(\"Juggler: \")\nendwhile\nprint(\"Most catches: \" + str(star) + \" \" + str(highest))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Ari",
+      "23",
+      "Bram",
+      "51",
+      "Cleo",
+      "40",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Bram"
+     ],
+     "expectNotText": [
+      "Ari",
+      "Cleo"
+     ],
+     "expectNumbers": [
+      51
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Dita",
+      "66",
+      "Ezra",
+      "12",
+      "Faye",
+      "35",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Dita"
+     ],
+     "expectNotText": [
+      "Ezra",
+      "Faye"
+     ],
+     "expectNumbers": [
+      66
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Gino",
+      "8",
+      "Hugo",
+      "29",
+      "Iris",
+      "74",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Iris"
+     ],
+     "expectNotText": [
+      "Gino",
+      "Hugo"
+     ],
+     "expectNumbers": [
+      74
+     ]
+    },
+    {
+     "id": "t4",
+     "inputs": [
+      "Ari",
+      "30",
+      "Cleo",
+      "30",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectNumbers": [
+      30
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B8",
+     "text": "Takes each name and number of catches as input inside a loop that ends when stop is entered (stop isn't counted)",
+     "feedback": "Ask for the first name before the loop and the next one at the end of it: while name != \"stop\": … name = input(\"Juggler: \"). Then stop never gets a number of catches.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Keeps the highest number of catches so far, starting at a value every number of catches beats",
+     "feedback": "Compare each one with the highest so far, and keep it if it is bigger: if catches > highest: highest = catches. Start highest at 0, which every number of catches beats.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "safeStart": 0
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Keeps the name with it, inside the same if",
+     "feedback": "Inside the same if, keep the name too: star = name. Outside the if it would be the last name, not the star.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "compareOnly": true,
+      "alsoSets": "*"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the name and the highest number of catches in a message, after the loop",
+     "feedback": "After the loop (not indented), show both with words: print(\"Most catches:\", star, highest).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_expected",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_after_loop"
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "> or >= are both fine (a tie isn't decided by the question).",
+    "Storing every value in arrays and searching them afterwards works and gets the marks, but the running highest is shorter.",
+    "The tests put the highest first, in the middle and last, and have a tie."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "highest = 0\nstar = \"\"\nname = input(\"Juggler: \")\nwhile name != \"stop\":\n    catches = int(input(\"Catches: \"))\n    if catches > highest:\n        highest = catches\n        star = name\n    name = input(\"Juggler: \")\nprint(\"Most catches:\", star, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "O",
+     "code": "highest = 0\nstar = \"\"\nname = input(\"Juggler: \")\nwhile name != \"stop\":\n    catches = int(input(\"Catches: \"))\n    if catches > highest:\n        highest = catches\n    star = name\n    name = input(\"Juggler: \")\nprint(\"Most catches:\", star, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The name is kept outside the if, so it is always the last name (MP4 follows through)",
+     "mistake": "name-outside-if"
+    },
+    {
+     "id": "S",
+     "code": "highest = 0\nstar = \"\"\nname = \"\"\nwhile name != \"stop\":\n    name = input(\"Juggler: \")\n    catches = int(input(\"Catches: \"))\n    if catches > highest:\n        highest = catches\n        star = name\nprint(\"Most catches:\", star, highest)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "stop is asked for a number of catches and counted (MP4 follows through)",
+     "mistake": "stop-counted"
+    },
+    {
+     "id": "P",
+     "code": "highest = 0\nstar = \"\"\nname = input(\"Juggler: \")\nwhile name != \"stop\":\n    catches = int(input(\"Catches: \"))\n    if catches > highest:\n        highest = catches\n        star = name\n    name = input(\"Juggler: \")\n    print(\"Most catches:\", star, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Output inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "A",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Take each name and number of catches as input, in a loop that stops at stop",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "finishes_on_stop",
+         "tests": [
+          "t1",
+          "t2",
+          "t3",
+          "t4"
+         ],
+         "spareUnused": true
+        },
+        {
+         "rule": "has_loop",
+         "withInput": true
+        }
+       ]
+      },
+      "code": "name = input(\"Juggler: \")\nwhile name != \"stop\":\n    catches = int(input(\"Catches: \"))\n    name = input(\"Juggler: \")"
+     },
+     {
+      "n": 2,
+      "task": "Keep the highest number of catches so far",
+      "check": {
+       "kind": "code",
+       "rule": "running_extreme",
+       "find": "max",
+       "safeStart": 0
+      },
+      "code": "highest = 0\nname = input(\"Juggler: \")\nwhile name != \"stop\":\n    catches = int(input(\"Catches: \"))\n    if catches > highest:\n        highest = catches\n    name = input(\"Juggler: \")"
+     },
+     {
+      "n": 3,
+      "task": "Keep the name with it, in the same if",
+      "check": {
+       "kind": "code",
+       "rule": "running_extreme",
+       "find": "max",
+       "compareOnly": true,
+       "alsoSets": "*"
+      },
+      "code": "highest = 0\nstar = \"\"\nname = input(\"Juggler: \")\nwhile name != \"stop\":\n    catches = int(input(\"Catches: \"))\n    if catches > highest:\n        highest = catches\n        star = name\n    name = input(\"Juggler: \")"
+     },
+     {
+      "n": 4,
+      "task": "Output the name and the number of catches in a message after the loop",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_text",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "prints_expected",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      },
+      "code": "highest = 0\nstar = \"\"\nname = input(\"Juggler: \")\nwhile name != \"stop\":\n    catches = int(input(\"Catches: \"))\n    if catches > highest:\n        highest = catches\n        star = name\n    name = input(\"Juggler: \")\nprint(\"Most catches:\", star, highest)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C6-R4B",
+   "title": "Go-karting",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A go-kart track records each driver's best lap, in seconds. The lowest time wins.",
+   "bullets": [
+    "takes each driver and lap time as input, until stop is entered",
+    "keeps the lowest lap time",
+    "keeps the name that goes with it",
+    "outputs the name and the lowest lap time in a message after the loop."
+   ],
+   "sayItSimply": "Build it a step at a time: the loop of inputs, the lowest so far, the name with it, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B16",
+    "B11"
+   ],
+   "modelPython": "lowest = 1000\nleader = \"\"\nname = input(\"Driver: \")\nwhile name != \"stop\":\n    lap = int(input(\"Lap time: \"))\n    if lap < lowest:\n        lowest = lap\n        leader = name\n    name = input(\"Driver: \")\nprint(\"Pole position:\", leader, lowest)\n",
+   "modelERL": "lowest = 1000\nleader = \"\"\nname = input(\"Driver: \")\nwhile name != \"stop\"\n    lap = input(\"Lap time: \")\n    if lap < lowest then\n        lowest = lap\n        leader = name\n    endif\n    name = input(\"Driver: \")\nendwhile\nprint(\"Pole position: \" + str(leader) + \" \" + str(lowest))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Jax",
+      "48",
+      "Kim",
+      "42",
+      "Leo",
+      "55",
+      "stop"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Kim"
+     ],
+     "expectNotText": [
+      "Jax",
+      "Leo"
+     ],
+     "expectNumbers": [
+      42
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Mia",
+      "39",
+      "Nate",
+      "47",
+      "Odin",
+      "44",
+      "stop"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Mia"
+     ],
+     "expectNotText": [
+      "Nate",
+      "Odin"
+     ],
+     "expectNumbers": [
+      39
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Pru",
+      "60",
+      "Quentin",
+      "52",
+      "Remy",
+      "41",
+      "stop"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Remy"
+     ],
+     "expectNotText": [
+      "Pru",
+      "Quentin"
+     ],
+     "expectNumbers": [
+      41
+     ]
+    },
+    {
+     "id": "t4",
+     "inputs": [
+      "Jax",
+      "45",
+      "Leo",
+      "45",
+      "stop"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectNumbers": [
+      45
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B8",
+     "text": "Takes each name and lap time as input inside a loop that ends when stop is entered (stop isn't counted)",
+     "feedback": "Ask for the first name before the loop and the next one at the end of it: while name != \"stop\": … name = input(\"Driver: \"). Then stop never gets a lap time.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Keeps the lowest lap time so far, starting at a value every lap time beats",
+     "feedback": "Compare each one with the lowest so far, and keep it if it is smaller: if lap < lowest: lowest = lap. Start lowest at 1000, which every lap time beats.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "min",
+      "safeStart": 100
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Keeps the name with it, inside the same if",
+     "feedback": "Inside the same if, keep the name too: leader = name. Outside the if it would be the last name, not the leader.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "min",
+      "compareOnly": true,
+      "alsoSets": "*"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the name and the lowest lap time in a message, after the loop",
+     "feedback": "After the loop (not indented), show both with words: print(\"Pole position:\", leader, lowest).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_expected",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_after_loop"
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "< or <= are both fine (a tie isn't decided by the question).",
+    "Storing every value in arrays and searching them afterwards works and gets the marks, but the running lowest is shorter.",
+    "The tests put the lowest first, in the middle and last, and have a tie."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "lowest = 1000\nleader = \"\"\nname = input(\"Driver: \")\nwhile name != \"stop\":\n    lap = int(input(\"Lap time: \"))\n    if lap < lowest:\n        lowest = lap\n        leader = name\n    name = input(\"Driver: \")\nprint(\"Pole position:\", leader, lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "O",
+     "code": "lowest = 1000\nleader = \"\"\nname = input(\"Driver: \")\nwhile name != \"stop\":\n    lap = int(input(\"Lap time: \"))\n    if lap < lowest:\n        lowest = lap\n    leader = name\n    name = input(\"Driver: \")\nprint(\"Pole position:\", leader, lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The name is kept outside the if, so it is always the last name (MP4 follows through)",
+     "mistake": "name-outside-if"
+    },
+    {
+     "id": "S",
+     "code": "lowest = 1000\nleader = \"\"\nname = \"\"\nwhile name != \"stop\":\n    name = input(\"Driver: \")\n    lap = int(input(\"Lap time: \"))\n    if lap < lowest:\n        lowest = lap\n        leader = name\nprint(\"Pole position:\", leader, lowest)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "stop is asked for a lap time and counted (MP4 follows through)",
+     "mistake": "stop-counted"
+    },
+    {
+     "id": "P",
+     "code": "lowest = 1000\nleader = \"\"\nname = input(\"Driver: \")\nwhile name != \"stop\":\n    lap = int(input(\"Lap time: \"))\n    if lap < lowest:\n        lowest = lap\n        leader = name\n    name = input(\"Driver: \")\n    print(\"Pole position:\", leader, lowest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Output inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "B",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Take each name and lap time as input, in a loop that stops at stop",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "finishes_on_stop",
+         "tests": [
+          "t1",
+          "t2",
+          "t3",
+          "t4"
+         ],
+         "spareUnused": true
+        },
+        {
+         "rule": "has_loop",
+         "withInput": true
+        }
+       ]
+      },
+      "code": "name = input(\"Driver: \")\nwhile name != \"stop\":\n    lap = int(input(\"Lap time: \"))\n    name = input(\"Driver: \")"
+     },
+     {
+      "n": 2,
+      "task": "Keep the lowest lap time so far",
+      "check": {
+       "kind": "code",
+       "rule": "running_extreme",
+       "find": "min",
+       "safeStart": 100
+      },
+      "code": "lowest = 1000\nname = input(\"Driver: \")\nwhile name != \"stop\":\n    lap = int(input(\"Lap time: \"))\n    if lap < lowest:\n        lowest = lap\n    name = input(\"Driver: \")"
+     },
+     {
+      "n": 3,
+      "task": "Keep the name with it, in the same if",
+      "check": {
+       "kind": "code",
+       "rule": "running_extreme",
+       "find": "min",
+       "compareOnly": true,
+       "alsoSets": "*"
+      },
+      "code": "lowest = 1000\nleader = \"\"\nname = input(\"Driver: \")\nwhile name != \"stop\":\n    lap = int(input(\"Lap time: \"))\n    if lap < lowest:\n        lowest = lap\n        leader = name\n    name = input(\"Driver: \")"
+     },
+     {
+      "n": 4,
+      "task": "Output the name and the lap time in a message after the loop",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_text",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "prints_expected",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      },
+      "code": "lowest = 1000\nleader = \"\"\nname = input(\"Driver: \")\nwhile name != \"stop\":\n    lap = int(input(\"Lap time: \"))\n    if lap < lowest:\n        lowest = lap\n        leader = name\n    name = input(\"Driver: \")\nprint(\"Pole position:\", leader, lowest)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C6-R4C",
+   "title": "Fishing match",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A fishing match weighs each angler's catch, in ounces.",
+   "bullets": [
+    "takes each angler and catch as input, until stop is entered",
+    "keeps the highest catch",
+    "keeps the name that goes with it",
+    "outputs the name and the highest catch in a message after the loop."
+   ],
+   "sayItSimply": "Build it a step at a time: the loop of inputs, the biggest so far, the name with it, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B16",
+    "B11"
+   ],
+   "modelPython": "highest = 0\nangler = \"\"\nname = input(\"Angler: \")\nwhile name != \"stop\":\n    ounces = int(input(\"Catch in ounces: \"))\n    if ounces > highest:\n        highest = ounces\n        angler = name\n    name = input(\"Angler: \")\nprint(\"Biggest catch:\", angler, highest)\n",
+   "modelERL": "highest = 0\nangler = \"\"\nname = input(\"Angler: \")\nwhile name != \"stop\"\n    ounces = input(\"Catch in ounces: \")\n    if ounces > highest then\n        highest = ounces\n        angler = name\n    endif\n    name = input(\"Angler: \")\nendwhile\nprint(\"Biggest catch: \" + str(angler) + \" \" + str(highest))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Sid",
+      "140",
+      "Tess",
+      "310",
+      "Uri",
+      "95",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Tess"
+     ],
+     "expectNotText": [
+      "Sid",
+      "Uri"
+     ],
+     "expectNumbers": [
+      310
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Val",
+      "400",
+      "Wyn",
+      "80",
+      "Xan",
+      "210",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Val"
+     ],
+     "expectNotText": [
+      "Wyn",
+      "Xan"
+     ],
+     "expectNumbers": [
+      400
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Yas",
+      "60",
+      "Zoe",
+      "150",
+      "Abe",
+      "280",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectText": [
+      "Abe"
+     ],
+     "expectNotText": [
+      "Yas",
+      "Zoe"
+     ],
+     "expectNumbers": [
+      280
+     ]
+    },
+    {
+     "id": "t4",
+     "inputs": [
+      "Sid",
+      "200",
+      "Uri",
+      "200",
+      "stop"
+     ],
+     "spare": [
+      "999"
+     ],
+     "expectNumbers": [
+      200
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B8",
+     "text": "Takes each name and catch as input inside a loop that ends when stop is entered (stop isn't counted)",
+     "feedback": "Ask for the first name before the loop and the next one at the end of it: while name != \"stop\": … name = input(\"Angler: \"). Then stop never gets a catch.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Keeps the highest catch so far, starting at a value every catch beats",
+     "feedback": "Compare each one with the highest so far, and keep it if it is bigger: if ounces > highest: highest = ounces. Start highest at 0, which every catch beats.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "safeStart": 0
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Keeps the name with it, inside the same if",
+     "feedback": "Inside the same if, keep the name too: angler = name. Outside the if it would be the last name, not the winner.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "compareOnly": true,
+      "alsoSets": "*"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs the name and the highest catch in a message, after the loop",
+     "feedback": "After the loop (not indented), show both with words: print(\"Biggest catch:\", angler, highest).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_expected",
+        "tests": [
+         "t1",
+         "t2",
+         "t3",
+         "t4"
+        ]
+       },
+       {
+        "rule": "prints_after_loop"
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "> or >= are both fine (a tie isn't decided by the question).",
+    "Storing every value in arrays and searching them afterwards works and gets the marks, but the running highest is shorter.",
+    "The tests put the highest first, in the middle and last, and have a tie."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "highest = 0\nangler = \"\"\nname = input(\"Angler: \")\nwhile name != \"stop\":\n    ounces = int(input(\"Catch in ounces: \"))\n    if ounces > highest:\n        highest = ounces\n        angler = name\n    name = input(\"Angler: \")\nprint(\"Biggest catch:\", angler, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "O",
+     "code": "highest = 0\nangler = \"\"\nname = input(\"Angler: \")\nwhile name != \"stop\":\n    ounces = int(input(\"Catch in ounces: \"))\n    if ounces > highest:\n        highest = ounces\n    angler = name\n    name = input(\"Angler: \")\nprint(\"Biggest catch:\", angler, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The name is kept outside the if, so it is always the last name (MP4 follows through)",
+     "mistake": "name-outside-if"
+    },
+    {
+     "id": "S",
+     "code": "highest = 0\nangler = \"\"\nname = \"\"\nwhile name != \"stop\":\n    name = input(\"Angler: \")\n    ounces = int(input(\"Catch in ounces: \"))\n    if ounces > highest:\n        highest = ounces\n        angler = name\nprint(\"Biggest catch:\", angler, highest)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "stop is asked for a catch and counted (MP4 follows through)",
+     "mistake": "stop-counted"
+    },
+    {
+     "id": "P",
+     "code": "highest = 0\nangler = \"\"\nname = input(\"Angler: \")\nwhile name != \"stop\":\n    ounces = int(input(\"Catch in ounces: \"))\n    if ounces > highest:\n        highest = ounces\n        angler = name\n    name = input(\"Angler: \")\n    print(\"Biggest catch:\", angler, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Output inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "C",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Take each name and catch as input, in a loop that stops at stop",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "finishes_on_stop",
+         "tests": [
+          "t1",
+          "t2",
+          "t3",
+          "t4"
+         ],
+         "spareUnused": true
+        },
+        {
+         "rule": "has_loop",
+         "withInput": true
+        }
+       ]
+      },
+      "code": "name = input(\"Angler: \")\nwhile name != \"stop\":\n    ounces = int(input(\"Catch in ounces: \"))\n    name = input(\"Angler: \")"
+     },
+     {
+      "n": 2,
+      "task": "Keep the highest catch so far",
+      "check": {
+       "kind": "code",
+       "rule": "running_extreme",
+       "find": "max",
+       "safeStart": 0
+      },
+      "code": "highest = 0\nname = input(\"Angler: \")\nwhile name != \"stop\":\n    ounces = int(input(\"Catch in ounces: \"))\n    if ounces > highest:\n        highest = ounces\n    name = input(\"Angler: \")"
+     },
+     {
+      "n": 3,
+      "task": "Keep the name with it, in the same if",
+      "check": {
+       "kind": "code",
+       "rule": "running_extreme",
+       "find": "max",
+       "compareOnly": true,
+       "alsoSets": "*"
+      },
+      "code": "highest = 0\nangler = \"\"\nname = input(\"Angler: \")\nwhile name != \"stop\":\n    ounces = int(input(\"Catch in ounces: \"))\n    if ounces > highest:\n        highest = ounces\n        angler = name\n    name = input(\"Angler: \")"
+     },
+     {
+      "n": 4,
+      "task": "Output the name and the catch in a message after the loop",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_text",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "prints_expected",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      },
+      "code": "highest = 0\nangler = \"\"\nname = input(\"Angler: \")\nwhile name != \"stop\":\n    ounces = int(input(\"Catch in ounces: \"))\n    if ounces > highest:\n        highest = ounces\n        angler = name\n    name = input(\"Angler: \")\nprint(\"Biggest catch:\", angler, highest)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C6-Q1",
+   "title": "Quiz teams",
+   "marks": 6,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A quiz records the score of each team.",
+   "bullets": [
+    "repeatedly takes as input a team name and its score until the team name stop is entered",
+    "then outputs the name of the team with the highest score and its score in a message."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B1",
+    "B8",
+    "B16",
+    "B11"
+   ],
+   "modelPython": "highest = 0\nbest = \"\"\nteam = input(\"Team name: \")\nwhile team != \"stop\":\n    score = int(input(\"Score: \"))\n    if score > highest:\n        highest = score\n        best = team\n    team = input(\"Team name: \")\nprint(\"The winner is\", best, \"with\", highest)\n",
+   "modelERL": "highest = 0\nbest = \"\"\nteam = input(\"Team name: \")\nwhile team != \"stop\"\n    score = input(\"Score: \")\n    if score > highest then\n        highest = score\n        best = team\n    endif\n    team = input(\"Team name: \")\nendwhile\nprint(\"The winner is \" + str(best) + \" with \" + str(highest))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "Owls",
+      "12",
+      "Foxes",
+      "18",
+      "Bats",
+      "9",
+      "stop"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Foxes"
+     ],
+     "expectNotText": [
+      "Owls",
+      "Bats"
+     ],
+     "expectNumbers": [
+      18
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "Lions",
+      "20",
+      "Hawks",
+      "5",
+      "stop"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Lions"
+     ],
+     "expectNotText": [
+      "Hawks"
+     ],
+     "expectNumbers": [
+      20
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [
+      "Moles",
+      "3",
+      "Seals",
+      "7",
+      "Crabs",
+      "15",
+      "stop"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectText": [
+      "Crabs"
+     ],
+     "expectNotText": [
+      "Moles",
+      "Seals"
+     ],
+     "expectNumbers": [
+      15
+     ]
+    },
+    {
+     "id": "d",
+     "inputs": [
+      "Kites",
+      "10",
+      "Newts",
+      "10",
+      "stop"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectNumbers": [
+      10
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Inputs inside the loop",
+     "feedback": "Ask for each team's score inside the loop, and the next team name at the end of it.",
+     "check": {
+      "kind": "code",
+      "rule": "has_loop",
+      "withInput": true
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B8",
+     "text": "Loop until stop",
+     "feedback": "Loop while the team name isn't stop: while team != \"stop\":. Ask for the next name at the end of the loop, so stop never gets a score.",
+     "check": {
+      "kind": "test",
+      "rule": "finishes_on_stop",
+      "tests": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "spareUnused": true
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Compares score with highest",
+     "feedback": "Compare each score with the highest so far: if score > highest:.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "compareOnly": true
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B16",
+     "text": "Updates highest and the team name together",
+     "feedback": "Inside the same if, keep both: highest = score and best = team. Start highest at 0, below every score.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "alsoSets": "*",
+      "safeStart": 0
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Output after the loop",
+     "feedback": "Show the result once, after the loop (not indented).",
+     "check": {
+      "kind": "code",
+      "rule": "prints_after_loop"
+     }
+    },
+    {
+     "id": "MP6",
+     "block": "B11",
+     "text": "In a message with both",
+     "feedback": "Show the team and its score with words: print(\"The winner is\", best, \"with\", highest).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "a",
+         "b",
+         "c",
+         "d"
+        ]
+       },
+       {
+        "rule": "prints_expected",
+        "tests": [
+         "a",
+         "b",
+         "c",
+         "d"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "prints_message"
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4",
+      "MP5"
+     ]
+    }
+   ],
+   "guidance": [
+    "> or >= are both fine: test d is a tie, and only the score is checked.",
+    "Storing the teams in arrays and searching them after the loop gets the marks too.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "highest = 0\nbest = \"\"\nteam = input(\"Team name: \")\nwhile team != \"stop\":\n    score = int(input(\"Score: \"))\n    if score > highest:\n        highest = score\n        best = team\n    team = input(\"Team name: \")\nprint(\"The winner is\", best, \"with\", highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0,
+      "MP6": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "highest = -1\nwhile True:\n    team = input(\"Team: \")\n    if team == \"stop\":\n        break\n    score = int(input(\"Score: \"))\n    if score >= highest:\n        highest = score\n        winner = team\nprint(f\"{winner} won with {highest} points\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Correct, written differently: while True with a break, >= and an f-string",
+     "mistake": "ties"
+    },
+    {
+     "id": "G",
+     "code": "teams = []\nscores = []\nteam = input(\"Team: \")\nwhile team != \"stop\":\n    teams.append(team)\n    scores.append(int(input(\"Score: \")))\n    team = input(\"Team: \")\nhighest = scores[0]\nbest = teams[0]\nfor i in range(len(scores)):\n    if scores[i] > highest:\n        highest = scores[i]\n        best = teams[i]\nprint(\"Winner:\", best, highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Correct, but long: stored in arrays, then searched",
+     "mistake": "store-then-search"
+    },
+    {
+     "id": "W",
+     "code": "highest = 100\nbest = \"\"\nteam = input(\"Team name: \")\nwhile team != \"stop\":\n    score = int(input(\"Score: \"))\n    if score > highest:\n        highest = score\n        best = team\n    team = input(\"Team name: \")\nprint(\"The winner is\", best, \"with\", highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "highest starts at 100, which no score beats (MP6 follows through)",
+     "mistake": "wrong-start"
+    },
+    {
+     "id": "O",
+     "code": "highest = 0\nbest = \"\"\nteam = input(\"Team name: \")\nwhile team != \"stop\":\n    score = int(input(\"Score: \"))\n    if score > highest:\n        highest = score\n    best = team\n    team = input(\"Team name: \")\nprint(\"The winner is\", best, \"with\", highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "best = team outside the if: always the last team (MP6 follows through)",
+     "mistake": "name-outside-if"
+    },
+    {
+     "id": "S",
+     "code": "highest = 0\nbest = \"\"\nteam = \"\"\nwhile team != \"stop\":\n    team = input(\"Team name: \")\n    score = int(input(\"Score: \"))\n    if score > highest:\n        highest = score\n        best = team\nprint(\"The winner is\", best, \"with\", highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "stop is asked for a score and counted as a team (MP6 follows through)",
+     "mistake": "stop-counted"
+    },
+    {
+     "id": "P",
+     "code": "highest = 0\nbest = \"\"\nteam = input(\"Team name: \")\nwhile team != \"stop\":\n    score = int(input(\"Score: \"))\n    if score > highest:\n        highest = score\n        best = team\n    team = input(\"Team name: \")\n    print(\"The winner is\", best, \"with\", highest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Output inside the loop, after every team",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "C6-Q2",
+   "title": "Cheapest quote",
+   "marks": 5,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A family gets 5 quotes for a new kitchen. Every quote is from £1000 to £2000.",
+   "bullets": [
+    "takes the 5 quotes as input",
+    "outputs the cheapest."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B4",
+    "B1",
+    "B16",
+    "B11"
+   ],
+   "modelPython": "cheapest = 10000\nfor i in range(5):\n    quote = int(input(\"Quote: \"))\n    if quote < cheapest:\n        cheapest = quote\nprint(\"Cheapest quote:\", cheapest)\n",
+   "modelERL": "cheapest = 10000\nfor i = 0 to 4\n    quote = input(\"Quote: \")\n    if quote < cheapest then\n        cheapest = quote\n    endif\nnext i\nprint(\"Cheapest quote: \" + str(cheapest))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "1500",
+      "1200",
+      "1800",
+      "1350",
+      "1900"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectNumbers": [
+      1200
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "1100",
+      "1500",
+      "1600",
+      "1700",
+      "1800"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectNumbers": [
+      1100
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [
+      "2000",
+      "1900",
+      "1800",
+      "1700",
+      "1050"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectNumbers": [
+      1050
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Loop 5",
+     "feedback": "Repeat 5 times: for i in range(5):.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "has_loop"
+       },
+       {
+        "rule": "repeat_count",
+        "by": "inputs",
+        "count": 5,
+        "tests": [
+         "a",
+         "b"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B1",
+     "text": "Input",
+     "feedback": "Ask for each quote inside the loop: quote = int(input(\"Quote: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "has_loop",
+      "withInput": true
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B16",
+     "text": "Running lowest starts right",
+     "feedback": "Start cheapest above every quote (10000), or at the first quote. Starting at 0 means no quote is ever lower.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "min",
+      "compareOnly": true,
+      "safeStart": 2000
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B16",
+     "text": "Compares and updates",
+     "feedback": "Keep each quote that is lower: if quote < cheapest: cheapest = quote.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "min"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Output after",
+     "feedback": "Show the cheapest once, after the loop: print(\"Cheapest quote:\", cheapest).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests put the cheapest in the middle, first and last.",
+    "cheapest starting at the first quote (asked before a loop of 4) is fine.",
+    "min() of a list isn't a running lowest; it isn't expected."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "cheapest = 10000\nfor i in range(5):\n    quote = int(input(\"Quote: \"))\n    if quote < cheapest:\n        cheapest = quote\nprint(\"Cheapest quote:\", cheapest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "cheapest = int(input(\"Quote: \"))\ncount = 1\nwhile count < 5:\n    quote = int(input(\"Quote: \"))\n    if quote <= cheapest:\n        cheapest = quote\n    count += 1\nprint(f\"Cheapest: £{cheapest}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: the first quote as the start, a while loop, <= and an f-string",
+     "mistake": "ties"
+    },
+    {
+     "id": "G",
+     "code": "quotes = []\nfor i in range(5):\n    quotes.append(int(input(\"Quote: \")))\ncheapest = quotes[0]\nfor q in quotes:\n    if q < cheapest:\n        cheapest = q\nprint(\"Cheapest:\", cheapest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, but long: stored in an array, then searched",
+     "mistake": "store-then-search"
+    },
+    {
+     "id": "W",
+     "code": "cheapest = 0\nfor i in range(5):\n    quote = int(input(\"Quote: \"))\n    if quote < cheapest:\n        cheapest = quote\nprint(\"Cheapest quote:\", cheapest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "cheapest starts at 0, so no quote is ever lower (MP5 follows through)",
+     "mistake": "wrong-start"
+    },
+    {
+     "id": "P",
+     "code": "cheapest = 10000\nfor i in range(5):\n    quote = int(input(\"Quote: \"))\n    if quote < cheapest:\n        cheapest = quote\n    print(\"Cheapest quote:\", cheapest)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "Output inside the loop, after every quote",
+     "mistake": "printed-in-loop"
+    },
+    {
+     "id": "R",
+     "code": "cheapest = 10000\nfor i in range(4):\n    quote = int(input(\"Quote: \"))\n    if quote < cheapest:\n        cheapest = quote\nprint(\"Cheapest quote:\", cheapest)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(4): only 4 quotes (MP5 follows through)"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "C6-Q3",
+   "title": "Hottest day",
+   "marks": 5,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A weather club records the temperature each day. Temperatures can be below 0.",
+   "bullets": [
+    "takes a temperature as input for each day until -99 is entered",
+    "then outputs the highest temperature and how many days were entered."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B8",
+    "B1",
+    "B16",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "highest = -100\ndays = 0\ntemp = int(input(\"Temperature: \"))\nwhile temp != -99:\n    days = days + 1\n    if temp > highest:\n        highest = temp\n    temp = int(input(\"Temperature: \"))\nprint(\"Highest:\", highest, \"Days:\", days)\n",
+   "modelERL": "highest = -100\ndays = 0\ntemp = input(\"Temperature: \")\nwhile temp != -99\n    days = days + 1\n    if temp > highest then\n        highest = temp\n    endif\n    temp = input(\"Temperature: \")\nendwhile\nprint(\"Highest: \" + str(highest) + \" Days: \" + str(days))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "14",
+      "21",
+      "17",
+      "-99"
+     ],
+     "spare": [
+      "30"
+     ],
+     "expectNumbers": [
+      21,
+      3
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "25",
+      "12",
+      "-99"
+     ],
+     "spare": [
+      "30"
+     ],
+     "expectNumbers": [
+      25,
+      2
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [
+      "-5",
+      "-2",
+      "-8",
+      "-1",
+      "-99"
+     ],
+     "spare": [
+      "30"
+     ],
+     "expectNumbers": [
+      -1,
+      4
+     ]
+    },
+    {
+     "id": "a2",
+     "inputs": [
+      "14",
+      "21",
+      "17",
+      "-99"
+     ],
+     "spare": [
+      "30"
+     ],
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "c2",
+     "inputs": [
+      "-5",
+      "-2",
+      "-8",
+      "-1",
+      "-99"
+     ],
+     "spare": [
+      "30"
+     ],
+     "expectNumbers": [
+      4
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B8",
+     "text": "Loop until -99",
+     "feedback": "Loop while the temperature isn't -99, asking for the next one at the end of the loop: while temp != -99:.",
+     "check": {
+      "kind": "test",
+      "rule": "finishes_on_stop",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ],
+      "spareUnused": true
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B16",
+     "text": "Running highest",
+     "feedback": "Keep the highest so far: if temp > highest: highest = temp. Start below every temperature (-100), not at 0: temperatures can be below 0.",
+     "check": {
+      "kind": "code",
+      "rule": "running_extreme",
+      "find": "max",
+      "safeStart": -60
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Count",
+     "feedback": "Add 1 for each day inside the loop: days = days + 1 (days = 0 before it).",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B8",
+     "text": "-99 not counted",
+     "feedback": "-99 only stops the loop: it isn't a day. Check for -99 before counting, so the count is right.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected",
+      "tests": [
+       "a2",
+       "c2"
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Both output",
+     "feedback": "After the loop, show both: print(\"Highest:\", highest, \"Days:\", days).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The brief lists four mark points for 5 marks; \"-99 not counted\" is its own mark here (MP4).",
+    "Test c has only temperatures below 0, so highest = 0 at the start gives the wrong answer.",
+    "Starting highest at the first temperature is fine. Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "highest = -100\ndays = 0\ntemp = int(input(\"Temperature: \"))\nwhile temp != -99:\n    days = days + 1\n    if temp > highest:\n        highest = temp\n    temp = int(input(\"Temperature: \"))\nprint(\"Highest:\", highest, \"Days:\", days)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "days = 0\ntemp = int(input(\"Temp: \"))\nhighest = temp\nwhile temp != -99:\n    days += 1\n    if temp >= highest:\n        highest = temp\n    temp = int(input(\"Temp: \"))\nprint(f\"Highest {highest}, over {days} days\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: the first temperature as the start, += and an f-string",
+     "mistake": "ties"
+    },
+    {
+     "id": "W",
+     "code": "highest = 0\ndays = 0\ntemp = int(input(\"Temperature: \"))\nwhile temp != -99:\n    days = days + 1\n    if temp > highest:\n        highest = temp\n    temp = int(input(\"Temperature: \"))\nprint(\"Highest:\", highest, \"Days:\", days)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "highest starts at 0: wrong when every temperature is below 0 (MP5 follows through)",
+     "mistake": "wrong-start"
+    },
+    {
+     "id": "S",
+     "code": "highest = -100\ndays = 0\ntemp = 0\nwhile temp != -99:\n    temp = int(input(\"Temperature: \"))\n    days = days + 1\n    if temp > highest:\n        highest = temp\nprint(\"Highest:\", highest, \"Days:\", days)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "-99 is counted as a day (MP5 follows through)",
+     "mistake": "stop-counted"
+    },
+    {
+     "id": "P",
+     "code": "highest = -100\ndays = 0\ntemp = int(input(\"Temperature: \"))\nwhile temp != -99:\n    days = days + 1\n    if temp > highest:\n        highest = temp\n    temp = int(input(\"Temperature: \"))\n    print(\"Highest:\", highest, \"Days:\", days)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "Output inside the loop, every day",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "Rungs 1–4 practise one shape in 12 contexts: a name and a value until a stop word, a running highest (8 variants) or lowest (4) kept with its name in the same if, and the output after the loop. The tests put the best value first, in the middle and last, plus a tie (only the value checked)."
+  },
+  {
+   "text": "Storing every value in arrays and searching them after the loop works, so it gets full marks (test answers tagged store-then-search). The brief calls it a mistake to teach away from; it isn't penalised."
+  },
+  {
+   "text": "> or >= both get the marks (the questions don't say who wins a tie); the test answers that use >= are tagged ties."
+  },
+  {
+   "text": "\"Stop isn't counted\" is checked by running: the spare input after the stop word is a value that would win, so an answer that asks for a value after stop uses it and loses the loop mark only; the output follows through."
+  },
+  {
+   "text": "The safe start is judged on the code: a start every value beats (0 for heights and scores, 1000 or more for times, -100 for temperatures) or the first value. Hottest day: highest = 0 is wrong, since temperatures can be below 0 (test c)."
+  },
+  {
+   "text": "Hottest day: the brief lists four mark points for 5 marks, so \"-99 not counted\" is its own mark (MP4), checked on the count alone. Quiz teams: \"output after the loop\" (MP5) is judged on the code, and \"in a message with both\" (MP6) by running, following through."
+  }
+ ]
+}

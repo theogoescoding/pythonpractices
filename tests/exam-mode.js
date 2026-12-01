@@ -820,6 +820,57 @@ console.log("Marker rules (EM4)");
   add5("compares_bound: a chained comparison counts as its two halves", q5, { rule: "compares_bound", atLeast: 11 }, "a = 12\nif 11 <= a <= 16:\n    print(a)\n", "a = 12\nif 11 < a <= 16:\n    print(a)\n");
   const rr5 = runMarker(r5);
   r5.forEach((j, i) => check(rr5[i].passed === j.want, j.what + " (got " + rr5[i].passed + ")"));
+  // Content batch 6 (C5–C8): the new rules, the and-or-swapped mistake and the uncast-input rerun.
+  const r6 = [];
+  const add6 = (what, q, chk, pass, fail) => {
+    r6.push({ what: what + ": passes", code: pass, question: q, check: chk, want: true });
+    for (const f of [].concat(fail)) r6.push({ what: what + ": fails " + JSON.stringify(f.slice(0, 60)), code: f, question: q, check: chk, want: false });
+  };
+  const q6 = Q([T("n", { inputs: ["2"], spare: ["9"] })], "table = [[\"Mon\", \"4\"], [\"Tue\", \"6\"]]\n");
+  add6("compares_len: len(…) compared with the value, either way round", q6, { rule: "compares_len", value: 4 },
+    "p = input()\nwhile 4 != len(p):\n    p = input()\n", ["p = input()\nwhile len(p) != 5:\n    p = input()\n", "p = input()\nwhile p != 4:\n    p = input()\n", "p = input()\nn = len(p)\n"]);
+  add6("compares_all: every value, written out or with in / not in a list", q6, { rule: "compares_all", values: ["A", "B", "C"] },
+    "c = input()\nwhile c != \"A\" and c != \"B\" and c != \"C\":\n    c = input()\n",
+    ["c = input()\nwhile c != \"A\" and c != \"B\":\n    c = input()\n", "c = input()\nd = input()\nwhile c != \"A\" and d != \"B\" and d != \"C\":\n    c = input()\n"]);
+  add6("compares_all: not in a list of them all", q6, { rule: "compares_all", values: ["A", "B", "C"] }, "c = input()\nwhile c not in [\"A\", \"B\", \"C\"]:\n    c = input()\n",
+    "c = input()\nwhile c not in [\"A\", \"C\"]:\n    c = input()\n");
+  add6("compares_expr +: the answer compared with a + b, or a variable holding it", q6, { rule: "compares_expr", op: "+" },
+    "a = 2\nb = 3\ns = a + b\nx = int(input())\nif x == s:\n    print(1)\n", ["a = 2\nb = 3\nx = int(input())\nif x == a * b:\n    print(1)\n", "a = 2\nb = 3\nprint(a + b)\n"]);
+  add6("compares_cell: table[i][0] or row[0] compared with the input", q6, { rule: "compares_cell", name: "table", col: 0 },
+    "d = input()\nfor row in table:\n    if row[0] == d:\n        print(row[1])\n",
+    ["d = input()\nfor row in table:\n    if row[1] == d:\n        print(row[1])\n", "d = input()\nfor i in range(2):\n    if table[0] == d:\n        print(1)\n", "d = input()\nfor row in table:\n    if row[0] == \"Mon\":\n        print(1)\n"]);
+  add6("compares_cell with a value: table[i][0] compared with the text", q6, { rule: "compares_cell", name: "table", col: 0, with: "Mon" },
+    "for i in range(2):\n    if table[i][0] == \"Mon\":\n        print(1)\n", "for i in range(2):\n    if table[0][i] == \"Mon\":\n        print(1)\n");
+  add6("compares_after_loop: two totals compared after the loop, not in it", q6, { rule: "compares_after_loop" },
+    "a = 0\nb = 0\nfor i in range(3):\n    a += i\n    b += 1\nif a > b:\n    print(1)\n",
+    ["a = 0\nb = 0\nfor i in range(3):\n    a += i\n    b += 1\n    if a > b:\n        print(1)\n", "a = 0\nfor i in range(3):\n    a += i\nif a > 2:\n    print(1)\n"]);
+  add6("running_extreme alsoSets *: any other variable set in the same if", qmm, { rule: "running_extreme", find: "max", alsoSets: "*" },
+    "hi = 0\nfor i in range(3):\n    s = sales[i]\n    if s > hi:\n        hi = s\n        who = i\n", "hi = 0\nfor i in range(3):\n    s = sales[i]\n    if s > hi:\n        hi = s\n    who = i\n");
+  const qShop = Q([T("s", { inputs: ["1"] })], "sales = [[1, 2], [3, 4]]\n");
+  add6("loops_over_row row input: a loop over the row typed in", qShop, { rule: "loops_over_row", name: "sales", row: { input: 1 } },
+    "shop = int(input())\nt = 0\nfor s in sales[shop]:\n    t += s\n", ["shop = int(input())\nt = 0\nfor s in sales[0]:\n    t += s\n", "shop = int(input())\nt = 0\nfor s in sales:\n    t += s[shop]\n"]);
+  const qAge = Q([T("a", { inputs: ["5", "14"], spare: ["9"] })]);
+  add6("failIf and-or-swapped: an and that can never be true, or an or that always is", qAge, { rule: "input_stored", failIf: ["and-or-swapped"] },
+    "a = int(input())\nwhile a < 11 or a > 18:\n    a = int(input())\n",
+    ["a = int(input())\nwhile a < 11 and a > 18:\n    a = int(input())\n", "a = int(input())\nif a >= 11 or a <= 18:\n    print(1)\n", "a = int(input())\nif 11 > a and 18 < a:\n    print(1)\n"]);
+  add6("failIf and-or-swapped: a right range check isn't flagged", qAge, { rule: "input_stored", failIf: ["and-or-swapped"] },
+    "a = int(input())\nif a >= 11 and a <= 18:\n    print(1)\n", []);
+  add6("compares_bound eitherWay: the test for an invalid value, with the same boundary, counts", qAge, { rule: "compares_bound", atLeast: 11, eitherWay: true },
+    "a = int(input())\nwhile a < 11 or a > 18:\n    a = int(input())\n", ["a = int(input())\nwhile a <= 11 or a > 18:\n    a = int(input())\n", "a = int(input())\nwhile a < 10:\n    a = int(input())\n"]);
+  add6("compares_bound eitherWay atMost: a > 18 (or a >= 19) counts for at most 18", qAge, { rule: "compares_bound", atMost: 18, eitherWay: true },
+    "a = int(input())\nwhile a < 11 or a >= 19:\n    a = int(input())\n", "a = int(input())\nwhile a < 11 or a >= 18:\n    a = int(input())\n");
+  const rr6 = runMarker(r6);
+  r6.forEach((j, i) => check(rr6[i].passed === j.want, j.what + " (got " + rr6[i].passed + ")"));
+  // The uncast-input rerun: an answer compared with a + b without int() never matches; it is marked as if cast (note "int").
+  const qsum = Q([T("s", { random: { randint: [3, 4] }, inputs: ["7"], spare: ["9"], expectText: ["Correct"] })]);
+  const ic = runMarker([{ code: "import random\na = random.randint(1, 9)\nb = random.randint(1, 9)\nx = input()\nif x == a + b:\n    print(\"Correct\")\n", question: qsum, check: { rule: "prints_text", tests: ["s"] } },
+    { code: "import random\na = random.randint(1, 9)\nb = random.randint(1, 9)\nx = int(input())\nif x == a + b:\n    print(\"Correct\")\n", question: qsum, check: { rule: "prints_text", tests: ["s"] } },
+    { code: "x = input()\nif x == \"7\":\n    print(\"Correct\")\n", question: qsum, check: { rule: "prints_text", tests: ["s"] } }]);
+  const mv2 = runMarker([{ code: "c = input()\nwhile c != \"A\" and != \"B\" and != \"C\":\n    c = input()\n", question: Q([T("m", { inputs: ["A"] })]), check: { rule: "compares_all", values: ["A", "B", "C"] } }]);
+  check(mv2[0].passed && mv2[0].notes.includes("missing-variable"),
+    "missing-variable repair (batch 6): two missing variables (c != \"A\" and != \"B\" and != \"C\") both get c back, not the word and");
+  check(ic[0].passed && ic[0].notes.includes("int") && ic[1].passed && !ic[1].notes.includes("int") && ic[2].passed && !ic[2].notes.includes("int"),
+    "int rerun (batch 6): x = input() compared with a + b is marked as if cast (note int); not when cast, or compared with a text");
   // Decision 39: f.write(name) with no "\n" keeps its marks; where the question asks for it, it gets the write-newline note.
   const nlq = (on) => Object.assign({ id: "nl", marks: 1, tests: [T("v", { inputs: ["Ben"], spare: ["9"], files: { "v.txt": "Ava\n" }, expectFiles: { "v.txt": "Ava\nBen\n" } })],
     markPoints: [{ id: "MP1", block: "B15", text: "", feedback: "f", check: { rule: "file_contains", tests: ["v"] } }] }, on ? { newlineNote: true } : {});
@@ -831,6 +882,27 @@ console.log("Marker rules (EM4)");
 
 // ---------- 5. The page's own logic (exam.js) ----------
 console.log("The Exam Mode page (exam.js)");
+{
+  // Batch 6: the browser runs a Parsons or Fill rung's tests as the marker does (Exam.testProgram: the test's random
+  // numbers and given code first). Each combination pack's rung 2 skeleton and rung 3 model, run that way, pass t1 and t2.
+  const jobs = [];
+  for (const q of data.packs.filter((p) => p.kind === "combination").flatMap((p) => p.questions.filter((x) => x.rung === 2 || x.rung === 3))) {
+    const code = q.rung === 2 ? q.activity.lines.join("\n") : q.modelPython;
+    for (const t of q.tests.filter((x) => ["t1", "t2"].includes(x.id))) {
+      jobs.push({ q, t, src: Exam.testProgram(q, t, code).code, inputs: t.inputs.concat(t.spare || []) });
+    }
+  }
+  const driver = ["import sys, json", "sys.path.insert(0, " + JSON.stringify(ROOT) + ")", "import harness", "jobs = json.loads(sys.stdin.read())",
+    "print(json.dumps([harness.run_code_limited(j['src'], j['inputs'], 2000) for j in jobs]))"].join("\n");
+  const res = spawnSync(process.env.PYTHON || "python", ["-c", driver], { input: JSON.stringify(jobs.map((j) => ({ src: j.src, inputs: j.inputs }))), encoding: "utf8", maxBuffer: 1 << 26 });
+  const outs = JSON.parse(res.stdout || "[]");
+  const bad = jobs.filter((j, i) => !Exam.runPasses(j.t, outs[i])).map((j) => j.q.id + " " + j.t.id);
+  check(jobs.length > 0 && outs.length === jobs.length && !bad.length,
+    "every combination pack's Parsons skeleton and Fill model pass t1 and t2 when run as the browser runs them (given code and random numbers first: Exam.testProgram)" + (bad.length ? " — " + bad.join(", ") : ""));
+  const tp = Exam.testProgram({ given: "x = 1\n" }, { random: { randint: [4] } }, "print(x)");
+  check(tp.offset === tp.code.split("\n").length - 1 && /__exam_random\.randint/.test(tp.code) && tp.code.endsWith("x = 1\nprint(x)"),
+    "Exam.testProgram puts the random numbers, then the given code, before the code, and counts the lines it adds");
+}
 const decodeQ = C1.questions.find((q) => q.id === "C1-R1"), decode = decodeQ.activity;
 const bm = Exam.markBullets(decode, decode.bulletToCode.map((it) => it.options.find((o) => o.right).code));
 check(bm.total === bm.max && bm.max === decode.bulletToCode.length, "decode part 1: the right lines score " + bm.total + "/" + bm.max);

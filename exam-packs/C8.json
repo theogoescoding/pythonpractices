@@ -1,0 +1,5251 @@
+{
+ "id": "C8",
+ "kind": "combination",
+ "status": "draft",
+ "title": "Search a table",
+ "display": {
+  "title": "Search a table"
+ },
+ "blocks": [
+  "B1",
+  "B5",
+  "B13",
+  "B2",
+  "B6",
+  "B14",
+  "B11",
+  "B4"
+ ],
+ "pnl": [
+  {
+   "unit": "arrays-2d",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "unit": "linear-search",
+   "levels": [
+    9,
+    10
+   ]
+  },
+  {
+   "unit": "data-types",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "row-col-swapped",
+   "text": "row and column swapped"
+  },
+  {
+   "id": "single-index",
+   "text": "a single index on a 2D array"
+  },
+  {
+   "id": "no-int",
+   "text": "adding the text value without int() (casting needed here, 2023 6(f)(ii))"
+  },
+  {
+   "id": "total-reset",
+   "text": "total = 0 inside the loop"
+  },
+  {
+   "id": "wrong-dimension",
+   "text": "looping over the wrong dimension (the columns instead of the rows)"
+  },
+  {
+   "id": "wrong-column",
+   "text": "comparing the wrong column with the input"
+  },
+  {
+   "id": "printed-in-loop",
+   "text": "the total printed inside the loop"
+  }
+ ],
+ "questions": [
+  {
+   "id": "C8-R1A",
+   "title": "Skate park",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A skate park counts its skaters each session. The 2D array visits stores 7 rows. Column 0 holds the day and column 1 holds the number of skaters, both as strings.",
+   "bullets": [
+    "takes a day as input",
+    "sets a total to 0 and goes through every row of visits",
+    "checks whether column 0 of the row is the day entered",
+    "if it is, adds column 1, converted to a whole number, to the total",
+    "outputs the total in a message after the loop."
+   ],
+   "sayItSimply": "Ask for a day. Start a total at 0. For every row, if column 0 is that day, add column 1 (as a number). Show the total after the loop.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B5",
+    "B13",
+    "B2",
+    "B6",
+    "B14",
+    "B11"
+   ],
+   "given": "visits = [[\"Mon\", \"34\"], [\"Tue\", \"28\"], [\"Mon\", \"41\"], [\"Wed\", \"19\"], [\"Thu\", \"25\"], [\"Fri\", \"37\"], [\"Sat\", \"52\"]]\n",
+   "modelPython": "day = input(\"Day: \")\ntotal = 0\nfor i in range(7):\n    if visits[i][0] == day:\n        total = total + int(visits[i][1])\nprint(\"Skaters:\", total)\n",
+   "modelERL": "day = input(\"Day: \")\ntotal = 0\nfor i = 0 to 6\n    if visits[i, 0] == day then\n        total = total + int(visits[i, 1])\n    endif\nnext i\nprint(\"Skaters: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Mon"
+     ],
+     "spare": [
+      "Tue"
+     ],
+     "expectNumbers": [
+      75
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Sat"
+     ],
+     "spare": [
+      "Tue"
+     ],
+     "given": "visits = [[\"Sat\", \"12\"], [\"Mon\", \"20\"], [\"Tue\", \"9\"], [\"Wed\", \"14\"], [\"Thu\", \"30\"], [\"Fri\", \"22\"], [\"Sat\", \"16\"]]\n",
+     "expectNumbers": [
+      28
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Sun"
+     ],
+     "spare": [
+      "Tue"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the day as input and stores it",
+     "feedback": "Store it: day = input(\"Day: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Sets the total to 0, then loops through every row of visits",
+     "feedback": "Set total = 0 once, before the loop, then go through all 7 rows: for i in range(7):",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       },
+       {
+        "rule": "loops_over",
+        "name": "visits",
+        "length": 7
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Compares column 0 of each row with the day entered",
+     "feedback": "Row first, then column: if visits[i][0] == day: (visits[i][0] is row i, column 0).",
+     "check": {
+      "kind": "code",
+      "rule": "compares_cell",
+      "name": "visits",
+      "col": 0
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B14",
+     "text": "Adds column 1, converted to a whole number, to the total",
+     "feedback": "Column 1 is text, so convert it before adding: total = total + int(visits[i][1]).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "casts",
+        "func": "int",
+        "name": "visits"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total in a message, once, after the loop",
+     "feedback": "After the loop (not indented), show it with words: print(\"Skaters:\", total).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for row in visits: with row[0] and row[1] is fine.",
+    "The tests swap in another table (a match in the first and last row) and type a value that isn't there (total 0).",
+    "int() is needed here: the table holds text, so adding column 1 without it breaks the program (2023 6(f)(ii))."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "day = input(\"Day: \")\ntotal = 0\nfor i in range(7):\n    if visits[i][0] == day:\n        total = total + int(visits[i][1])\nprint(\"Skaters:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "day = input(\"Day: \")\ntotal = 0\nfor row in visits:\n    if row[0] == day:\n        total += int(row[1])\nprint(f\"Skaters: {total}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: for each row, +=, and an f-string"
+    },
+    {
+     "id": "G2",
+     "code": "day = input(\"Day: \")\ntotal = 0\ni = 0\nwhile i < len(visits):\n    if visits[i][0] == day:\n        total = total + int(visits[i][1])\n    i = i + 1\nprint(\"Skaters:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop with len()"
+    },
+    {
+     "id": "S",
+     "code": "day = input(\"Day: \")\ntotal = 0\nfor i in range(7):\n    if visits[0][i] == day:\n        total = total + int(visits[1][i])\nprint(\"Skaters:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "visits[0][i]: row and column swapped (MP5 follows through)",
+     "mistake": "row-col-swapped"
+    },
+    {
+     "id": "I",
+     "code": "day = input(\"Day: \")\ntotal = 0\nfor i in range(7):\n    if visits[i] == day:\n        total = total + int(visits[i][1])\nprint(\"Skaters:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "visits[i] is a whole row, never equal to the day (MP5 follows through)",
+     "mistake": "single-index"
+    },
+    {
+     "id": "N",
+     "code": "day = input(\"Day: \")\ntotal = 0\nfor i in range(7):\n    if visits[i][0] == day:\n        total = total + visits[i][1]\nprint(\"Skaters:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Column 1 added without int(): text can't be added to a number (MP5 follows through)",
+     "mistake": "no-int"
+    },
+    {
+     "id": "R",
+     "code": "day = input(\"Day: \")\nfor i in range(7):\n    total = 0\n    if visits[i][0] == day:\n        total = total + int(visits[i][1])\nprint(\"Skaters:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "total = 0 inside the loop (MP5 follows through)",
+     "mistake": "total-reset"
+    },
+    {
+     "id": "D",
+     "code": "day = input(\"Day: \")\ntotal = 0\nfor i in range(2):\n    if visits[i][0] == day:\n        total = total + int(visits[i][1])\nprint(\"Skaters:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(2) loops over 2 rows, as if there were only 2: the number of columns (MP5 follows through)",
+     "mistake": "wrong-dimension"
+    },
+    {
+     "id": "W",
+     "code": "day = input(\"Day: \")\ntotal = 0\nfor i in range(7):\n    if visits[i][1] == day:\n        total = total + int(visits[i][1])\nprint(\"Skaters:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Column 1 compared with the day (MP5 follows through)",
+     "mistake": "wrong-column"
+    },
+    {
+     "id": "P",
+     "code": "day = input(\"Day: \")\ntotal = 0\nfor i in range(7):\n    if visits[i][0] == day:\n        total = total + int(visits[i][1])\n    print(\"Skaters:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is shown inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "day = input(\"Day: \")",
+        "erl": "day = input(\"Day: \")",
+        "right": true
+       },
+       {
+        "code": "input(\"Day: \")",
+        "erl": "input(\"Day: \")",
+        "why": "This reads the day but doesn't store it, so nothing can compare with it."
+       },
+       {
+        "code": "day = \"Mon\"",
+        "erl": "day = \"Mon\"",
+        "why": "This fixes the day without asking. Ask for it: day = input(\"Day: \")."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "total = 0\nfor i in range(7):",
+        "erl": "total = 0\nfor i = 0 to 6",
+        "right": true
+       },
+       {
+        "code": "total = 0\nfor i in range(2):",
+        "erl": "total = 0\nfor i = 0 to 1",
+        "mistake": "wrong-dimension",
+        "why": "visits has 7 rows and 2 columns. range(2) goes through 2 rows only. Loop through every row: range(7)."
+       },
+       {
+        "code": "for i in range(7):\n    total = 0",
+        "erl": "for i = 0 to 6\n    total = 0",
+        "mistake": "total-reset",
+        "why": "total = 0 inside the loop throws the total away every row. Set it once, before the loop."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    if visits[i][0] == day:",
+        "erl": "    if visits[i, 0] == day then",
+        "right": true
+       },
+       {
+        "code": "    if visits[0][i] == day:",
+        "erl": "    if visits[0, i] == day then",
+        "mistake": "row-col-swapped",
+        "why": "Row first, then column: visits[i][0], not visits[0][i]."
+       },
+       {
+        "code": "    if visits[i] == day:",
+        "erl": "    if visits[i] == day then",
+        "mistake": "single-index",
+        "why": "visits[i] is the whole row. Add the column: visits[i][0]."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "        total = total + int(visits[i][1])",
+        "erl": "        total = total + int(visits[i, 1])",
+        "right": true
+       },
+       {
+        "code": "        total = total + visits[i][1]",
+        "erl": "        total = total + visits[i, 1]",
+        "mistake": "no-int",
+        "why": "visits[i][1] is text, so it can't be added to a number. Convert it: int(visits[i][1])."
+       },
+       {
+        "code": "        total = total + int(visits[i][0])",
+        "erl": "        total = total + int(visits[i, 0])",
+        "why": "Column 0 is the day. Add column 1, the number of skaters."
+       }
+      ]
+     },
+     {
+      "point": "MP5",
+      "options": [
+       {
+        "code": "print(\"Skaters:\", total)",
+        "erl": "print(\"Skaters: \" + str(total))",
+        "right": true
+       },
+       {
+        "code": "    print(\"Skaters:\", total)",
+        "erl": "    print(\"Skaters: \" + str(total))",
+        "mistake": "printed-in-loop",
+        "why": "Indented, it shows the total every time round. Show it once, after the loop."
+       },
+       {
+        "code": "print(total)",
+        "erl": "print(total)",
+        "why": "This shows the number with no words. Put it in a message."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP3",
+      "a": "W",
+      "b": "M",
+      "right": "b",
+      "mistake": "wrong-column",
+      "reasons": [
+       {
+        "text": "B compares column 0, which holds the day. A compares column 1, the number of skaters, so nothing ever matches.",
+        "right": true
+       },
+       {
+        "text": "A, because column 1 is the first column."
+       },
+       {
+        "text": "Both earn it: they both compare with the input."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "a": "M",
+      "b": "N",
+      "right": "a",
+      "mistake": "no-int",
+      "reasons": [
+       {
+        "text": "A converts column 1 with int() before adding. B adds the text itself, which Python can't add to a number.",
+        "right": true
+       },
+       {
+        "text": "B, because the table already holds numbers."
+       },
+       {
+        "text": "Both earn it: they both add column 1."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C8-R1B",
+   "title": "Parking log",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A car park logs how many cars park in each zone every hour. The 2D array parking stores 6 rows. Column 0 holds the zone and column 1 holds the number of cars, both as strings.",
+   "bullets": [
+    "takes a zone as input",
+    "sets a total to 0 and goes through every row of parking",
+    "checks whether column 0 of the row is the zone entered",
+    "if it is, adds column 1, converted to a whole number, to the total",
+    "outputs the total in a message after the loop."
+   ],
+   "sayItSimply": "Ask for a zone. For every row, if column 0 is that zone, add column 1 as a number. Show the total after the loop.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B5",
+    "B13",
+    "B2",
+    "B6",
+    "B14",
+    "B11"
+   ],
+   "given": "parking = [[\"A\", \"12\"], [\"B\", \"30\"], [\"A\", \"18\"], [\"C\", \"7\"], [\"B\", \"22\"], [\"C\", \"15\"]]\n",
+   "modelPython": "zone = input(\"Zone: \")\ntotal = 0\nfor i in range(6):\n    if parking[i][0] == zone:\n        total = total + int(parking[i][1])\nprint(\"Cars parked:\", total)\n",
+   "modelERL": "zone = input(\"Zone: \")\ntotal = 0\nfor i = 0 to 5\n    if parking[i, 0] == zone then\n        total = total + int(parking[i, 1])\n    endif\nnext i\nprint(\"Cars parked: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "B"
+     ],
+     "spare": [
+      "B"
+     ],
+     "expectNumbers": [
+      52
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "C"
+     ],
+     "spare": [
+      "B"
+     ],
+     "given": "parking = [[\"C\", \"9\"], [\"A\", \"14\"], [\"B\", \"11\"], [\"A\", \"6\"], [\"B\", \"3\"], [\"C\", \"20\"]]\n",
+     "expectNumbers": [
+      29
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "D"
+     ],
+     "spare": [
+      "B"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the zone as input and stores it",
+     "feedback": "Store it: zone = input(\"Zone: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Sets the total to 0, then loops through every row of parking",
+     "feedback": "Set total = 0 once, before the loop, then go through all 6 rows: for i in range(6):",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       },
+       {
+        "rule": "loops_over",
+        "name": "parking",
+        "length": 6
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Compares column 0 of each row with the zone entered",
+     "feedback": "Row first, then column: if parking[i][0] == zone: (parking[i][0] is row i, column 0).",
+     "check": {
+      "kind": "code",
+      "rule": "compares_cell",
+      "name": "parking",
+      "col": 0
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B14",
+     "text": "Adds column 1, converted to a whole number, to the total",
+     "feedback": "Column 1 is text, so convert it before adding: total = total + int(parking[i][1]).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "casts",
+        "func": "int",
+        "name": "parking"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total in a message, once, after the loop",
+     "feedback": "After the loop (not indented), show it with words: print(\"Cars parked:\", total).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for row in parking: with row[0] and row[1] is fine.",
+    "The tests swap in another table (a match in the first and last row) and type a value that isn't there (total 0).",
+    "int() is needed here: the table holds text, so adding column 1 without it breaks the program (2023 6(f)(ii))."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "zone = input(\"Zone: \")\ntotal = 0\nfor i in range(6):\n    if parking[i][0] == zone:\n        total = total + int(parking[i][1])\nprint(\"Cars parked:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "zone = input(\"Zone: \")\ntotal = 0\nfor row in parking:\n    if row[0] == zone:\n        total += int(row[1])\nprint(f\"Cars parked: {total}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: for each row, +=, and an f-string"
+    },
+    {
+     "id": "G2",
+     "code": "zone = input(\"Zone: \")\ntotal = 0\ni = 0\nwhile i < len(parking):\n    if parking[i][0] == zone:\n        total = total + int(parking[i][1])\n    i = i + 1\nprint(\"Cars parked:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop with len()"
+    },
+    {
+     "id": "S",
+     "code": "zone = input(\"Zone: \")\ntotal = 0\nfor i in range(6):\n    if parking[0][i] == zone:\n        total = total + int(parking[1][i])\nprint(\"Cars parked:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "parking[0][i]: row and column swapped (MP5 follows through)",
+     "mistake": "row-col-swapped"
+    },
+    {
+     "id": "I",
+     "code": "zone = input(\"Zone: \")\ntotal = 0\nfor i in range(6):\n    if parking[i] == zone:\n        total = total + int(parking[i][1])\nprint(\"Cars parked:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "parking[i] is a whole row, never equal to the zone (MP5 follows through)",
+     "mistake": "single-index"
+    },
+    {
+     "id": "N",
+     "code": "zone = input(\"Zone: \")\ntotal = 0\nfor i in range(6):\n    if parking[i][0] == zone:\n        total = total + parking[i][1]\nprint(\"Cars parked:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Column 1 added without int(): text can't be added to a number (MP5 follows through)",
+     "mistake": "no-int"
+    },
+    {
+     "id": "R",
+     "code": "zone = input(\"Zone: \")\nfor i in range(6):\n    total = 0\n    if parking[i][0] == zone:\n        total = total + int(parking[i][1])\nprint(\"Cars parked:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "total = 0 inside the loop (MP5 follows through)",
+     "mistake": "total-reset"
+    },
+    {
+     "id": "D",
+     "code": "zone = input(\"Zone: \")\ntotal = 0\nfor i in range(2):\n    if parking[i][0] == zone:\n        total = total + int(parking[i][1])\nprint(\"Cars parked:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(2) loops over 2 rows, as if there were only 2: the number of columns (MP5 follows through)",
+     "mistake": "wrong-dimension"
+    },
+    {
+     "id": "W",
+     "code": "zone = input(\"Zone: \")\ntotal = 0\nfor i in range(6):\n    if parking[i][1] == zone:\n        total = total + int(parking[i][1])\nprint(\"Cars parked:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Column 1 compared with the zone (MP5 follows through)",
+     "mistake": "wrong-column"
+    },
+    {
+     "id": "P",
+     "code": "zone = input(\"Zone: \")\ntotal = 0\nfor i in range(6):\n    if parking[i][0] == zone:\n        total = total + int(parking[i][1])\n    print(\"Cars parked:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is shown inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "zone = input(\"Zone: \")",
+        "erl": "zone = input(\"Zone: \")",
+        "right": true
+       },
+       {
+        "code": "input(\"Zone: \")",
+        "erl": "input(\"Zone: \")",
+        "why": "This reads the zone but doesn't store it, so nothing can compare with it."
+       },
+       {
+        "code": "zone = \"B\"",
+        "erl": "zone = \"B\"",
+        "why": "This fixes the zone without asking. Ask for it: zone = input(\"Zone: \")."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "total = 0\nfor i in range(6):",
+        "erl": "total = 0\nfor i = 0 to 5",
+        "right": true
+       },
+       {
+        "code": "total = 0\nfor i in range(2):",
+        "erl": "total = 0\nfor i = 0 to 1",
+        "mistake": "wrong-dimension",
+        "why": "parking has 6 rows and 2 columns. range(2) goes through 2 rows only. Loop through every row: range(6)."
+       },
+       {
+        "code": "for i in range(6):\n    total = 0",
+        "erl": "for i = 0 to 5\n    total = 0",
+        "mistake": "total-reset",
+        "why": "total = 0 inside the loop throws the total away every row. Set it once, before the loop."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    if parking[i][0] == zone:",
+        "erl": "    if parking[i, 0] == zone then",
+        "right": true
+       },
+       {
+        "code": "    if parking[0][i] == zone:",
+        "erl": "    if parking[0, i] == zone then",
+        "mistake": "row-col-swapped",
+        "why": "Row first, then column: parking[i][0], not parking[0][i]."
+       },
+       {
+        "code": "    if parking[i] == zone:",
+        "erl": "    if parking[i] == zone then",
+        "mistake": "single-index",
+        "why": "parking[i] is the whole row. Add the column: parking[i][0]."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "        total = total + int(parking[i][1])",
+        "erl": "        total = total + int(parking[i, 1])",
+        "right": true
+       },
+       {
+        "code": "        total = total + parking[i][1]",
+        "erl": "        total = total + parking[i, 1]",
+        "mistake": "no-int",
+        "why": "parking[i][1] is text, so it can't be added to a number. Convert it: int(parking[i][1])."
+       },
+       {
+        "code": "        total = total + int(parking[i][0])",
+        "erl": "        total = total + int(parking[i, 0])",
+        "why": "Column 0 is the zone. Add column 1, the number of cars."
+       }
+      ]
+     },
+     {
+      "point": "MP5",
+      "options": [
+       {
+        "code": "print(\"Cars parked:\", total)",
+        "erl": "print(\"Cars parked: \" + str(total))",
+        "right": true
+       },
+       {
+        "code": "    print(\"Cars parked:\", total)",
+        "erl": "    print(\"Cars parked: \" + str(total))",
+        "mistake": "printed-in-loop",
+        "why": "Indented, it shows the total every time round. Show it once, after the loop."
+       },
+       {
+        "code": "print(total)",
+        "erl": "print(total)",
+        "why": "This shows the number with no words. Put it in a message."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP3",
+      "a": "W",
+      "b": "M",
+      "right": "b",
+      "mistake": "wrong-column",
+      "reasons": [
+       {
+        "text": "B compares column 0, which holds the zone. A compares column 1, the number of cars, so nothing ever matches.",
+        "right": true
+       },
+       {
+        "text": "A, because column 1 is the first column."
+       },
+       {
+        "text": "Both earn it: they both compare with the input."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "a": "M",
+      "b": "N",
+      "right": "a",
+      "mistake": "no-int",
+      "reasons": [
+       {
+        "text": "A converts column 1 with int() before adding. B adds the text itself, which Python can't add to a number.",
+        "right": true
+       },
+       {
+        "text": "B, because the table already holds numbers."
+       },
+       {
+        "text": "Both earn it: they both add column 1."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C8-R1C",
+   "title": "Bakery log",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A bakery logs each batch it sells. The 2D array bakes stores 8 rows. Column 0 holds the item and column 1 holds the number sold, both as strings.",
+   "bullets": [
+    "takes a item as input",
+    "sets a total to 0 and goes through every row of bakes",
+    "checks whether column 0 of the row is the item entered",
+    "if it is, adds column 1, converted to a whole number, to the total",
+    "outputs the total in a message after the loop."
+   ],
+   "sayItSimply": "Ask for an item. For every row, if column 0 is that item, add column 1 as a number. Show the total after the loop.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B5",
+    "B13",
+    "B2",
+    "B6",
+    "B14",
+    "B11"
+   ],
+   "given": "bakes = [[\"bread\", \"24\"], [\"rolls\", \"60\"], [\"cakes\", \"12\"], [\"bread\", \"18\"], [\"pies\", \"9\"], [\"rolls\", \"48\"], [\"cakes\", \"15\"], [\"pies\", \"11\"]]\n",
+   "modelPython": "item = input(\"Item: \")\ntotal = 0\nfor i in range(8):\n    if bakes[i][0] == item:\n        total = total + int(bakes[i][1])\nprint(\"Sold:\", total)\n",
+   "modelERL": "item = input(\"Item: \")\ntotal = 0\nfor i = 0 to 7\n    if bakes[i, 0] == item then\n        total = total + int(bakes[i, 1])\n    endif\nnext i\nprint(\"Sold: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "rolls"
+     ],
+     "spare": [
+      "rolls"
+     ],
+     "expectNumbers": [
+      108
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "pies"
+     ],
+     "spare": [
+      "rolls"
+     ],
+     "given": "bakes = [[\"pies\", \"7\"], [\"bread\", \"20\"], [\"cakes\", \"5\"], [\"rolls\", \"30\"], [\"bread\", \"16\"], [\"pies\", \"13\"], [\"cakes\", \"8\"], [\"pies\", \"4\"]]\n",
+     "expectNumbers": [
+      24
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "scones"
+     ],
+     "spare": [
+      "rolls"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the item as input and stores it",
+     "feedback": "Store it: item = input(\"Item: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Sets the total to 0, then loops through every row of bakes",
+     "feedback": "Set total = 0 once, before the loop, then go through all 8 rows: for i in range(8):",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       },
+       {
+        "rule": "loops_over",
+        "name": "bakes",
+        "length": 8
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Compares column 0 of each row with the item entered",
+     "feedback": "Row first, then column: if bakes[i][0] == item: (bakes[i][0] is row i, column 0).",
+     "check": {
+      "kind": "code",
+      "rule": "compares_cell",
+      "name": "bakes",
+      "col": 0
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B14",
+     "text": "Adds column 1, converted to a whole number, to the total",
+     "feedback": "Column 1 is text, so convert it before adding: total = total + int(bakes[i][1]).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "casts",
+        "func": "int",
+        "name": "bakes"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total in a message, once, after the loop",
+     "feedback": "After the loop (not indented), show it with words: print(\"Sold:\", total).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for row in bakes: with row[0] and row[1] is fine.",
+    "The tests swap in another table (a match in the first and last row) and type a value that isn't there (total 0).",
+    "int() is needed here: the table holds text, so adding column 1 without it breaks the program (2023 6(f)(ii))."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "item = input(\"Item: \")\ntotal = 0\nfor i in range(8):\n    if bakes[i][0] == item:\n        total = total + int(bakes[i][1])\nprint(\"Sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "item = input(\"Item: \")\ntotal = 0\nfor row in bakes:\n    if row[0] == item:\n        total += int(row[1])\nprint(f\"Sold: {total}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: for each row, +=, and an f-string"
+    },
+    {
+     "id": "G2",
+     "code": "item = input(\"Item: \")\ntotal = 0\ni = 0\nwhile i < len(bakes):\n    if bakes[i][0] == item:\n        total = total + int(bakes[i][1])\n    i = i + 1\nprint(\"Sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop with len()"
+    },
+    {
+     "id": "S",
+     "code": "item = input(\"Item: \")\ntotal = 0\nfor i in range(8):\n    if bakes[0][i] == item:\n        total = total + int(bakes[1][i])\nprint(\"Sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "bakes[0][i]: row and column swapped (MP5 follows through)",
+     "mistake": "row-col-swapped"
+    },
+    {
+     "id": "I",
+     "code": "item = input(\"Item: \")\ntotal = 0\nfor i in range(8):\n    if bakes[i] == item:\n        total = total + int(bakes[i][1])\nprint(\"Sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "bakes[i] is a whole row, never equal to the item (MP5 follows through)",
+     "mistake": "single-index"
+    },
+    {
+     "id": "N",
+     "code": "item = input(\"Item: \")\ntotal = 0\nfor i in range(8):\n    if bakes[i][0] == item:\n        total = total + bakes[i][1]\nprint(\"Sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Column 1 added without int(): text can't be added to a number (MP5 follows through)",
+     "mistake": "no-int"
+    },
+    {
+     "id": "R",
+     "code": "item = input(\"Item: \")\nfor i in range(8):\n    total = 0\n    if bakes[i][0] == item:\n        total = total + int(bakes[i][1])\nprint(\"Sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "total = 0 inside the loop (MP5 follows through)",
+     "mistake": "total-reset"
+    },
+    {
+     "id": "D",
+     "code": "item = input(\"Item: \")\ntotal = 0\nfor i in range(2):\n    if bakes[i][0] == item:\n        total = total + int(bakes[i][1])\nprint(\"Sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(2) loops over 2 rows, as if there were only 2: the number of columns (MP5 follows through)",
+     "mistake": "wrong-dimension"
+    },
+    {
+     "id": "W",
+     "code": "item = input(\"Item: \")\ntotal = 0\nfor i in range(8):\n    if bakes[i][1] == item:\n        total = total + int(bakes[i][1])\nprint(\"Sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Column 1 compared with the item (MP5 follows through)",
+     "mistake": "wrong-column"
+    },
+    {
+     "id": "P",
+     "code": "item = input(\"Item: \")\ntotal = 0\nfor i in range(8):\n    if bakes[i][0] == item:\n        total = total + int(bakes[i][1])\n    print(\"Sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is shown inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "item = input(\"Item: \")",
+        "erl": "item = input(\"Item: \")",
+        "right": true
+       },
+       {
+        "code": "input(\"Item: \")",
+        "erl": "input(\"Item: \")",
+        "why": "This reads the item but doesn't store it, so nothing can compare with it."
+       },
+       {
+        "code": "item = \"rolls\"",
+        "erl": "item = \"rolls\"",
+        "why": "This fixes the item without asking. Ask for it: item = input(\"Item: \")."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "total = 0\nfor i in range(8):",
+        "erl": "total = 0\nfor i = 0 to 7",
+        "right": true
+       },
+       {
+        "code": "total = 0\nfor i in range(2):",
+        "erl": "total = 0\nfor i = 0 to 1",
+        "mistake": "wrong-dimension",
+        "why": "bakes has 8 rows and 2 columns. range(2) goes through 2 rows only. Loop through every row: range(8)."
+       },
+       {
+        "code": "for i in range(8):\n    total = 0",
+        "erl": "for i = 0 to 7\n    total = 0",
+        "mistake": "total-reset",
+        "why": "total = 0 inside the loop throws the total away every row. Set it once, before the loop."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    if bakes[i][0] == item:",
+        "erl": "    if bakes[i, 0] == item then",
+        "right": true
+       },
+       {
+        "code": "    if bakes[0][i] == item:",
+        "erl": "    if bakes[0, i] == item then",
+        "mistake": "row-col-swapped",
+        "why": "Row first, then column: bakes[i][0], not bakes[0][i]."
+       },
+       {
+        "code": "    if bakes[i] == item:",
+        "erl": "    if bakes[i] == item then",
+        "mistake": "single-index",
+        "why": "bakes[i] is the whole row. Add the column: bakes[i][0]."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "        total = total + int(bakes[i][1])",
+        "erl": "        total = total + int(bakes[i, 1])",
+        "right": true
+       },
+       {
+        "code": "        total = total + bakes[i][1]",
+        "erl": "        total = total + bakes[i, 1]",
+        "mistake": "no-int",
+        "why": "bakes[i][1] is text, so it can't be added to a number. Convert it: int(bakes[i][1])."
+       },
+       {
+        "code": "        total = total + int(bakes[i][0])",
+        "erl": "        total = total + int(bakes[i, 0])",
+        "why": "Column 0 is the item. Add column 1, the number sold."
+       }
+      ]
+     },
+     {
+      "point": "MP5",
+      "options": [
+       {
+        "code": "print(\"Sold:\", total)",
+        "erl": "print(\"Sold: \" + str(total))",
+        "right": true
+       },
+       {
+        "code": "    print(\"Sold:\", total)",
+        "erl": "    print(\"Sold: \" + str(total))",
+        "mistake": "printed-in-loop",
+        "why": "Indented, it shows the total every time round. Show it once, after the loop."
+       },
+       {
+        "code": "print(total)",
+        "erl": "print(total)",
+        "why": "This shows the number with no words. Put it in a message."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP3",
+      "a": "W",
+      "b": "M",
+      "right": "b",
+      "mistake": "wrong-column",
+      "reasons": [
+       {
+        "text": "B compares column 0, which holds the item. A compares column 1, the number sold, so nothing ever matches.",
+        "right": true
+       },
+       {
+        "text": "A, because column 1 is the first column."
+       },
+       {
+        "text": "Both earn it: they both compare with the input."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "a": "M",
+      "b": "N",
+      "right": "a",
+      "mistake": "no-int",
+      "reasons": [
+       {
+        "text": "A converts column 1 with int() before adding. B adds the text itself, which Python can't add to a number.",
+        "right": true
+       },
+       {
+        "text": "B, because the table already holds numbers."
+       },
+       {
+        "text": "Both earn it: they both add column 1."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C8-R2A",
+   "title": "Gym log",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A gym logs each workout. The 2D array workouts stores 6 rows. Column 0 holds the member and column 1 holds the minutes, both as strings.",
+   "bullets": [
+    "takes a member as input",
+    "sets a total to 0 and goes through every row of workouts",
+    "checks whether column 0 of the row is the member entered",
+    "if it is, adds column 1, converted to a whole number, to the total",
+    "outputs the total in a message after the loop."
+   ],
+   "sayItSimply": "Put the lines in order: ask for a member, total from 0, every row, compare column 0, add column 1, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B5",
+    "B13",
+    "B2",
+    "B6",
+    "B14",
+    "B11"
+   ],
+   "given": "workouts = [[\"Asha\", \"45\"], [\"Ben\", \"30\"], [\"Asha\", \"60\"], [\"Cleo\", \"25\"], [\"Ben\", \"40\"], [\"Dan\", \"35\"]]\n",
+   "modelPython": "member = input(\"Member: \")\ntotal = 0\nfor i in range(6):\n    if workouts[i][0] == member:\n        total = total + int(workouts[i][1])\nprint(\"Minutes:\", total)\n",
+   "modelERL": "member = input(\"Member: \")\ntotal = 0\nfor i = 0 to 5\n    if workouts[i, 0] == member then\n        total = total + int(workouts[i, 1])\n    endif\nnext i\nprint(\"Minutes: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Asha"
+     ],
+     "spare": [
+      "Ben"
+     ],
+     "expectNumbers": [
+      105
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Dan"
+     ],
+     "spare": [
+      "Ben"
+     ],
+     "given": "workouts = [[\"Dan\", \"20\"], [\"Cleo\", \"50\"], [\"Asha\", \"15\"], [\"Ben\", \"10\"], [\"Cleo\", \"30\"], [\"Dan\", \"45\"]]\n",
+     "expectNumbers": [
+      65
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Eve"
+     ],
+     "spare": [
+      "Ben"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the member as input and stores it",
+     "feedback": "Store it: member = input(\"Member: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Sets the total to 0, then loops through every row of workouts",
+     "feedback": "Set total = 0 once, before the loop, then go through all 6 rows: for i in range(6):",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       },
+       {
+        "rule": "loops_over",
+        "name": "workouts",
+        "length": 6
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Compares column 0 of each row with the member entered",
+     "feedback": "Row first, then column: if workouts[i][0] == member: (workouts[i][0] is row i, column 0).",
+     "check": {
+      "kind": "code",
+      "rule": "compares_cell",
+      "name": "workouts",
+      "col": 0
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B14",
+     "text": "Adds column 1, converted to a whole number, to the total",
+     "feedback": "Column 1 is text, so convert it before adding: total = total + int(workouts[i][1]).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "casts",
+        "func": "int",
+        "name": "workouts"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total in a message, once, after the loop",
+     "feedback": "After the loop (not indented), show it with words: print(\"Minutes:\", total).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for row in workouts: with row[0] and row[1] is fine.",
+    "The tests swap in another table (a match in the first and last row) and type a value that isn't there (total 0).",
+    "int() is needed here: the table holds text, so adding column 1 without it breaks the program (2023 6(f)(ii))."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "member = input(\"Member: \")\ntotal = 0\nfor i in range(6):\n    if workouts[i][0] == member:\n        total = total + int(workouts[i][1])\nprint(\"Minutes:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "W",
+     "code": "member = input(\"Member: \")\ntotal = 0\nfor i in range(6):\n    if workouts[i][1] == member:\n        total = total + int(workouts[i][1])\nprint(\"Minutes:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Column 1 compared with the member (MP5 follows through)",
+     "mistake": "wrong-column"
+    },
+    {
+     "id": "D",
+     "code": "member = input(\"Member: \")\ntotal = 0\nfor i in range(2):\n    if workouts[i][0] == member:\n        total = total + int(workouts[i][1])\nprint(\"Minutes:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(2) loops over 2 rows, as if there were only 2: the number of columns (MP5 follows through)",
+     "mistake": "wrong-dimension"
+    },
+    {
+     "id": "R",
+     "code": "member = input(\"Member: \")\nfor i in range(6):\n    total = 0\n    if workouts[i][0] == member:\n        total = total + int(workouts[i][1])\nprint(\"Minutes:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "total = 0 inside the loop (MP5 follows through)",
+     "mistake": "total-reset"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "A",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "member = input(\"Member: \")",
+     "total = 0",
+     "for i in range(6):",
+     "    if workouts[i][0] == member:",
+     "        total = total + int(workouts[i][1])",
+     "print(\"Minutes:\", total)"
+    ],
+    "distractors": [
+     {
+      "line": "    if workouts[i][1] == member:",
+      "why": "column 1 holds the minutes, not the member"
+     },
+     {
+      "line": "for i in range(2):",
+      "why": "range(2) goes through 2 rows, not all 6"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C8-R2B",
+   "title": "Bus routes",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A bus company logs the passengers on each journey. The 2D array journeys stores 7 rows. Column 0 holds the route and column 1 holds the number of passengers, both as strings.",
+   "bullets": [
+    "takes a route as input",
+    "sets a total to 0 and goes through every row of journeys",
+    "checks whether column 0 of the row is the route entered",
+    "if it is, adds column 1, converted to a whole number, to the total",
+    "outputs the total in a message after the loop."
+   ],
+   "sayItSimply": "Put the lines in order: ask for a route, total from 0, every row, compare column 0, add column 1, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B5",
+    "B13",
+    "B2",
+    "B6",
+    "B14",
+    "B11"
+   ],
+   "given": "journeys = [[\"Red\", \"42\"], [\"Blue\", \"35\"], [\"Red\", \"38\"], [\"Green\", \"20\"], [\"Blue\", \"27\"], [\"Green\", \"31\"], [\"Red\", \"40\"]]\n",
+   "modelPython": "route = input(\"Route: \")\ntotal = 0\nfor i in range(7):\n    if journeys[i][0] == route:\n        total = total + int(journeys[i][1])\nprint(\"Passengers:\", total)\n",
+   "modelERL": "route = input(\"Route: \")\ntotal = 0\nfor i = 0 to 6\n    if journeys[i, 0] == route then\n        total = total + int(journeys[i, 1])\n    endif\nnext i\nprint(\"Passengers: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Blue"
+     ],
+     "spare": [
+      "Blue"
+     ],
+     "expectNumbers": [
+      62
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Green"
+     ],
+     "spare": [
+      "Blue"
+     ],
+     "given": "journeys = [[\"Green\", \"18\"], [\"Red\", \"22\"], [\"Blue\", \"19\"], [\"Red\", \"25\"], [\"Blue\", \"30\"], [\"Red\", \"17\"], [\"Green\", \"26\"]]\n",
+     "expectNumbers": [
+      44
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Pink"
+     ],
+     "spare": [
+      "Blue"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the route as input and stores it",
+     "feedback": "Store it: route = input(\"Route: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Sets the total to 0, then loops through every row of journeys",
+     "feedback": "Set total = 0 once, before the loop, then go through all 7 rows: for i in range(7):",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       },
+       {
+        "rule": "loops_over",
+        "name": "journeys",
+        "length": 7
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Compares column 0 of each row with the route entered",
+     "feedback": "Row first, then column: if journeys[i][0] == route: (journeys[i][0] is row i, column 0).",
+     "check": {
+      "kind": "code",
+      "rule": "compares_cell",
+      "name": "journeys",
+      "col": 0
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B14",
+     "text": "Adds column 1, converted to a whole number, to the total",
+     "feedback": "Column 1 is text, so convert it before adding: total = total + int(journeys[i][1]).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "casts",
+        "func": "int",
+        "name": "journeys"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total in a message, once, after the loop",
+     "feedback": "After the loop (not indented), show it with words: print(\"Passengers:\", total).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for row in journeys: with row[0] and row[1] is fine.",
+    "The tests swap in another table (a match in the first and last row) and type a value that isn't there (total 0).",
+    "int() is needed here: the table holds text, so adding column 1 without it breaks the program (2023 6(f)(ii))."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "route = input(\"Route: \")\ntotal = 0\nfor i in range(7):\n    if journeys[i][0] == route:\n        total = total + int(journeys[i][1])\nprint(\"Passengers:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "W",
+     "code": "route = input(\"Route: \")\ntotal = 0\nfor i in range(7):\n    if journeys[i][1] == route:\n        total = total + int(journeys[i][1])\nprint(\"Passengers:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Column 1 compared with the route (MP5 follows through)",
+     "mistake": "wrong-column"
+    },
+    {
+     "id": "D",
+     "code": "route = input(\"Route: \")\ntotal = 0\nfor i in range(2):\n    if journeys[i][0] == route:\n        total = total + int(journeys[i][1])\nprint(\"Passengers:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(2) loops over 2 rows, as if there were only 2: the number of columns (MP5 follows through)",
+     "mistake": "wrong-dimension"
+    },
+    {
+     "id": "R",
+     "code": "route = input(\"Route: \")\nfor i in range(7):\n    total = 0\n    if journeys[i][0] == route:\n        total = total + int(journeys[i][1])\nprint(\"Passengers:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "total = 0 inside the loop (MP5 follows through)",
+     "mistake": "total-reset"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "B",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "route = input(\"Route: \")",
+     "total = 0",
+     "for i in range(7):",
+     "    if journeys[i][0] == route:",
+     "        total = total + int(journeys[i][1])",
+     "print(\"Passengers:\", total)"
+    ],
+    "distractors": [
+     {
+      "line": "    if journeys[i][1] == route:",
+      "why": "column 1 holds the number of passengers, not the route"
+     },
+     {
+      "line": "for i in range(2):",
+      "why": "range(2) goes through 2 rows, not all 7"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C8-R2C",
+   "title": "Lost property",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A school logs the lost property handed in from each room. The 2D array found stores 6 rows. Column 0 holds the room and column 1 holds the number of items, both as strings.",
+   "bullets": [
+    "takes a room as input",
+    "sets a total to 0 and goes through every row of found",
+    "checks whether column 0 of the row is the room entered",
+    "if it is, adds column 1, converted to a whole number, to the total",
+    "outputs the total in a message after the loop."
+   ],
+   "sayItSimply": "Put the lines in order: ask for a room, total from 0, every row, compare column 0, add column 1, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B5",
+    "B13",
+    "B2",
+    "B6",
+    "B14",
+    "B11"
+   ],
+   "given": "found = [[\"Hall\", \"5\"], [\"Gym\", \"8\"], [\"Hall\", \"3\"], [\"Lab\", \"2\"], [\"Gym\", \"6\"], [\"Canteen\", \"4\"]]\n",
+   "modelPython": "room = input(\"Room: \")\ntotal = 0\nfor i in range(6):\n    if found[i][0] == room:\n        total = total + int(found[i][1])\nprint(\"Items found:\", total)\n",
+   "modelERL": "room = input(\"Room: \")\ntotal = 0\nfor i = 0 to 5\n    if found[i, 0] == room then\n        total = total + int(found[i, 1])\n    endif\nnext i\nprint(\"Items found: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "Gym"
+     ],
+     "spare": [
+      "Gym"
+     ],
+     "expectNumbers": [
+      14
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "Lab"
+     ],
+     "spare": [
+      "Gym"
+     ],
+     "given": "found = [[\"Lab\", \"7\"], [\"Hall\", \"2\"], [\"Gym\", \"9\"], [\"Canteen\", \"1\"], [\"Hall\", \"4\"], [\"Lab\", \"6\"]]\n",
+     "expectNumbers": [
+      13
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Library"
+     ],
+     "spare": [
+      "Gym"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the room as input and stores it",
+     "feedback": "Store it: room = input(\"Room: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Sets the total to 0, then loops through every row of found",
+     "feedback": "Set total = 0 once, before the loop, then go through all 6 rows: for i in range(6):",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       },
+       {
+        "rule": "loops_over",
+        "name": "found",
+        "length": 6
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Compares column 0 of each row with the room entered",
+     "feedback": "Row first, then column: if found[i][0] == room: (found[i][0] is row i, column 0).",
+     "check": {
+      "kind": "code",
+      "rule": "compares_cell",
+      "name": "found",
+      "col": 0
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B14",
+     "text": "Adds column 1, converted to a whole number, to the total",
+     "feedback": "Column 1 is text, so convert it before adding: total = total + int(found[i][1]).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "casts",
+        "func": "int",
+        "name": "found"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total in a message, once, after the loop",
+     "feedback": "After the loop (not indented), show it with words: print(\"Items found:\", total).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for row in found: with row[0] and row[1] is fine.",
+    "The tests swap in another table (a match in the first and last row) and type a value that isn't there (total 0).",
+    "int() is needed here: the table holds text, so adding column 1 without it breaks the program (2023 6(f)(ii))."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "room = input(\"Room: \")\ntotal = 0\nfor i in range(6):\n    if found[i][0] == room:\n        total = total + int(found[i][1])\nprint(\"Items found:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "W",
+     "code": "room = input(\"Room: \")\ntotal = 0\nfor i in range(6):\n    if found[i][1] == room:\n        total = total + int(found[i][1])\nprint(\"Items found:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Column 1 compared with the room (MP5 follows through)",
+     "mistake": "wrong-column"
+    },
+    {
+     "id": "D",
+     "code": "room = input(\"Room: \")\ntotal = 0\nfor i in range(2):\n    if found[i][0] == room:\n        total = total + int(found[i][1])\nprint(\"Items found:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(2) loops over 2 rows, as if there were only 2: the number of columns (MP5 follows through)",
+     "mistake": "wrong-dimension"
+    },
+    {
+     "id": "R",
+     "code": "room = input(\"Room: \")\nfor i in range(6):\n    total = 0\n    if found[i][0] == room:\n        total = total + int(found[i][1])\nprint(\"Items found:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "total = 0 inside the loop (MP5 follows through)",
+     "mistake": "total-reset"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "C",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "room = input(\"Room: \")",
+     "total = 0",
+     "for i in range(6):",
+     "    if found[i][0] == room:",
+     "        total = total + int(found[i][1])",
+     "print(\"Items found:\", total)"
+    ],
+    "distractors": [
+     {
+      "line": "    if found[i][1] == room:",
+      "why": "column 1 holds the number of items, not the room"
+     },
+     {
+      "line": "for i in range(2):",
+      "why": "range(2) goes through 2 rows, not all 6"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C8-R3A",
+   "title": "Recycling bins",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A council logs the weight, in kg, of each bin it empties. The 2D array bins stores 7 rows. Column 0 holds the bin colour and column 1 holds the weight, both as strings.",
+   "bullets": [
+    "takes a bin colour as input",
+    "sets a total to 0 and goes through every row of bins",
+    "checks whether column 0 of the row is the bin colour entered",
+    "if it is, adds column 1, converted to a whole number, to the total",
+    "outputs the total in a message after the loop."
+   ],
+   "sayItSimply": "Fill each gap: where the total starts, how many rows, which column to compare, how to convert, and which column to add.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B5",
+    "B13",
+    "B2",
+    "B6",
+    "B14",
+    "B11"
+   ],
+   "given": "bins = [[\"green\", \"12\"], [\"blue\", \"30\"], [\"black\", \"25\"], [\"green\", \"16\"], [\"blue\", \"21\"], [\"brown\", \"9\"], [\"black\", \"14\"]]\n",
+   "modelPython": "colour = input(\"Bin colour: \")\ntotal = 0\nfor i in range(7):\n    if bins[i][0] == colour:\n        total = total + int(bins[i][1])\nprint(\"Kilograms:\", total)\n",
+   "modelERL": "colour = input(\"Bin colour: \")\ntotal = 0\nfor i = 0 to 6\n    if bins[i, 0] == colour then\n        total = total + int(bins[i, 1])\n    endif\nnext i\nprint(\"Kilograms: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "green"
+     ],
+     "spare": [
+      "blue"
+     ],
+     "expectNumbers": [
+      28
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "brown"
+     ],
+     "spare": [
+      "blue"
+     ],
+     "given": "bins = [[\"brown\", \"11\"], [\"green\", \"8\"], [\"blue\", \"19\"], [\"black\", \"22\"], [\"green\", \"5\"], [\"blue\", \"13\"], [\"brown\", \"6\"]]\n",
+     "expectNumbers": [
+      17
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "red"
+     ],
+     "spare": [
+      "blue"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the bin colour as input and stores it",
+     "feedback": "Store it: colour = input(\"Bin colour: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Sets the total to 0, then loops through every row of bins",
+     "feedback": "Set total = 0 once, before the loop, then go through all 7 rows: for i in range(7):",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       },
+       {
+        "rule": "loops_over",
+        "name": "bins",
+        "length": 7
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Compares column 0 of each row with the bin colour entered",
+     "feedback": "Row first, then column: if bins[i][0] == colour: (bins[i][0] is row i, column 0).",
+     "check": {
+      "kind": "code",
+      "rule": "compares_cell",
+      "name": "bins",
+      "col": 0
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B14",
+     "text": "Adds column 1, converted to a whole number, to the total",
+     "feedback": "Column 1 is text, so convert it before adding: total = total + int(bins[i][1]).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "casts",
+        "func": "int",
+        "name": "bins"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total in a message, once, after the loop",
+     "feedback": "After the loop (not indented), show it with words: print(\"Kilograms:\", total).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for row in bins: with row[0] and row[1] is fine.",
+    "The tests swap in another table (a match in the first and last row) and type a value that isn't there (total 0).",
+    "int() is needed here: the table holds text, so adding column 1 without it breaks the program (2023 6(f)(ii))."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "colour = input(\"Bin colour: \")\ntotal = 0\nfor i in range(7):\n    if bins[i][0] == colour:\n        total = total + int(bins[i][1])\nprint(\"Kilograms:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "S",
+     "code": "colour = input(\"Bin colour: \")\ntotal = 0\nfor i in range(7):\n    if bins[0][i] == colour:\n        total = total + int(bins[1][i])\nprint(\"Kilograms:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "bins[0][i]: row and column swapped (MP5 follows through)",
+     "mistake": "row-col-swapped"
+    },
+    {
+     "id": "N",
+     "code": "colour = input(\"Bin colour: \")\ntotal = 0\nfor i in range(7):\n    if bins[i][0] == colour:\n        total = total + bins[i][1]\nprint(\"Kilograms:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Column 1 added without int(): text can't be added to a number (MP5 follows through)",
+     "mistake": "no-int"
+    },
+    {
+     "id": "P",
+     "code": "colour = input(\"Bin colour: \")\ntotal = 0\nfor i in range(7):\n    if bins[i][0] == colour:\n        total = total + int(bins[i][1])\n    print(\"Kilograms:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is shown inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "fill",
+    "code": "colour = input(\"Bin colour: \")\ntotal = ____\nfor i in range(____):\n    if bins[i][____] == colour:\n        total = total + ____(bins[i][____])\nprint(\"Kilograms:\", total)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "7",
+       "len(bins)"
+      ]
+     },
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "int"
+      ]
+     },
+     {
+      "accept": [
+       "1"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C8-R3B",
+   "title": "Vending machine",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A vending machine logs each refill's sales. The 2D array vends stores 6 rows. Column 0 holds the snack and column 1 holds the number sold, both as strings.",
+   "bullets": [
+    "takes a snack as input",
+    "sets a total to 0 and goes through every row of vends",
+    "checks whether column 0 of the row is the snack entered",
+    "if it is, adds column 1, converted to a whole number, to the total",
+    "outputs the total in a message after the loop."
+   ],
+   "sayItSimply": "Fill each gap: where the total starts, how many rows, which column to compare, how to convert, and which column to add.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B5",
+    "B13",
+    "B2",
+    "B6",
+    "B14",
+    "B11"
+   ],
+   "given": "vends = [[\"crisps\", \"14\"], [\"water\", \"22\"], [\"crisps\", \"9\"], [\"juice\", \"17\"], [\"water\", \"11\"], [\"fruit\", \"6\"]]\n",
+   "modelPython": "snack = input(\"Snack: \")\ntotal = 0\nfor i in range(6):\n    if vends[i][0] == snack:\n        total = total + int(vends[i][1])\nprint(\"Snacks sold:\", total)\n",
+   "modelERL": "snack = input(\"Snack: \")\ntotal = 0\nfor i = 0 to 5\n    if vends[i, 0] == snack then\n        total = total + int(vends[i, 1])\n    endif\nnext i\nprint(\"Snacks sold: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "water"
+     ],
+     "spare": [
+      "water"
+     ],
+     "expectNumbers": [
+      33
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "fruit"
+     ],
+     "spare": [
+      "water"
+     ],
+     "given": "vends = [[\"fruit\", \"4\"], [\"crisps\", \"10\"], [\"juice\", \"8\"], [\"water\", \"15\"], [\"crisps\", \"7\"], [\"fruit\", \"3\"]]\n",
+     "expectNumbers": [
+      7
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "gum"
+     ],
+     "spare": [
+      "water"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the snack as input and stores it",
+     "feedback": "Store it: snack = input(\"Snack: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Sets the total to 0, then loops through every row of vends",
+     "feedback": "Set total = 0 once, before the loop, then go through all 6 rows: for i in range(6):",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       },
+       {
+        "rule": "loops_over",
+        "name": "vends",
+        "length": 6
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Compares column 0 of each row with the snack entered",
+     "feedback": "Row first, then column: if vends[i][0] == snack: (vends[i][0] is row i, column 0).",
+     "check": {
+      "kind": "code",
+      "rule": "compares_cell",
+      "name": "vends",
+      "col": 0
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B14",
+     "text": "Adds column 1, converted to a whole number, to the total",
+     "feedback": "Column 1 is text, so convert it before adding: total = total + int(vends[i][1]).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "casts",
+        "func": "int",
+        "name": "vends"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total in a message, once, after the loop",
+     "feedback": "After the loop (not indented), show it with words: print(\"Snacks sold:\", total).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for row in vends: with row[0] and row[1] is fine.",
+    "The tests swap in another table (a match in the first and last row) and type a value that isn't there (total 0).",
+    "int() is needed here: the table holds text, so adding column 1 without it breaks the program (2023 6(f)(ii))."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "snack = input(\"Snack: \")\ntotal = 0\nfor i in range(6):\n    if vends[i][0] == snack:\n        total = total + int(vends[i][1])\nprint(\"Snacks sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "S",
+     "code": "snack = input(\"Snack: \")\ntotal = 0\nfor i in range(6):\n    if vends[0][i] == snack:\n        total = total + int(vends[1][i])\nprint(\"Snacks sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "vends[0][i]: row and column swapped (MP5 follows through)",
+     "mistake": "row-col-swapped"
+    },
+    {
+     "id": "N",
+     "code": "snack = input(\"Snack: \")\ntotal = 0\nfor i in range(6):\n    if vends[i][0] == snack:\n        total = total + vends[i][1]\nprint(\"Snacks sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Column 1 added without int(): text can't be added to a number (MP5 follows through)",
+     "mistake": "no-int"
+    },
+    {
+     "id": "P",
+     "code": "snack = input(\"Snack: \")\ntotal = 0\nfor i in range(6):\n    if vends[i][0] == snack:\n        total = total + int(vends[i][1])\n    print(\"Snacks sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is shown inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "fill",
+    "code": "snack = input(\"Snack: \")\ntotal = ____\nfor i in range(____):\n    if vends[i][____] == snack:\n        total = total + ____(vends[i][____])\nprint(\"Snacks sold:\", total)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "6",
+       "len(vends)"
+      ]
+     },
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "int"
+      ]
+     },
+     {
+      "accept": [
+       "1"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C8-R3C",
+   "title": "Tennis courts",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A tennis club logs each booking of its courts. The 2D array courts stores 8 rows. Column 0 holds the court and column 1 holds the hours booked, both as strings.",
+   "bullets": [
+    "takes a court as input",
+    "sets a total to 0 and goes through every row of courts",
+    "checks whether column 0 of the row is the court entered",
+    "if it is, adds column 1, converted to a whole number, to the total",
+    "outputs the total in a message after the loop."
+   ],
+   "sayItSimply": "Fill each gap: where the total starts, how many rows, which column to compare, how to convert, and which column to add.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B5",
+    "B13",
+    "B2",
+    "B6",
+    "B14",
+    "B11"
+   ],
+   "given": "courts = [[\"North\", \"3\"], [\"South\", \"5\"], [\"East\", \"2\"], [\"North\", \"4\"], [\"West\", \"6\"], [\"South\", \"1\"], [\"East\", \"3\"], [\"West\", \"2\"]]\n",
+   "modelPython": "court = input(\"Court: \")\ntotal = 0\nfor i in range(8):\n    if courts[i][0] == court:\n        total = total + int(courts[i][1])\nprint(\"Hours booked:\", total)\n",
+   "modelERL": "court = input(\"Court: \")\ntotal = 0\nfor i = 0 to 7\n    if courts[i, 0] == court then\n        total = total + int(courts[i, 1])\n    endif\nnext i\nprint(\"Hours booked: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "North"
+     ],
+     "spare": [
+      "South"
+     ],
+     "expectNumbers": [
+      7
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "West"
+     ],
+     "spare": [
+      "South"
+     ],
+     "given": "courts = [[\"West\", \"4\"], [\"North\", \"2\"], [\"South\", \"3\"], [\"East\", \"5\"], [\"North\", \"1\"], [\"South\", \"2\"], [\"East\", \"4\"], [\"West\", \"3\"]]\n",
+     "expectNumbers": [
+      7
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "Centre"
+     ],
+     "spare": [
+      "South"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the court as input and stores it",
+     "feedback": "Store it: court = input(\"Court: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Sets the total to 0, then loops through every row of courts",
+     "feedback": "Set total = 0 once, before the loop, then go through all 8 rows: for i in range(8):",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       },
+       {
+        "rule": "loops_over",
+        "name": "courts",
+        "length": 8
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Compares column 0 of each row with the court entered",
+     "feedback": "Row first, then column: if courts[i][0] == court: (courts[i][0] is row i, column 0).",
+     "check": {
+      "kind": "code",
+      "rule": "compares_cell",
+      "name": "courts",
+      "col": 0
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B14",
+     "text": "Adds column 1, converted to a whole number, to the total",
+     "feedback": "Column 1 is text, so convert it before adding: total = total + int(courts[i][1]).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "casts",
+        "func": "int",
+        "name": "courts"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total in a message, once, after the loop",
+     "feedback": "After the loop (not indented), show it with words: print(\"Hours booked:\", total).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for row in courts: with row[0] and row[1] is fine.",
+    "The tests swap in another table (a match in the first and last row) and type a value that isn't there (total 0).",
+    "int() is needed here: the table holds text, so adding column 1 without it breaks the program (2023 6(f)(ii))."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "court = input(\"Court: \")\ntotal = 0\nfor i in range(8):\n    if courts[i][0] == court:\n        total = total + int(courts[i][1])\nprint(\"Hours booked:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "S",
+     "code": "court = input(\"Court: \")\ntotal = 0\nfor i in range(8):\n    if courts[0][i] == court:\n        total = total + int(courts[1][i])\nprint(\"Hours booked:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "courts[0][i]: row and column swapped (MP5 follows through)",
+     "mistake": "row-col-swapped"
+    },
+    {
+     "id": "N",
+     "code": "court = input(\"Court: \")\ntotal = 0\nfor i in range(8):\n    if courts[i][0] == court:\n        total = total + courts[i][1]\nprint(\"Hours booked:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Column 1 added without int(): text can't be added to a number (MP5 follows through)",
+     "mistake": "no-int"
+    },
+    {
+     "id": "P",
+     "code": "court = input(\"Court: \")\ntotal = 0\nfor i in range(8):\n    if courts[i][0] == court:\n        total = total + int(courts[i][1])\n    print(\"Hours booked:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is shown inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "fill",
+    "code": "court = input(\"Court: \")\ntotal = ____\nfor i in range(____):\n    if courts[i][____] == court:\n        total = total + ____(courts[i][____])\nprint(\"Hours booked:\", total)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "8",
+       "len(courts)"
+      ]
+     },
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "int"
+      ]
+     },
+     {
+      "accept": [
+       "1"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C8-R4A",
+   "title": "Ice cream parlour",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "An ice cream parlour logs each tub it serves from. The 2D array scoops stores 7 rows. Column 0 holds the flavour and column 1 holds the number of scoops, both as strings.",
+   "bullets": [
+    "takes a flavour as input",
+    "sets a total to 0 and goes through every row of scoops",
+    "checks whether column 0 of the row is the flavour entered",
+    "if it is, adds column 1, converted to a whole number, to the total",
+    "outputs the total in a message after the loop."
+   ],
+   "sayItSimply": "Build it a step at a time: the input, the total and the loop, the comparison, adding column 1, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B5",
+    "B13",
+    "B2",
+    "B6",
+    "B14",
+    "B11"
+   ],
+   "given": "scoops = [[\"mint\", \"18\"], [\"vanilla\", \"32\"], [\"mint\", \"12\"], [\"mango\", \"9\"], [\"vanilla\", \"27\"], [\"lemon\", \"14\"], [\"mint\", \"10\"]]\n",
+   "modelPython": "flavour = input(\"Flavour: \")\ntotal = 0\nfor i in range(7):\n    if scoops[i][0] == flavour:\n        total = total + int(scoops[i][1])\nprint(\"Scoops sold:\", total)\n",
+   "modelERL": "flavour = input(\"Flavour: \")\ntotal = 0\nfor i = 0 to 6\n    if scoops[i, 0] == flavour then\n        total = total + int(scoops[i, 1])\n    endif\nnext i\nprint(\"Scoops sold: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "mint"
+     ],
+     "spare": [
+      "vanilla"
+     ],
+     "expectNumbers": [
+      40
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "lemon"
+     ],
+     "spare": [
+      "vanilla"
+     ],
+     "given": "scoops = [[\"lemon\", \"6\"], [\"mango\", \"11\"], [\"vanilla\", \"20\"], [\"mint\", \"8\"], [\"mango\", \"5\"], [\"vanilla\", \"9\"], [\"lemon\", \"15\"]]\n",
+     "expectNumbers": [
+      21
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "cherry"
+     ],
+     "spare": [
+      "vanilla"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the flavour as input and stores it",
+     "feedback": "Store it: flavour = input(\"Flavour: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Sets the total to 0, then loops through every row of scoops",
+     "feedback": "Set total = 0 once, before the loop, then go through all 7 rows: for i in range(7):",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       },
+       {
+        "rule": "loops_over",
+        "name": "scoops",
+        "length": 7
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Compares column 0 of each row with the flavour entered",
+     "feedback": "Row first, then column: if scoops[i][0] == flavour: (scoops[i][0] is row i, column 0).",
+     "check": {
+      "kind": "code",
+      "rule": "compares_cell",
+      "name": "scoops",
+      "col": 0
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B14",
+     "text": "Adds column 1, converted to a whole number, to the total",
+     "feedback": "Column 1 is text, so convert it before adding: total = total + int(scoops[i][1]).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "casts",
+        "func": "int",
+        "name": "scoops"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total in a message, once, after the loop",
+     "feedback": "After the loop (not indented), show it with words: print(\"Scoops sold:\", total).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for row in scoops: with row[0] and row[1] is fine.",
+    "The tests swap in another table (a match in the first and last row) and type a value that isn't there (total 0).",
+    "int() is needed here: the table holds text, so adding column 1 without it breaks the program (2023 6(f)(ii))."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "flavour = input(\"Flavour: \")\ntotal = 0\nfor i in range(7):\n    if scoops[i][0] == flavour:\n        total = total + int(scoops[i][1])\nprint(\"Scoops sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "I",
+     "code": "flavour = input(\"Flavour: \")\ntotal = 0\nfor i in range(7):\n    if scoops[i] == flavour:\n        total = total + int(scoops[i][1])\nprint(\"Scoops sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "scoops[i] is a whole row, never equal to the flavour (MP5 follows through)",
+     "mistake": "single-index"
+    },
+    {
+     "id": "N",
+     "code": "flavour = input(\"Flavour: \")\ntotal = 0\nfor i in range(7):\n    if scoops[i][0] == flavour:\n        total = total + scoops[i][1]\nprint(\"Scoops sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Column 1 added without int(): text can't be added to a number (MP5 follows through)",
+     "mistake": "no-int"
+    },
+    {
+     "id": "P",
+     "code": "flavour = input(\"Flavour: \")\ntotal = 0\nfor i in range(7):\n    if scoops[i][0] == flavour:\n        total = total + int(scoops[i][1])\n    print(\"Scoops sold:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is shown inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "A",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Take the flavour as input",
+      "check": {
+       "kind": "code",
+       "rule": "input_stored",
+       "min": 1
+      },
+      "code": "flavour = input(\"Flavour: \")"
+     },
+     {
+      "n": 2,
+      "task": "Set total to 0 and loop through every row",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "sets_constant",
+         "value": 0
+        },
+        {
+         "rule": "loops_over",
+         "name": "scoops",
+         "length": 7
+        }
+       ]
+      },
+      "code": "flavour = input(\"Flavour: \")\ntotal = 0\nfor i in range(7):\n    print(scoops[i])"
+     },
+     {
+      "n": 3,
+      "task": "Compare column 0 with the flavour",
+      "check": {
+       "kind": "code",
+       "rule": "compares_cell",
+       "name": "scoops",
+       "col": 0
+      },
+      "code": "flavour = input(\"Flavour: \")\ntotal = 0\nfor i in range(7):\n    if scoops[i][0] == flavour:\n        print(scoops[i][1])"
+     },
+     {
+      "n": 4,
+      "task": "Add column 1, converted to an integer",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "casts",
+         "func": "int",
+         "name": "scoops"
+        },
+        {
+         "rule": "update_in_if",
+         "op": "add"
+        }
+       ]
+      },
+      "code": "flavour = input(\"Flavour: \")\ntotal = 0\nfor i in range(7):\n    if scoops[i][0] == flavour:\n        total = total + int(scoops[i][1])"
+     },
+     {
+      "n": 5,
+      "task": "Output the total in a message after the loop",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      },
+      "code": "flavour = input(\"Flavour: \")\ntotal = 0\nfor i in range(7):\n    if scoops[i][0] == flavour:\n        total = total + int(scoops[i][1])\nprint(\"Scoops sold:\", total)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C8-R4B",
+   "title": "Charity shop",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A charity shop logs the bags of donations it gets. The 2D array donations stores 6 rows. Column 0 holds the category and column 1 holds the number of bags, both as strings.",
+   "bullets": [
+    "takes a category as input",
+    "sets a total to 0 and goes through every row of donations",
+    "checks whether column 0 of the row is the category entered",
+    "if it is, adds column 1, converted to a whole number, to the total",
+    "outputs the total in a message after the loop."
+   ],
+   "sayItSimply": "Build it a step at a time: the input, the total and the loop, the comparison, adding column 1, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B5",
+    "B13",
+    "B2",
+    "B6",
+    "B14",
+    "B11"
+   ],
+   "given": "donations = [[\"books\", \"12\"], [\"toys\", \"7\"], [\"clothes\", \"20\"], [\"books\", \"9\"], [\"toys\", \"5\"], [\"games\", \"4\"]]\n",
+   "modelPython": "category = input(\"Category: \")\ntotal = 0\nfor i in range(6):\n    if donations[i][0] == category:\n        total = total + int(donations[i][1])\nprint(\"Bags donated:\", total)\n",
+   "modelERL": "category = input(\"Category: \")\ntotal = 0\nfor i = 0 to 5\n    if donations[i, 0] == category then\n        total = total + int(donations[i, 1])\n    endif\nnext i\nprint(\"Bags donated: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "books"
+     ],
+     "spare": [
+      "toys"
+     ],
+     "expectNumbers": [
+      21
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "games"
+     ],
+     "spare": [
+      "toys"
+     ],
+     "given": "donations = [[\"games\", \"3\"], [\"clothes\", \"15\"], [\"books\", \"6\"], [\"toys\", \"8\"], [\"clothes\", \"11\"], [\"games\", \"2\"]]\n",
+     "expectNumbers": [
+      5
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "shoes"
+     ],
+     "spare": [
+      "toys"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the category as input and stores it",
+     "feedback": "Store it: category = input(\"Category: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Sets the total to 0, then loops through every row of donations",
+     "feedback": "Set total = 0 once, before the loop, then go through all 6 rows: for i in range(6):",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       },
+       {
+        "rule": "loops_over",
+        "name": "donations",
+        "length": 6
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Compares column 0 of each row with the category entered",
+     "feedback": "Row first, then column: if donations[i][0] == category: (donations[i][0] is row i, column 0).",
+     "check": {
+      "kind": "code",
+      "rule": "compares_cell",
+      "name": "donations",
+      "col": 0
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B14",
+     "text": "Adds column 1, converted to a whole number, to the total",
+     "feedback": "Column 1 is text, so convert it before adding: total = total + int(donations[i][1]).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "casts",
+        "func": "int",
+        "name": "donations"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total in a message, once, after the loop",
+     "feedback": "After the loop (not indented), show it with words: print(\"Bags donated:\", total).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for row in donations: with row[0] and row[1] is fine.",
+    "The tests swap in another table (a match in the first and last row) and type a value that isn't there (total 0).",
+    "int() is needed here: the table holds text, so adding column 1 without it breaks the program (2023 6(f)(ii))."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "category = input(\"Category: \")\ntotal = 0\nfor i in range(6):\n    if donations[i][0] == category:\n        total = total + int(donations[i][1])\nprint(\"Bags donated:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "I",
+     "code": "category = input(\"Category: \")\ntotal = 0\nfor i in range(6):\n    if donations[i] == category:\n        total = total + int(donations[i][1])\nprint(\"Bags donated:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "donations[i] is a whole row, never equal to the category (MP5 follows through)",
+     "mistake": "single-index"
+    },
+    {
+     "id": "N",
+     "code": "category = input(\"Category: \")\ntotal = 0\nfor i in range(6):\n    if donations[i][0] == category:\n        total = total + donations[i][1]\nprint(\"Bags donated:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Column 1 added without int(): text can't be added to a number (MP5 follows through)",
+     "mistake": "no-int"
+    },
+    {
+     "id": "P",
+     "code": "category = input(\"Category: \")\ntotal = 0\nfor i in range(6):\n    if donations[i][0] == category:\n        total = total + int(donations[i][1])\n    print(\"Bags donated:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is shown inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "B",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Take the category as input",
+      "check": {
+       "kind": "code",
+       "rule": "input_stored",
+       "min": 1
+      },
+      "code": "category = input(\"Category: \")"
+     },
+     {
+      "n": 2,
+      "task": "Set total to 0 and loop through every row",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "sets_constant",
+         "value": 0
+        },
+        {
+         "rule": "loops_over",
+         "name": "donations",
+         "length": 6
+        }
+       ]
+      },
+      "code": "category = input(\"Category: \")\ntotal = 0\nfor i in range(6):\n    print(donations[i])"
+     },
+     {
+      "n": 3,
+      "task": "Compare column 0 with the category",
+      "check": {
+       "kind": "code",
+       "rule": "compares_cell",
+       "name": "donations",
+       "col": 0
+      },
+      "code": "category = input(\"Category: \")\ntotal = 0\nfor i in range(6):\n    if donations[i][0] == category:\n        print(donations[i][1])"
+     },
+     {
+      "n": 4,
+      "task": "Add column 1, converted to an integer",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "casts",
+         "func": "int",
+         "name": "donations"
+        },
+        {
+         "rule": "update_in_if",
+         "op": "add"
+        }
+       ]
+      },
+      "code": "category = input(\"Category: \")\ntotal = 0\nfor i in range(6):\n    if donations[i][0] == category:\n        total = total + int(donations[i][1])"
+     },
+     {
+      "n": 5,
+      "task": "Output the total in a message after the loop",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      },
+      "code": "category = input(\"Category: \")\ntotal = 0\nfor i in range(6):\n    if donations[i][0] == category:\n        total = total + int(donations[i][1])\nprint(\"Bags donated:\", total)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C8-R4C",
+   "title": "Platform log",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A railway station logs the trains that stop at each platform every hour. The 2D array trains stores 7 rows. Column 0 holds the platform and column 1 holds the number of trains, both as strings.",
+   "bullets": [
+    "takes a platform as input",
+    "sets a total to 0 and goes through every row of trains",
+    "checks whether column 0 of the row is the platform entered",
+    "if it is, adds column 1, converted to a whole number, to the total",
+    "outputs the total in a message after the loop."
+   ],
+   "sayItSimply": "Build it a step at a time: the input, the total and the loop, the comparison, adding column 1, then the output.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B5",
+    "B13",
+    "B2",
+    "B6",
+    "B14",
+    "B11"
+   ],
+   "given": "trains = [[\"A\", \"4\"], [\"B\", \"6\"], [\"C\", \"2\"], [\"A\", \"5\"], [\"B\", \"3\"], [\"C\", \"7\"], [\"A\", \"1\"]]\n",
+   "modelPython": "platform = input(\"Platform: \")\ntotal = 0\nfor i in range(7):\n    if trains[i][0] == platform:\n        total = total + int(trains[i][1])\nprint(\"Trains:\", total)\n",
+   "modelERL": "platform = input(\"Platform: \")\ntotal = 0\nfor i = 0 to 6\n    if trains[i, 0] == platform then\n        total = total + int(trains[i, 1])\n    endif\nnext i\nprint(\"Trains: \" + str(total))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "B"
+     ],
+     "spare": [
+      "B"
+     ],
+     "expectNumbers": [
+      9
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "C"
+     ],
+     "spare": [
+      "B"
+     ],
+     "given": "trains = [[\"C\", \"2\"], [\"A\", \"3\"], [\"B\", \"4\"], [\"A\", \"6\"], [\"B\", \"2\"], [\"A\", \"1\"], [\"C\", \"5\"]]\n",
+     "expectNumbers": [
+      7
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "D"
+     ],
+     "spare": [
+      "B"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the platform as input and stores it",
+     "feedback": "Store it: platform = input(\"Platform: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Sets the total to 0, then loops through every row of trains",
+     "feedback": "Set total = 0 once, before the loop, then go through all 7 rows: for i in range(7):",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       },
+       {
+        "rule": "loops_over",
+        "name": "trains",
+        "length": 7
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Compares column 0 of each row with the platform entered",
+     "feedback": "Row first, then column: if trains[i][0] == platform: (trains[i][0] is row i, column 0).",
+     "check": {
+      "kind": "code",
+      "rule": "compares_cell",
+      "name": "trains",
+      "col": 0
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B14",
+     "text": "Adds column 1, converted to a whole number, to the total",
+     "feedback": "Column 1 is text, so convert it before adding: total = total + int(trains[i][1]).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "casts",
+        "func": "int",
+        "name": "trains"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the total in a message, once, after the loop",
+     "feedback": "After the loop (not indented), show it with words: print(\"Trains:\", total).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "for row in trains: with row[0] and row[1] is fine.",
+    "The tests swap in another table (a match in the first and last row) and type a value that isn't there (total 0).",
+    "int() is needed here: the table holds text, so adding column 1 without it breaks the program (2023 6(f)(ii))."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "platform = input(\"Platform: \")\ntotal = 0\nfor i in range(7):\n    if trains[i][0] == platform:\n        total = total + int(trains[i][1])\nprint(\"Trains:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "I",
+     "code": "platform = input(\"Platform: \")\ntotal = 0\nfor i in range(7):\n    if trains[i] == platform:\n        total = total + int(trains[i][1])\nprint(\"Trains:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "trains[i] is a whole row, never equal to the platform (MP5 follows through)",
+     "mistake": "single-index"
+    },
+    {
+     "id": "N",
+     "code": "platform = input(\"Platform: \")\ntotal = 0\nfor i in range(7):\n    if trains[i][0] == platform:\n        total = total + trains[i][1]\nprint(\"Trains:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Column 1 added without int(): text can't be added to a number (MP5 follows through)",
+     "mistake": "no-int"
+    },
+    {
+     "id": "P",
+     "code": "platform = input(\"Platform: \")\ntotal = 0\nfor i in range(7):\n    if trains[i][0] == platform:\n        total = total + int(trains[i][1])\n    print(\"Trains:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total is shown inside the loop, every time round",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "C",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Take the platform as input",
+      "check": {
+       "kind": "code",
+       "rule": "input_stored",
+       "min": 1
+      },
+      "code": "platform = input(\"Platform: \")"
+     },
+     {
+      "n": 2,
+      "task": "Set total to 0 and loop through every row",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "sets_constant",
+         "value": 0
+        },
+        {
+         "rule": "loops_over",
+         "name": "trains",
+         "length": 7
+        }
+       ]
+      },
+      "code": "platform = input(\"Platform: \")\ntotal = 0\nfor i in range(7):\n    print(trains[i])"
+     },
+     {
+      "n": 3,
+      "task": "Compare column 0 with the platform",
+      "check": {
+       "kind": "code",
+       "rule": "compares_cell",
+       "name": "trains",
+       "col": 0
+      },
+      "code": "platform = input(\"Platform: \")\ntotal = 0\nfor i in range(7):\n    if trains[i][0] == platform:\n        print(trains[i][1])"
+     },
+     {
+      "n": 4,
+      "task": "Add column 1, converted to an integer",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "casts",
+         "func": "int",
+         "name": "trains"
+        },
+        {
+         "rule": "update_in_if",
+         "op": "add"
+        }
+       ]
+      },
+      "code": "platform = input(\"Platform: \")\ntotal = 0\nfor i in range(7):\n    if trains[i][0] == platform:\n        total = total + int(trains[i][1])"
+     },
+     {
+      "n": 5,
+      "task": "Output the total in a message after the loop",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      },
+      "code": "platform = input(\"Platform: \")\ntotal = 0\nfor i in range(7):\n    if trains[i][0] == platform:\n        total = total + int(trains[i][1])\nprint(\"Trains:\", total)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C8-Q1",
+   "title": "Club sessions",
+   "marks": 6,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "The 2D array sessions stores 7 rows. Column 0 holds the date as a string, and column 1 holds the number of people who came, also as a string.",
+   "bullets": [
+    "takes a date as input",
+    "outputs the total number of people on that date in a message."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B1",
+    "B5",
+    "B13",
+    "B2",
+    "B14",
+    "B6",
+    "B11"
+   ],
+   "given": "sessions = [[\"01/03\", \"23\"], [\"02/03\", \"31\"], [\"03/03\", \"18\"], [\"01/03\", \"27\"], [\"04/03\", \"40\"], [\"03/03\", \"22\"], [\"05/03\", \"35\"]]\n",
+   "modelPython": "date = input(\"Enter a date: \")\ntotal = 0\nfor i in range(7):\n    if sessions[i][0] == date:\n        total = total + int(sessions[i][1])\nprint(\"People on that date:\", total)\n",
+   "modelERL": "date = input(\"Enter a date: \")\ntotal = 0\nfor i = 0 to 6\n    if sessions[i, 0] == date then\n        total = total + int(sessions[i, 1])\n    endif\nnext i\nprint(\"People on that date: \" + str(total))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "01/03"
+     ],
+     "spare": [
+      "02/03"
+     ],
+     "expectNumbers": [
+      50
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "06/03"
+     ],
+     "spare": [
+      "07/03"
+     ],
+     "given": "sessions = [[\"06/03\", \"15\"], [\"07/03\", \"29\"], [\"08/03\", \"33\"], [\"09/03\", \"12\"], [\"07/03\", \"21\"], [\"10/03\", \"26\"], [\"06/03\", \"19\"]]\n",
+     "expectNumbers": [
+      34
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [
+      "11/03"
+     ],
+     "spare": [
+      "02/03"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    },
+    {
+     "id": "d",
+     "inputs": [
+      "12/03"
+     ],
+     "spare": [
+      "13/03"
+     ],
+     "given": "sessions = [[\"12/03\", \"10\"], [\"13/03\", \"14\"], [\"12/03\", \"20\"], [\"14/03\", \"9\"], [\"12/03\", \"16\"], [\"15/03\", \"11\"], [\"13/03\", \"8\"]]\n",
+     "expectNumbers": [
+      46
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Input",
+     "feedback": "Store the date: date = input(\"Enter a date: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Loop through all 7 rows",
+     "feedback": "Go through every row: for i in range(7):.",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "sessions",
+      "length": 7
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Compares column 0 with the input",
+     "feedback": "Row first, then column: if sessions[i][0] == date:.",
+     "check": {
+      "kind": "code",
+      "rule": "compares_cell",
+      "name": "sessions",
+      "col": 0
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B14",
+     "text": "Adds column 1 converted to an integer",
+     "feedback": "Column 1 is text, so convert it: total = total + int(sessions[i][1]).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "casts",
+        "func": "int",
+        "name": "sessions"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B6",
+     "text": "Total set to 0 before",
+     "feedback": "Set total = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP6",
+     "block": "B11",
+     "text": "Output in a message",
+     "feedback": "After the loop, show the total with words: print(\"People on that date:\", total).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_expected_once_after_loop",
+        "tests": [
+         "a",
+         "b",
+         "c",
+         "d"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_expected_once_after_loop"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4",
+      "MP5"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests swap in other tables: a match in the first and last row, three matches, and a date that isn't there (total 0).",
+    "for row in sessions: with row[0] and row[1] is fine.",
+    "int() is needed: the table holds text (2023 6(f)(ii)). A missing int() on the date input doesn't matter: it is text."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "date = input(\"Enter a date: \")\ntotal = 0\nfor i in range(7):\n    if sessions[i][0] == date:\n        total = total + int(sessions[i][1])\nprint(\"People on that date:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0,
+      "MP6": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "date = input(\"Date: \")\ntotal = 0\nfor row in sessions:\n    if row[0] == date:\n        total += int(row[1])\nprint(f\"{total} people came\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Correct, written differently: for each row, += and an f-string"
+    },
+    {
+     "id": "S",
+     "code": "date = input(\"Enter a date: \")\ntotal = 0\nfor i in range(7):\n    if sessions[0][i] == date:\n        total = total + int(sessions[1][i])\nprint(\"People on that date:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Row and column swapped: sessions[0][i] (MP6 follows through)",
+     "mistake": "row-col-swapped"
+    },
+    {
+     "id": "I",
+     "code": "date = input(\"Enter a date: \")\ntotal = 0\nfor i in range(7):\n    if sessions[i] == date:\n        total = total + int(sessions[i][1])\nprint(\"People on that date:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "sessions[i] is the whole row, never equal to a date (MP6 follows through)",
+     "mistake": "single-index"
+    },
+    {
+     "id": "T",
+     "code": "date = input(\"Enter a date: \")\ntotal = 0\nfor i in range(7):\n    if sessions[i][0] == date:\n        total = total + sessions[i][1]\nprint(\"People on that date:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Column 1 added without int(): the program breaks (MP6 follows through)",
+     "mistake": "no-int"
+    },
+    {
+     "id": "R",
+     "code": "date = input(\"Enter a date: \")\nfor i in range(7):\n    total = 0\n    if sessions[i][0] == date:\n        total = total + int(sessions[i][1])\nprint(\"People on that date:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "total = 0 inside the loop (MP6 follows through)",
+     "mistake": "total-reset"
+    },
+    {
+     "id": "D",
+     "code": "date = input(\"Enter a date: \")\ntotal = 0\nfor i in range(2):\n    if sessions[i][0] == date:\n        total = total + int(sessions[i][1])\nprint(\"People on that date:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "range(2): the number of columns, not rows (MP6 follows through)",
+     "mistake": "wrong-dimension"
+    },
+    {
+     "id": "W",
+     "code": "date = input(\"Enter a date: \")\ntotal = 0\nfor i in range(7):\n    if sessions[i][1] == date:\n        total = total + int(sessions[i][1])\nprint(\"People on that date:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Column 1 compared with the date (MP6 follows through)",
+     "mistake": "wrong-column"
+    },
+    {
+     "id": "P",
+     "code": "date = input(\"Enter a date: \")\ntotal = 0\nfor i in range(7):\n    if sessions[i][0] == date:\n        total = total + int(sessions[i][1])\n    print(\"People on that date:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 0
+     },
+     "total": 5,
+     "what": "The total shown inside the loop, every row",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "C8-Q2",
+   "title": "Sales table",
+   "marks": 5,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The 2D array sales has a row for each of 4 shops and a column for each of 5 days. The shops are numbered 0 to 3, the same as their row.",
+   "bullets": [
+    "takes a shop number as input",
+    "outputs that shop's total sales."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B1",
+    "B13",
+    "B4",
+    "B6",
+    "B11"
+   ],
+   "given": "sales = [[12, 15, 9, 20, 14], [8, 11, 7, 10, 13], [25, 18, 22, 30, 27], [5, 9, 6, 8, 7]]\n",
+   "modelPython": "shop = int(input(\"Shop number: \"))\ntotal = 0\nfor day in range(5):\n    total = total + sales[shop][day]\nprint(\"Total sales:\", total)\n",
+   "modelERL": "shop = input(\"Shop number: \")\ntotal = 0\nfor day = 0 to 4\n    total = total + sales[shop, day]\nnext day\nprint(\"Total sales: \" + str(total))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "2"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectNumbers": [
+      122
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "0"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectNumbers": [
+      70
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [
+      "3"
+     ],
+     "spare": [
+      "1"
+     ],
+     "given": "sales = [[3, 4, 5, 6, 7], [10, 10, 10, 10, 10], [1, 2, 3, 4, 5], [9, 8, 7, 6, 5]]\n",
+     "expectNumbers": [
+      35
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B13",
+     "text": "Input used as the row",
+     "feedback": "Use the shop number typed in to pick the row: sales[shop][day].",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "indexes_2d",
+        "name": "sales",
+        "row": {
+         "input": 1
+        }
+       },
+       {
+        "rule": "indexes_2d",
+        "name": "sales",
+        "col": {
+         "input": 1
+        }
+       },
+       {
+        "rule": "loops_over_row",
+        "name": "sales",
+        "row": {
+         "input": 1
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B4",
+     "text": "Loop 5 days",
+     "feedback": "Go through the 5 days: for day in range(5):.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 5
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 5
+       },
+       {
+        "rule": "loops_over_row",
+        "name": "sales",
+        "row": {
+         "input": 1
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Adds sales[shop][day]",
+     "feedback": "Row first, then column: total = total + sales[shop][day].",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "accumulates_in_loop"
+       },
+       {
+        "rule": "any",
+        "checks": [
+         {
+          "rule": "indexes_2d",
+          "name": "sales",
+          "row": {
+           "input": 1
+          },
+          "col": "counter"
+         },
+         {
+          "rule": "loops_over_row",
+          "name": "sales",
+          "row": {
+           "input": 1
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Total starts at 0",
+     "feedback": "Set total = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Output",
+     "feedback": "After the loop, show the total: print(\"Total sales:\", total).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The table here holds numbers (the brief's mark points have no int() mark), so no casting is needed.",
+    "for s in sales[shop]: is fine for MP1, MP2 and MP3.",
+    "Ignore a missing int() on the shop number."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "shop = int(input(\"Shop number: \"))\ntotal = 0\nfor day in range(5):\n    total = total + sales[shop][day]\nprint(\"Total sales:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "shop = int(input(\"Shop: \"))\ntotal = 0\nfor amount in sales[shop]:\n    total += amount\nprint(f\"Shop {shop} sold {total}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: for each item of the row, += and an f-string"
+    },
+    {
+     "id": "N",
+     "code": "shop = input(\"Shop number: \")\ntotal = 0\nfor day in range(5):\n    total = total + sales[shop][day]\nprint(\"Total sales:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "The shop number isn't converted: casting is ignored, so full marks with the note",
+     "note": "int"
+    },
+    {
+     "id": "S",
+     "code": "shop = int(input(\"Shop number: \"))\ntotal = 0\nfor day in range(5):\n    total = total + sales[day][shop]\nprint(\"Total sales:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "sales[day][shop]: row and column swapped (MP5 follows through)",
+     "mistake": "row-col-swapped"
+    },
+    {
+     "id": "D",
+     "code": "shop = int(input(\"Shop number: \"))\ntotal = 0\nfor day in range(4):\n    total = total + sales[shop][day]\nprint(\"Total sales:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "range(4): the number of shops, not days (MP5 follows through)",
+     "mistake": "wrong-dimension"
+    },
+    {
+     "id": "R",
+     "code": "shop = int(input(\"Shop number: \"))\nfor day in range(5):\n    total = 0\n    total = total + sales[shop][day]\nprint(\"Total sales:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "total = 0 inside the loop (MP5 follows through)",
+     "mistake": "total-reset"
+    },
+    {
+     "id": "P",
+     "code": "shop = int(input(\"Shop number: \"))\ntotal = 0\nfor day in range(5):\n    total = total + sales[shop][day]\n    print(\"Total sales:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The total shown inside the loop, every day",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "C8-Q3",
+   "title": "Bookings",
+   "marks": 6,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "The 2D array rooms stores 10 rows of [roomName, booked], where booked is \"yes\" or \"no\".",
+   "bullets": [
+    "outputs the name of every free room",
+    "then outputs how many rooms are free."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B5",
+    "B13",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "rooms = [[\"Oak\", \"no\"], [\"Ash\", \"yes\"], [\"Elm\", \"yes\"], [\"Fir\", \"no\"], [\"Yew\", \"yes\"], [\"Pine\", \"no\"], [\"Birch\", \"yes\"], [\"Cedar\", \"yes\"], [\"Maple\", \"yes\"], [\"Holly\", \"no\"]]\n",
+   "modelPython": "free = 0\nfor i in range(10):\n    if rooms[i][1] == \"no\":\n        print(rooms[i][0])\n        free = free + 1\nprint(\"Free rooms:\", free)\n",
+   "modelERL": "free = 0\nfor i = 0 to 9\n    if rooms[i, 1] == \"no\" then\n        print(rooms[i, 0])\n        free = free + 1\n    endif\nnext i\nprint(\"Free rooms: \" + str(free))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectText": [
+      "Oak",
+      "Fir",
+      "Pine",
+      "Holly"
+     ],
+     "expectNotText": [
+      "Ash",
+      "Elm",
+      "Yew",
+      "Birch",
+      "Cedar",
+      "Maple"
+     ],
+     "expectNumbers": [
+      4
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "given": "rooms = [[\"Oak\", \"yes\"], [\"Ash\", \"yes\"], [\"Elm\", \"yes\"], [\"Fir\", \"yes\"], [\"Yew\", \"yes\"], [\"Pine\", \"yes\"], [\"Birch\", \"yes\"], [\"Cedar\", \"yes\"], [\"Maple\", \"yes\"], [\"Holly\", \"yes\"]]\n",
+     "expectText": [],
+     "expectNotText": [
+      "Oak",
+      "Ash",
+      "Elm",
+      "Fir",
+      "Yew",
+      "Pine",
+      "Birch",
+      "Cedar",
+      "Maple",
+      "Holly"
+     ],
+     "expectNumbers": [
+      0
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [],
+     "spare": [],
+     "given": "rooms = [[\"Oak\", \"no\"], [\"Ash\", \"no\"], [\"Elm\", \"yes\"], [\"Fir\", \"no\"], [\"Yew\", \"no\"], [\"Pine\", \"no\"], [\"Birch\", \"no\"], [\"Cedar\", \"no\"], [\"Maple\", \"no\"], [\"Holly\", \"no\"]]\n",
+     "expectText": [
+      "Oak",
+      "Ash",
+      "Fir",
+      "Yew",
+      "Pine",
+      "Birch",
+      "Cedar",
+      "Maple",
+      "Holly"
+     ],
+     "expectNotText": [
+      "Elm"
+     ],
+     "expectNumbers": [
+      9
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B5",
+     "text": "Loop all 10",
+     "feedback": "Go through every room: for i in range(10):.",
+     "check": {
+      "kind": "code",
+      "rule": "loops_over",
+      "name": "rooms",
+      "length": 10
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B13",
+     "text": "Checks column 1 == \"no\"",
+     "feedback": "Row first, then column: if rooms[i][1] == \"no\":.",
+     "check": {
+      "kind": "code",
+      "rule": "compares_cell",
+      "name": "rooms",
+      "col": 1,
+      "with": "no"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B13",
+     "text": "Outputs column 0",
+     "feedback": "Inside the if, show the room's name: print(rooms[i][0]). Show nothing for booked rooms.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ],
+      "structure": {
+       "rule": "prints_value",
+       "name": "rooms"
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Count set to 0 before the loop",
+     "feedback": "Set free = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B6",
+     "text": "Adds 1 for each free room",
+     "feedback": "Inside the same if, add 1: free = free + 1.",
+     "check": {
+      "kind": "code",
+      "rule": "update_in_if",
+      "op": "add"
+     }
+    },
+    {
+     "id": "MP6",
+     "block": "B11",
+     "text": "Count output after the loop",
+     "feedback": "After the loop, show the count once: print(\"Free rooms:\", free).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP4",
+      "MP5"
+     ]
+    }
+   ],
+   "guidance": [
+    "The brief lists five mark points for 6 marks; \"counts\" is two marks here (MP4 set to 0 before the loop, MP5 adds 1).",
+    "The tests: free rooms in the first and last row, none free, and all but one free.",
+    "for room in rooms: with room[0] and room[1] is fine for MP1 and MP2."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "free = 0\nfor i in range(10):\n    if rooms[i][1] == \"no\":\n        print(rooms[i][0])\n        free = free + 1\nprint(\"Free rooms:\", free)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0,
+      "MP6": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "count = 0\nfor room in rooms:\n    if room[1] == \"no\":\n        print(room[0])\n        count += 1\nprint(f\"{count} rooms are free\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Correct, written differently: for each room, += and an f-string"
+    },
+    {
+     "id": "W",
+     "code": "free = 0\nfor i in range(10):\n    if rooms[i][0] == \"no\":\n        print(rooms[i][0])\n        free = free + 1\nprint(\"Free rooms:\", free)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Column 0 (the name) compared with \"no\" (MP3 and MP6 follow through)",
+     "mistake": "wrong-column"
+    },
+    {
+     "id": "S",
+     "code": "free = 0\nfor i in range(10):\n    if rooms[1][i] == \"no\":\n        print(rooms[0][i])\n        free = free + 1\nprint(\"Free rooms:\", free)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Row and column swapped: rooms[1][i] (MP3 and MP6 follow through)",
+     "mistake": "row-col-swapped"
+    },
+    {
+     "id": "I",
+     "code": "free = 0\nfor i in range(10):\n    if rooms[i] == \"no\":\n        print(rooms[i][0])\n        free = free + 1\nprint(\"Free rooms:\", free)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "rooms[i] is the whole row, never equal to \"no\" (MP3 and MP6 follow through)",
+     "mistake": "single-index"
+    },
+    {
+     "id": "D",
+     "code": "free = 0\nfor i in range(2):\n    if rooms[i][1] == \"no\":\n        print(rooms[i][0])\n        free = free + 1\nprint(\"Free rooms:\", free)\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "range(2): the number of columns, not rows (MP3 and MP6 follow through)",
+     "mistake": "wrong-dimension"
+    },
+    {
+     "id": "R",
+     "code": "for i in range(10):\n    free = 0\n    if rooms[i][1] == \"no\":\n        print(rooms[i][0])\n        free = free + 1\nprint(\"Free rooms:\", free)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "free = 0 inside the loop (MP6 follows through)",
+     "mistake": "total-reset"
+    },
+    {
+     "id": "P",
+     "code": "free = 0\nfor i in range(10):\n    if rooms[i][1] == \"no\":\n        print(rooms[i][0])\n        free = free + 1\n        print(\"Free rooms:\", free)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 0
+     },
+     "total": 5,
+     "what": "The count shown inside the loop, with every free room",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "Rungs 1–4 practise one shape in 12 contexts: input, total = 0 and a loop over every row, compare column 0 with the input, add int(column 1), output after the loop. The tables hold strings; the tests swap in another table (a match in the first and last row) and type a value that isn't there."
+  },
+  {
+   "text": "\"Compares column 0 with the input\" is marked on the code with a new rule (compares_cell): table[i][0], or row[0] in a for-each over the table, compared with the value typed in (or, in Bookings, with \"no\"). Row and column swapped, a single index, or the wrong column loses it; the output follows through."
+  },
+  {
+   "text": "A missing int() on column 1 is a real mistake here (2023 6(f)(ii)): it loses \"adds column 1 converted\" only; the output follows through. It is not run again with int() added."
+  },
+  {
+   "text": "Sales table: the brief's mark points have no int() mark, so its table holds numbers. The shop is the row (0 to 3, as the stem says). for amount in sales[shop]: counts for the row, the loop and the adding (a small extension to loops_over_row: the row typed in)."
+  },
+  {
+   "text": "Bookings: the brief lists five mark points for 6 marks, so \"counts\" is two marks (MP4 the count set to 0 before the loop, MP5 adds 1 in the if). A count reset inside the loop loses MP4 only. Club sessions: the brief's six mark points as written."
+  },
+  {
+   "text": "\"Loops over every row\" is judged on the code: range(n rows), len(table), or a for-each over the table. range(2) (the number of columns) loses it."
+  }
+ ]
+}

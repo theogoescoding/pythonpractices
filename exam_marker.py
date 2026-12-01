@@ -186,7 +186,8 @@ def _repair_missing_variable(src):
             cond = m.group(2)
 
             def put_back(mm, cond=cond):
-                lefts = _LEFT.findall(cond[:mm.start()])
+                # Batch 6 (C5): not a keyword, so with two missing (c != "A" and != "B" and != "C") the second gets c too.
+                lefts = [x for x in _LEFT.findall(cond[:mm.start()]) if x not in ("and", "or", "not")]
                 return mm.group(1) + mm.group(2) + (lefts[-1] + " " if lefts else "") + mm.group(3)
             fixed = _MISSING.sub(put_back, cond)
             if fixed != cond:
@@ -437,8 +438,50 @@ def _wrong_way_round(ctx):
 # Mistakes the marker can name. A mark point lists the ones it has a feedback line for, in "misconceptions"
 # ({id: feedback}); when that point is missed and the mistake is in the answer, its line replaces the point's feedback.
 # A check can also list mistakes that lose it on their own (failIf), for a mistake the tests can't see.
+def _and_or_swapped(ctx):
+    """and and or swapped in a range check (batch 6, C5): x < 11 and x > 18 can never be true, and x >= 11 or x <= 18 is
+    always true, since every number is either at least 11 or at most 18. Found when one and/or compares the same variable
+    with two numbers, one test pointing up and one down, whose ranges never overlap (and) or cover every number (or)."""
+    for test in _tests_of_conditions(ctx["tree"]):
+        for b in (x for x in ast.walk(test) if isinstance(x, ast.BoolOp)):
+            bounds = {}
+            for v in b.values:
+                if not (isinstance(v, ast.Compare) and len(v.ops) == 1):
+                    continue
+                a, c, op = v.left, v.comparators[0], v.ops[0]
+                if isinstance(a, ast.Name) and _is_constant(c):
+                    name, k, flip = a.id, ast.literal_eval(c), False
+                elif isinstance(c, ast.Name) and _is_constant(a):
+                    name, k, flip = c.id, ast.literal_eval(a), True
+                else:
+                    continue
+                if not isinstance(k, (int, float)) or isinstance(k, bool):
+                    continue
+                kinds = {ast.Lt: "lt", ast.LtE: "le", ast.Gt: "gt", ast.GtE: "ge"}
+                kind = kinds.get(type(op))
+                if not kind:
+                    continue
+                if flip:
+                    kind = {"lt": "gt", "le": "ge", "gt": "lt", "ge": "le"}[kind]
+                bounds.setdefault(name, []).append((kind, k))
+            for got in bounds.values():
+                ups = [(kd, k) for kd, k in got if kd in ("gt", "ge")]    # x > k: the values above k
+                downs = [(kd, k) for kd, k in got if kd in ("lt", "le")]  # x < k: the values below k
+                for ku, u in ups:
+                    for kd, d in downs:
+                        if isinstance(b.op, ast.And):
+                            # x > u and x < d: empty when d <= u (or d < u with both ends included)
+                            if d < u or (d == u and not (ku == "ge" and kd == "le")):
+                                return True
+                        else:
+                            # x > u or x < d: every number when d > u (or d == u with an end included)
+                            if d > u or (d == u and (ku == "ge" or kd == "le")):
+                                return True
+    return False
+
+
 _MISCONCEPTIONS = {"always-true-or": _always_true_or, "or-constant": _or_constant, "missing-variable": _missing_variable,
-                   "wrong-way-round": _wrong_way_round, "stop-zero-gt": _stop_zero_gt}
+                   "wrong-way-round": _wrong_way_round, "stop-zero-gt": _stop_zero_gt, "and-or-swapped": _and_or_swapped}
 
 
 # ---------- Running (given code, function calls, files, random, the marker's own results) ----------
@@ -946,6 +989,75 @@ def _rule(rule, chk, ctx):
                 continue
             return False
         return True
+    # ----- Content batch 6 (C5–C8), judged on the code -----
+    if rule == "compares_len":
+        # A condition compares len(…) with `value` (len(pin) == 4, len(pin) != 4).
+        for t in _tests_of_conditions(tree):
+            for c in (x for x in ast.walk(t) if isinstance(x, ast.Compare) and len(x.ops) == 1):
+                sides = [c.left, c.comparators[0]]
+                if any(isinstance(s, ast.Call) and isinstance(s.func, ast.Name) and s.func.id == "len" for s in sides) and \
+                        any(_is_constant(s) and _same_value(ast.literal_eval(s), chk["value"]) for s in sides):
+                    return True
+        return False
+    if rule == "compares_all":
+        # One variable is compared with every value in `values`, written out each time (c != "A" and c != "B" …), or with
+        # in / not in a list of them all.
+        want = set(chk["values"])
+        seen = {}
+        for t in _tests_of_conditions(tree):
+            for c in (x for x in ast.walk(t) if isinstance(x, ast.Compare) and len(x.ops) == 1):
+                left, right, op = c.left, c.comparators[0], c.ops[0]
+                if isinstance(op, (ast.In, ast.NotIn)) and isinstance(left, ast.Name) and isinstance(right, (ast.List, ast.Tuple, ast.Set)):
+                    vals = {ast.literal_eval(e) for e in right.elts if _is_constant(e)}
+                    seen.setdefault(left.id, set()).update(vals)
+                for a, b in ((left, right), (right, left)):
+                    if isinstance(a, ast.Name) and _is_constant(b) and isinstance(op, (ast.Eq, ast.NotEq)):
+                        seen.setdefault(a.id, set()).add(ast.literal_eval(b))
+        return any(want <= v for v in seen.values())
+    if rule == "compares_expr":
+        # An if compares a value with a op b (op "+" or "*", of two variables), or with a variable that holds it.
+        ops = {"+": ast.Add, "*": ast.Mult, "-": ast.Sub}
+        def is_expr(e):
+            return isinstance(e, ast.BinOp) and isinstance(e.op, ops[chk["op"]]) and isinstance(e.left, ast.Name) and isinstance(e.right, ast.Name)
+        held = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and is_expr(n.value) for t in n.targets if isinstance(t, ast.Name)}
+        for t in _tests_of_conditions(tree):
+            for c in (x for x in ast.walk(t) if isinstance(x, ast.Compare)):
+                if any(is_expr(s) or (isinstance(s, ast.Name) and s.id in held) for s in [c.left] + list(c.comparators)):
+                    return True
+        return False
+    if rule == "compares_cell":
+        # A condition compares a cell of the table `name` in column `col` (table[i][col], or row[col] in a for-each over
+        # the table) with a value read from input() (with "input") or with the text `value`.
+        name, col = chk["name"], chk["col"]
+        ivars = set(_input_vars(tree))
+        rows = {t for loop in _loops(tree) if isinstance(loop, ast.For) and isinstance(loop.iter, ast.Name) and loop.iter.id == name for t in _names_in(loop.target)}
+        def is_cell(e):
+            if not (isinstance(e, ast.Subscript) and _is_constant(e.slice) and _same_value(ast.literal_eval(e.slice), col)):
+                return False
+            v = e.value
+            return (isinstance(v, ast.Subscript) and isinstance(v.value, ast.Name) and v.value.id == name) or (isinstance(v, ast.Name) and v.id in rows)
+        def is_other(e):
+            if chk.get("with", "input") == "input":
+                return (isinstance(e, ast.Name) and e.id in ivars) or _contains_input(e)
+            return _is_constant(e) and _same_value(ast.literal_eval(e), chk["with"])
+        for t in _tests_of_conditions(tree):
+            for c in (x for x in ast.walk(t) if isinstance(x, ast.Compare) and len(x.ops) == 1):
+                a, b = c.left, c.comparators[0]
+                if (is_cell(a) and is_other(b)) or (is_cell(b) and is_other(a)):
+                    return True
+        return False
+    if rule == "compares_after_loop":
+        # After the loop (not inside one), an if compares two totals built up in a loop (total1 > total2).
+        totals = set()
+        for loop in _loops(tree):
+            totals |= _accumulated(loop)
+        for n in ast.walk(tree):
+            if isinstance(n, ast.If) and not _inside_loop(tree, n):
+                for c in (x for x in ast.walk(n.test) if isinstance(x, ast.Compare)):
+                    names = {s.id for s in [c.left] + list(c.comparators) if isinstance(s, ast.Name)}
+                    if len(names & totals) >= 2:
+                        return True
+        return False
     # ----- Content batch 5 (C2–C4), judged on the code -----
     if rule == "loops_input_times":
         # A loop that runs as many times as the number typed in (the first input() stored, or the `nth`): for i in
@@ -1033,10 +1145,17 @@ def _rule(rule, chk, ctx):
             return summed or set(chk["colsCover"]) <= cols
         return found and not (chk.get("every") and bad)
     if rule == "loops_over_row":
-        # A loop over one row of a 2D array: for x in rain[2]:, or for d in range(len(rain[2])):.
+        # A loop over one row of a 2D array: for x in rain[2]:, or for d in range(len(rain[2])):. Batch 6 (C8): row
+        # {"input": k} is the row typed in (the variable the kth input() is stored in): for s in sales[shop]:.
+        row = chk["row"]
+        ivars = [v for v in _input_calls(tree) if v]
+
         def is_row(e):
-            return isinstance(e, ast.Subscript) and isinstance(e.value, ast.Name) and e.value.id == chk["name"] and \
-                _is_constant(e.slice) and _same_value(ast.literal_eval(e.slice), chk["row"])
+            if not (isinstance(e, ast.Subscript) and isinstance(e.value, ast.Name) and e.value.id == chk["name"]):
+                return False
+            if isinstance(row, dict) and "input" in row:
+                return isinstance(e.slice, ast.Name) and len(ivars) >= row["input"] and e.slice.id == ivars[row["input"] - 1]
+            return _is_constant(e.slice) and _same_value(ast.literal_eval(e.slice), row)
         for n in ast.walk(tree):
             if isinstance(n, ast.For):
                 if is_row(n.iter):
@@ -1159,9 +1278,10 @@ def _rule(rule, chk, ctx):
         if not hits:
             return False
         if chk.get("alsoSets"):
+            # Batch 6: alsoSets "*" accepts any other variable set in the same if (winner = team), not only an array's item.
             arr = chk["alsoSets"]
             hits = [(n, v) for n, v in hits if any(isinstance(s, ast.Assign) and any(isinstance(t, ast.Name) and t.id != v for t in s.targets) and
-                                                   any(isinstance(x, ast.Subscript) and isinstance(x.value, ast.Name) and x.value.id == arr for x in ast.walk(s.value))
+                                                   (arr == "*" or any(isinstance(x, ast.Subscript) and isinstance(x.value, ast.Name) and x.value.id == arr for x in ast.walk(s.value)))
                                                    for b in n.body for s in ast.walk(b))]
             if not hits:
                 return False
@@ -1341,6 +1461,13 @@ def _rule(rule, chk, ctx):
                     return True
                 if "atMost" in chk and _tests_at_most(c, chk["atMost"]):
                     return True
+                # eitherWay (batch 6, C5): the test for a value that isn't valid counts too, with the same boundary: for
+                # "at least 11", age < 11 (or age <= 10); for "at most 18", age > 18 (or age >= 19).
+                if chk.get("eitherWay"):
+                    if "atLeast" in chk and _tests_at_most(c, chk["atLeast"] - 1):
+                        return True
+                    if "atMost" in chk and _tests_at_least(c, chk["atMost"] + 1):
+                        return True
         return False
     if rule == "input_not_cast":
         # What the user types is kept as text: an input() stored, and no int()/float() round any input() (B10: a PIN).
@@ -1690,12 +1817,35 @@ class _AddToConcat(ast.NodeTransformer):
         return node
 
 
+def _compares_uncast_input(tree):
+    """A variable read straight from input() (no int()) is compared (== or !=) with a calculation (a + b), or with a
+    variable assigned from one."""
+    raw = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and _is_input_call(n.value) for t in n.targets if isinstance(t, ast.Name)}
+    calc = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and isinstance(n.value, ast.BinOp) for t in n.targets if isinstance(t, ast.Name)}
+    for c in (x for x in ast.walk(tree) if isinstance(x, ast.Compare) and len(x.ops) == 1 and isinstance(x.ops[0], (ast.Eq, ast.NotEq))):
+        a, b = c.left, c.comparators[0]
+        for p, q in ((a, b), (b, a)):
+            if isinstance(p, ast.Name) and p.id in raw and (isinstance(q, ast.BinOp) or (isinstance(q, ast.Name) and q.id in calc)):
+                return True
+    return False
+
+
 def _runs_with_int_fallback(src, question, notes, tree=None):
     # 3. Run every test; if missing int() is what breaks it, rerun as if input() were cast (no penalty).
     runs = _run_all(src, question, tree)
     if any(r[0]["error"] and r[0]["error"]["type"] in ("TypeError", "Timeout") for r in runs.values()):
         int_runs = _run_all(src, question, tree, int_mode=True)
         if _errors(int_runs) < _errors(runs):
+            runs = int_runs
+            notes.append("int")
+    # 3. (batch 6, C7) An uncast input compared with a sum (answer == a + b, or with a variable holding one) never
+    #    matches, since "7" isn't 7; it doesn't crash, so the rerun above can't see it. The exam ignores casting, so the
+    #    answer is rerun as if input() were cast, and kept (note "int") when more tests pass.
+    if tree is not None and "int" not in notes and _compares_uncast_input(tree):
+        int_runs = _run_all(src, question, tree, int_mode=True)
+        tests = {t["id"]: t for t in question.get("tests", [])}
+        passed = lambda rs: sum(1 for k, (r, sp) in rs.items() if _test_ok(tests[k], r, sp))
+        if passed(int_runs) > passed(runs) and _errors(int_runs) <= _errors(runs):
             runs = int_runs
             notes.append("int")
     # 3a. Content batch 2 (B11): text joined to a number with + and no str() ("Score: " + score). The exam ignores

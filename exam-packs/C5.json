@@ -1,0 +1,5133 @@
+{
+ "id": "C5",
+ "kind": "combination",
+ "status": "draft",
+ "title": "Check an input is valid",
+ "display": {
+  "title": "Check an input is valid"
+ },
+ "blocks": [
+  "B1",
+  "B3",
+  "B8",
+  "B10",
+  "B11",
+  "B6",
+  "B2"
+ ],
+ "pnl": [
+  {
+   "unit": "validation-range",
+   "levels": [
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "unit": "validation-length",
+   "levels": [
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "unit": "loops-condition",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "missing-variable",
+   "text": "the variable not repeated (age >= 11 and <= 18)"
+  },
+  {
+   "id": "boundary-shut-out",
+   "text": "> or < shutting out a boundary"
+  },
+  {
+   "id": "and-or-swapped",
+   "text": "and where or is needed for an invalid test (and the reverse)"
+  },
+  {
+   "id": "if-not-loop",
+   "text": "asking again only once, with an if instead of a loop"
+  },
+  {
+   "id": "input-before-loop",
+   "text": "the input only before the loop, so it never asks again"
+  },
+  {
+   "id": "len-assign",
+   "text": "len(pin) = 4: = where a comparison is needed"
+  },
+  {
+   "id": "int-pin",
+   "text": "int() on a PIN or code, which loses a 0 at the start"
+  },
+  {
+   "id": "tries-counter",
+   "text": "the try counter never going up, or the lock-out after the wrong number of tries"
+  }
+ ],
+ "questions": [
+  {
+   "id": "C5-R1A",
+   "title": "Holiday camp",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A holiday camp takes children aged 7 to 12.",
+   "bullets": [
+    "takes a child's age as input",
+    "checks it is from 7 to 12 inclusive",
+    "if it isn't, outputs Ages 7 to 12 only and asks again, until it is valid",
+    "then outputs Booked."
+   ],
+   "sayItSimply": "Ask for the age. While it is under 7 or over 12, say so and ask again. Then show Booked.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B3",
+    "B8",
+    "B11"
+   ],
+   "modelPython": "age = int(input(\"Child's age: \"))\nwhile age < 7 or age > 12:\n    print(\"Ages 7 to 12 only\")\n    age = int(input(\"Child's age: \"))\nprint(\"Booked\")\n",
+   "modelERL": "age = input(\"Child's age: \")\nwhile age < 7 OR age > 12\n    print(\"Ages 7 to 12 only\")\n    age = input(\"Child's age: \")\nendwhile\nprint(\"Booked\")",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "6",
+      "13",
+      "7"
+     ],
+     "spare": [
+      "10"
+     ],
+     "expectText": [
+      "Booked"
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "13",
+      "15",
+      "12"
+     ],
+     "spare": [
+      "10"
+     ],
+     "expectText": [
+      "Booked"
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "10"
+     ],
+     "spare": [
+      "10"
+     ],
+     "expectText": [
+      "Booked"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the age as input and stores it",
+     "feedback": "Store it: age = int(input(\"Child's age: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B3",
+     "text": "Checks the age is from 7 to 12, both included, writing age each time",
+     "feedback": "Test both limits, with age written each time: while age < 7 or age > 12: 7 and 12 are both allowed.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atLeast": 7,
+        "eitherWay": true
+       },
+       {
+        "rule": "compares_bound",
+        "atMost": 12,
+        "eitherWay": true
+       }
+      ],
+      "failIf": [
+       "missing-variable",
+       "and-or-swapped"
+      ]
+     },
+     "misconceptions": {
+      "missing-variable": "Write the variable again after or: age < 7 or age > 12. Python can't read or > 12 on its own.",
+      "and-or-swapped": "and and or are swapped. A wrong age is under 7 or over 12: while age < 7 or age > 12: No number is both at once, so with and the loop never runs."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs Ages 7 to 12 only and asks again, inside a loop, until it is valid",
+     "feedback": "Use while, not if, so it keeps asking. Inside the loop, show the message and ask again:\nprint(\"Ages 7 to 12 only\") then age = int(input(\"Child's age: \")).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "shows_text",
+        "text": "Ages 7 to 12 only"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "loop_test_compares",
+         "name": "age"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs Booked once, after the loop",
+     "feedback": "After the loop (not indented), show it once: print(\"Booked\").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "Booked",
+        "count": 1,
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Booked"
+      }
+     },
+     "followThroughOn": [
+      "MP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "7 and 12 are both allowed: the tests type each one after two wrong values.",
+    "while True with a break, or while not (… and …), is fine.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "age = int(input(\"Child's age: \"))\nwhile age < 7 or age > 12:\n    print(\"Ages 7 to 12 only\")\n    age = int(input(\"Child's age: \"))\nprint(\"Booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "age = int(input(\"Child's age: \"))\nwhile not (age >= 7 and age <= 12):\n    print(\"Ages 7 to 12 only\")\n    age = int(input(\"Child's age: \"))\nprint(\"Booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: while not (… and …)"
+    },
+    {
+     "id": "G2",
+     "code": "while True:\n    age = int(input(\"Child's age: \"))\n    if 7 <= age <= 12:\n        break\n    print(\"Ages 7 to 12 only\")\nprint(\"Booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: while True with a break, and a chained comparison"
+    },
+    {
+     "id": "V",
+     "code": "age = int(input(\"Child's age: \"))\nwhile age < 7 or > 12:\n    print(\"Ages 7 to 12 only\")\n    age = int(input(\"Child's age: \"))\nprint(\"Booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "age not written again after or (repaired for marking; MP2 lost)",
+     "mistake": "missing-variable",
+     "note": "missing-variable",
+     "misconception": {
+      "MP2": "missing-variable"
+     }
+    },
+    {
+     "id": "B",
+     "code": "age = int(input(\"Child's age: \"))\nwhile age <= 7 or age > 12:\n    print(\"Ages 7 to 12 only\")\n    age = int(input(\"Child's age: \"))\nprint(\"Booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "<= 7 shuts out 7, which is allowed (MP3 follows through)",
+     "mistake": "boundary-shut-out"
+    },
+    {
+     "id": "S",
+     "code": "age = int(input(\"Child's age: \"))\nwhile age < 7 and age > 12:\n    print(\"Ages 7 to 12 only\")\n    age = int(input(\"Child's age: \"))\nprint(\"Booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "and in place of or: the loop never runs (MP3 follows through)",
+     "mistake": "and-or-swapped",
+     "misconception": {
+      "MP2": "and-or-swapped"
+     }
+    },
+    {
+     "id": "I",
+     "code": "age = int(input(\"Child's age: \"))\nif age < 7 or age > 12:\n    print(\"Ages 7 to 12 only\")\n    age = int(input(\"Child's age: \"))\nprint(\"Booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "An if asks again only once (MP4 follows through)",
+     "mistake": "if-not-loop"
+    },
+    {
+     "id": "N",
+     "code": "age = int(input(\"Child's age: \"))\nwhile age < 7 or age > 12:\n    print(\"Ages 7 to 12 only\")\nprint(\"Booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Nothing inside the loop asks again, so it never stops (MP4 follows through)",
+     "mistake": "input-before-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "age = int(input(\"Child's age: \"))",
+        "erl": "age = input(\"Child's age: \")",
+        "right": true
+       },
+       {
+        "code": "int(input(\"Child's age: \"))",
+        "erl": "input(\"Child's age: \")",
+        "why": "This reads the value but doesn't store it, so nothing can check it."
+       },
+       {
+        "code": "age = 7",
+        "erl": "age = 7",
+        "why": "This fixes the value without asking. Ask for it: age = int(input(\"Child's age: \"))."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "while age < 7 or age > 12:",
+        "erl": "while age < 7 OR age > 12",
+        "right": true
+       },
+       {
+        "code": "while age < 7 or > 12:",
+        "erl": "while age < 7 OR > 12",
+        "mistake": "missing-variable",
+        "why": "Write age again after or: age < 7 or age > 12."
+       },
+       {
+        "code": "while age < 7 and age > 12:",
+        "erl": "while age < 7 AND age > 12",
+        "mistake": "and-or-swapped",
+        "why": "No number is under 7 and over 12 at once, so this loop never runs. Use or."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    print(\"Ages 7 to 12 only\")\n    age = int(input(\"Child's age: \"))",
+        "erl": "    print(\"Ages 7 to 12 only\")\n    age = input(\"Child's age: \")",
+        "right": true
+       },
+       {
+        "code": "    print(\"Ages 7 to 12 only\")",
+        "erl": "    print(\"Ages 7 to 12 only\")",
+        "mistake": "input-before-loop",
+        "why": "Nothing asks again, so the value never changes and the loop never stops. Ask again inside the loop."
+       },
+       {
+        "code": "if age < 7 or age > 12:\n    age = int(input(\"Child's age: \"))",
+        "erl": "if age < 7 OR age > 12 then\n    age = input(\"Child's age: \")",
+        "mistake": "if-not-loop",
+        "why": "An if asks again only once. Use a while loop so it keeps asking until the value is right."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "print(\"Booked\")",
+        "erl": "print(\"Booked\")",
+        "right": true
+       },
+       {
+        "code": "    print(\"Booked\")",
+        "erl": "    print(\"Booked\")",
+        "why": "Indented, it is inside the loop, so it shows after a wrong value. Put it after the loop."
+       },
+       {
+        "code": "print(age)",
+        "erl": "print(age)",
+        "why": "This shows the value, not the message. Show Booked."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "B",
+      "b": "M",
+      "right": "b",
+      "mistake": "boundary-shut-out",
+      "reasons": [
+       {
+        "text": "B lets 7 through. A's <= 7 treats 7 as wrong, but the question says 7 is allowed.",
+        "right": true
+       },
+       {
+        "text": "A, because <= is safer."
+       },
+       {
+        "text": "Both earn it: they both test 7 and 12."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "M",
+      "b": "I",
+      "right": "a",
+      "mistake": "if-not-loop",
+      "reasons": [
+       {
+        "text": "A keeps asking while the value is wrong. B's if asks again only once, so a second wrong value gets through.",
+        "right": true
+       },
+       {
+        "text": "B, because it is shorter."
+       },
+       {
+        "text": "Both earn it: they both ask again."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C5-R1B",
+   "title": "Bike lock",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A bike lock's new code must be exactly 4 digits. It can start with 0.",
+   "bullets": [
+    "takes a code as input",
+    "checks it is exactly 4 digits long",
+    "if it isn't, outputs Must be 4 digits and asks again, until it is valid",
+    "then outputs Code saved."
+   ],
+   "sayItSimply": "Ask for the code, as text. While its length isn't 4, say so and ask again. Then show Code saved.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B10",
+    "B8",
+    "B11"
+   ],
+   "modelPython": "code = input(\"New code: \")\nwhile len(code) != 4:\n    print(\"Must be 4 digits\")\n    code = input(\"New code: \")\nprint(\"Code saved\")\n",
+   "keepCasts": true,
+   "modelERL": "code = input(\"New code: \")\nwhile code.length != 4\n    print(\"Must be 4 digits\")\n    code = input(\"New code: \")\nendwhile\nprint(\"Code saved\")",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "12",
+      "12345",
+      "0456"
+     ],
+     "spare": [
+      "5555"
+     ],
+     "expectText": [
+      "Code saved"
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "345678",
+      "678",
+      "7890"
+     ],
+     "spare": [
+      "5555"
+     ],
+     "expectText": [
+      "Code saved"
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "0023"
+     ],
+     "spare": [
+      "5555"
+     ],
+     "expectText": [
+      "Code saved"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B10",
+     "text": "Takes the code as input, as text",
+     "feedback": "Store it as text, with no int(): code = input(\"New code: \"). int() would lose a 0 at the start.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "input_stored",
+        "min": 1
+       },
+       {
+        "rule": "input_not_cast"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B10",
+     "text": "Checks the length is 4: len(code) compared with 4",
+     "feedback": "Use len() to find the length, and compare it: while len(code) != 4:",
+     "check": {
+      "kind": "code",
+      "rule": "compares_len",
+      "value": 4
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs Must be 4 digits and asks again, inside a loop, until it is valid",
+     "feedback": "Use while, not if, so it keeps asking. Inside the loop, show the message and ask again:\nprint(\"Must be 4 digits\") then code = input(\"New code: \").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "shows_text",
+        "text": "Must be 4 digits"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "loop_test_compares",
+         "value": 4
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs Code saved once, after the loop",
+     "feedback": "After the loop (not indented), show it once: print(\"Code saved\").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "Code saved",
+        "count": 1,
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Code saved"
+      }
+     },
+     "followThroughOn": [
+      "MP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "The code is kept as text: one test's right code starts with 0, which int() would lose.",
+    "Too short or too long is fine (< or >), as is while True with a break."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "code = input(\"New code: \")\nwhile len(code) != 4:\n    print(\"Must be 4 digits\")\n    code = input(\"New code: \")\nprint(\"Code saved\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "code = input(\"New code: \")\nwhile len(code) < 4 or len(code) > 4:\n    print(\"Must be 4 digits\")\n    code = input(\"New code: \")\nprint(\"Code saved\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: too short or too long"
+    },
+    {
+     "id": "G2",
+     "code": "while True:\n    code = input(\"New code: \")\n    if len(code) == 4:\n        break\n    print(\"Must be 4 digits\")\nprint(\"Code saved\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: while True with a break"
+    },
+    {
+     "id": "K",
+     "code": "code = int(input(\"New code: \"))\nwhile len(str(code)) != 4:\n    print(\"Must be 4 digits\")\n    code = int(input(\"New code: \"))\nprint(\"Code saved\")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "int() on the code: a 0 at the start is lost (MP3 follows through)",
+     "mistake": "int-pin"
+    },
+    {
+     "id": "I",
+     "code": "code = input(\"New code: \")\nif len(code) != 4:\n    print(\"Must be 4 digits\")\n    code = input(\"New code: \")\nprint(\"Code saved\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "An if asks again only once (MP4 follows through)",
+     "mistake": "if-not-loop"
+    },
+    {
+     "id": "N",
+     "code": "code = input(\"New code: \")\nwhile len(code) != 4:\n    print(\"Must be 4 digits\")\nprint(\"Code saved\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Nothing inside the loop asks again, so it never stops (MP4 follows through)",
+     "mistake": "input-before-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "code = input(\"New code: \")",
+        "erl": "code = input(\"New code: \")",
+        "right": true
+       },
+       {
+        "code": "code = int(input(\"New code: \"))",
+        "erl": "code = int(input(\"New code: \"))",
+        "mistake": "int-pin",
+        "why": "int() loses a 0 at the start of the code. Keep it as text: no int()."
+       },
+       {
+        "code": "input(\"New code: \")",
+        "erl": "input(\"New code: \")",
+        "why": "This reads the code but doesn't store it, so nothing can check it."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "while len(code) != 4:",
+        "erl": "while code.length != 4",
+        "right": true
+       },
+       {
+        "code": "len(code) = 4",
+        "erl": "code.length = 4",
+        "mistake": "len-assign",
+        "why": "= tries to set the length; it doesn't test it. Compare it in the loop: while len(code) != 4:"
+       },
+       {
+        "code": "while code != 4:",
+        "erl": "while code != 4",
+        "why": "This compares the code itself with 4, not its length. Use len(code)."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    print(\"Must be 4 digits\")\n    code = input(\"New code: \")",
+        "erl": "    print(\"Must be 4 digits\")\n    code = input(\"New code: \")",
+        "right": true
+       },
+       {
+        "code": "    print(\"Must be 4 digits\")",
+        "erl": "    print(\"Must be 4 digits\")",
+        "mistake": "input-before-loop",
+        "why": "Nothing asks again, so the value never changes and the loop never stops. Ask again inside the loop."
+       },
+       {
+        "code": "if len(code) != 4:\n    code = input(\"New code: \")",
+        "erl": "if code.length != 4 then\n    code = input(\"New code: \")",
+        "mistake": "if-not-loop",
+        "why": "An if asks again only once. Use a while loop so it keeps asking until the value is right."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "print(\"Code saved\")",
+        "erl": "print(\"Code saved\")",
+        "right": true
+       },
+       {
+        "code": "    print(\"Code saved\")",
+        "erl": "    print(\"Code saved\")",
+        "why": "Indented, it is inside the loop, so it shows after a wrong value. Put it after the loop."
+       },
+       {
+        "code": "print(code)",
+        "erl": "print(code)",
+        "why": "This shows the value, not the message. Show Code saved."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP1",
+      "a": "K",
+      "b": "M",
+      "right": "b",
+      "mistake": "int-pin",
+      "reasons": [
+       {
+        "text": "B keeps the code as text. A's int() turns a code like 0451 into 451, so it is one digit short.",
+        "right": true
+       },
+       {
+        "text": "A, because a code is a number."
+       },
+       {
+        "text": "Both earn it: they both store the code."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "M",
+      "b": "N",
+      "right": "a",
+      "mistake": "input-before-loop",
+      "reasons": [
+       {
+        "text": "A asks again inside the loop, so it stops once a right code is typed. B never asks again, so it never stops.",
+        "right": true
+       },
+       {
+        "text": "B, because the code was asked for before the loop."
+       },
+       {
+        "text": "Both earn it: they both use a while loop."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C5-R1C",
+   "title": "Film review",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A film review site asks for a star rating from 1 to 5.",
+   "bullets": [
+    "takes a star rating as input",
+    "checks it is from 1 to 5 inclusive",
+    "if it isn't, outputs Choose 1 to 5 stars and asks again, until it is valid",
+    "then outputs Review saved."
+   ],
+   "sayItSimply": "Ask for the stars. While the number is under 1 or over 5, say so and ask again. Then show Review saved.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B3",
+    "B8",
+    "B11"
+   ],
+   "modelPython": "stars = int(input(\"Stars: \"))\nwhile stars < 1 or stars > 5:\n    print(\"Choose 1 to 5 stars\")\n    stars = int(input(\"Stars: \"))\nprint(\"Review saved\")\n",
+   "modelERL": "stars = input(\"Stars: \")\nwhile stars < 1 OR stars > 5\n    print(\"Choose 1 to 5 stars\")\n    stars = input(\"Stars: \")\nendwhile\nprint(\"Review saved\")",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "0",
+      "6",
+      "1"
+     ],
+     "spare": [
+      "3"
+     ],
+     "expectText": [
+      "Review saved"
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "6",
+      "8",
+      "5"
+     ],
+     "spare": [
+      "3"
+     ],
+     "expectText": [
+      "Review saved"
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "4"
+     ],
+     "spare": [
+      "3"
+     ],
+     "expectText": [
+      "Review saved"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the rating as input and stores it",
+     "feedback": "Store it: stars = int(input(\"Stars: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B3",
+     "text": "Checks the rating is from 1 to 5, both included, writing stars each time",
+     "feedback": "Test both limits, with stars written each time: while stars < 1 or stars > 5: 1 and 5 are both allowed.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atLeast": 1,
+        "eitherWay": true
+       },
+       {
+        "rule": "compares_bound",
+        "atMost": 5,
+        "eitherWay": true
+       }
+      ],
+      "failIf": [
+       "missing-variable",
+       "and-or-swapped"
+      ]
+     },
+     "misconceptions": {
+      "missing-variable": "Write the variable again after or: stars < 1 or stars > 5. Python can't read or > 5 on its own.",
+      "and-or-swapped": "and and or are swapped. A wrong rating is under 1 or over 5: while stars < 1 or stars > 5: No number is both at once, so with and the loop never runs."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs Choose 1 to 5 stars and asks again, inside a loop, until it is valid",
+     "feedback": "Use while, not if, so it keeps asking. Inside the loop, show the message and ask again:\nprint(\"Choose 1 to 5 stars\") then stars = int(input(\"Stars: \")).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "shows_text",
+        "text": "Choose 1 to 5 stars"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "loop_test_compares",
+         "name": "stars"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs Review saved once, after the loop",
+     "feedback": "After the loop (not indented), show it once: print(\"Review saved\").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "Review saved",
+        "count": 1,
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Review saved"
+      }
+     },
+     "followThroughOn": [
+      "MP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "1 and 5 are both allowed: the tests type each one after two wrong values.",
+    "while True with a break, or while not (… and …), is fine.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "stars = int(input(\"Stars: \"))\nwhile stars < 1 or stars > 5:\n    print(\"Choose 1 to 5 stars\")\n    stars = int(input(\"Stars: \"))\nprint(\"Review saved\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "stars = int(input(\"Stars: \"))\nwhile not (stars >= 1 and stars <= 5):\n    print(\"Choose 1 to 5 stars\")\n    stars = int(input(\"Stars: \"))\nprint(\"Review saved\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: while not (… and …)"
+    },
+    {
+     "id": "G2",
+     "code": "while True:\n    stars = int(input(\"Stars: \"))\n    if 1 <= stars <= 5:\n        break\n    print(\"Choose 1 to 5 stars\")\nprint(\"Review saved\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: while True with a break, and a chained comparison"
+    },
+    {
+     "id": "V",
+     "code": "stars = int(input(\"Stars: \"))\nwhile stars < 1 or > 5:\n    print(\"Choose 1 to 5 stars\")\n    stars = int(input(\"Stars: \"))\nprint(\"Review saved\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "stars not written again after or (repaired for marking; MP2 lost)",
+     "mistake": "missing-variable",
+     "note": "missing-variable",
+     "misconception": {
+      "MP2": "missing-variable"
+     }
+    },
+    {
+     "id": "B",
+     "code": "stars = int(input(\"Stars: \"))\nwhile stars <= 1 or stars > 5:\n    print(\"Choose 1 to 5 stars\")\n    stars = int(input(\"Stars: \"))\nprint(\"Review saved\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "<= 1 shuts out 1, which is allowed (MP3 follows through)",
+     "mistake": "boundary-shut-out"
+    },
+    {
+     "id": "S",
+     "code": "stars = int(input(\"Stars: \"))\nwhile stars < 1 and stars > 5:\n    print(\"Choose 1 to 5 stars\")\n    stars = int(input(\"Stars: \"))\nprint(\"Review saved\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "and in place of or: the loop never runs (MP3 follows through)",
+     "mistake": "and-or-swapped",
+     "misconception": {
+      "MP2": "and-or-swapped"
+     }
+    },
+    {
+     "id": "I",
+     "code": "stars = int(input(\"Stars: \"))\nif stars < 1 or stars > 5:\n    print(\"Choose 1 to 5 stars\")\n    stars = int(input(\"Stars: \"))\nprint(\"Review saved\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "An if asks again only once (MP4 follows through)",
+     "mistake": "if-not-loop"
+    },
+    {
+     "id": "N",
+     "code": "stars = int(input(\"Stars: \"))\nwhile stars < 1 or stars > 5:\n    print(\"Choose 1 to 5 stars\")\nprint(\"Review saved\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Nothing inside the loop asks again, so it never stops (MP4 follows through)",
+     "mistake": "input-before-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "stars = int(input(\"Stars: \"))",
+        "erl": "stars = input(\"Stars: \")",
+        "right": true
+       },
+       {
+        "code": "int(input(\"Stars: \"))",
+        "erl": "input(\"Stars: \")",
+        "why": "This reads the value but doesn't store it, so nothing can check it."
+       },
+       {
+        "code": "stars = 4",
+        "erl": "stars = 4",
+        "why": "This fixes the value without asking. Ask for it: stars = int(input(\"Stars: \"))."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "while stars < 1 or stars > 5:",
+        "erl": "while stars < 1 OR stars > 5",
+        "right": true
+       },
+       {
+        "code": "while stars < 1 or > 5:",
+        "erl": "while stars < 1 OR > 5",
+        "mistake": "missing-variable",
+        "why": "Write stars again after or: stars < 1 or stars > 5."
+       },
+       {
+        "code": "while stars < 1 and stars > 5:",
+        "erl": "while stars < 1 AND stars > 5",
+        "mistake": "and-or-swapped",
+        "why": "No number is under 1 and over 5 at once, so this loop never runs. Use or."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    print(\"Choose 1 to 5 stars\")\n    stars = int(input(\"Stars: \"))",
+        "erl": "    print(\"Choose 1 to 5 stars\")\n    stars = input(\"Stars: \")",
+        "right": true
+       },
+       {
+        "code": "    print(\"Choose 1 to 5 stars\")",
+        "erl": "    print(\"Choose 1 to 5 stars\")",
+        "mistake": "input-before-loop",
+        "why": "Nothing asks again, so the value never changes and the loop never stops. Ask again inside the loop."
+       },
+       {
+        "code": "if stars < 1 or stars > 5:\n    stars = int(input(\"Stars: \"))",
+        "erl": "if stars < 1 OR stars > 5 then\n    stars = input(\"Stars: \")",
+        "mistake": "if-not-loop",
+        "why": "An if asks again only once. Use a while loop so it keeps asking until the value is right."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "print(\"Review saved\")",
+        "erl": "print(\"Review saved\")",
+        "right": true
+       },
+       {
+        "code": "    print(\"Review saved\")",
+        "erl": "    print(\"Review saved\")",
+        "why": "Indented, it is inside the loop, so it shows after a wrong value. Put it after the loop."
+       },
+       {
+        "code": "print(stars)",
+        "erl": "print(stars)",
+        "why": "This shows the value, not the message. Show Review saved."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "B",
+      "b": "M",
+      "right": "b",
+      "mistake": "boundary-shut-out",
+      "reasons": [
+       {
+        "text": "B lets 1 through. A's <= 1 treats 1 as wrong, but the question says 1 is allowed.",
+        "right": true
+       },
+       {
+        "text": "A, because <= is safer."
+       },
+       {
+        "text": "Both earn it: they both test 1 and 5."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "a": "M",
+      "b": "I",
+      "right": "a",
+      "mistake": "if-not-loop",
+      "reasons": [
+       {
+        "text": "A keeps asking while the value is wrong. B's if asks again only once, so a second wrong value gets through.",
+        "right": true
+       },
+       {
+        "text": "B, because it is shorter."
+       },
+       {
+        "text": "Both earn it: they both ask again."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C5-R2A",
+   "title": "Oven setting",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "An oven can be set from 100 to 250 degrees.",
+   "bullets": [
+    "takes a temperature as input",
+    "checks it is from 100 to 250 inclusive",
+    "if it isn't, outputs Use 100 to 250 and asks again, until it is valid",
+    "then outputs Preheating."
+   ],
+   "sayItSimply": "Put the lines in order: ask for the temperature, and keep asking while it is under 100 or over 250.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B3",
+    "B8",
+    "B11"
+   ],
+   "modelPython": "temp = int(input(\"Temperature: \"))\nwhile temp < 100 or temp > 250:\n    print(\"Use 100 to 250\")\n    temp = int(input(\"Temperature: \"))\nprint(\"Preheating\")\n",
+   "modelERL": "temp = input(\"Temperature: \")\nwhile temp < 100 OR temp > 250\n    print(\"Use 100 to 250\")\n    temp = input(\"Temperature: \")\nendwhile\nprint(\"Preheating\")",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "99",
+      "251",
+      "100"
+     ],
+     "spare": [
+      "175"
+     ],
+     "expectText": [
+      "Preheating"
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "251",
+      "253",
+      "250"
+     ],
+     "spare": [
+      "175"
+     ],
+     "expectText": [
+      "Preheating"
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "175"
+     ],
+     "spare": [
+      "175"
+     ],
+     "expectText": [
+      "Preheating"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the temperature as input and stores it",
+     "feedback": "Store it: temp = int(input(\"Temperature: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B3",
+     "text": "Checks the temperature is from 100 to 250, both included, writing temp each time",
+     "feedback": "Test both limits, with temp written each time: while temp < 100 or temp > 250: 100 and 250 are both allowed.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atLeast": 100,
+        "eitherWay": true
+       },
+       {
+        "rule": "compares_bound",
+        "atMost": 250,
+        "eitherWay": true
+       }
+      ],
+      "failIf": [
+       "missing-variable",
+       "and-or-swapped"
+      ]
+     },
+     "misconceptions": {
+      "missing-variable": "Write the variable again after or: temp < 100 or temp > 250. Python can't read or > 250 on its own.",
+      "and-or-swapped": "and and or are swapped. A wrong temperature is under 100 or over 250: while temp < 100 or temp > 250: No number is both at once, so with and the loop never runs."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs Use 100 to 250 and asks again, inside a loop, until it is valid",
+     "feedback": "Use while, not if, so it keeps asking. Inside the loop, show the message and ask again:\nprint(\"Use 100 to 250\") then temp = int(input(\"Temperature: \")).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "shows_text",
+        "text": "Use 100 to 250"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "loop_test_compares",
+         "name": "temp"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs Preheating once, after the loop",
+     "feedback": "After the loop (not indented), show it once: print(\"Preheating\").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "Preheating",
+        "count": 1,
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Preheating"
+      }
+     },
+     "followThroughOn": [
+      "MP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "100 and 250 are both allowed: the tests type each one after two wrong values.",
+    "while True with a break, or while not (… and …), is fine.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "temp = int(input(\"Temperature: \"))\nwhile temp < 100 or temp > 250:\n    print(\"Use 100 to 250\")\n    temp = int(input(\"Temperature: \"))\nprint(\"Preheating\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "S",
+     "code": "temp = int(input(\"Temperature: \"))\nwhile temp < 100 and temp > 250:\n    print(\"Use 100 to 250\")\n    temp = int(input(\"Temperature: \"))\nprint(\"Preheating\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "and in place of or: the loop never runs (MP3 follows through)",
+     "mistake": "and-or-swapped",
+     "misconception": {
+      "MP2": "and-or-swapped"
+     }
+    },
+    {
+     "id": "I",
+     "code": "temp = int(input(\"Temperature: \"))\nif temp < 100 or temp > 250:\n    print(\"Use 100 to 250\")\n    temp = int(input(\"Temperature: \"))\nprint(\"Preheating\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "An if asks again only once (MP4 follows through)",
+     "mistake": "if-not-loop"
+    },
+    {
+     "id": "N",
+     "code": "temp = int(input(\"Temperature: \"))\nwhile temp < 100 or temp > 250:\n    print(\"Use 100 to 250\")\nprint(\"Preheating\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Nothing inside the loop asks again, so it never stops (MP4 follows through)",
+     "mistake": "input-before-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "A",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "temp = int(input(\"Temperature: \"))",
+     "while temp < 100 or temp > 250:",
+     "    print(\"Use 100 to 250\")",
+     "    temp = int(input(\"Temperature: \"))",
+     "print(\"Preheating\")"
+    ],
+    "distractors": [
+     {
+      "line": "if temp < 100 or temp > 250:",
+      "why": "an if asks again only once; a while loop keeps asking"
+     },
+     {
+      "line": "while temp < 100 and temp > 250:",
+      "why": "with and, the loop never runs: no number is under 100 and over 250"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C5-R2B",
+   "title": "Hotel safe",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A hotel room safe needs a code of exactly 5 digits. It can start with 0.",
+   "bullets": [
+    "takes a code as input",
+    "checks it is exactly 5 digits long",
+    "if it isn't, outputs Must be 5 digits and asks again, until it is valid",
+    "then outputs Safe locked."
+   ],
+   "sayItSimply": "Put the lines in order: ask for the code as text, and keep asking while its length isn't 5.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B10",
+    "B8",
+    "B11"
+   ],
+   "modelPython": "code = input(\"Safe code: \")\nwhile len(code) != 5:\n    print(\"Must be 5 digits\")\n    code = input(\"Safe code: \")\nprint(\"Safe locked\")\n",
+   "keepCasts": true,
+   "modelERL": "code = input(\"Safe code: \")\nwhile code.length != 5\n    print(\"Must be 5 digits\")\n    code = input(\"Safe code: \")\nendwhile\nprint(\"Safe locked\")",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "123",
+      "123456",
+      "04567"
+     ],
+     "spare": [
+      "55555"
+     ],
+     "expectText": [
+      "Safe locked"
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "3456789",
+      "6789",
+      "78901"
+     ],
+     "spare": [
+      "55555"
+     ],
+     "expectText": [
+      "Safe locked"
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "00234"
+     ],
+     "spare": [
+      "55555"
+     ],
+     "expectText": [
+      "Safe locked"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B10",
+     "text": "Takes the code as input, as text",
+     "feedback": "Store it as text, with no int(): code = input(\"Safe code: \"). int() would lose a 0 at the start.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "input_stored",
+        "min": 1
+       },
+       {
+        "rule": "input_not_cast"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B10",
+     "text": "Checks the length is 5: len(code) compared with 5",
+     "feedback": "Use len() to find the length, and compare it: while len(code) != 5:",
+     "check": {
+      "kind": "code",
+      "rule": "compares_len",
+      "value": 5
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs Must be 5 digits and asks again, inside a loop, until it is valid",
+     "feedback": "Use while, not if, so it keeps asking. Inside the loop, show the message and ask again:\nprint(\"Must be 5 digits\") then code = input(\"Safe code: \").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "shows_text",
+        "text": "Must be 5 digits"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "loop_test_compares",
+         "value": 5
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs Safe locked once, after the loop",
+     "feedback": "After the loop (not indented), show it once: print(\"Safe locked\").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "Safe locked",
+        "count": 1,
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Safe locked"
+      }
+     },
+     "followThroughOn": [
+      "MP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "The code is kept as text: one test's right code starts with 0, which int() would lose.",
+    "Too short or too long is fine (< or >), as is while True with a break."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "code = input(\"Safe code: \")\nwhile len(code) != 5:\n    print(\"Must be 5 digits\")\n    code = input(\"Safe code: \")\nprint(\"Safe locked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "K",
+     "code": "code = int(input(\"Safe code: \"))\nwhile len(str(code)) != 5:\n    print(\"Must be 5 digits\")\n    code = int(input(\"Safe code: \"))\nprint(\"Safe locked\")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "int() on the code: a 0 at the start is lost (MP3 follows through)",
+     "mistake": "int-pin"
+    },
+    {
+     "id": "I",
+     "code": "code = input(\"Safe code: \")\nif len(code) != 5:\n    print(\"Must be 5 digits\")\n    code = input(\"Safe code: \")\nprint(\"Safe locked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "An if asks again only once (MP4 follows through)",
+     "mistake": "if-not-loop"
+    },
+    {
+     "id": "N",
+     "code": "code = input(\"Safe code: \")\nwhile len(code) != 5:\n    print(\"Must be 5 digits\")\nprint(\"Safe locked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Nothing inside the loop asks again, so it never stops (MP4 follows through)",
+     "mistake": "input-before-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "B",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "code = input(\"Safe code: \")",
+     "while len(code) != 5:",
+     "    print(\"Must be 5 digits\")",
+     "    code = input(\"Safe code: \")",
+     "print(\"Safe locked\")"
+    ],
+    "distractors": [
+     {
+      "line": "if len(code) != 5:",
+      "why": "an if asks again only once; a while loop keeps asking"
+     },
+     {
+      "line": "while code != 5:",
+      "why": "this compares the code itself with 5, not its length"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C5-R2C",
+   "title": "Taxi booking",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A taxi takes from 1 to 8 passengers.",
+   "bullets": [
+    "takes the number of passengers as input",
+    "checks it is from 1 to 8 inclusive",
+    "if it isn't, outputs A taxi takes 1 to 8 and asks again, until it is valid",
+    "then outputs Taxi booked."
+   ],
+   "sayItSimply": "Put the lines in order: ask how many passengers, and keep asking while it is under 1 or over 8.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B3",
+    "B8",
+    "B11"
+   ],
+   "modelPython": "people = int(input(\"Passengers: \"))\nwhile people < 1 or people > 8:\n    print(\"A taxi takes 1 to 8\")\n    people = int(input(\"Passengers: \"))\nprint(\"Taxi booked\")\n",
+   "modelERL": "people = input(\"Passengers: \")\nwhile people < 1 OR people > 8\n    print(\"A taxi takes 1 to 8\")\n    people = input(\"Passengers: \")\nendwhile\nprint(\"Taxi booked\")",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "0",
+      "9",
+      "1"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectText": [
+      "Taxi booked"
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "9",
+      "11",
+      "8"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectText": [
+      "Taxi booked"
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "3"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectText": [
+      "Taxi booked"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the number of passengers as input and stores it",
+     "feedback": "Store it: people = int(input(\"Passengers: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B3",
+     "text": "Checks the number of passengers is from 1 to 8, both included, writing people each time",
+     "feedback": "Test both limits, with people written each time: while people < 1 or people > 8: 1 and 8 are both allowed.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atLeast": 1,
+        "eitherWay": true
+       },
+       {
+        "rule": "compares_bound",
+        "atMost": 8,
+        "eitherWay": true
+       }
+      ],
+      "failIf": [
+       "missing-variable",
+       "and-or-swapped"
+      ]
+     },
+     "misconceptions": {
+      "missing-variable": "Write the variable again after or: people < 1 or people > 8. Python can't read or > 8 on its own.",
+      "and-or-swapped": "and and or are swapped. A wrong number of passengers is under 1 or over 8: while people < 1 or people > 8: No number is both at once, so with and the loop never runs."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs A taxi takes 1 to 8 and asks again, inside a loop, until it is valid",
+     "feedback": "Use while, not if, so it keeps asking. Inside the loop, show the message and ask again:\nprint(\"A taxi takes 1 to 8\") then people = int(input(\"Passengers: \")).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "shows_text",
+        "text": "A taxi takes 1 to 8"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "loop_test_compares",
+         "name": "people"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs Taxi booked once, after the loop",
+     "feedback": "After the loop (not indented), show it once: print(\"Taxi booked\").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "Taxi booked",
+        "count": 1,
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Taxi booked"
+      }
+     },
+     "followThroughOn": [
+      "MP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "1 and 8 are both allowed: the tests type each one after two wrong values.",
+    "while True with a break, or while not (… and …), is fine.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "people = int(input(\"Passengers: \"))\nwhile people < 1 or people > 8:\n    print(\"A taxi takes 1 to 8\")\n    people = int(input(\"Passengers: \"))\nprint(\"Taxi booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "S",
+     "code": "people = int(input(\"Passengers: \"))\nwhile people < 1 and people > 8:\n    print(\"A taxi takes 1 to 8\")\n    people = int(input(\"Passengers: \"))\nprint(\"Taxi booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "and in place of or: the loop never runs (MP3 follows through)",
+     "mistake": "and-or-swapped",
+     "misconception": {
+      "MP2": "and-or-swapped"
+     }
+    },
+    {
+     "id": "I",
+     "code": "people = int(input(\"Passengers: \"))\nif people < 1 or people > 8:\n    print(\"A taxi takes 1 to 8\")\n    people = int(input(\"Passengers: \"))\nprint(\"Taxi booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "An if asks again only once (MP4 follows through)",
+     "mistake": "if-not-loop"
+    },
+    {
+     "id": "N",
+     "code": "people = int(input(\"Passengers: \"))\nwhile people < 1 or people > 8:\n    print(\"A taxi takes 1 to 8\")\nprint(\"Taxi booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Nothing inside the loop asks again, so it never stops (MP4 follows through)",
+     "mistake": "input-before-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "C",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "people = int(input(\"Passengers: \"))",
+     "while people < 1 or people > 8:",
+     "    print(\"A taxi takes 1 to 8\")",
+     "    people = int(input(\"Passengers: \"))",
+     "print(\"Taxi booked\")"
+    ],
+    "distractors": [
+     {
+      "line": "if people < 1 or people > 8:",
+      "why": "an if asks again only once; a while loop keeps asking"
+     },
+     {
+      "line": "while people < 1 and people > 8:",
+      "why": "with and, the loop never runs: no number is under 1 and over 8"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C5-R3A",
+   "title": "Fish tank",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A fish tank heater can be set from 22 to 28 degrees.",
+   "bullets": [
+    "takes a heater setting as input",
+    "checks it is from 22 to 28 inclusive",
+    "if it isn't, outputs Use 22 to 28 and asks again, until it is valid",
+    "then outputs Heater set."
+   ],
+   "sayItSimply": "Fill each gap: the two limits, the word that joins the tests, and asking again.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B3",
+    "B8",
+    "B11"
+   ],
+   "modelPython": "heat = int(input(\"Heater setting: \"))\nwhile heat < 22 or heat > 28:\n    print(\"Use 22 to 28\")\n    heat = int(input(\"Heater setting: \"))\nprint(\"Heater set\")\n",
+   "modelERL": "heat = input(\"Heater setting: \")\nwhile heat < 22 OR heat > 28\n    print(\"Use 22 to 28\")\n    heat = input(\"Heater setting: \")\nendwhile\nprint(\"Heater set\")",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "21",
+      "29",
+      "22"
+     ],
+     "spare": [
+      "25"
+     ],
+     "expectText": [
+      "Heater set"
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "29",
+      "31",
+      "28"
+     ],
+     "spare": [
+      "25"
+     ],
+     "expectText": [
+      "Heater set"
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "25"
+     ],
+     "spare": [
+      "25"
+     ],
+     "expectText": [
+      "Heater set"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the setting as input and stores it",
+     "feedback": "Store it: heat = int(input(\"Heater setting: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B3",
+     "text": "Checks the setting is from 22 to 28, both included, writing heat each time",
+     "feedback": "Test both limits, with heat written each time: while heat < 22 or heat > 28: 22 and 28 are both allowed.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atLeast": 22,
+        "eitherWay": true
+       },
+       {
+        "rule": "compares_bound",
+        "atMost": 28,
+        "eitherWay": true
+       }
+      ],
+      "failIf": [
+       "missing-variable",
+       "and-or-swapped"
+      ]
+     },
+     "misconceptions": {
+      "missing-variable": "Write the variable again after or: heat < 22 or heat > 28. Python can't read or > 28 on its own.",
+      "and-or-swapped": "and and or are swapped. A wrong setting is under 22 or over 28: while heat < 22 or heat > 28: No number is both at once, so with and the loop never runs."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs Use 22 to 28 and asks again, inside a loop, until it is valid",
+     "feedback": "Use while, not if, so it keeps asking. Inside the loop, show the message and ask again:\nprint(\"Use 22 to 28\") then heat = int(input(\"Heater setting: \")).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "shows_text",
+        "text": "Use 22 to 28"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "loop_test_compares",
+         "name": "heat"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs Heater set once, after the loop",
+     "feedback": "After the loop (not indented), show it once: print(\"Heater set\").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "Heater set",
+        "count": 1,
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Heater set"
+      }
+     },
+     "followThroughOn": [
+      "MP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "22 and 28 are both allowed: the tests type each one after two wrong values.",
+    "while True with a break, or while not (… and …), is fine.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "heat = int(input(\"Heater setting: \"))\nwhile heat < 22 or heat > 28:\n    print(\"Use 22 to 28\")\n    heat = int(input(\"Heater setting: \"))\nprint(\"Heater set\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "V",
+     "code": "heat = int(input(\"Heater setting: \"))\nwhile heat < 22 or > 28:\n    print(\"Use 22 to 28\")\n    heat = int(input(\"Heater setting: \"))\nprint(\"Heater set\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "heat not written again after or (repaired for marking; MP2 lost)",
+     "mistake": "missing-variable",
+     "note": "missing-variable",
+     "misconception": {
+      "MP2": "missing-variable"
+     }
+    },
+    {
+     "id": "B",
+     "code": "heat = int(input(\"Heater setting: \"))\nwhile heat <= 22 or heat > 28:\n    print(\"Use 22 to 28\")\n    heat = int(input(\"Heater setting: \"))\nprint(\"Heater set\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "<= 22 shuts out 22, which is allowed (MP3 follows through)",
+     "mistake": "boundary-shut-out"
+    },
+    {
+     "id": "I",
+     "code": "heat = int(input(\"Heater setting: \"))\nif heat < 22 or heat > 28:\n    print(\"Use 22 to 28\")\n    heat = int(input(\"Heater setting: \"))\nprint(\"Heater set\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "An if asks again only once (MP4 follows through)",
+     "mistake": "if-not-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "fill",
+    "tests": [
+     "t1",
+     "t2"
+    ],
+    "code": "heat = int(input(\"Heater setting: \"))\nwhile heat < ____ ____ heat > ____:\n    print(\"Use 22 to 28\")\n    heat = ____\nprint(\"Heater set\")",
+    "gaps": [
+     {
+      "accept": [
+       "22"
+      ]
+     },
+     {
+      "accept": [
+       "or"
+      ]
+     },
+     {
+      "accept": [
+       "28"
+      ]
+     },
+     {
+      "accept": [
+       "int(input(\"Heater setting: \"))"
+      ],
+      "acceptPattern": "^(int\\()?input\\(.*\\)\\)?$"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C5-R3B",
+   "title": "Phone passcode",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A phone's passcode must be exactly 6 digits. It can start with 0.",
+   "bullets": [
+    "takes a passcode as input",
+    "checks it is exactly 6 digits long",
+    "if it isn't, outputs Must be 6 digits and asks again, until it is valid",
+    "then outputs Passcode set."
+   ],
+   "sayItSimply": "Fill each gap: reading the passcode as text, the length function, and the length it must be.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B10",
+    "B8",
+    "B11"
+   ],
+   "modelPython": "passcode = input(\"New passcode: \")\nwhile len(passcode) != 6:\n    print(\"Must be 6 digits\")\n    passcode = input(\"New passcode: \")\nprint(\"Passcode set\")\n",
+   "keepCasts": true,
+   "modelERL": "passcode = input(\"New passcode: \")\nwhile passcode.length != 6\n    print(\"Must be 6 digits\")\n    passcode = input(\"New passcode: \")\nendwhile\nprint(\"Passcode set\")",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "1234",
+      "1234567",
+      "045678"
+     ],
+     "spare": [
+      "555555"
+     ],
+     "expectText": [
+      "Passcode set"
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "34567890",
+      "67890",
+      "789012"
+     ],
+     "spare": [
+      "555555"
+     ],
+     "expectText": [
+      "Passcode set"
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "002345"
+     ],
+     "spare": [
+      "555555"
+     ],
+     "expectText": [
+      "Passcode set"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B10",
+     "text": "Takes the passcode as input, as text",
+     "feedback": "Store it as text, with no int(): passcode = input(\"New passcode: \"). int() would lose a 0 at the start.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "input_stored",
+        "min": 1
+       },
+       {
+        "rule": "input_not_cast"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B10",
+     "text": "Checks the length is 6: len(passcode) compared with 6",
+     "feedback": "Use len() to find the length, and compare it: while len(passcode) != 6:",
+     "check": {
+      "kind": "code",
+      "rule": "compares_len",
+      "value": 6
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs Must be 6 digits and asks again, inside a loop, until it is valid",
+     "feedback": "Use while, not if, so it keeps asking. Inside the loop, show the message and ask again:\nprint(\"Must be 6 digits\") then passcode = input(\"New passcode: \").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "shows_text",
+        "text": "Must be 6 digits"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "loop_test_compares",
+         "value": 6
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs Passcode set once, after the loop",
+     "feedback": "After the loop (not indented), show it once: print(\"Passcode set\").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "Passcode set",
+        "count": 1,
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Passcode set"
+      }
+     },
+     "followThroughOn": [
+      "MP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "The code is kept as text: one test's right code starts with 0, which int() would lose.",
+    "Too short or too long is fine (< or >), as is while True with a break."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "passcode = input(\"New passcode: \")\nwhile len(passcode) != 6:\n    print(\"Must be 6 digits\")\n    passcode = input(\"New passcode: \")\nprint(\"Passcode set\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "K",
+     "code": "passcode = int(input(\"New passcode: \"))\nwhile len(str(passcode)) != 6:\n    print(\"Must be 6 digits\")\n    passcode = int(input(\"New passcode: \"))\nprint(\"Passcode set\")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "int() on the code: a 0 at the start is lost (MP3 follows through)",
+     "mistake": "int-pin"
+    },
+    {
+     "id": "G1",
+     "code": "passcode = input(\"New passcode: \")\nwhile len(passcode) < 6 or len(passcode) > 6:\n    print(\"Must be 6 digits\")\n    passcode = input(\"New passcode: \")\nprint(\"Passcode set\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: too short or too long"
+    },
+    {
+     "id": "N",
+     "code": "passcode = input(\"New passcode: \")\nwhile len(passcode) != 6:\n    print(\"Must be 6 digits\")\nprint(\"Passcode set\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Nothing inside the loop asks again, so it never stops (MP4 follows through)",
+     "mistake": "input-before-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "fill",
+    "tests": [
+     "t1",
+     "t2"
+    ],
+    "code": "passcode = ____\nwhile ____(passcode) != ____:\n    print(\"Must be 6 digits\")\n    passcode = input(\"New passcode: \")\nprint(\"Passcode set\")",
+    "gaps": [
+     {
+      "accept": [
+       "input(\"New passcode: \")"
+      ],
+      "acceptPattern": "^input\\(.*\\)$"
+     },
+     {
+      "accept": [
+       "len"
+      ]
+     },
+     {
+      "accept": [
+       "6"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C5-R3C",
+   "title": "Speaker volume",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A speaker's volume can be set from 0 to 10.",
+   "bullets": [
+    "takes a volume as input",
+    "checks it is from 0 to 10 inclusive",
+    "if it isn't, outputs Use 0 to 10 and asks again, until it is valid",
+    "then outputs Volume set."
+   ],
+   "sayItSimply": "Fill each gap: the two limits, the word that joins the tests, and asking again.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B3",
+    "B8",
+    "B11"
+   ],
+   "modelPython": "volume = int(input(\"Volume: \"))\nwhile volume < 0 or volume > 10:\n    print(\"Use 0 to 10\")\n    volume = int(input(\"Volume: \"))\nprint(\"Volume set\")\n",
+   "modelERL": "volume = input(\"Volume: \")\nwhile volume < 0 OR volume > 10\n    print(\"Use 0 to 10\")\n    volume = input(\"Volume: \")\nendwhile\nprint(\"Volume set\")",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "-1",
+      "11",
+      "0"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectText": [
+      "Volume set"
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "11",
+      "13",
+      "10"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectText": [
+      "Volume set"
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "6"
+     ],
+     "spare": [
+      "5"
+     ],
+     "expectText": [
+      "Volume set"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the volume as input and stores it",
+     "feedback": "Store it: volume = int(input(\"Volume: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B3",
+     "text": "Checks the volume is from 0 to 10, both included, writing volume each time",
+     "feedback": "Test both limits, with volume written each time: while volume < 0 or volume > 10: 0 and 10 are both allowed.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atLeast": 0,
+        "eitherWay": true
+       },
+       {
+        "rule": "compares_bound",
+        "atMost": 10,
+        "eitherWay": true
+       }
+      ],
+      "failIf": [
+       "missing-variable",
+       "and-or-swapped"
+      ]
+     },
+     "misconceptions": {
+      "missing-variable": "Write the variable again after or: volume < 0 or volume > 10. Python can't read or > 10 on its own.",
+      "and-or-swapped": "and and or are swapped. A wrong volume is under 0 or over 10: while volume < 0 or volume > 10: No number is both at once, so with and the loop never runs."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs Use 0 to 10 and asks again, inside a loop, until it is valid",
+     "feedback": "Use while, not if, so it keeps asking. Inside the loop, show the message and ask again:\nprint(\"Use 0 to 10\") then volume = int(input(\"Volume: \")).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "shows_text",
+        "text": "Use 0 to 10"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "loop_test_compares",
+         "name": "volume"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs Volume set once, after the loop",
+     "feedback": "After the loop (not indented), show it once: print(\"Volume set\").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "Volume set",
+        "count": 1,
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Volume set"
+      }
+     },
+     "followThroughOn": [
+      "MP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "0 and 10 are both allowed: the tests type each one after two wrong values.",
+    "while True with a break, or while not (… and …), is fine.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "volume = int(input(\"Volume: \"))\nwhile volume < 0 or volume > 10:\n    print(\"Use 0 to 10\")\n    volume = int(input(\"Volume: \"))\nprint(\"Volume set\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "V",
+     "code": "volume = int(input(\"Volume: \"))\nwhile volume < 0 or > 10:\n    print(\"Use 0 to 10\")\n    volume = int(input(\"Volume: \"))\nprint(\"Volume set\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "volume not written again after or (repaired for marking; MP2 lost)",
+     "mistake": "missing-variable",
+     "note": "missing-variable",
+     "misconception": {
+      "MP2": "missing-variable"
+     }
+    },
+    {
+     "id": "B",
+     "code": "volume = int(input(\"Volume: \"))\nwhile volume <= 0 or volume > 10:\n    print(\"Use 0 to 10\")\n    volume = int(input(\"Volume: \"))\nprint(\"Volume set\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "<= 0 shuts out 0, which is allowed (MP3 follows through)",
+     "mistake": "boundary-shut-out"
+    },
+    {
+     "id": "I",
+     "code": "volume = int(input(\"Volume: \"))\nif volume < 0 or volume > 10:\n    print(\"Use 0 to 10\")\n    volume = int(input(\"Volume: \"))\nprint(\"Volume set\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "An if asks again only once (MP4 follows through)",
+     "mistake": "if-not-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "fill",
+    "tests": [
+     "t1",
+     "t2"
+    ],
+    "code": "volume = int(input(\"Volume: \"))\nwhile volume < ____ ____ volume > ____:\n    print(\"Use 0 to 10\")\n    volume = ____\nprint(\"Volume set\")",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "or"
+      ]
+     },
+     {
+      "accept": [
+       "10"
+      ]
+     },
+     {
+      "accept": [
+       "int(input(\"Volume: \"))"
+      ],
+      "acceptPattern": "^(int\\()?input\\(.*\\)\\)?$"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C5-R4A",
+   "title": "Shirt numbers",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A football team's shirts can have a number from 1 to 99.",
+   "bullets": [
+    "takes a shirt number as input",
+    "checks it is from 1 to 99 inclusive",
+    "if it isn't, outputs Choose 1 to 99 and asks again, until it is valid",
+    "then outputs Shirt ordered."
+   ],
+   "sayItSimply": "Build it a step at a time: the input, the check, the loop that asks again, then the message.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B3",
+    "B8",
+    "B11"
+   ],
+   "modelPython": "number = int(input(\"Shirt number: \"))\nwhile number < 1 or number > 99:\n    print(\"Choose 1 to 99\")\n    number = int(input(\"Shirt number: \"))\nprint(\"Shirt ordered\")\n",
+   "modelERL": "number = input(\"Shirt number: \")\nwhile number < 1 OR number > 99\n    print(\"Choose 1 to 99\")\n    number = input(\"Shirt number: \")\nendwhile\nprint(\"Shirt ordered\")",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "0",
+      "100",
+      "1"
+     ],
+     "spare": [
+      "50"
+     ],
+     "expectText": [
+      "Shirt ordered"
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "100",
+      "102",
+      "99"
+     ],
+     "spare": [
+      "50"
+     ],
+     "expectText": [
+      "Shirt ordered"
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "23"
+     ],
+     "spare": [
+      "50"
+     ],
+     "expectText": [
+      "Shirt ordered"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the shirt number as input and stores it",
+     "feedback": "Store it: number = int(input(\"Shirt number: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B3",
+     "text": "Checks the shirt number is from 1 to 99, both included, writing number each time",
+     "feedback": "Test both limits, with number written each time: while number < 1 or number > 99: 1 and 99 are both allowed.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atLeast": 1,
+        "eitherWay": true
+       },
+       {
+        "rule": "compares_bound",
+        "atMost": 99,
+        "eitherWay": true
+       }
+      ],
+      "failIf": [
+       "missing-variable",
+       "and-or-swapped"
+      ]
+     },
+     "misconceptions": {
+      "missing-variable": "Write the variable again after or: number < 1 or number > 99. Python can't read or > 99 on its own.",
+      "and-or-swapped": "and and or are swapped. A wrong shirt number is under 1 or over 99: while number < 1 or number > 99: No number is both at once, so with and the loop never runs."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs Choose 1 to 99 and asks again, inside a loop, until it is valid",
+     "feedback": "Use while, not if, so it keeps asking. Inside the loop, show the message and ask again:\nprint(\"Choose 1 to 99\") then number = int(input(\"Shirt number: \")).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "shows_text",
+        "text": "Choose 1 to 99"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "loop_test_compares",
+         "name": "number"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs Shirt ordered once, after the loop",
+     "feedback": "After the loop (not indented), show it once: print(\"Shirt ordered\").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "Shirt ordered",
+        "count": 1,
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Shirt ordered"
+      }
+     },
+     "followThroughOn": [
+      "MP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "1 and 99 are both allowed: the tests type each one after two wrong values.",
+    "while True with a break, or while not (… and …), is fine.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "number = int(input(\"Shirt number: \"))\nwhile number < 1 or number > 99:\n    print(\"Choose 1 to 99\")\n    number = int(input(\"Shirt number: \"))\nprint(\"Shirt ordered\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "B",
+     "code": "number = int(input(\"Shirt number: \"))\nwhile number <= 1 or number > 99:\n    print(\"Choose 1 to 99\")\n    number = int(input(\"Shirt number: \"))\nprint(\"Shirt ordered\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "<= 1 shuts out 1, which is allowed (MP3 follows through)",
+     "mistake": "boundary-shut-out"
+    },
+    {
+     "id": "S",
+     "code": "number = int(input(\"Shirt number: \"))\nwhile number < 1 and number > 99:\n    print(\"Choose 1 to 99\")\n    number = int(input(\"Shirt number: \"))\nprint(\"Shirt ordered\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "and in place of or: the loop never runs (MP3 follows through)",
+     "mistake": "and-or-swapped",
+     "misconception": {
+      "MP2": "and-or-swapped"
+     }
+    },
+    {
+     "id": "N",
+     "code": "number = int(input(\"Shirt number: \"))\nwhile number < 1 or number > 99:\n    print(\"Choose 1 to 99\")\nprint(\"Shirt ordered\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Nothing inside the loop asks again, so it never stops (MP4 follows through)",
+     "mistake": "input-before-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "A",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Take the shirt number as input",
+      "check": {
+       "kind": "code",
+       "rule": "input_stored",
+       "min": 1
+      },
+      "code": "number = int(input(\"Shirt number: \"))"
+     },
+     {
+      "n": 2,
+      "task": "Check whether it is outside 1 to 99",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "compares_bound",
+         "atLeast": 1,
+         "eitherWay": true
+        },
+        {
+         "rule": "compares_bound",
+         "atMost": 99,
+         "eitherWay": true
+        }
+       ],
+       "failIf": [
+        "missing-variable",
+        "and-or-swapped"
+       ]
+      },
+      "code": "number = int(input(\"Shirt number: \"))\nif number < 1 or number > 99:\n    print(\"Choose 1 to 99\")"
+     },
+     {
+      "n": 3,
+      "task": "Loop while it isn't valid, showing the message and asking again inside",
+      "check": {
+       "kind": "test",
+       "rule": "finishes_on_stop",
+       "tests": [
+        "t1"
+       ],
+       "spareUnused": true
+      },
+      "code": "number = int(input(\"Shirt number: \"))\nwhile number < 1 or number > 99:\n    print(\"Choose 1 to 99\")\n    number = int(input(\"Shirt number: \"))"
+     },
+     {
+      "n": 4,
+      "task": "Output Shirt ordered after the loop",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_text",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "repeat_count",
+         "by": "lines",
+         "matching": "Shirt ordered",
+         "count": 1,
+         "tests": [
+          "t1"
+         ]
+        }
+       ]
+      },
+      "code": "number = int(input(\"Shirt number: \"))\nwhile number < 1 or number > 99:\n    print(\"Choose 1 to 99\")\n    number = int(input(\"Shirt number: \"))\nprint(\"Shirt ordered\")"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C5-R4B",
+   "title": "Library card",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A library card number must be exactly 8 digits. It can start with 0.",
+   "bullets": [
+    "takes a card number as input",
+    "checks it is exactly 8 digits long",
+    "if it isn't, outputs Must be 8 digits and asks again, until it is valid",
+    "then outputs Card accepted."
+   ],
+   "sayItSimply": "Build it a step at a time: the input as text, the length check, the loop that asks again, then the message.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B10",
+    "B8",
+    "B11"
+   ],
+   "modelPython": "card = input(\"Card number: \")\nwhile len(card) != 8:\n    print(\"Must be 8 digits\")\n    card = input(\"Card number: \")\nprint(\"Card accepted\")\n",
+   "keepCasts": true,
+   "modelERL": "card = input(\"Card number: \")\nwhile card.length != 8\n    print(\"Must be 8 digits\")\n    card = input(\"Card number: \")\nendwhile\nprint(\"Card accepted\")",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "123456",
+      "123456789",
+      "04567890"
+     ],
+     "spare": [
+      "55555555"
+     ],
+     "expectText": [
+      "Card accepted"
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "3456789012",
+      "6789012",
+      "78901234"
+     ],
+     "spare": [
+      "55555555"
+     ],
+     "expectText": [
+      "Card accepted"
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "00234567"
+     ],
+     "spare": [
+      "55555555"
+     ],
+     "expectText": [
+      "Card accepted"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B10",
+     "text": "Takes the card number as input, as text",
+     "feedback": "Store it as text, with no int(): card = input(\"Card number: \"). int() would lose a 0 at the start.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "input_stored",
+        "min": 1
+       },
+       {
+        "rule": "input_not_cast"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B10",
+     "text": "Checks the length is 8: len(card) compared with 8",
+     "feedback": "Use len() to find the length, and compare it: while len(card) != 8:",
+     "check": {
+      "kind": "code",
+      "rule": "compares_len",
+      "value": 8
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs Must be 8 digits and asks again, inside a loop, until it is valid",
+     "feedback": "Use while, not if, so it keeps asking. Inside the loop, show the message and ask again:\nprint(\"Must be 8 digits\") then card = input(\"Card number: \").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "shows_text",
+        "text": "Must be 8 digits"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "loop_test_compares",
+         "value": 8
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs Card accepted once, after the loop",
+     "feedback": "After the loop (not indented), show it once: print(\"Card accepted\").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "Card accepted",
+        "count": 1,
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Card accepted"
+      }
+     },
+     "followThroughOn": [
+      "MP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "The code is kept as text: one test's right code starts with 0, which int() would lose.",
+    "Too short or too long is fine (< or >), as is while True with a break."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "card = input(\"Card number: \")\nwhile len(card) != 8:\n    print(\"Must be 8 digits\")\n    card = input(\"Card number: \")\nprint(\"Card accepted\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "K",
+     "code": "card = int(input(\"Card number: \"))\nwhile len(str(card)) != 8:\n    print(\"Must be 8 digits\")\n    card = int(input(\"Card number: \"))\nprint(\"Card accepted\")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "int() on the code: a 0 at the start is lost (MP3 follows through)",
+     "mistake": "int-pin"
+    },
+    {
+     "id": "I",
+     "code": "card = input(\"Card number: \")\nif len(card) != 8:\n    print(\"Must be 8 digits\")\n    card = input(\"Card number: \")\nprint(\"Card accepted\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "An if asks again only once (MP4 follows through)",
+     "mistake": "if-not-loop"
+    },
+    {
+     "id": "N",
+     "code": "card = input(\"Card number: \")\nwhile len(card) != 8:\n    print(\"Must be 8 digits\")\nprint(\"Card accepted\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Nothing inside the loop asks again, so it never stops (MP4 follows through)",
+     "mistake": "input-before-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "B",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Take the card number as input",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "input_stored",
+         "min": 1
+        },
+        {
+         "rule": "input_not_cast"
+        }
+       ]
+      },
+      "code": "card = input(\"Card number: \")"
+     },
+     {
+      "n": 2,
+      "task": "Check whether it isn't 8 digits long",
+      "check": {
+       "kind": "code",
+       "rule": "compares_len",
+       "value": 8
+      },
+      "code": "card = input(\"Card number: \")\nif len(card) != 8:\n    print(\"Must be 8 digits\")"
+     },
+     {
+      "n": 3,
+      "task": "Loop while it isn't valid, showing the message and asking again inside",
+      "check": {
+       "kind": "test",
+       "rule": "finishes_on_stop",
+       "tests": [
+        "t1"
+       ],
+       "spareUnused": true
+      },
+      "code": "card = input(\"Card number: \")\nwhile len(card) != 8:\n    print(\"Must be 8 digits\")\n    card = input(\"Card number: \")"
+     },
+     {
+      "n": 4,
+      "task": "Output Card accepted after the loop",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_text",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "repeat_count",
+         "by": "lines",
+         "matching": "Card accepted",
+         "count": 1,
+         "tests": [
+          "t1"
+         ]
+        }
+       ]
+      },
+      "code": "card = input(\"Card number: \")\nwhile len(card) != 8:\n    print(\"Must be 8 digits\")\n    card = input(\"Card number: \")\nprint(\"Card accepted\")"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C5-R4C",
+   "title": "Coach booking",
+   "marks": 4,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A coach has seats for 1 to 52 passengers in a booking.",
+   "bullets": [
+    "takes the number of seats as input",
+    "checks it is from 1 to 52 inclusive",
+    "if it isn't, outputs Book 1 to 52 seats and asks again, until it is valid",
+    "then outputs Coach booked."
+   ],
+   "sayItSimply": "Build it a step at a time: the input, the check, the loop that asks again, then the message.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B1",
+    "B3",
+    "B8",
+    "B11"
+   ],
+   "modelPython": "seats = int(input(\"Seats needed: \"))\nwhile seats < 1 or seats > 52:\n    print(\"Book 1 to 52 seats\")\n    seats = int(input(\"Seats needed: \"))\nprint(\"Coach booked\")\n",
+   "modelERL": "seats = input(\"Seats needed: \")\nwhile seats < 1 OR seats > 52\n    print(\"Book 1 to 52 seats\")\n    seats = input(\"Seats needed: \")\nendwhile\nprint(\"Coach booked\")",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "0",
+      "53",
+      "1"
+     ],
+     "spare": [
+      "27"
+     ],
+     "expectText": [
+      "Coach booked"
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "53",
+      "55",
+      "52"
+     ],
+     "spare": [
+      "27"
+     ],
+     "expectText": [
+      "Coach booked"
+     ]
+    },
+    {
+     "id": "t3",
+     "inputs": [
+      "30"
+     ],
+     "spare": [
+      "27"
+     ],
+     "expectText": [
+      "Coach booked"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the number of seats as input and stores it",
+     "feedback": "Store it: seats = int(input(\"Seats needed: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B3",
+     "text": "Checks the number of seats is from 1 to 52, both included, writing seats each time",
+     "feedback": "Test both limits, with seats written each time: while seats < 1 or seats > 52: 1 and 52 are both allowed.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_bound",
+        "atLeast": 1,
+        "eitherWay": true
+       },
+       {
+        "rule": "compares_bound",
+        "atMost": 52,
+        "eitherWay": true
+       }
+      ],
+      "failIf": [
+       "missing-variable",
+       "and-or-swapped"
+      ]
+     },
+     "misconceptions": {
+      "missing-variable": "Write the variable again after or: seats < 1 or seats > 52. Python can't read or > 52 on its own.",
+      "and-or-swapped": "and and or are swapped. A wrong number of seats is under 1 or over 52: while seats < 1 or seats > 52: No number is both at once, so with and the loop never runs."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Outputs Book 1 to 52 seats and asks again, inside a loop, until it is valid",
+     "feedback": "Use while, not if, so it keeps asking. Inside the loop, show the message and ask again:\nprint(\"Book 1 to 52 seats\") then seats = int(input(\"Seats needed: \")).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ],
+        "spareUnused": true
+       },
+       {
+        "rule": "shows_text",
+        "text": "Book 1 to 52 seats"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "loop_test_compares",
+         "name": "seats"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs Coach booked once, after the loop",
+     "feedback": "After the loop (not indented), show it once: print(\"Coach booked\").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "t1",
+         "t2",
+         "t3"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "Coach booked",
+        "count": 1,
+        "tests": [
+         "t1",
+         "t2"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Coach booked"
+      }
+     },
+     "followThroughOn": [
+      "MP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "1 and 52 are both allowed: the tests type each one after two wrong values.",
+    "while True with a break, or while not (… and …), is fine.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "seats = int(input(\"Seats needed: \"))\nwhile seats < 1 or seats > 52:\n    print(\"Book 1 to 52 seats\")\n    seats = int(input(\"Seats needed: \"))\nprint(\"Coach booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "B",
+     "code": "seats = int(input(\"Seats needed: \"))\nwhile seats <= 1 or seats > 52:\n    print(\"Book 1 to 52 seats\")\n    seats = int(input(\"Seats needed: \"))\nprint(\"Coach booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "<= 1 shuts out 1, which is allowed (MP3 follows through)",
+     "mistake": "boundary-shut-out"
+    },
+    {
+     "id": "S",
+     "code": "seats = int(input(\"Seats needed: \"))\nwhile seats < 1 and seats > 52:\n    print(\"Book 1 to 52 seats\")\n    seats = int(input(\"Seats needed: \"))\nprint(\"Coach booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "and in place of or: the loop never runs (MP3 follows through)",
+     "mistake": "and-or-swapped",
+     "misconception": {
+      "MP2": "and-or-swapped"
+     }
+    },
+    {
+     "id": "N",
+     "code": "seats = int(input(\"Seats needed: \"))\nwhile seats < 1 or seats > 52:\n    print(\"Book 1 to 52 seats\")\nprint(\"Coach booked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Nothing inside the loop asks again, so it never stops (MP4 follows through)",
+     "mistake": "input-before-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "C",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Take the number of seats as input",
+      "check": {
+       "kind": "code",
+       "rule": "input_stored",
+       "min": 1
+      },
+      "code": "seats = int(input(\"Seats needed: \"))"
+     },
+     {
+      "n": 2,
+      "task": "Check whether it is outside 1 to 52",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "compares_bound",
+         "atLeast": 1,
+         "eitherWay": true
+        },
+        {
+         "rule": "compares_bound",
+         "atMost": 52,
+         "eitherWay": true
+        }
+       ],
+       "failIf": [
+        "missing-variable",
+        "and-or-swapped"
+       ]
+      },
+      "code": "seats = int(input(\"Seats needed: \"))\nif seats < 1 or seats > 52:\n    print(\"Book 1 to 52 seats\")"
+     },
+     {
+      "n": 3,
+      "task": "Loop while it isn't valid, showing the message and asking again inside",
+      "check": {
+       "kind": "test",
+       "rule": "finishes_on_stop",
+       "tests": [
+        "t1"
+       ],
+       "spareUnused": true
+      },
+      "code": "seats = int(input(\"Seats needed: \"))\nwhile seats < 1 or seats > 52:\n    print(\"Book 1 to 52 seats\")\n    seats = int(input(\"Seats needed: \"))"
+     },
+     {
+      "n": 4,
+      "task": "Output Coach booked after the loop",
+      "check": {
+       "kind": "test",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "prints_text",
+         "tests": [
+          "t1"
+         ]
+        },
+        {
+         "rule": "repeat_count",
+         "by": "lines",
+         "matching": "Coach booked",
+         "count": 1,
+         "tests": [
+          "t1"
+         ]
+        }
+       ]
+      },
+      "code": "seats = int(input(\"Seats needed: \"))\nwhile seats < 1 or seats > 52:\n    print(\"Book 1 to 52 seats\")\n    seats = int(input(\"Seats needed: \"))\nprint(\"Coach booked\")"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C5-Q1",
+   "title": "Age entry",
+   "marks": 5,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A youth group is for people aged 11 to 18.",
+   "bullets": [
+    "takes an age as input",
+    "keeps asking again until the age is from 11 to 18 inclusive",
+    "then outputs Thank you."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B1",
+    "B3",
+    "B8",
+    "B11"
+   ],
+   "modelPython": "age = int(input(\"Enter your age: \"))\nwhile age < 11 or age > 18:\n    age = int(input(\"Enter your age: \"))\nprint(\"Thank you\")\n",
+   "modelERL": "age = input(\"Enter your age: \")\nwhile age < 11 OR age > 18\n    age = input(\"Enter your age: \")\nendwhile\nprint(\"Thank you\")",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "10",
+      "19",
+      "11"
+     ],
+     "spare": [
+      "14"
+     ],
+     "expectText": [
+      "Thank you"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "25",
+      "19",
+      "18"
+     ],
+     "spare": [
+      "14"
+     ],
+     "expectText": [
+      "Thank you"
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [
+      "15"
+     ],
+     "spare": [
+      "14"
+     ],
+     "expectText": [
+      "Thank you"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Input",
+     "feedback": "Store the age: age = int(input(\"Enter your age: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B3",
+     "text": "Lower bound: 11 is allowed",
+     "feedback": "11 is allowed, so a wrong age is under 11: age < 11 (or age >= 11 for a right one).",
+     "check": {
+      "kind": "code",
+      "rule": "compares_bound",
+      "atLeast": 11,
+      "eitherWay": true
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B3",
+     "text": "Upper bound: 18 is allowed, with the variable repeated (joined with or)",
+     "feedback": "Write age again after or: age < 11 or age > 18. 18 is allowed.",
+     "check": {
+      "kind": "code",
+      "rule": "compares_bound",
+      "atMost": 18,
+      "eitherWay": true,
+      "failIf": [
+       "missing-variable",
+       "and-or-swapped"
+      ]
+     },
+     "misconceptions": {
+      "missing-variable": "After or, write the variable again: age < 11 or age > 18. Python can't read or > 18 on its own.",
+      "and-or-swapped": "and and or are swapped. A wrong age is under 11 or over 18: while age < 11 or age > 18:. No age is both at once, so with and the loop never runs."
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B8",
+     "text": "Loop asks again inside until valid",
+     "feedback": "Use a while loop, and ask again inside it: while age < 11 or age > 18: then age = int(input(…)) indented.",
+     "check": {
+      "kind": "test",
+      "rule": "finishes_on_stop",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ],
+      "spareUnused": true,
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "has_loop",
+         "withInput": true
+        },
+        {
+         "rule": "loop_test_compares",
+         "name": "age"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3"
+     ]
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Output after",
+     "feedback": "Show Thank you once, after the loop (not indented).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "a",
+         "b",
+         "c"
+        ]
+       },
+       {
+        "rule": "repeat_count",
+        "by": "lines",
+        "matching": "thank you",
+        "count": 1,
+        "tests": [
+         "a",
+         "b"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "shows_text",
+       "text": "Thank you"
+      }
+     },
+     "followThroughOn": [
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "11 and 18 are both allowed: tests a and b type each one after two wrong ages.",
+    "A right-age test (and, >=, <=) inside while not (…) or while True with a break is fine.",
+    "Ignore a missing int()."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "age = int(input(\"Enter your age: \"))\nwhile age < 11 or age > 18:\n    age = int(input(\"Enter your age: \"))\nprint(\"Thank you\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "age = int(input(\"Age: \"))\nwhile not (age >= 11 and age <= 18):\n    print(\"You must be 11 to 18\")\n    age = int(input(\"Age: \"))\nprint(\"Thank you\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: while not (… and …), with a message"
+    },
+    {
+     "id": "W",
+     "code": "while True:\n    age = int(input(\"Age: \"))\n    if 11 <= age <= 18:\n        break\n    print(\"Try again\")\nprint(\"Thank you\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: while True, a chained comparison and a break"
+    },
+    {
+     "id": "V",
+     "code": "age = int(input(\"Age: \"))\nwhile age < 11 or > 18:\n    age = int(input(\"Age: \"))\nprint(\"Thank you\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "age not written again after or (repaired for marking; MP3 lost)",
+     "mistake": "missing-variable",
+     "note": "missing-variable",
+     "misconception": {
+      "MP3": "missing-variable"
+     }
+    },
+    {
+     "id": "B",
+     "code": "age = int(input(\"Age: \"))\nwhile age <= 11 or age > 18:\n    age = int(input(\"Age: \"))\nprint(\"Thank you\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "<= 11 shuts out 11 (MP4 follows through)",
+     "mistake": "boundary-shut-out"
+    },
+    {
+     "id": "H",
+     "code": "age = int(input(\"Age: \"))\nwhile age < 11 or age >= 18:\n    age = int(input(\"Age: \"))\nprint(\"Thank you\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": ">= 18 shuts out 18 (MP4 follows through)",
+     "mistake": "boundary-shut-out"
+    },
+    {
+     "id": "S",
+     "code": "age = int(input(\"Age: \"))\nwhile age < 11 and age > 18:\n    age = int(input(\"Age: \"))\nprint(\"Thank you\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "and in place of or: the loop never runs (MP4 follows through)",
+     "mistake": "and-or-swapped",
+     "misconception": {
+      "MP3": "and-or-swapped"
+     }
+    },
+    {
+     "id": "I",
+     "code": "age = int(input(\"Age: \"))\nif age < 11 or age > 18:\n    age = int(input(\"Age: \"))\nprint(\"Thank you\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "An if asks again only once (MP5 follows through)",
+     "mistake": "if-not-loop"
+    },
+    {
+     "id": "N",
+     "code": "age = int(input(\"Age: \"))\nwhile age < 11 or age > 18:\n    print(\"Wrong age\")\nprint(\"Thank you\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Nothing inside the loop asks again, so it never stops (MP5 follows through)",
+     "mistake": "input-before-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "C5-Q2",
+   "title": "PIN entry",
+   "marks": 6,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A PIN must be 4 characters long. The user gets 3 tries.",
+   "bullets": [
+    "takes a PIN as input (as a string)",
+    "if it is not 4 characters, outputs Must be 4 characters and asks again, up to 3 tries in total",
+    "outputs Accepted if a valid PIN is entered, or Locked after 3 invalid tries."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B10",
+    "B8",
+    "B6",
+    "B2"
+   ],
+   "modelPython": "tries = 1\npin = input(\"Enter your PIN: \")\nwhile len(pin) != 4 and tries < 3:\n    print(\"Must be 4 characters\")\n    pin = input(\"Enter your PIN: \")\n    tries = tries + 1\nif len(pin) == 4:\n    print(\"Accepted\")\nelse:\n    print(\"Locked\")\n",
+   "keepCasts": true,
+   "modelERL": "tries = 1\npin = input(\"Enter your PIN: \")\nwhile pin.length != 4 AND tries < 3\n    print(\"Must be 4 characters\")\n    pin = input(\"Enter your PIN: \")\n    tries = tries + 1\nendwhile\nif pin.length == 4 then\n    print(\"Accepted\")\nelse\n    print(\"Locked\")\nendif",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "123",
+      "12345",
+      "0123"
+     ],
+     "spare": [
+      "5555"
+     ],
+     "expectText": [
+      "Must be 4 characters",
+      "Accepted"
+     ],
+     "expectNotText": [
+      "Locked"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "1",
+      "22",
+      "333"
+     ],
+     "spare": [
+      "4444"
+     ],
+     "expectText": [
+      "Locked"
+     ],
+     "expectNotText": [
+      "Accepted"
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [
+      "0007"
+     ],
+     "spare": [
+      "12"
+     ],
+     "expectText": [
+      "Accepted"
+     ],
+     "expectNotText": [
+      "Locked",
+      "Must be"
+     ]
+    },
+    {
+     "id": "d",
+     "inputs": [
+      "12",
+      "4321"
+     ],
+     "spare": [
+      "1"
+     ],
+     "expectText": [
+      "Must be 4 characters",
+      "Accepted"
+     ],
+     "expectNotText": [
+      "Locked"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B10",
+     "text": "Input as string",
+     "feedback": "Keep the PIN as text, with no int(): pin = input(\"Enter your PIN: \"). int() would turn 0123 into 123.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "input_stored",
+        "min": 1
+       },
+       {
+        "rule": "input_not_cast"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B10",
+     "text": "Length check",
+     "feedback": "Compare the length with 4: len(pin) != 4 (or len(pin) == 4). Use == or != to compare, not =.",
+     "check": {
+      "kind": "code",
+      "rule": "compares_len",
+      "value": 4
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Message and ask again",
+     "feedback": "Inside the loop, show Must be 4 characters, then ask for the PIN again.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "shows_text",
+        "text": "Must be 4 characters"
+       },
+       {
+        "rule": "finishes_on_stop",
+        "tests": [
+         "a",
+         "d"
+        ],
+        "spareUnused": true
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "shows_text",
+         "text": "Must be 4 characters"
+        },
+        {
+         "rule": "has_loop",
+         "withInput": true
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Counts tries",
+     "feedback": "Count each try: tries = tries + 1 inside the loop (with tries set before it), or loop with for attempt in range(3).",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "accumulates_in_loop"
+       },
+       {
+        "rule": "range_count",
+        "count": 3
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B8",
+     "text": "Stops at 3",
+     "feedback": "Stop after the third try: while len(pin) != 4 and tries < 3: (with tries starting at 1 for the first PIN).",
+     "check": {
+      "kind": "test",
+      "rule": "finishes_on_stop",
+      "tests": [
+       "b"
+      ],
+      "spareUnused": true,
+      "structure": {
+       "rule": "any",
+       "checks": [
+        {
+         "rule": "loop_test_compares",
+         "value": 3
+        },
+        {
+         "rule": "compares_bound",
+         "atMost": 2
+        },
+        {
+         "rule": "compares_bound",
+         "atLeast": 3
+        },
+        {
+         "rule": "range_count",
+         "count": 3
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP4"
+     ]
+    },
+    {
+     "id": "MP6",
+     "block": "B2",
+     "text": "Correct final output",
+     "feedback": "After the loop: if len(pin) == 4: print(\"Accepted\"), else: print(\"Locked\").",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "shows_text",
+         "text": "Accepted"
+        },
+        {
+         "rule": "shows_text",
+         "text": "Locked"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4",
+      "MP5"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "guidance": [
+    "Test b types exactly 3 wrong PINs: the answer must show Locked without asking a fourth time.",
+    "Test a's right PIN is 0123: int() would lose the 0 (MP1).",
+    "Must be 4 characters after the third wrong PIN too is fine.",
+    "len(pin) = 4 in place of == is repaired for marking and loses MP2 once."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "tries = 1\npin = input(\"Enter your PIN: \")\nwhile len(pin) != 4 and tries < 3:\n    print(\"Must be 4 characters\")\n    pin = input(\"Enter your PIN: \")\n    tries = tries + 1\nif len(pin) == 4:\n    print(\"Accepted\")\nelse:\n    print(\"Locked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0,
+      "MP6": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "for attempt in range(3):\n    pin = input(\"PIN: \")\n    if len(pin) == 4:\n        break\n    print(\"Must be 4 characters\")\nif len(pin) == 4:\n    print(\"Accepted\")\nelse:\n    print(\"Locked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Correct, written differently: for attempt in range(3) with a break"
+    },
+    {
+     "id": "W",
+     "code": "tries = 0\nok = False\nwhile tries < 3 and not ok:\n    pin = input(\"PIN: \")\n    tries += 1\n    if len(pin) == 4:\n        ok = True\n    else:\n        print(\"Must be 4 characters\")\nif ok:\n    print(\"Accepted\")\nelse:\n    print(\"Locked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Correct, written differently: a flag, += and the input inside the loop only"
+    },
+    {
+     "id": "L",
+     "code": "tries = 1\npin = input(\"Enter your PIN: \")\nwhile len(pin) != 4 and tries < 3:\n    print(\"Must be 4 characters\")\n    pin = input(\"Enter your PIN: \")\n    tries = tries + 1\nif len(pin) = 4:\n    print(\"Accepted\")\nelse:\n    print(\"Locked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "len(pin) = 4: = in place of == (repaired for marking; MP2 lost once)",
+     "mistake": "len-assign",
+     "note": "syntax-fixed"
+    },
+    {
+     "id": "K",
+     "code": "tries = 1\npin = int(input(\"Enter your PIN: \"))\nwhile len(str(pin)) != 4 and tries < 3:\n    print(\"Must be 4 characters\")\n    pin = int(input(\"Enter your PIN: \"))\n    tries = tries + 1\nif len(str(pin)) == 4:\n    print(\"Accepted\")\nelse:\n    print(\"Locked\")\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "int() on the PIN: 0123 becomes 123, so a right PIN is turned down (MP6 follows through)",
+     "mistake": "int-pin"
+    },
+    {
+     "id": "U",
+     "code": "tries = 1\npin = input(\"Enter your PIN: \")\nwhile len(pin) != 4 and tries < 3:\n    print(\"Must be 4 characters\")\n    pin = input(\"Enter your PIN: \")\nif len(pin) == 4:\n    print(\"Accepted\")\nelse:\n    print(\"Locked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "The try counter never goes up, so it never locks (MP5 and MP6 follow through)",
+     "mistake": "tries-counter"
+    },
+    {
+     "id": "F",
+     "code": "tries = 0\npin = input(\"Enter your PIN: \")\nwhile len(pin) != 4 and tries < 3:\n    print(\"Must be 4 characters\")\n    pin = input(\"Enter your PIN: \")\n    tries = tries + 1\nif len(pin) == 4:\n    print(\"Accepted\")\nelse:\n    print(\"Locked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "tries starts at 0, so it locks after 4 tries, not 3 (MP6 follows through)",
+     "mistake": "tries-counter"
+    },
+    {
+     "id": "I",
+     "code": "pin = input(\"PIN: \")\nif len(pin) != 4:\n    print(\"Must be 4 characters\")\n    pin = input(\"PIN: \")\nif len(pin) == 4:\n    print(\"Accepted\")\nelse:\n    print(\"Locked\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0,
+      "MP6": 1
+     },
+     "total": 3,
+     "what": "An if asks again only once: no loop, no tries counted (MP6 follows through)",
+     "mistake": "if-not-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "C5-Q3",
+   "title": "Menu choice",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A menu has three options: A, B and C.",
+   "bullets": [
+    "keeps asking the user to enter A, B or C until they enter one of them",
+    "then outputs You chose and the choice."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B1",
+    "B3",
+    "B8",
+    "B11"
+   ],
+   "modelPython": "choice = input(\"Enter A, B or C: \")\nwhile choice != \"A\" and choice != \"B\" and choice != \"C\":\n    choice = input(\"Enter A, B or C: \")\nprint(\"You chose\", choice)\n",
+   "modelERL": "choice = input(\"Enter A, B or C: \")\nwhile choice != \"A\" AND choice != \"B\" AND choice != \"C\"\n    choice = input(\"Enter A, B or C: \")\nendwhile\nprint(\"You chose \" + str(choice))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "D",
+      "E",
+      "B"
+     ],
+     "spare": [
+      "C"
+     ],
+     "expectLine": [
+      "You chose B"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "C"
+     ],
+     "spare": [
+      "A"
+     ],
+     "expectLine": [
+      "You chose C"
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [
+      "X",
+      "A"
+     ],
+     "spare": [
+      "B"
+     ],
+     "expectLine": [
+      "You chose A"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Input",
+     "feedback": "Store the choice: choice = input(\"Enter A, B or C: \").",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B3",
+     "text": "Checks against all three, with the variable each time",
+     "feedback": "Compare choice with each letter, writing choice every time: choice != \"A\" and choice != \"B\" and choice != \"C\".",
+     "check": {
+      "kind": "code",
+      "rule": "compares_all",
+      "values": [
+       "A",
+       "B",
+       "C"
+      ],
+      "failIf": [
+       "missing-variable",
+       "or-constant",
+       "always-true-or"
+      ]
+     },
+     "misconceptions": {
+      "missing-variable": "Write choice again after each and: choice != \"A\" and choice != \"B\" and choice != \"C\".",
+      "or-constant": "\"B\" on its own is always true. Compare choice each time: choice != \"A\" and choice != \"B\" and choice != \"C\".",
+      "always-true-or": "With or, the test is always true: every letter is not A or not B. Use and: choice != \"A\" and choice != \"B\" and choice != \"C\"."
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B8",
+     "text": "Loop until valid",
+     "feedback": "Keep asking inside a while loop until the choice is A, B or C.",
+     "check": {
+      "kind": "test",
+      "rule": "finishes_on_stop",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ],
+      "spareUnused": true,
+      "structure": {
+       "rule": "has_loop",
+       "withInput": true
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ]
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Output in a message",
+     "feedback": "After the loop, show the words and the choice: print(\"You chose\", choice).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "prints_text",
+        "tests": [
+         "a",
+         "b",
+         "c"
+        ]
+       },
+       {
+        "rule": "prints_message"
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "shows_text",
+         "text": "You chose"
+        },
+        {
+         "rule": "prints_message"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "guidance": [
+    "choice not in [\"A\", \"B\", \"C\"] is fine for MP2.",
+    "Test a types two wrong letters in a row."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "choice = input(\"Enter A, B or C: \")\nwhile choice != \"A\" and choice != \"B\" and choice != \"C\":\n    choice = input(\"Enter A, B or C: \")\nprint(\"You chose\", choice)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "choice = input(\"Choice: \")\nwhile choice not in [\"A\", \"B\", \"C\"]:\n    print(\"Enter A, B or C\")\n    choice = input(\"Choice: \")\nprint(f\"You chose {choice}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: not in a list, and an f-string"
+    },
+    {
+     "id": "V",
+     "code": "choice = input(\"Choice: \")\nwhile choice != \"A\" and != \"B\" and != \"C\":\n    choice = input(\"Choice: \")\nprint(\"You chose\", choice)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "choice not written again after and (repaired for marking; MP2 lost)",
+     "mistake": "missing-variable",
+     "note": "missing-variable",
+     "misconception": {
+      "MP2": "missing-variable"
+     }
+    },
+    {
+     "id": "O",
+     "code": "choice = input(\"Choice: \")\nwhile choice != \"A\" and \"B\" and \"C\":\n    choice = input(\"Choice: \")\nprint(\"You chose\", choice)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "\"B\" and \"C\" on their own, with no variable (MP3 and MP4 follow through)",
+     "mistake": "missing-variable",
+     "misconception": {
+      "MP2": "or-constant"
+     }
+    },
+    {
+     "id": "S",
+     "code": "choice = input(\"Choice: \")\nwhile choice != \"A\" or choice != \"B\" or choice != \"C\":\n    choice = input(\"Choice: \")\nprint(\"You chose\", choice)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "or in place of and: always true, so it never stops (MP3 and MP4 follow through)",
+     "mistake": "and-or-swapped",
+     "misconception": {
+      "MP2": "always-true-or"
+     }
+    },
+    {
+     "id": "I",
+     "code": "choice = input(\"Choice: \")\nif choice != \"A\" and choice != \"B\" and choice != \"C\":\n    choice = input(\"Choice: \")\nprint(\"You chose\", choice)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "An if asks again only once (MP4 follows through)",
+     "mistake": "if-not-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "Rungs 1–4 practise one shape in 12 contexts: input, the check, a while loop that shows a message and asks again, then the output after the loop. Eight variants check a range (B3); four (Bike lock, Hotel safe, Phone passcode, Library card) check a code's length, kept as text (B10). The try counter (PIN entry) is practised in rung 5 only."
+  },
+  {
+   "text": "Range checks are marked on the code, either way round: age < 11 or age > 18 (the test for a wrong value), or age >= 11 and age <= 18 inside while not (…), or a chained 11 <= age <= 18. A new marker option (compares_bound eitherWay) accepts the wrong-value test with the same boundary."
+  },
+  {
+   "text": "and and or swapped (age < 11 and age > 18, which can never be true) is a new named mistake the marker finds (and-or-swapped). It loses the check mark only, with its own feedback line; the loop mark follows through. In Menu choice, or with != (always true) is the same mistake."
+  },
+  {
+   "text": "\"Asks again inside a loop until valid\" is checked by running: tests type two wrong values in a row, then a boundary value, and the spare input must be left over. An if asks again only once and loses it; the output mark follows through."
+  },
+  {
+   "text": "PIN entry: int() on the PIN loses MP1 only (test a's right PIN is 0123); the final output follows through. len(pin) = 4 is repaired and loses MP2 once (penaliseOnceOn). A try counter that never goes up loses MP4 only; one that locks after 4 tries loses MP5 only. for attempt in range(3) with a break counts as counting the tries."
+  },
+  {
+   "text": "PIN entry: the message isn't needed after the third wrong PIN (the model doesn't show it); an answer that shows it every time is fine too."
+  }
+ ]
+}

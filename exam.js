@@ -18,7 +18,7 @@
   // that changes the packs is a new address and no browser keeps serving the old pack list from its cache. They fetch it
   // with cache: "no-cache" as well: GitHub Pages lets browsers keep this file (with its version) for 10 minutes, so the
   // browser checks with the server each time (a small "not changed" reply when it hasn't).
-  const DATA_VERSION = "c693f61772";
+  const DATA_VERSION = "f7798dda1f";
   const DATA_URL = "exam-mode.json?v=" + DATA_VERSION;
 
   // The mark-point rules exam_marker.py knows (its _rule). A rule not in this list is an error in exam-mode.json.
@@ -34,9 +34,10 @@
       // Content batch 4 (B13–B17).
       "indexes_2d", "loops_over_row", "uses_row", "casts", "adds_names", "opens_file", "closes_file", "writes_value", "reads_file_loop", "running_extreme", "stores_random", "random_index", "shows_random", "compares_product",
       // Content batch 5 (C2–C4).
-      "loops_input_times", "average_after_loop", "prints_message", "sets_constant", "range_count", "counter_used_in_loop", "init_before_loop", "loops_over"];
+      "loops_input_times", "average_after_loop", "prints_message", "sets_constant", "range_count", "counter_used_in_loop", "init_before_loop", "loops_over",
+      "compares_len", "compares_all", "compares_expr", "compares_cell", "compares_after_loop"];
   // The mistakes the marker can name (exam_marker.py _MISCONCEPTIONS), for a mark point's misconceptions and a check's failIf.
-  const MARKER_MISTAKES = ["always-true-or", "or-constant", "missing-variable", "wrong-way-round", "stop-zero-gt"];
+  const MARKER_MISTAKES = ["always-true-or", "or-constant", "missing-variable", "wrong-way-round", "stop-zero-gt", "and-or-swapped"];
 
   // What each of the marker's notes tells the student (the int() note is decision 3's wording).
   const NOTE_TEXT = {
@@ -142,6 +143,22 @@
     if (r.inputsLeft !== (test.spare || []).length) return false;
     const nums = numbersIn(r.output);
     return (test.expectNumbers || []).every((e) => nums.includes(e));
+  }
+
+  // Batch 6: the program a browser run uses for one test, built as the marker builds it (exam_marker.py _program): the
+  // test's fixed random numbers (each random function named in test.random returns its list in order), then its given
+  // code (or the question's), then the code. offset is the number of lines put before the code, so an error's line can
+  // be counted from the student's code.
+  function testProgram(q, t, code) {
+    let pre = "";
+    if (t && t.random) {
+      pre += "import random as __exam_random\n__exam_seq = " + JSON.stringify(t.random) + "\n" +
+        "def __exam_take(name):\n    if not __exam_seq[name]:\n        raise RuntimeError('the test ran out of random numbers')\n    return __exam_seq[name].pop(0)\n";
+      for (const name of Object.keys(t.random)) pre += "__exam_random." + name + " = lambda *a, **k: __exam_take(" + JSON.stringify(name) + ")\n";
+    }
+    const g = t && t.given != null ? t.given : q && q.given;
+    if (g) pre += String(g).replace(/\s+$/, "") + "\n";
+    return { code: pre + code, offset: (pre.match(/\n/g) || []).length };
   }
 
   // ---------- The ERL view (rungs 1-3, decision 3: questions are shown in ERL, "Show in Python" switches) ----------
@@ -984,7 +1001,7 @@
     return (local || []).concat((server || []).filter((a) => !have.has(a.id))).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   }
 
-  return { DATA_VERSION, DATA_URL, RULES, MARKER_MISTAKES, NOTE_TEXT, numbersIn, sortedOptions, markBullets, sortedReasons, markExaminer, gapRight, checkGaps, gapWhy, completeAnswers, fillCode, runPasses,
+  return { DATA_VERSION, DATA_URL, RULES, MARKER_MISTAKES, NOTE_TEXT, numbersIn, sortedOptions, markBullets, sortedReasons, markExaminer, gapRight, checkGaps, gapWhy, completeAnswers, fillCode, runPasses, testProgram,
     toErl, toErlLine, toErlMapped, erlOpts, numberedLines, splitArgs, squash, fillErl, hasForEach, FOREACH_NOTE, FILE_NOTE, pythonOnlyNote,
     RUNG_SETS, kindOf, rungsOf, rungName, rungNameOf, isLive, livePacks, packOfQuestion, questionOf, questionsAt, doneCount, pickVariant, poolShown, stepsTotalOf,
     normTyped, typedRight, readShown, readOptions, markRead, withLine, fixPlan, markFix, fixedCode,
@@ -1203,6 +1220,21 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     mark(code, question, check) { return this.send({ type: "mark", code, question: JSON.stringify(question), check: check ? JSON.stringify(check) : null }); },
   };
   runner.start();
+  // Batch 6: run code once for each test as the marker does (X.testProgram: the test's random numbers and given code
+  // first), with an error's line counted from the code itself. spare: add each test's spare inputs. null if Python
+  // couldn't load.
+  async function runTests(q, tests, code, spare) {
+    const out = [];
+    for (const t of tests) {
+      const p = X.testProgram(q, t, code);
+      const r = await runner.run(p.code, [t.inputs.concat(spare ? t.spare || [] : [])]);
+      if (!r) return null;
+      const res = r[0];
+      if (res && res.error && typeof res.error.line === "number") res.error = Object.assign({}, res.error, { line: res.error.line > p.offset ? res.error.line - p.offset : null });
+      out.push(res);
+    }
+    return out;
+  }
 
   // ---------- Small pieces ----------
   function highlight(code) {
@@ -1824,9 +1856,9 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
       res.innerHTML = '<p class="running">Checking…</p>';
       const code = parsons.program.map((l) => " ".repeat(4 * (l.indent || 0)) + l.text).join("\n");
       const tests = q.tests.filter((t) => ["t1", "t2"].includes(t.id));
-      const inputs = tests.map((t) => t.inputs.concat(t.spare || []));
-      const mine = await runner.run(code, inputs);
-      const want = await runner.run(sk.lines.join("\n"), inputs);
+      // Batch 6: each test's given code and random numbers first, as the marker runs them (C3's arrays, C7's quiz).
+      const mine = await runTests(q, tests, code, true);
+      const want = mine && await runTests(q, tests, sk.lines.join("\n"), true);
       if (!mine || !want) { res.innerHTML = '<p class="problem" role="alert">Python couldn\'t be loaded. Check your internet connection and reload the page.</p>'; return; }
       ok = mine.every((r, i) => !r.error && Checker.outputsMatch(r.output, want[i].output) && r.inputsLeft === want[i].inputsLeft);
       if (!ok) msg = mine.some((r) => r.error && /Indentation|Syntax/.test(r.error.type)) ? "Check the indentation. Indent the lines inside the loop once." : "You've picked all the right lines. Now check their order and indentation.";
@@ -1915,17 +1947,10 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     if (gaps.every(Boolean)) {
       res.innerHTML = '<p class="running">Running your program…</p>';
       const tests = f.tests.map((id) => q.tests.find((t) => t.id === id));
-      // Batch 5 (C3): the question's given code (a test's own replaces it) runs first, as in the marker, so the arrays exist.
+      // Batch 5 (C3): the question's given code (a test's own replaces it) runs first, as in the marker, so the arrays
+      // exist; batch 6 (C7): and the test's random numbers.
       const code = X.fillCode(f, fillAnswers.a);
-      const withGiven = (t) => { const g = t.given != null ? t.given : q.given; return g ? String(g).replace(/\s+$/, "") + "\n" + code : code; };
-      let results = [];
-      if (tests.some((t) => t.given != null || q.given)) {
-        for (const t of tests) {
-          const r = await runner.run(withGiven(t), [t.inputs.concat(t.spare || [])]);
-          if (!r) { results = null; break; }
-          results.push(r[0]);
-        }
-      } else results = await runner.run(code, tests.map((t) => t.inputs.concat(t.spare || [])));
+      const results = await runTests(q, tests, code, true);
       if (!results) { res.innerHTML = '<p class="problem" role="alert">Python couldn\'t be loaded. Check your internet connection and reload the page.</p>'; return; }
       runOk = tests.every((t, i) => X.runPasses(t, results[i]));
     }
@@ -1973,7 +1998,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
       $("run-btn").addEventListener("click", async () => {
         const t = q.tests[0];
         $("em-result").innerHTML = '<p class="running">Running…</p>';
-        const r = await runner.run(editor.get(), [t.inputs.slice()]);
+        const r = await runTests(q, [Object.assign({}, t, { random: null })], editor.get(), false); // batch 6: with the given code (C3's arrays, C8's table)
         if (!r) { $("em-result").innerHTML = '<p class="problem" role="alert">Python couldn\'t be loaded. Check your internet connection and reload the page.</p>'; return; }
         const err = Checker.explainError(r[0].error);
         $("em-result").innerHTML = '<h3>Output</h3><p class="inputs">The user types: ' + esc(t.inputs.join(", then ")) + '</p><pre class="output">' + TaskView.showOutput(r[0].output) + "</pre>" + (err ? TaskView.errorBoxHtml(err) : "");

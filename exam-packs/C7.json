@@ -1,0 +1,5703 @@
+{
+ "id": "C7",
+ "kind": "combination",
+ "status": "draft",
+ "title": "Quiz with random numbers",
+ "display": {
+  "title": "Quiz with random numbers"
+ },
+ "blocks": [
+  "B17",
+  "B4",
+  "B1",
+  "B2",
+  "B6",
+  "B11",
+  "B5"
+ ],
+ "pnl": [
+  {
+   "unit": "random",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "unit": "loops-count",
+   "levels": [
+    8,
+    9,
+    10
+   ]
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "once-before-loop",
+   "text": "random numbers made once, before the loop, so every question is the same (2023 5(c))"
+  },
+  {
+   "id": "no-import",
+   "text": "no import random"
+  },
+  {
+   "id": "erl-random",
+   "text": "random(1, 20) in Python (ERL's random)"
+  },
+  {
+   "id": "wrong-compare",
+   "text": "the answer compared with the wrong value (the first number, or the wrong word)"
+  },
+  {
+   "id": "score-reset",
+   "text": "the score reset inside the loop"
+  },
+  {
+   "id": "printed-in-loop",
+   "text": "the score output inside the loop"
+  },
+  {
+   "id": "input-not-cast",
+   "text": "the input not converted, so \"7\" == 7 is never true (casting is ignored: full marks with the note)"
+  }
+ ],
+ "questions": [
+  {
+   "id": "C7-R1A",
+   "title": "Number bonds",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A maths game for young pupils asks adding questions.",
+   "bullets": [
+    "asks 10 questions",
+    "for each one, makes two random whole numbers from 1 to 10",
+    "shows the question and takes the answer as input",
+    "adds 1 to a score when the answer is right",
+    "outputs the score at the end."
+   ],
+   "sayItSimply": "Loop 10 times. Inside: make two random numbers from 1 to 10, ask the sum, add 1 if right. Show the score after.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B1",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"You scored\", score)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nscore = 0\nfor q = 0 to 9\n    a = random(1, 10)\n    b = random(1, 10)\n    answer = input(str(a) + \" + \" + str(b) + \" = \")\n    if answer == a + b then\n        score = score + 1\n    endif\nnext q\nprint(\"You scored \" + str(score))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "6",
+      "2",
+      "9",
+      "18",
+      "6",
+      "3",
+      "10",
+      "2",
+      "8",
+      "17"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       1,
+       5,
+       1,
+       1,
+       5,
+       3,
+       9,
+       9,
+       1,
+       5,
+       1,
+       1,
+       1,
+       9,
+       1,
+       1,
+       7,
+       1,
+       7,
+       9
+      ]
+     },
+     "expectNumbers": [
+      7
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "12",
+      "12",
+      "2",
+      "14",
+      "13",
+      "13",
+      "4",
+      "14",
+      "17",
+      "6"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       4,
+       7,
+       9,
+       3,
+       1,
+       1,
+       9,
+       5,
+       5,
+       7,
+       7,
+       5,
+       3,
+       1,
+       9,
+       5,
+       7,
+       9,
+       5,
+       1
+      ]
+     },
+     "expectNumbers": [
+      6
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Repeats 10 times",
+     "feedback": "Loop once for each question: for q in range(10):",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 10
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 10
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Makes two random numbers inside the loop",
+     "feedback": "Inside the loop, so each question is new: a = random.randint(1, 10) and b = random.randint(1, 10).",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Shows the question with the two numbers and takes the answer as input",
+     "feedback": "Show both numbers in the prompt and store the answer: answer = int(input(str(a) + \" + \" + str(b) + \" = \")).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "shows_random"
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Checks the answer against a + b and adds 1 to the score (set to 0 before the loop)",
+     "feedback": "Compare with the right answer, then add 1: if answer == a + b: score = score + 1. Set score = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_expr",
+        "op": "+"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add",
+        "noResetInLoop": true
+       },
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the score once, after the loop",
+     "feedback": "After the loop (not indented), show the score: print(\"You scored\", score).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests give fixed random numbers. A random range one out (randint(0, 10)) isn't penalised (OCR 2023).",
+    "A missing int(), a missing import random, or random(…) written as in ERL keep the marks, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"You scored\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "import random\nscore = 0\nq = 0\nwhile q < 10:\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(f\"{a} + {b} = \"))\n    right = a + b\n    if answer == right:\n        score += 1\n    q += 1\nprint(f\"You scored {score}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop, an f-string prompt, the right answer stored first, and +="
+    },
+    {
+     "id": "N",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = input(str(a) + \" + \" + str(b) + \" = \")\n    if answer == a + b:\n        score = score + 1\nprint(\"You scored\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "The answer isn't converted with int(): casting is ignored, so full marks with the note",
+     "mistake": "input-not-cast",
+     "note": "int"
+    },
+    {
+     "id": "I",
+     "code": "score = 0\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"You scored\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "No import random: put right for marking, with a note",
+     "mistake": "no-import",
+     "note": "import-added"
+    },
+    {
+     "id": "Z",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random(1, 10)\n    b = random(1, 10)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"You scored\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "random(…) as in ERL: put right for marking, with a note",
+     "mistake": "erl-random",
+     "note": "erl-random"
+    },
+    {
+     "id": "B",
+     "code": "import random\nscore = 0\na = random.randint(1, 10)\nb = random.randint(1, 10)\nfor q in range(10):\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"You scored\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The random numbers are made once, before the loop: every question is the same (MP5 follows through)",
+     "mistake": "once-before-loop"
+    },
+    {
+     "id": "X",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a:\n        score = score + 1\nprint(\"You scored\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The answer is compared with the first number only (MP5 follows through)",
+     "mistake": "wrong-compare"
+    },
+    {
+     "id": "R",
+     "code": "import random\nfor q in range(10):\n    score = 0\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"You scored\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "score = 0 inside the loop (MP5 follows through)",
+     "mistake": "score-reset"
+    },
+    {
+     "id": "P",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\n    print(\"You scored\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The score is shown inside the loop, after every question",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "A",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "for q in range(10):",
+        "erl": "for q = 0 to 9",
+        "right": true
+       },
+       {
+        "code": "for q in range(1, 10):",
+        "erl": "for q = 1 to 9",
+        "why": "range(1, 10) runs 9 times. Use range(10)."
+       },
+       {
+        "code": "if q < 10:",
+        "erl": "if q < 10 then",
+        "why": "An if runs once. Use a loop to ask every question."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    a = random.randint(1, 10)\n    b = random.randint(1, 10)",
+        "erl": "    a = random(1, 10)\n    b = random(1, 10)",
+        "right": true
+       },
+       {
+        "code": "a = random.randint(1, 10)\nb = random.randint(1, 10)\nfor q in range(10):",
+        "erl": "a = random(1, 10)\nb = random(1, 10)\nfor q = 0 to 9",
+        "mistake": "once-before-loop",
+        "why": "Made before the loop, the numbers are the same for every question. Make them inside the loop."
+       },
+       {
+        "code": "    a = random.randint(1, 10)\n    b = a",
+        "erl": "    a = random(1, 10)\n    b = a",
+        "why": "b is a copy of a, so the two numbers are always the same. Make b with its own random.randint."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))",
+        "erl": "    answer = input(str(a) + \" + \" + str(b) + \" = \")",
+        "right": true
+       },
+       {
+        "code": "    answer = int(input(\"a + b = \"))",
+        "erl": "    answer = input(\"a + b = \")",
+        "why": "In quotes, a and b are just letters. Put the numbers in: str(a) and str(b) outside the quotes."
+       },
+       {
+        "code": "    print(a, \"+\", b)",
+        "erl": "    print(str(a) + \" + \" + str(b))",
+        "why": "This shows the question but never takes the answer. Use input() and store it."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "    if answer == a + b:\n        score = score + 1",
+        "erl": "    if answer == a + b then\n        score = score + 1",
+        "right": true
+       },
+       {
+        "code": "    if answer == a:\n        score = score + 1",
+        "erl": "    if answer == a then\n        score = score + 1",
+        "mistake": "wrong-compare",
+        "why": "This checks against the first number only. Compare with a + b."
+       },
+       {
+        "code": "    score = 0\n    if answer == a + b:\n        score = score + 1",
+        "erl": "    score = 0\n    if answer == a + b then\n        score = score + 1",
+        "mistake": "score-reset",
+        "why": "score = 0 inside the loop wipes the score at every question. Set it once, before the loop."
+       }
+      ]
+     },
+     {
+      "point": "MP5",
+      "options": [
+       {
+        "code": "print(\"You scored\", score)",
+        "erl": "print(\"You scored \" + str(score))",
+        "right": true
+       },
+       {
+        "code": "    print(\"You scored\", score)",
+        "erl": "    print(\"You scored \" + str(score))",
+        "mistake": "printed-in-loop",
+        "why": "Indented, it shows the score after every question. Show it once, after the loop."
+       },
+       {
+        "code": "print(\"You scored\")",
+        "erl": "print(\"You scored\")",
+        "why": "This shows the words but not the score. Add the variable: print(\"You scored\", score)."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "B",
+      "b": "M",
+      "right": "b",
+      "mistake": "once-before-loop",
+      "reasons": [
+       {
+        "text": "B makes new numbers inside the loop, for every question. A makes them once, before the loop, so every question is the same.",
+        "right": true
+       },
+       {
+        "text": "A, because it makes the numbers first."
+       },
+       {
+        "text": "Both earn it: they both use random.randint."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "a": "M",
+      "b": "X",
+      "right": "a",
+      "mistake": "wrong-compare",
+      "reasons": [
+       {
+        "text": "A compares the answer with a + b. B compares it with a, the first number, so a right answer is marked wrong.",
+        "right": true
+       },
+       {
+        "text": "B, because a is the question."
+       },
+       {
+        "text": "Both earn it: they both add 1 to the score."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C7-R1B",
+   "title": "Tables tester",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A times-tables app asks multiplication questions.",
+   "bullets": [
+    "asks 8 questions",
+    "for each one, makes two random whole numbers from 2 to 12",
+    "shows the question and takes the answer as input",
+    "adds 1 to a score when the answer is right",
+    "outputs the score at the end."
+   ],
+   "sayItSimply": "Loop 8 times. Inside: two random numbers from 2 to 12, ask the product, add 1 if right. Show the score after.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B1",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "import random\nscore = 0\nfor q in range(8):\n    a = random.randint(2, 12)\n    b = random.randint(2, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Tables score:\", score)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nscore = 0\nfor q = 0 to 7\n    a = random(2, 12)\n    b = random(2, 12)\n    answer = input(str(a) + \" x \" + str(b) + \" = \")\n    if answer == a * b then\n        score = score + 1\n    endif\nnext q\nprint(\"Tables score: \" + str(score))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "22",
+      "41",
+      "16",
+      "108",
+      "8",
+      "108",
+      "37",
+      "36"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       2,
+       11,
+       10,
+       4,
+       8,
+       2,
+       9,
+       12,
+       2,
+       4,
+       9,
+       12,
+       3,
+       12,
+       6,
+       6
+      ]
+     },
+     "expectNumbers": [
+      6
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "19",
+      "48",
+      "30",
+      "133",
+      "110",
+      "77",
+      "32",
+      "55"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       6,
+       3,
+       8,
+       6,
+       5,
+       6,
+       12,
+       11,
+       10,
+       11,
+       7,
+       11,
+       8,
+       4,
+       9,
+       6
+      ]
+     },
+     "expectNumbers": [
+      5
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Repeats 8 times",
+     "feedback": "Loop once for each question: for q in range(8):",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 8
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 8
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Makes two random numbers inside the loop",
+     "feedback": "Inside the loop, so each question is new: a = random.randint(2, 12) and b = random.randint(2, 12).",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Shows the question with the two numbers and takes the answer as input",
+     "feedback": "Show both numbers in the prompt and store the answer: answer = int(input(str(a) + \" x \" + str(b) + \" = \")).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "shows_random"
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Checks the answer against a * b and adds 1 to the score (set to 0 before the loop)",
+     "feedback": "Compare with the right answer, then add 1: if answer == a * b: score = score + 1. Set score = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_expr",
+        "op": "*"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add",
+        "noResetInLoop": true
+       },
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the score once, after the loop",
+     "feedback": "After the loop (not indented), show the score: print(\"Tables score:\", score).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests give fixed random numbers. A random range one out (randint(0, 12)) isn't penalised (OCR 2023).",
+    "A missing int(), a missing import random, or random(…) written as in ERL keep the marks, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nscore = 0\nfor q in range(8):\n    a = random.randint(2, 12)\n    b = random.randint(2, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Tables score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "import random\nscore = 0\nq = 0\nwhile q < 8:\n    a = random.randint(2, 12)\n    b = random.randint(2, 12)\n    answer = int(input(f\"{a} x {b} = \"))\n    right = a * b\n    if answer == right:\n        score += 1\n    q += 1\nprint(f\"Tables score: {score}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop, an f-string prompt, the right answer stored first, and +="
+    },
+    {
+     "id": "N",
+     "code": "import random\nscore = 0\nfor q in range(8):\n    a = random.randint(2, 12)\n    b = random.randint(2, 12)\n    answer = input(str(a) + \" x \" + str(b) + \" = \")\n    if answer == a * b:\n        score = score + 1\nprint(\"Tables score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "The answer isn't converted with int(): casting is ignored, so full marks with the note",
+     "mistake": "input-not-cast",
+     "note": "int"
+    },
+    {
+     "id": "I",
+     "code": "score = 0\nfor q in range(8):\n    a = random.randint(2, 12)\n    b = random.randint(2, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Tables score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "No import random: put right for marking, with a note",
+     "mistake": "no-import",
+     "note": "import-added"
+    },
+    {
+     "id": "Z",
+     "code": "import random\nscore = 0\nfor q in range(8):\n    a = random(2, 12)\n    b = random(2, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Tables score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "random(…) as in ERL: put right for marking, with a note",
+     "mistake": "erl-random",
+     "note": "erl-random"
+    },
+    {
+     "id": "B",
+     "code": "import random\nscore = 0\na = random.randint(2, 12)\nb = random.randint(2, 12)\nfor q in range(8):\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Tables score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The random numbers are made once, before the loop: every question is the same (MP5 follows through)",
+     "mistake": "once-before-loop"
+    },
+    {
+     "id": "X",
+     "code": "import random\nscore = 0\nfor q in range(8):\n    a = random.randint(2, 12)\n    b = random.randint(2, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a:\n        score = score + 1\nprint(\"Tables score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The answer is compared with the first number only (MP5 follows through)",
+     "mistake": "wrong-compare"
+    },
+    {
+     "id": "R",
+     "code": "import random\nfor q in range(8):\n    score = 0\n    a = random.randint(2, 12)\n    b = random.randint(2, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Tables score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "score = 0 inside the loop (MP5 follows through)",
+     "mistake": "score-reset"
+    },
+    {
+     "id": "P",
+     "code": "import random\nscore = 0\nfor q in range(8):\n    a = random.randint(2, 12)\n    b = random.randint(2, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\n    print(\"Tables score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The score is shown inside the loop, after every question",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "B",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "for q in range(8):",
+        "erl": "for q = 0 to 7",
+        "right": true
+       },
+       {
+        "code": "for q in range(1, 8):",
+        "erl": "for q = 1 to 7",
+        "why": "range(1, 8) runs 7 times. Use range(8)."
+       },
+       {
+        "code": "if q < 8:",
+        "erl": "if q < 8 then",
+        "why": "An if runs once. Use a loop to ask every question."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    a = random.randint(2, 12)\n    b = random.randint(2, 12)",
+        "erl": "    a = random(2, 12)\n    b = random(2, 12)",
+        "right": true
+       },
+       {
+        "code": "a = random.randint(2, 12)\nb = random.randint(2, 12)\nfor q in range(8):",
+        "erl": "a = random(2, 12)\nb = random(2, 12)\nfor q = 0 to 7",
+        "mistake": "once-before-loop",
+        "why": "Made before the loop, the numbers are the same for every question. Make them inside the loop."
+       },
+       {
+        "code": "    a = random.randint(2, 12)\n    b = a",
+        "erl": "    a = random(2, 12)\n    b = a",
+        "why": "b is a copy of a, so the two numbers are always the same. Make b with its own random.randint."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))",
+        "erl": "    answer = input(str(a) + \" x \" + str(b) + \" = \")",
+        "right": true
+       },
+       {
+        "code": "    answer = int(input(\"a x b = \"))",
+        "erl": "    answer = input(\"a x b = \")",
+        "why": "In quotes, a and b are just letters. Put the numbers in: str(a) and str(b) outside the quotes."
+       },
+       {
+        "code": "    print(a, \"x\", b)",
+        "erl": "    print(str(a) + \" x \" + str(b))",
+        "why": "This shows the question but never takes the answer. Use input() and store it."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "    if answer == a * b:\n        score = score + 1",
+        "erl": "    if answer == a * b then\n        score = score + 1",
+        "right": true
+       },
+       {
+        "code": "    if answer == a:\n        score = score + 1",
+        "erl": "    if answer == a then\n        score = score + 1",
+        "mistake": "wrong-compare",
+        "why": "This checks against the first number only. Compare with a * b."
+       },
+       {
+        "code": "    score = 0\n    if answer == a * b:\n        score = score + 1",
+        "erl": "    score = 0\n    if answer == a * b then\n        score = score + 1",
+        "mistake": "score-reset",
+        "why": "score = 0 inside the loop wipes the score at every question. Set it once, before the loop."
+       }
+      ]
+     },
+     {
+      "point": "MP5",
+      "options": [
+       {
+        "code": "print(\"Tables score:\", score)",
+        "erl": "print(\"Tables score: \" + str(score))",
+        "right": true
+       },
+       {
+        "code": "    print(\"Tables score:\", score)",
+        "erl": "    print(\"Tables score: \" + str(score))",
+        "mistake": "printed-in-loop",
+        "why": "Indented, it shows the score after every question. Show it once, after the loop."
+       },
+       {
+        "code": "print(\"Tables score:\")",
+        "erl": "print(\"Tables score:\")",
+        "why": "This shows the words but not the score. Add the variable: print(\"Tables score:\", score)."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "B",
+      "b": "M",
+      "right": "b",
+      "mistake": "once-before-loop",
+      "reasons": [
+       {
+        "text": "B makes new numbers inside the loop, for every question. A makes them once, before the loop, so every question is the same.",
+        "right": true
+       },
+       {
+        "text": "A, because it makes the numbers first."
+       },
+       {
+        "text": "Both earn it: they both use random.randint."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "a": "M",
+      "b": "X",
+      "right": "a",
+      "mistake": "wrong-compare",
+      "reasons": [
+       {
+        "text": "A compares the answer with a * b. B compares it with a, the first number, so a right answer is marked wrong.",
+        "right": true
+       },
+       {
+        "text": "B, because a is the question."
+       },
+       {
+        "text": "Both earn it: they both add 1 to the score."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C7-R1C",
+   "title": "Speed sums",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A speed round asks adding questions with bigger numbers.",
+   "bullets": [
+    "asks 5 questions",
+    "for each one, makes two random whole numbers from 10 to 50",
+    "shows the question and takes the answer as input",
+    "adds 1 to a score when the answer is right",
+    "outputs the score at the end."
+   ],
+   "sayItSimply": "Loop 5 times. Inside: two random numbers from 10 to 50, ask the sum, add 1 if right. Show the score after.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B1",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "import random\nscore = 0\nfor q in range(5):\n    a = random.randint(10, 50)\n    b = random.randint(10, 50)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Speed round score:\", score)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nscore = 0\nfor q = 0 to 4\n    a = random(10, 50)\n    b = random(10, 50)\n    answer = input(str(a) + \" + \" + str(b) + \" = \")\n    if answer == a + b then\n        score = score + 1\n    endif\nnext q\nprint(\"Speed round score: \" + str(score))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "36",
+      "61",
+      "45",
+      "60",
+      "41"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       15,
+       21,
+       45,
+       16,
+       32,
+       12,
+       35,
+       25,
+       13,
+       28
+      ]
+     },
+     "expectNumbers": [
+      4
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "32",
+      "80",
+      "57",
+      "71",
+      "52"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       14,
+       17,
+       46,
+       34,
+       27,
+       30,
+       23,
+       48,
+       41,
+       10
+      ]
+     },
+     "expectNumbers": [
+      3
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Repeats 5 times",
+     "feedback": "Loop once for each question: for q in range(5):",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 5
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 5
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Makes two random numbers inside the loop",
+     "feedback": "Inside the loop, so each question is new: a = random.randint(10, 50) and b = random.randint(10, 50).",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Shows the question with the two numbers and takes the answer as input",
+     "feedback": "Show both numbers in the prompt and store the answer: answer = int(input(str(a) + \" + \" + str(b) + \" = \")).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "shows_random"
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Checks the answer against a + b and adds 1 to the score (set to 0 before the loop)",
+     "feedback": "Compare with the right answer, then add 1: if answer == a + b: score = score + 1. Set score = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_expr",
+        "op": "+"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add",
+        "noResetInLoop": true
+       },
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the score once, after the loop",
+     "feedback": "After the loop (not indented), show the score: print(\"Speed round score:\", score).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests give fixed random numbers. A random range one out (randint(0, 50)) isn't penalised (OCR 2023).",
+    "A missing int(), a missing import random, or random(…) written as in ERL keep the marks, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nscore = 0\nfor q in range(5):\n    a = random.randint(10, 50)\n    b = random.randint(10, 50)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Speed round score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "G1",
+     "code": "import random\nscore = 0\nq = 0\nwhile q < 5:\n    a = random.randint(10, 50)\n    b = random.randint(10, 50)\n    answer = int(input(f\"{a} + {b} = \"))\n    right = a + b\n    if answer == right:\n        score += 1\n    q += 1\nprint(f\"Speed round score: {score}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop, an f-string prompt, the right answer stored first, and +="
+    },
+    {
+     "id": "N",
+     "code": "import random\nscore = 0\nfor q in range(5):\n    a = random.randint(10, 50)\n    b = random.randint(10, 50)\n    answer = input(str(a) + \" + \" + str(b) + \" = \")\n    if answer == a + b:\n        score = score + 1\nprint(\"Speed round score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "The answer isn't converted with int(): casting is ignored, so full marks with the note",
+     "mistake": "input-not-cast",
+     "note": "int"
+    },
+    {
+     "id": "I",
+     "code": "score = 0\nfor q in range(5):\n    a = random.randint(10, 50)\n    b = random.randint(10, 50)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Speed round score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "No import random: put right for marking, with a note",
+     "mistake": "no-import",
+     "note": "import-added"
+    },
+    {
+     "id": "Z",
+     "code": "import random\nscore = 0\nfor q in range(5):\n    a = random(10, 50)\n    b = random(10, 50)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Speed round score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "random(…) as in ERL: put right for marking, with a note",
+     "mistake": "erl-random",
+     "note": "erl-random"
+    },
+    {
+     "id": "B",
+     "code": "import random\nscore = 0\na = random.randint(10, 50)\nb = random.randint(10, 50)\nfor q in range(5):\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Speed round score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The random numbers are made once, before the loop: every question is the same (MP5 follows through)",
+     "mistake": "once-before-loop"
+    },
+    {
+     "id": "X",
+     "code": "import random\nscore = 0\nfor q in range(5):\n    a = random.randint(10, 50)\n    b = random.randint(10, 50)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a:\n        score = score + 1\nprint(\"Speed round score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The answer is compared with the first number only (MP5 follows through)",
+     "mistake": "wrong-compare"
+    },
+    {
+     "id": "R",
+     "code": "import random\nfor q in range(5):\n    score = 0\n    a = random.randint(10, 50)\n    b = random.randint(10, 50)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Speed round score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "score = 0 inside the loop (MP5 follows through)",
+     "mistake": "score-reset"
+    },
+    {
+     "id": "P",
+     "code": "import random\nscore = 0\nfor q in range(5):\n    a = random.randint(10, 50)\n    b = random.randint(10, 50)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\n    print(\"Speed round score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The score is shown inside the loop, after every question",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 1,
+   "variant": "C",
+   "activity": {
+    "bulletToCode": [
+     {
+      "point": "MP1",
+      "options": [
+       {
+        "code": "for q in range(5):",
+        "erl": "for q = 0 to 4",
+        "right": true
+       },
+       {
+        "code": "for q in range(1, 5):",
+        "erl": "for q = 1 to 4",
+        "why": "range(1, 5) runs 4 times. Use range(5)."
+       },
+       {
+        "code": "if q < 5:",
+        "erl": "if q < 5 then",
+        "why": "An if runs once. Use a loop to ask every question."
+       }
+      ]
+     },
+     {
+      "point": "MP2",
+      "options": [
+       {
+        "code": "    a = random.randint(10, 50)\n    b = random.randint(10, 50)",
+        "erl": "    a = random(10, 50)\n    b = random(10, 50)",
+        "right": true
+       },
+       {
+        "code": "a = random.randint(10, 50)\nb = random.randint(10, 50)\nfor q in range(5):",
+        "erl": "a = random(10, 50)\nb = random(10, 50)\nfor q = 0 to 4",
+        "mistake": "once-before-loop",
+        "why": "Made before the loop, the numbers are the same for every question. Make them inside the loop."
+       },
+       {
+        "code": "    a = random.randint(10, 50)\n    b = a",
+        "erl": "    a = random(10, 50)\n    b = a",
+        "why": "b is a copy of a, so the two numbers are always the same. Make b with its own random.randint."
+       }
+      ]
+     },
+     {
+      "point": "MP3",
+      "options": [
+       {
+        "code": "    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))",
+        "erl": "    answer = input(str(a) + \" + \" + str(b) + \" = \")",
+        "right": true
+       },
+       {
+        "code": "    answer = int(input(\"a + b = \"))",
+        "erl": "    answer = input(\"a + b = \")",
+        "why": "In quotes, a and b are just letters. Put the numbers in: str(a) and str(b) outside the quotes."
+       },
+       {
+        "code": "    print(a, \"+\", b)",
+        "erl": "    print(str(a) + \" + \" + str(b))",
+        "why": "This shows the question but never takes the answer. Use input() and store it."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "options": [
+       {
+        "code": "    if answer == a + b:\n        score = score + 1",
+        "erl": "    if answer == a + b then\n        score = score + 1",
+        "right": true
+       },
+       {
+        "code": "    if answer == a:\n        score = score + 1",
+        "erl": "    if answer == a then\n        score = score + 1",
+        "mistake": "wrong-compare",
+        "why": "This checks against the first number only. Compare with a + b."
+       },
+       {
+        "code": "    score = 0\n    if answer == a + b:\n        score = score + 1",
+        "erl": "    score = 0\n    if answer == a + b then\n        score = score + 1",
+        "mistake": "score-reset",
+        "why": "score = 0 inside the loop wipes the score at every question. Set it once, before the loop."
+       }
+      ]
+     },
+     {
+      "point": "MP5",
+      "options": [
+       {
+        "code": "print(\"Speed round score:\", score)",
+        "erl": "print(\"Speed round score: \" + str(score))",
+        "right": true
+       },
+       {
+        "code": "    print(\"Speed round score:\", score)",
+        "erl": "    print(\"Speed round score: \" + str(score))",
+        "mistake": "printed-in-loop",
+        "why": "Indented, it shows the score after every question. Show it once, after the loop."
+       },
+       {
+        "code": "print(\"Speed round score:\")",
+        "erl": "print(\"Speed round score:\")",
+        "why": "This shows the words but not the score. Add the variable: print(\"Speed round score:\", score)."
+       }
+      ]
+     }
+    ],
+    "examiner": [
+     {
+      "point": "MP2",
+      "a": "B",
+      "b": "M",
+      "right": "b",
+      "mistake": "once-before-loop",
+      "reasons": [
+       {
+        "text": "B makes new numbers inside the loop, for every question. A makes them once, before the loop, so every question is the same.",
+        "right": true
+       },
+       {
+        "text": "A, because it makes the numbers first."
+       },
+       {
+        "text": "Both earn it: they both use random.randint."
+       }
+      ]
+     },
+     {
+      "point": "MP4",
+      "a": "M",
+      "b": "X",
+      "right": "a",
+      "mistake": "wrong-compare",
+      "reasons": [
+       {
+        "text": "A compares the answer with a + b. B compares it with a, the first number, so a right answer is marked wrong.",
+        "right": true
+       },
+       {
+        "text": "B, because a is the question."
+       },
+       {
+        "text": "Both earn it: they both add 1 to the score."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "C7-R2A",
+   "title": "Mental maths",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A mental maths starter asks multiplication questions.",
+   "bullets": [
+    "asks 10 questions",
+    "for each one, makes two random whole numbers from 1 to 10",
+    "shows the question and takes the answer as input",
+    "adds 1 to a score when the answer is right",
+    "outputs the score at the end."
+   ],
+   "sayItSimply": "Put the lines in order: a loop of 10, two random numbers, the question, the check, then the score.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B1",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Starter score:\", score)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nscore = 0\nfor q = 0 to 9\n    a = random(1, 10)\n    b = random(1, 10)\n    answer = input(str(a) + \" x \" + str(b) + \" = \")\n    if answer == a * b then\n        score = score + 1\n    endif\nnext q\nprint(\"Starter score: \" + str(score))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "9",
+      "9",
+      "35",
+      "10",
+      "15",
+      "9",
+      "4",
+      "1",
+      "7",
+      "3"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       3,
+       3,
+       3,
+       3,
+       7,
+       5,
+       9,
+       1,
+       3,
+       5,
+       3,
+       3,
+       3,
+       1,
+       1,
+       1,
+       1,
+       7,
+       3,
+       1
+      ]
+     },
+     "expectNumbers": [
+      8
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "29",
+      "21",
+      "28",
+      "9",
+      "27",
+      "10",
+      "27",
+      "15",
+      "4",
+      "45"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       4,
+       7,
+       3,
+       7,
+       9,
+       3,
+       9,
+       1,
+       9,
+       3,
+       1,
+       9,
+       3,
+       9,
+       5,
+       3,
+       1,
+       3,
+       9,
+       5
+      ]
+     },
+     "expectNumbers": [
+      6
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Repeats 10 times",
+     "feedback": "Loop once for each question: for q in range(10):",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 10
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 10
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Makes two random numbers inside the loop",
+     "feedback": "Inside the loop, so each question is new: a = random.randint(1, 10) and b = random.randint(1, 10).",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Shows the question with the two numbers and takes the answer as input",
+     "feedback": "Show both numbers in the prompt and store the answer: answer = int(input(str(a) + \" x \" + str(b) + \" = \")).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "shows_random"
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Checks the answer against a * b and adds 1 to the score (set to 0 before the loop)",
+     "feedback": "Compare with the right answer, then add 1: if answer == a * b: score = score + 1. Set score = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_expr",
+        "op": "*"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add",
+        "noResetInLoop": true
+       },
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the score once, after the loop",
+     "feedback": "After the loop (not indented), show the score: print(\"Starter score:\", score).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests give fixed random numbers. A random range one out (randint(0, 10)) isn't penalised (OCR 2023).",
+    "A missing int(), a missing import random, or random(…) written as in ERL keep the marks, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Starter score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "B",
+     "code": "import random\nscore = 0\na = random.randint(1, 10)\nb = random.randint(1, 10)\nfor q in range(10):\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Starter score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The random numbers are made once, before the loop: every question is the same (MP5 follows through)",
+     "mistake": "once-before-loop"
+    },
+    {
+     "id": "R",
+     "code": "import random\nfor q in range(10):\n    score = 0\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Starter score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "score = 0 inside the loop (MP5 follows through)",
+     "mistake": "score-reset"
+    },
+    {
+     "id": "P",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\n    print(\"Starter score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The score is shown inside the loop, after every question",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "A",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "import random",
+     "score = 0",
+     "for q in range(10):",
+     "    a = random.randint(1, 10)",
+     "    b = random.randint(1, 10)",
+     "    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))",
+     "    if answer == a * b:",
+     "        score = score + 1",
+     "print(\"Starter score:\", score)"
+    ],
+    "distractors": [
+     {
+      "line": "    if answer == a:",
+      "why": "this compares with the first number only"
+     },
+     {
+      "line": "for q in range(1, 10):",
+      "why": "range(1, 10) asks one question too few"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C7-R2B",
+   "title": "Brain trainer",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A brain-training app asks adding questions with numbers up to 100.",
+   "bullets": [
+    "asks 6 questions",
+    "for each one, makes two random whole numbers from 1 to 100",
+    "shows the question and takes the answer as input",
+    "adds 1 to a score when the answer is right",
+    "outputs the score at the end."
+   ],
+   "sayItSimply": "Put the lines in order: a loop of 6, two random numbers, the question, the check, then the score.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B1",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "import random\nscore = 0\nfor q in range(6):\n    a = random.randint(1, 100)\n    b = random.randint(1, 100)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Brain score:\", score)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nscore = 0\nfor q = 0 to 5\n    a = random(1, 100)\n    b = random(1, 100)\n    answer = input(str(a) + \" + \" + str(b) + \" = \")\n    if answer == a + b then\n        score = score + 1\n    endif\nnext q\nprint(\"Brain score: \" + str(score))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "104",
+      "22",
+      "79",
+      "118",
+      "106",
+      "74"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       35,
+       69,
+       13,
+       9,
+       29,
+       49,
+       61,
+       57,
+       29,
+       77,
+       53,
+       21
+      ]
+     },
+     "expectNumbers": [
+      5
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "20",
+      "106",
+      "82",
+      "23",
+      "30",
+      "166"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       6,
+       13,
+       13,
+       93,
+       73,
+       9,
+       13,
+       9,
+       17,
+       13,
+       85,
+       81
+      ]
+     },
+     "expectNumbers": [
+      4
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Repeats 6 times",
+     "feedback": "Loop once for each question: for q in range(6):",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 6
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 6
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Makes two random numbers inside the loop",
+     "feedback": "Inside the loop, so each question is new: a = random.randint(1, 100) and b = random.randint(1, 100).",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Shows the question with the two numbers and takes the answer as input",
+     "feedback": "Show both numbers in the prompt and store the answer: answer = int(input(str(a) + \" + \" + str(b) + \" = \")).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "shows_random"
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Checks the answer against a + b and adds 1 to the score (set to 0 before the loop)",
+     "feedback": "Compare with the right answer, then add 1: if answer == a + b: score = score + 1. Set score = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_expr",
+        "op": "+"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add",
+        "noResetInLoop": true
+       },
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the score once, after the loop",
+     "feedback": "After the loop (not indented), show the score: print(\"Brain score:\", score).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests give fixed random numbers. A random range one out (randint(0, 100)) isn't penalised (OCR 2023).",
+    "A missing int(), a missing import random, or random(…) written as in ERL keep the marks, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nscore = 0\nfor q in range(6):\n    a = random.randint(1, 100)\n    b = random.randint(1, 100)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Brain score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "B",
+     "code": "import random\nscore = 0\na = random.randint(1, 100)\nb = random.randint(1, 100)\nfor q in range(6):\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Brain score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The random numbers are made once, before the loop: every question is the same (MP5 follows through)",
+     "mistake": "once-before-loop"
+    },
+    {
+     "id": "R",
+     "code": "import random\nfor q in range(6):\n    score = 0\n    a = random.randint(1, 100)\n    b = random.randint(1, 100)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Brain score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "score = 0 inside the loop (MP5 follows through)",
+     "mistake": "score-reset"
+    },
+    {
+     "id": "P",
+     "code": "import random\nscore = 0\nfor q in range(6):\n    a = random.randint(1, 100)\n    b = random.randint(1, 100)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\n    print(\"Brain score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The score is shown inside the loop, after every question",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "B",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "import random",
+     "score = 0",
+     "for q in range(6):",
+     "    a = random.randint(1, 100)",
+     "    b = random.randint(1, 100)",
+     "    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))",
+     "    if answer == a + b:",
+     "        score = score + 1",
+     "print(\"Brain score:\", score)"
+    ],
+    "distractors": [
+     {
+      "line": "    if answer == a:",
+      "why": "this compares with the first number only"
+     },
+     {
+      "line": "for q in range(1, 6):",
+      "why": "range(1, 6) asks one question too few"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C7-R2C",
+   "title": "Robot tutor",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A robot tutor asks small multiplication questions.",
+   "bullets": [
+    "asks 5 questions",
+    "for each one, makes two random whole numbers from 1 to 5",
+    "shows the question and takes the answer as input",
+    "adds 1 to a score when the answer is right",
+    "outputs the score at the end."
+   ],
+   "sayItSimply": "Put the lines in order: a loop of 5, two random numbers, the question, the check, then the score.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B1",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "import random\nscore = 0\nfor q in range(5):\n    a = random.randint(1, 5)\n    b = random.randint(1, 5)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Robot says your score is\", score)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nscore = 0\nfor q = 0 to 4\n    a = random(1, 5)\n    b = random(1, 5)\n    answer = input(str(a) + \" x \" + str(b) + \" = \")\n    if answer == a * b then\n        score = score + 1\n    endif\nnext q\nprint(\"Robot says your score is \" + str(score))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "12",
+      "25",
+      "12",
+      "6",
+      "5"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       4,
+       3,
+       5,
+       5,
+       4,
+       3,
+       5,
+       1,
+       1,
+       5
+      ]
+     },
+     "expectNumbers": [
+      4
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "7",
+      "2",
+      "2",
+      "3",
+      "10"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       2,
+       3,
+       2,
+       1,
+       1,
+       2,
+       3,
+       1,
+       3,
+       3
+      ]
+     },
+     "expectNumbers": [
+      3
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Repeats 5 times",
+     "feedback": "Loop once for each question: for q in range(5):",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 5
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 5
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Makes two random numbers inside the loop",
+     "feedback": "Inside the loop, so each question is new: a = random.randint(1, 5) and b = random.randint(1, 5).",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Shows the question with the two numbers and takes the answer as input",
+     "feedback": "Show both numbers in the prompt and store the answer: answer = int(input(str(a) + \" x \" + str(b) + \" = \")).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "shows_random"
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Checks the answer against a * b and adds 1 to the score (set to 0 before the loop)",
+     "feedback": "Compare with the right answer, then add 1: if answer == a * b: score = score + 1. Set score = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_expr",
+        "op": "*"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add",
+        "noResetInLoop": true
+       },
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the score once, after the loop",
+     "feedback": "After the loop (not indented), show the score: print(\"Robot says your score is\", score).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests give fixed random numbers. A random range one out (randint(0, 5)) isn't penalised (OCR 2023).",
+    "A missing int(), a missing import random, or random(…) written as in ERL keep the marks, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nscore = 0\nfor q in range(5):\n    a = random.randint(1, 5)\n    b = random.randint(1, 5)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Robot says your score is\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "B",
+     "code": "import random\nscore = 0\na = random.randint(1, 5)\nb = random.randint(1, 5)\nfor q in range(5):\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Robot says your score is\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The random numbers are made once, before the loop: every question is the same (MP5 follows through)",
+     "mistake": "once-before-loop"
+    },
+    {
+     "id": "R",
+     "code": "import random\nfor q in range(5):\n    score = 0\n    a = random.randint(1, 5)\n    b = random.randint(1, 5)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Robot says your score is\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "score = 0 inside the loop (MP5 follows through)",
+     "mistake": "score-reset"
+    },
+    {
+     "id": "P",
+     "code": "import random\nscore = 0\nfor q in range(5):\n    a = random.randint(1, 5)\n    b = random.randint(1, 5)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\n    print(\"Robot says your score is\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The score is shown inside the loop, after every question",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 2,
+   "variant": "C",
+   "activity": {
+    "type": "parsons",
+    "lines": [
+     "import random",
+     "score = 0",
+     "for q in range(5):",
+     "    a = random.randint(1, 5)",
+     "    b = random.randint(1, 5)",
+     "    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))",
+     "    if answer == a * b:",
+     "        score = score + 1",
+     "print(\"Robot says your score is\", score)"
+    ],
+    "distractors": [
+     {
+      "line": "    if answer == a:",
+      "why": "this compares with the first number only"
+     },
+     {
+      "line": "for q in range(1, 5):",
+      "why": "range(1, 5) asks one question too few"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C7-R3A",
+   "title": "Maths club",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A maths club warms up with adding questions.",
+   "bullets": [
+    "asks 10 questions",
+    "for each one, makes two random whole numbers from 1 to 20",
+    "shows the question and takes the answer as input",
+    "adds 1 to a score when the answer is right",
+    "outputs the score at the end."
+   ],
+   "sayItSimply": "Fill each gap: where the score starts, how many questions, the right answer, and the new score.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B1",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 20)\n    b = random.randint(1, 20)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Club score:\", score)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nscore = 0\nfor q = 0 to 9\n    a = random(1, 20)\n    b = random(1, 20)\n    answer = input(str(a) + \" + \" + str(b) + \" = \")\n    if answer == a + b then\n        score = score + 1\n    endif\nnext q\nprint(\"Club score: \" + str(score))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "10",
+      "27",
+      "22",
+      "18",
+      "30",
+      "23",
+      "26",
+      "18",
+      "26",
+      "6"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       1,
+       9,
+       13,
+       13,
+       9,
+       13,
+       17,
+       1,
+       17,
+       13,
+       13,
+       9,
+       17,
+       9,
+       9,
+       9,
+       13,
+       13,
+       1,
+       5
+      ]
+     },
+     "expectNumbers": [
+      8
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "9",
+      "30",
+      "23",
+      "19",
+      "18",
+      "22",
+      "19",
+      "14",
+      "30",
+      "11"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       4,
+       5,
+       13,
+       17,
+       17,
+       5,
+       17,
+       1,
+       17,
+       1,
+       13,
+       9,
+       5,
+       13,
+       9,
+       5,
+       17,
+       13,
+       9,
+       1
+      ]
+     },
+     "expectNumbers": [
+      6
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Repeats 10 times",
+     "feedback": "Loop once for each question: for q in range(10):",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 10
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 10
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Makes two random numbers inside the loop",
+     "feedback": "Inside the loop, so each question is new: a = random.randint(1, 20) and b = random.randint(1, 20).",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Shows the question with the two numbers and takes the answer as input",
+     "feedback": "Show both numbers in the prompt and store the answer: answer = int(input(str(a) + \" + \" + str(b) + \" = \")).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "shows_random"
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Checks the answer against a + b and adds 1 to the score (set to 0 before the loop)",
+     "feedback": "Compare with the right answer, then add 1: if answer == a + b: score = score + 1. Set score = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_expr",
+        "op": "+"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add",
+        "noResetInLoop": true
+       },
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the score once, after the loop",
+     "feedback": "After the loop (not indented), show the score: print(\"Club score:\", score).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests give fixed random numbers. A random range one out (randint(0, 20)) isn't penalised (OCR 2023).",
+    "A missing int(), a missing import random, or random(…) written as in ERL keep the marks, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 20)\n    b = random.randint(1, 20)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Club score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "X",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 20)\n    b = random.randint(1, 20)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a:\n        score = score + 1\nprint(\"Club score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The answer is compared with the first number only (MP5 follows through)",
+     "mistake": "wrong-compare"
+    },
+    {
+     "id": "N",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 20)\n    b = random.randint(1, 20)\n    answer = input(str(a) + \" + \" + str(b) + \" = \")\n    if answer == a + b:\n        score = score + 1\nprint(\"Club score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "The answer isn't converted with int(): casting is ignored, so full marks with the note",
+     "mistake": "input-not-cast",
+     "note": "int"
+    },
+    {
+     "id": "I",
+     "code": "score = 0\nfor q in range(10):\n    a = random.randint(1, 20)\n    b = random.randint(1, 20)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Club score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "No import random: put right for marking, with a note",
+     "mistake": "no-import",
+     "note": "import-added"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "A",
+   "activity": {
+    "type": "fill",
+    "code": "import random\nscore = ____\nfor q in range(____):\n    a = random.randint(1, 20)\n    b = random.randint(1, 20)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == ____:\n        score = ____\nprint(\"Club score:\", score)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "10"
+      ]
+     },
+     {
+      "accept": [
+       "a + b",
+       "b + a"
+      ]
+     },
+     {
+      "accept": [
+       "score + 1",
+       "1 + score"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C7-R3B",
+   "title": "Arcade maths",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "An arcade game asks multiplication questions to earn tokens.",
+   "bullets": [
+    "asks 6 questions",
+    "for each one, makes two random whole numbers from 1 to 12",
+    "shows the question and takes the answer as input",
+    "adds 1 to a score when the answer is right",
+    "outputs the score at the end."
+   ],
+   "sayItSimply": "Fill each gap: where the score starts, how many questions, the right answer, and the new score.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B1",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "import random\nscore = 0\nfor q in range(6):\n    a = random.randint(1, 12)\n    b = random.randint(1, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Tokens won:\", score)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nscore = 0\nfor q = 0 to 5\n    a = random(1, 12)\n    b = random(1, 12)\n    answer = input(str(a) + \" x \" + str(b) + \" = \")\n    if answer == a * b then\n        score = score + 1\n    endif\nnext q\nprint(\"Tokens won: \" + str(score))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "9",
+      "81",
+      "9",
+      "10",
+      "1",
+      "45"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       1,
+       9,
+       9,
+       9,
+       9,
+       1,
+       1,
+       9,
+       1,
+       1,
+       9,
+       5
+      ]
+     },
+     "expectNumbers": [
+      5
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "41",
+      "1",
+      "6",
+      "81",
+      "25",
+      "45"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       8,
+       5,
+       1,
+       1,
+       5,
+       1,
+       9,
+       9,
+       5,
+       5,
+       9,
+       5
+      ]
+     },
+     "expectNumbers": [
+      4
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Repeats 6 times",
+     "feedback": "Loop once for each question: for q in range(6):",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 6
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 6
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Makes two random numbers inside the loop",
+     "feedback": "Inside the loop, so each question is new: a = random.randint(1, 12) and b = random.randint(1, 12).",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Shows the question with the two numbers and takes the answer as input",
+     "feedback": "Show both numbers in the prompt and store the answer: answer = int(input(str(a) + \" x \" + str(b) + \" = \")).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "shows_random"
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Checks the answer against a * b and adds 1 to the score (set to 0 before the loop)",
+     "feedback": "Compare with the right answer, then add 1: if answer == a * b: score = score + 1. Set score = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_expr",
+        "op": "*"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add",
+        "noResetInLoop": true
+       },
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the score once, after the loop",
+     "feedback": "After the loop (not indented), show the score: print(\"Tokens won:\", score).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests give fixed random numbers. A random range one out (randint(0, 12)) isn't penalised (OCR 2023).",
+    "A missing int(), a missing import random, or random(…) written as in ERL keep the marks, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nscore = 0\nfor q in range(6):\n    a = random.randint(1, 12)\n    b = random.randint(1, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Tokens won:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "X",
+     "code": "import random\nscore = 0\nfor q in range(6):\n    a = random.randint(1, 12)\n    b = random.randint(1, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a:\n        score = score + 1\nprint(\"Tokens won:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The answer is compared with the first number only (MP5 follows through)",
+     "mistake": "wrong-compare"
+    },
+    {
+     "id": "N",
+     "code": "import random\nscore = 0\nfor q in range(6):\n    a = random.randint(1, 12)\n    b = random.randint(1, 12)\n    answer = input(str(a) + \" x \" + str(b) + \" = \")\n    if answer == a * b:\n        score = score + 1\nprint(\"Tokens won:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "The answer isn't converted with int(): casting is ignored, so full marks with the note",
+     "mistake": "input-not-cast",
+     "note": "int"
+    },
+    {
+     "id": "I",
+     "code": "score = 0\nfor q in range(6):\n    a = random.randint(1, 12)\n    b = random.randint(1, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Tokens won:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "No import random: put right for marking, with a note",
+     "mistake": "no-import",
+     "note": "import-added"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "B",
+   "activity": {
+    "type": "fill",
+    "code": "import random\nscore = ____\nfor q in range(____):\n    a = random.randint(1, 12)\n    b = random.randint(1, 12)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == ____:\n        score = ____\nprint(\"Tokens won:\", score)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "6"
+      ]
+     },
+     {
+      "accept": [
+       "a * b",
+       "b * a"
+      ]
+     },
+     {
+      "accept": [
+       "score + 1",
+       "1 + score"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C7-R3C",
+   "title": "Car journey game",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A game for long car journeys asks adding questions.",
+   "bullets": [
+    "asks 8 questions",
+    "for each one, makes two random whole numbers from 1 to 9",
+    "shows the question and takes the answer as input",
+    "adds 1 to a score when the answer is right",
+    "outputs the score at the end."
+   ],
+   "sayItSimply": "Fill each gap: where the score starts, how many questions, the right answer, and the new score.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B1",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "import random\nscore = 0\nfor q in range(8):\n    a = random.randint(1, 9)\n    b = random.randint(1, 9)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Journey score:\", score)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nscore = 0\nfor q = 0 to 7\n    a = random(1, 9)\n    b = random(1, 9)\n    answer = input(str(a) + \" + \" + str(b) + \" = \")\n    if answer == a + b then\n        score = score + 1\n    endif\nnext q\nprint(\"Journey score: \" + str(score))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "9",
+      "8",
+      "9",
+      "11",
+      "4",
+      "5",
+      "4",
+      "12"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       8,
+       1,
+       6,
+       2,
+       2,
+       6,
+       2,
+       9,
+       3,
+       1,
+       3,
+       2,
+       1,
+       2,
+       6,
+       6
+      ]
+     },
+     "expectNumbers": [
+      6
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "12",
+      "15",
+      "13",
+      "11",
+      "7",
+      "16",
+      "17",
+      "7"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       9,
+       2,
+       9,
+       6,
+       9,
+       4,
+       6,
+       5,
+       1,
+       5,
+       9,
+       7,
+       8,
+       9,
+       5,
+       1
+      ]
+     },
+     "expectNumbers": [
+      5
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Repeats 8 times",
+     "feedback": "Loop once for each question: for q in range(8):",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 8
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 8
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Makes two random numbers inside the loop",
+     "feedback": "Inside the loop, so each question is new: a = random.randint(1, 9) and b = random.randint(1, 9).",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Shows the question with the two numbers and takes the answer as input",
+     "feedback": "Show both numbers in the prompt and store the answer: answer = int(input(str(a) + \" + \" + str(b) + \" = \")).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "shows_random"
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Checks the answer against a + b and adds 1 to the score (set to 0 before the loop)",
+     "feedback": "Compare with the right answer, then add 1: if answer == a + b: score = score + 1. Set score = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_expr",
+        "op": "+"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add",
+        "noResetInLoop": true
+       },
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the score once, after the loop",
+     "feedback": "After the loop (not indented), show the score: print(\"Journey score:\", score).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests give fixed random numbers. A random range one out (randint(0, 9)) isn't penalised (OCR 2023).",
+    "A missing int(), a missing import random, or random(…) written as in ERL keep the marks, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nscore = 0\nfor q in range(8):\n    a = random.randint(1, 9)\n    b = random.randint(1, 9)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Journey score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "X",
+     "code": "import random\nscore = 0\nfor q in range(8):\n    a = random.randint(1, 9)\n    b = random.randint(1, 9)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a:\n        score = score + 1\nprint(\"Journey score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The answer is compared with the first number only (MP5 follows through)",
+     "mistake": "wrong-compare"
+    },
+    {
+     "id": "N",
+     "code": "import random\nscore = 0\nfor q in range(8):\n    a = random.randint(1, 9)\n    b = random.randint(1, 9)\n    answer = input(str(a) + \" + \" + str(b) + \" = \")\n    if answer == a + b:\n        score = score + 1\nprint(\"Journey score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "The answer isn't converted with int(): casting is ignored, so full marks with the note",
+     "mistake": "input-not-cast",
+     "note": "int"
+    },
+    {
+     "id": "I",
+     "code": "score = 0\nfor q in range(8):\n    a = random.randint(1, 9)\n    b = random.randint(1, 9)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Journey score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "No import random: put right for marking, with a note",
+     "mistake": "no-import",
+     "note": "import-added"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 3,
+   "variant": "C",
+   "activity": {
+    "type": "fill",
+    "code": "import random\nscore = ____\nfor q in range(____):\n    a = random.randint(1, 9)\n    b = random.randint(1, 9)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == ____:\n        score = ____\nprint(\"Journey score:\", score)",
+    "gaps": [
+     {
+      "accept": [
+       "0"
+      ]
+     },
+     {
+      "accept": [
+       "8"
+      ]
+     },
+     {
+      "accept": [
+       "a + b",
+       "b + a"
+      ]
+     },
+     {
+      "accept": [
+       "score + 1",
+       "1 + score"
+      ]
+     }
+    ],
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  {
+   "id": "C7-R4A",
+   "title": "Revision app",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A revision app tests multiplication facts.",
+   "bullets": [
+    "asks 10 questions",
+    "for each one, makes two random whole numbers from 1 to 10",
+    "shows the question and takes the answer as input",
+    "adds 1 to a score when the answer is right",
+    "outputs the score at the end."
+   ],
+   "sayItSimply": "Build it a step at a time: the loop, the random numbers, the question, the check, then the score.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B1",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Facts right:\", score)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nscore = 0\nfor q = 0 to 9\n    a = random(1, 10)\n    b = random(1, 10)\n    answer = input(str(a) + \" x \" + str(b) + \" = \")\n    if answer == a * b then\n        score = score + 1\n    endif\nnext q\nprint(\"Facts right: \" + str(score))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "3",
+      "45",
+      "82",
+      "7",
+      "50",
+      "7",
+      "7",
+      "1",
+      "63",
+      "36"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       3,
+       1,
+       9,
+       5,
+       9,
+       9,
+       1,
+       7,
+       7,
+       7,
+       7,
+       1,
+       7,
+       1,
+       1,
+       1,
+       9,
+       7,
+       5,
+       7
+      ]
+     },
+     "expectNumbers": [
+      7
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "55",
+      "36",
+      "7",
+      "3",
+      "5",
+      "5",
+      "16",
+      "9",
+      "27",
+      "21"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       6,
+       9,
+       7,
+       5,
+       1,
+       7,
+       1,
+       3,
+       5,
+       1,
+       1,
+       5,
+       5,
+       3,
+       1,
+       9,
+       9,
+       3,
+       3,
+       7
+      ]
+     },
+     "expectNumbers": [
+      7
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Repeats 10 times",
+     "feedback": "Loop once for each question: for q in range(10):",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 10
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 10
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Makes two random numbers inside the loop",
+     "feedback": "Inside the loop, so each question is new: a = random.randint(1, 10) and b = random.randint(1, 10).",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Shows the question with the two numbers and takes the answer as input",
+     "feedback": "Show both numbers in the prompt and store the answer: answer = int(input(str(a) + \" x \" + str(b) + \" = \")).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "shows_random"
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Checks the answer against a * b and adds 1 to the score (set to 0 before the loop)",
+     "feedback": "Compare with the right answer, then add 1: if answer == a * b: score = score + 1. Set score = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_expr",
+        "op": "*"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add",
+        "noResetInLoop": true
+       },
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the score once, after the loop",
+     "feedback": "After the loop (not indented), show the score: print(\"Facts right:\", score).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests give fixed random numbers. A random range one out (randint(0, 10)) isn't penalised (OCR 2023).",
+    "A missing int(), a missing import random, or random(…) written as in ERL keep the marks, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Facts right:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "B",
+     "code": "import random\nscore = 0\na = random.randint(1, 10)\nb = random.randint(1, 10)\nfor q in range(10):\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Facts right:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The random numbers are made once, before the loop: every question is the same (MP5 follows through)",
+     "mistake": "once-before-loop"
+    },
+    {
+     "id": "Z",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random(1, 10)\n    b = random(1, 10)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Facts right:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "random(…) as in ERL: put right for marking, with a note",
+     "mistake": "erl-random",
+     "note": "erl-random"
+    },
+    {
+     "id": "P",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\n    print(\"Facts right:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The score is shown inside the loop, after every question",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "A",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Loop 10 times",
+      "check": {
+       "kind": "code",
+       "rule": "any",
+       "checks": [
+        {
+         "rule": "range_count",
+         "count": 10
+        },
+        {
+         "rule": "loop_test_compares",
+         "value": 10
+        }
+       ]
+      },
+      "code": "import random\nfor q in range(10):\n    print(\"Next question\")"
+     },
+     {
+      "n": 2,
+      "task": "Make two random numbers inside the loop",
+      "check": {
+       "kind": "code",
+       "rule": "call_in_loop",
+       "name": "randint",
+       "count": 2
+      },
+      "code": "import random\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)"
+     },
+     {
+      "n": 3,
+      "task": "Show the question and take the answer",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "shows_random"
+        },
+        {
+         "rule": "has_loop",
+         "withInput": true
+        }
+       ]
+      },
+      "code": "import random\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))"
+     },
+     {
+      "n": 4,
+      "task": "Check the answer and add 1 to the score",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "compares_expr",
+         "op": "*"
+        },
+        {
+         "rule": "update_in_if",
+         "op": "add",
+         "noResetInLoop": true
+        },
+        {
+         "rule": "init_before_loop",
+         "value": 0
+        }
+       ]
+      },
+      "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1"
+     },
+     {
+      "n": 5,
+      "task": "Output the score after the loop",
+      "check": {
+       "kind": "test",
+       "rule": "prints_expected_once_after_loop",
+       "tests": [
+        "t1"
+       ]
+      },
+      "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 10)\n    b = random.randint(1, 10)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Facts right:\", score)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C7-R4B",
+   "title": "Space cadet quiz",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A space-themed game asks adding questions to fuel a rocket.",
+   "bullets": [
+    "asks 7 questions",
+    "for each one, makes two random whole numbers from 1 to 30",
+    "shows the question and takes the answer as input",
+    "adds 1 to a score when the answer is right",
+    "outputs the score at the end."
+   ],
+   "sayItSimply": "Build it a step at a time: the loop, the random numbers, the question, the check, then the score.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B1",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "import random\nscore = 0\nfor q in range(7):\n    a = random.randint(1, 30)\n    b = random.randint(1, 30)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Fuel cells:\", score)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nscore = 0\nfor q = 0 to 6\n    a = random(1, 30)\n    b = random(1, 30)\n    answer = input(str(a) + \" + \" + str(b) + \" = \")\n    if answer == a + b then\n        score = score + 1\n    endif\nnext q\nprint(\"Fuel cells: \" + str(score))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "32",
+      "52",
+      "6",
+      "22",
+      "20",
+      "44",
+      "5"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       17,
+       15,
+       23,
+       29,
+       3,
+       3,
+       18,
+       3,
+       11,
+       9,
+       21,
+       23,
+       3,
+       1
+      ]
+     },
+     "expectNumbers": [
+      5
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "30",
+      "14",
+      "11",
+      "42",
+      "40",
+      "30",
+      "22"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       8,
+       21,
+       7,
+       7,
+       9,
+       1,
+       15,
+       27,
+       25,
+       15,
+       5,
+       25,
+       7,
+       15
+      ]
+     },
+     "expectNumbers": [
+      5
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Repeats 7 times",
+     "feedback": "Loop once for each question: for q in range(7):",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 7
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 7
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Makes two random numbers inside the loop",
+     "feedback": "Inside the loop, so each question is new: a = random.randint(1, 30) and b = random.randint(1, 30).",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Shows the question with the two numbers and takes the answer as input",
+     "feedback": "Show both numbers in the prompt and store the answer: answer = int(input(str(a) + \" + \" + str(b) + \" = \")).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "shows_random"
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Checks the answer against a + b and adds 1 to the score (set to 0 before the loop)",
+     "feedback": "Compare with the right answer, then add 1: if answer == a + b: score = score + 1. Set score = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_expr",
+        "op": "+"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add",
+        "noResetInLoop": true
+       },
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the score once, after the loop",
+     "feedback": "After the loop (not indented), show the score: print(\"Fuel cells:\", score).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests give fixed random numbers. A random range one out (randint(0, 30)) isn't penalised (OCR 2023).",
+    "A missing int(), a missing import random, or random(…) written as in ERL keep the marks, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nscore = 0\nfor q in range(7):\n    a = random.randint(1, 30)\n    b = random.randint(1, 30)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Fuel cells:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "B",
+     "code": "import random\nscore = 0\na = random.randint(1, 30)\nb = random.randint(1, 30)\nfor q in range(7):\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Fuel cells:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The random numbers are made once, before the loop: every question is the same (MP5 follows through)",
+     "mistake": "once-before-loop"
+    },
+    {
+     "id": "Z",
+     "code": "import random\nscore = 0\nfor q in range(7):\n    a = random(1, 30)\n    b = random(1, 30)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Fuel cells:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "random(…) as in ERL: put right for marking, with a note",
+     "mistake": "erl-random",
+     "note": "erl-random"
+    },
+    {
+     "id": "P",
+     "code": "import random\nscore = 0\nfor q in range(7):\n    a = random.randint(1, 30)\n    b = random.randint(1, 30)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\n    print(\"Fuel cells:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The score is shown inside the loop, after every question",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "B",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Loop 7 times",
+      "check": {
+       "kind": "code",
+       "rule": "any",
+       "checks": [
+        {
+         "rule": "range_count",
+         "count": 7
+        },
+        {
+         "rule": "loop_test_compares",
+         "value": 7
+        }
+       ]
+      },
+      "code": "import random\nfor q in range(7):\n    print(\"Next question\")"
+     },
+     {
+      "n": 2,
+      "task": "Make two random numbers inside the loop",
+      "check": {
+       "kind": "code",
+       "rule": "call_in_loop",
+       "name": "randint",
+       "count": 2
+      },
+      "code": "import random\nfor q in range(7):\n    a = random.randint(1, 30)\n    b = random.randint(1, 30)"
+     },
+     {
+      "n": 3,
+      "task": "Show the question and take the answer",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "shows_random"
+        },
+        {
+         "rule": "has_loop",
+         "withInput": true
+        }
+       ]
+      },
+      "code": "import random\nfor q in range(7):\n    a = random.randint(1, 30)\n    b = random.randint(1, 30)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))"
+     },
+     {
+      "n": 4,
+      "task": "Check the answer and add 1 to the score",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "compares_expr",
+         "op": "+"
+        },
+        {
+         "rule": "update_in_if",
+         "op": "add",
+         "noResetInLoop": true
+        },
+        {
+         "rule": "init_before_loop",
+         "value": 0
+        }
+       ]
+      },
+      "code": "import random\nscore = 0\nfor q in range(7):\n    a = random.randint(1, 30)\n    b = random.randint(1, 30)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1"
+     },
+     {
+      "n": 5,
+      "task": "Output the score after the loop",
+      "check": {
+       "kind": "test",
+       "rule": "prints_expected_once_after_loop",
+       "tests": [
+        "t1"
+       ]
+      },
+      "code": "import random\nscore = 0\nfor q in range(7):\n    a = random.randint(1, 30)\n    b = random.randint(1, 30)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        score = score + 1\nprint(\"Fuel cells:\", score)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C7-R4C",
+   "title": "Pirate sums",
+   "marks": 5,
+   "context": "familiar",
+   "rider": null,
+   "opening": "Write an algorithm that:",
+   "stem": "A pirate game asks multiplication questions to find treasure.",
+   "bullets": [
+    "asks 5 questions",
+    "for each one, makes two random whole numbers from 2 to 6",
+    "shows the question and takes the answer as input",
+    "adds 1 to a score when the answer is right",
+    "outputs the score at the end."
+   ],
+   "sayItSimply": "Build it a step at a time: the loop, the random numbers, the question, the check, then the score.",
+   "answerFormat": "Write an algorithm: code, pseudocode or a flowchart all get marks on paper. In Exam Mode you answer in Python.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B1",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "import random\nscore = 0\nfor q in range(5):\n    a = random.randint(2, 6)\n    b = random.randint(2, 6)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Gold coins:\", score)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nscore = 0\nfor q = 0 to 4\n    a = random(2, 6)\n    b = random(2, 6)\n    answer = input(str(a) + \" x \" + str(b) + \" = \")\n    if answer == a * b then\n        score = score + 1\n    endif\nnext q\nprint(\"Gold coins: \" + str(score))",
+   "tests": [
+    {
+     "id": "t1",
+     "inputs": [
+      "6",
+      "25",
+      "13",
+      "24",
+      "12"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       2,
+       3,
+       5,
+       5,
+       2,
+       6,
+       6,
+       4,
+       3,
+       4
+      ]
+     },
+     "expectNumbers": [
+      4
+     ]
+    },
+    {
+     "id": "t2",
+     "inputs": [
+      "16",
+      "9",
+      "25",
+      "37",
+      "20"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       3,
+       5,
+       3,
+       3,
+       5,
+       5,
+       6,
+       6,
+       5,
+       4
+      ]
+     },
+     "expectNumbers": [
+      3
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Repeats 5 times",
+     "feedback": "Loop once for each question: for q in range(5):",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 5
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 5
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Makes two random numbers inside the loop",
+     "feedback": "Inside the loop, so each question is new: a = random.randint(2, 6) and b = random.randint(2, 6).",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Shows the question with the two numbers and takes the answer as input",
+     "feedback": "Show both numbers in the prompt and store the answer: answer = int(input(str(a) + \" x \" + str(b) + \" = \")).",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "shows_random"
+       },
+       {
+        "rule": "has_loop",
+        "withInput": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Checks the answer against a * b and adds 1 to the score (set to 0 before the loop)",
+     "feedback": "Compare with the right answer, then add 1: if answer == a * b: score = score + 1. Set score = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_expr",
+        "op": "*"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add",
+        "noResetInLoop": true
+       },
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Outputs the score once, after the loop",
+     "feedback": "After the loop (not indented), show the score: print(\"Gold coins:\", score).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "t1",
+       "t2"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests give fixed random numbers. A random range one out (randint(0, 6)) isn't penalised (OCR 2023).",
+    "A missing int(), a missing import random, or random(…) written as in ERL keep the marks, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nscore = 0\nfor q in range(5):\n    a = random.randint(2, 6)\n    b = random.randint(2, 6)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Gold coins:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "B",
+     "code": "import random\nscore = 0\na = random.randint(2, 6)\nb = random.randint(2, 6)\nfor q in range(5):\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Gold coins:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The random numbers are made once, before the loop: every question is the same (MP5 follows through)",
+     "mistake": "once-before-loop"
+    },
+    {
+     "id": "Z",
+     "code": "import random\nscore = 0\nfor q in range(5):\n    a = random(2, 6)\n    b = random(2, 6)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Gold coins:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "random(…) as in ERL: put right for marking, with a note",
+     "mistake": "erl-random",
+     "note": "erl-random"
+    },
+    {
+     "id": "P",
+     "code": "import random\nscore = 0\nfor q in range(5):\n    a = random.randint(2, 6)\n    b = random.randint(2, 6)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\n    print(\"Gold coins:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The score is shown inside the loop, after every question",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 4,
+   "variant": "C",
+   "activity": {
+    "runAllowed": true,
+    "steps": [
+     {
+      "n": 1,
+      "task": "Loop 5 times",
+      "check": {
+       "kind": "code",
+       "rule": "any",
+       "checks": [
+        {
+         "rule": "range_count",
+         "count": 5
+        },
+        {
+         "rule": "loop_test_compares",
+         "value": 5
+        }
+       ]
+      },
+      "code": "import random\nfor q in range(5):\n    print(\"Next question\")"
+     },
+     {
+      "n": 2,
+      "task": "Make two random numbers inside the loop",
+      "check": {
+       "kind": "code",
+       "rule": "call_in_loop",
+       "name": "randint",
+       "count": 2
+      },
+      "code": "import random\nfor q in range(5):\n    a = random.randint(2, 6)\n    b = random.randint(2, 6)"
+     },
+     {
+      "n": 3,
+      "task": "Show the question and take the answer",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "shows_random"
+        },
+        {
+         "rule": "has_loop",
+         "withInput": true
+        }
+       ]
+      },
+      "code": "import random\nfor q in range(5):\n    a = random.randint(2, 6)\n    b = random.randint(2, 6)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))"
+     },
+     {
+      "n": 4,
+      "task": "Check the answer and add 1 to the score",
+      "check": {
+       "kind": "code",
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "compares_expr",
+         "op": "*"
+        },
+        {
+         "rule": "update_in_if",
+         "op": "add",
+         "noResetInLoop": true
+        },
+        {
+         "rule": "init_before_loop",
+         "value": 0
+        }
+       ]
+      },
+      "code": "import random\nscore = 0\nfor q in range(5):\n    a = random.randint(2, 6)\n    b = random.randint(2, 6)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1"
+     },
+     {
+      "n": 5,
+      "task": "Output the score after the loop",
+      "check": {
+       "kind": "test",
+       "rule": "prints_expected_once_after_loop",
+       "tests": [
+        "t1"
+       ]
+      },
+      "code": "import random\nscore = 0\nfor q in range(5):\n    a = random.randint(2, 6)\n    b = random.randint(2, 6)\n    answer = int(input(str(a) + \" x \" + str(b) + \" = \"))\n    if answer == a * b:\n        score = score + 1\nprint(\"Gold coins:\", score)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "C7-Q1",
+   "title": "Adding game",
+   "marks": 6,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A game asks 10 addition questions. Each uses two random whole numbers from 1 to 20.",
+   "bullets": [
+    "asks the 10 questions",
+    "takes the user's answer as input",
+    "outputs Correct or Wrong, and keeps a score",
+    "outputs the score at the end."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B1",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 20)\n    b = random.randint(1, 20)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        print(\"Correct\")\n        score = score + 1\n    else:\n        print(\"Wrong\")\nprint(\"Score:\", score)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\nscore = 0\nfor q = 0 to 9\n    a = random(1, 20)\n    b = random(1, 20)\n    answer = input(str(a) + \" + \" + str(b) + \" = \")\n    if answer == a + b then\n        print(\"Correct\")\n        score = score + 1\n    else\n        print(\"Wrong\")\n    endif\nnext q\nprint(\"Score: \" + str(score))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "24",
+      "6",
+      "11",
+      "18",
+      "30",
+      "35",
+      "22",
+      "10",
+      "26",
+      "27"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       15,
+       9,
+       5,
+       1,
+       5,
+       5,
+       13,
+       5,
+       17,
+       13,
+       17,
+       17,
+       5,
+       17,
+       9,
+       1,
+       17,
+       9,
+       17,
+       9
+      ]
+     },
+     "expectNumbers": [
+      7
+     ],
+     "expectText": [
+      "Correct",
+      "Wrong"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "32",
+      "18",
+      "30",
+      "6",
+      "6",
+      "10",
+      "19",
+      "22",
+      "18",
+      "26"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       19,
+       13,
+       17,
+       1,
+       17,
+       13,
+       1,
+       5,
+       1,
+       5,
+       1,
+       9,
+       6,
+       13,
+       17,
+       5,
+       9,
+       9,
+       17,
+       9
+      ]
+     },
+     "expectNumbers": [
+      10
+     ],
+     "expectText": [
+      "Correct"
+     ],
+     "expectNotText": [
+      "Wrong"
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [
+      "21",
+      "31",
+      "19",
+      "19",
+      "27",
+      "27",
+      "23",
+      "31",
+      "27",
+      "31"
+     ],
+     "spare": [
+      "0"
+     ],
+     "random": {
+      "randint": [
+       3,
+       17,
+       17,
+       13,
+       5,
+       13,
+       9,
+       9,
+       9,
+       17,
+       9,
+       17,
+       13,
+       9,
+       17,
+       13,
+       17,
+       9,
+       17,
+       13
+      ]
+     },
+     "expectNumbers": [
+      0
+     ],
+     "expectText": [
+      "Wrong"
+     ],
+     "expectNotText": [
+      "Correct"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Loop 10",
+     "feedback": "Repeat for the 10 questions: for q in range(10):.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 10
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 10
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Two randoms inside the loop",
+     "feedback": "Make both numbers inside the loop, so each question is new: a = random.randint(1, 20) and b = random.randint(1, 20).",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Answer input",
+     "feedback": "Take the answer as input inside the loop: answer = int(input(…)).",
+     "check": {
+      "kind": "code",
+      "rule": "has_loop",
+      "withInput": true
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B2",
+     "text": "Compared with the sum (Correct or Wrong)",
+     "feedback": "Compare with a + b: if answer == a + b: print(\"Correct\"), else: print(\"Wrong\").",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "compares_expr",
+        "op": "+"
+       },
+       {
+        "rule": "prints_text",
+        "tests": [
+         "a",
+         "b",
+         "c"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "compares_expr",
+         "op": "+"
+        },
+        {
+         "rule": "shows_text",
+         "text": "Correct"
+        },
+        {
+         "rule": "shows_text",
+         "text": "Wrong"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3"
+     ]
+    },
+    {
+     "id": "MP5",
+     "block": "B6",
+     "text": "Score updated when correct",
+     "feedback": "Inside the if, add 1: score = score + 1. Set score = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "update_in_if",
+        "op": "add",
+        "noResetInLoop": true
+       },
+       {
+        "rule": "init_before_loop",
+        "value": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP6",
+     "block": "B11",
+     "text": "Score output after the loop",
+     "feedback": "After the loop (not indented), show the score once: print(\"Score:\", score).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4",
+      "MP5"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests give fixed random numbers: one with some right, one all right, one all wrong.",
+    "randint(0, 20) or randint(1, 21) isn't penalised (OCR 2023).",
+    "A missing int(), a missing import random, or random(1, 20) as in ERL keep the marks, with a note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 20)\n    b = random.randint(1, 20)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        print(\"Correct\")\n        score = score + 1\n    else:\n        print(\"Wrong\")\nprint(\"Score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0,
+      "MP6": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "import random\nscore = 0\nq = 0\nwhile q < 10:\n    x = random.randint(1, 20)\n    y = random.randint(1, 20)\n    total = x + y\n    guess = int(input(f\"{x} + {y} = \"))\n    if guess == total:\n        print(\"Correct\")\n        score += 1\n    else:\n        print(\"Wrong\")\n    q += 1\nprint(f\"You scored {score}\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Correct, written differently: a while loop, the sum stored first, f-strings and +="
+    },
+    {
+     "id": "N",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 20)\n    b = random.randint(1, 20)\n    answer = input(str(a) + \" + \" + str(b) + \" = \")\n    if answer == a + b:\n        print(\"Correct\")\n        score = score + 1\n    else:\n        print(\"Wrong\")\nprint(\"Score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "The answer isn't converted: \"7\" == 7 is never true in Python, but casting is ignored, so full marks with the note",
+     "mistake": "input-not-cast",
+     "note": "int"
+    },
+    {
+     "id": "I",
+     "code": "score = 0\nfor q in range(10):\n    a = random.randint(1, 20)\n    b = random.randint(1, 20)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        print(\"Correct\")\n        score = score + 1\n    else:\n        print(\"Wrong\")\nprint(\"Score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "No import random: put right for marking, with a note",
+     "mistake": "no-import",
+     "note": "import-added"
+    },
+    {
+     "id": "Z",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random(1, 20)\n    b = random(1, 20)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        print(\"Correct\")\n        score = score + 1\n    else:\n        print(\"Wrong\")\nprint(\"Score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "random(1, 20) as in ERL: put right for marking, with a note",
+     "mistake": "erl-random",
+     "note": "erl-random"
+    },
+    {
+     "id": "B",
+     "code": "import random\nscore = 0\na = random.randint(1, 20)\nb = random.randint(1, 20)\nfor q in range(10):\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        print(\"Correct\")\n        score = score + 1\n    else:\n        print(\"Wrong\")\nprint(\"Score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "The numbers are made once, before the loop: the same question 10 times (2023 5(c)) (MP4 and MP6 follow through)",
+     "mistake": "once-before-loop"
+    },
+    {
+     "id": "X",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 20)\n    b = random.randint(1, 20)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a:\n        print(\"Correct\")\n        score = score + 1\n    else:\n        print(\"Wrong\")\nprint(\"Score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "The answer is compared with the first number only (MP6 follows through)",
+     "mistake": "wrong-compare"
+    },
+    {
+     "id": "R",
+     "code": "import random\nfor q in range(10):\n    score = 0\n    a = random.randint(1, 20)\n    b = random.randint(1, 20)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        print(\"Correct\")\n        score = score + 1\n    else:\n        print(\"Wrong\")\nprint(\"Score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "score = 0 inside the loop (MP6 follows through)",
+     "mistake": "score-reset"
+    },
+    {
+     "id": "P",
+     "code": "import random\nscore = 0\nfor q in range(10):\n    a = random.randint(1, 20)\n    b = random.randint(1, 20)\n    answer = int(input(str(a) + \" + \" + str(b) + \" = \"))\n    if answer == a + b:\n        print(\"Correct\")\n        score = score + 1\n    else:\n        print(\"Wrong\")\n    print(\"Score:\", score)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 0
+     },
+     "total": 5,
+     "what": "The score is shown inside the loop, after every question",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "C7-Q2",
+   "title": "Dice race",
+   "marks": 5,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "Two players each roll a dice (1 to 6) 5 times.",
+   "bullets": [
+    "adds up each player's rolls",
+    "outputs Player 1 wins, Player 2 wins or Draw."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B6",
+    "B2",
+    "B11"
+   ],
+   "modelPython": "import random\ntotal1 = 0\ntotal2 = 0\nfor turn in range(5):\n    roll1 = random.randint(1, 6)\n    roll2 = random.randint(1, 6)\n    total1 = total1 + roll1\n    total2 = total2 + roll2\nif total1 > total2:\n    print(\"Player 1 wins\")\nelif total2 > total1:\n    print(\"Player 2 wins\")\nelse:\n    print(\"Draw\")\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\ntotal1 = 0\ntotal2 = 0\nfor turn = 0 to 4\n    roll1 = random(1, 6)\n    roll2 = random(1, 6)\n    total1 = total1 + roll1\n    total2 = total2 + roll2\nnext turn\nif total1 > total2 then\n    print(\"Player 1 wins\")\nelseif total2 > total1 then\n    print(\"Player 2 wins\")\nelse\n    print(\"Draw\")\nendif",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       6,
+       1,
+       6,
+       1,
+       6,
+       1,
+       6,
+       1,
+       6,
+       1
+      ]
+     },
+     "expectText": [
+      "Player 1 wins"
+     ],
+     "expectNotText": [
+      "Player 2",
+      "Draw"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       1,
+       6,
+       1,
+       6,
+       2,
+       5,
+       1,
+       6,
+       3,
+       4
+      ]
+     },
+     "expectText": [
+      "Player 2 wins"
+     ],
+     "expectNotText": [
+      "Player 1",
+      "Draw"
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3
+      ]
+     },
+     "expectText": [
+      "Draw"
+     ],
+     "expectNotText": [
+      "wins"
+     ]
+    },
+    {
+     "id": "d",
+     "inputs": [],
+     "spare": [],
+     "random": {
+      "randint": [
+       5,
+       2,
+       6,
+       1,
+       4,
+       4,
+       1,
+       6,
+       2,
+       5
+      ]
+     },
+     "expectText": [
+      "Draw"
+     ],
+     "expectNotText": [
+      "wins"
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Loop 5",
+     "feedback": "Repeat for the 5 rolls: for turn in range(5):.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 5
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 5
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Two rolls inside",
+     "feedback": "Roll both dice inside the loop: roll1 = random.randint(1, 6) and roll2 = random.randint(1, 6).",
+     "check": {
+      "kind": "code",
+      "rule": "call_in_loop",
+      "name": "randint",
+      "count": 2
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Two totals",
+     "feedback": "Keep a total for each player, set to 0 before the loop: total1 = total1 + roll1 and total2 = total2 + roll2.",
+     "check": {
+      "kind": "code",
+      "rule": "accumulates_in_loop",
+      "atLeast": 2,
+      "noResetInLoop": true
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B2",
+     "text": "Compared after the loop",
+     "feedback": "After the loop (not indented), compare the totals: if total1 > total2:.",
+     "check": {
+      "kind": "code",
+      "rule": "compares_after_loop"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B2",
+     "text": "Three outcomes correct",
+     "feedback": "Use if, elif and else for the three results: Player 1 wins, Player 2 wins, or Draw when the totals are equal.",
+     "check": {
+      "kind": "test",
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "shows_text",
+         "text": "Draw"
+        },
+        {
+         "rule": "shows_text",
+         "text": "wins"
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The bullet names the three outputs (the brief says \"who wins, or Draw\") so they can be checked by running.",
+    "Two tests are draws: one with every roll the same, one with different rolls.",
+    "Two separate loops (all of player 1's rolls, then player 2's) are fine: the tests' rolls give the same result in either order."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\ntotal1 = 0\ntotal2 = 0\nfor turn in range(5):\n    roll1 = random.randint(1, 6)\n    roll2 = random.randint(1, 6)\n    total1 = total1 + roll1\n    total2 = total2 + roll2\nif total1 > total2:\n    print(\"Player 1 wins\")\nelif total2 > total1:\n    print(\"Player 2 wins\")\nelse:\n    print(\"Draw\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "import random\np1 = 0\np2 = 0\nturn = 0\nwhile turn < 5:\n    p1 += random.randint(1, 6)\n    p2 += random.randint(1, 6)\n    turn += 1\nif p1 == p2:\n    print(\"Draw\")\nelif p1 > p2:\n    print(\"Player 1 wins\")\nelse:\n    print(\"Player 2 wins\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: a while loop, += with the roll, and the draw tested first"
+    },
+    {
+     "id": "Z",
+     "code": "import random\ntotal1 = 0\ntotal2 = 0\nfor turn in range(5):\n    roll1 = random(1, 6)\n    roll2 = random(1, 6)\n    total1 = total1 + roll1\n    total2 = total2 + roll2\nif total1 > total2:\n    print(\"Player 1 wins\")\nelif total2 > total1:\n    print(\"Player 2 wins\")\nelse:\n    print(\"Draw\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "random(1, 6) as in ERL: put right for marking, with a note",
+     "mistake": "erl-random",
+     "note": "erl-random"
+    },
+    {
+     "id": "B",
+     "code": "import random\ntotal1 = 0\ntotal2 = 0\nroll1 = random.randint(1, 6)\nroll2 = random.randint(1, 6)\nfor turn in range(5):\n    total1 = total1 + roll1\n    total2 = total2 + roll2\nif total1 > total2:\n    print(\"Player 1 wins\")\nelif total2 > total1:\n    print(\"Player 2 wins\")\nelse:\n    print(\"Draw\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The dice are rolled once, before the loop: the same roll added 5 times",
+     "mistake": "once-before-loop"
+    },
+    {
+     "id": "P",
+     "code": "import random\ntotal1 = 0\ntotal2 = 0\nfor turn in range(5):\n    roll1 = random.randint(1, 6)\n    roll2 = random.randint(1, 6)\n    total1 = total1 + roll1\n    total2 = total2 + roll2\n    if total1 > total2:\n        print(\"Player 1 wins\")\n    elif total2 > total1:\n        print(\"Player 2 wins\")\n    else:\n        print(\"Draw\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The winner is worked out and shown inside the loop, after every roll (MP5 follows through)",
+     "mistake": "printed-in-loop"
+    },
+    {
+     "id": "G",
+     "code": "import random\ntotal1 = 0\ntotal2 = 0\nfor turn in range(5):\n    roll1 = random.randint(1, 6)\n    roll2 = random.randint(1, 6)\n    total1 = total1 + roll1\n    total2 = total2 + roll2\nif total1 >= total2:\n    print(\"Player 1 wins\")\nelif total2 > total1:\n    print(\"Player 2 wins\")\nelse:\n    print(\"Draw\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": ">= gives Player 1 the win when the totals are equal, so Draw never shows"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  },
+  {
+   "id": "C7-Q3",
+   "title": "Spelling test",
+   "marks": 5,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "The array words stores 10 words.",
+   "bullets": [
+    "picks 5 words at random",
+    "shows each one, and asks the user to type it",
+    "outputs the number typed correctly."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B17",
+    "B4",
+    "B5",
+    "B1",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "words = [\"friend\", \"because\", \"island\", \"believe\", \"answer\", \"library\", \"weird\", \"science\", \"February\", \"necessary\"]\n",
+   "modelPython": "import random\ncorrect = 0\nfor i in range(5):\n    word = words[random.randint(0, 9)]\n    print(word)\n    typed = input(\"Type the word: \")\n    if typed == word:\n        correct = correct + 1\nprint(\"Typed correctly:\", correct)\n",
+   "modelERL": "// import random: Python only (ERL has random() built in)\ncorrect = 0\nfor i = 0 to 4\n    word = words[random(0, 9)]\n    print(word)\n    typed = input(\"Type the word: \")\n    if typed == word then\n        correct = correct + 1\n    endif\nnext i\nprint(\"Typed correctly: \" + str(correct))",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "island",
+      "librar",
+      "friend",
+      "necessary",
+      "answe"
+     ],
+     "spare": [
+      "xyz"
+     ],
+     "random": {
+      "randint": [
+       2,
+       5,
+       0,
+       9,
+       4
+      ],
+      "choice": [
+       "island",
+       "library",
+       "friend",
+       "necessary",
+       "answer"
+      ]
+     },
+     "expectNumbers": [
+      3
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "science",
+      "science",
+      "because",
+      "believe",
+      "February"
+     ],
+     "spare": [
+      "xyz"
+     ],
+     "random": {
+      "randint": [
+       7,
+       7,
+       1,
+       3,
+       8
+      ],
+      "choice": [
+       "science",
+       "science",
+       "because",
+       "believe",
+       "February"
+      ]
+     },
+     "expectNumbers": [
+      5
+     ]
+    },
+    {
+     "id": "c",
+     "inputs": [
+      "weir",
+      "frien",
+      "islan",
+      "answe",
+      "becaus"
+     ],
+     "spare": [
+      "xyz"
+     ],
+     "random": {
+      "randint": [
+       6,
+       0,
+       2,
+       4,
+       1
+      ],
+      "choice": [
+       "weird",
+       "friend",
+       "island",
+       "answer",
+       "because"
+      ]
+     },
+     "expectNumbers": [
+      0
+     ]
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Loop 5",
+     "feedback": "Repeat for the 5 words: for i in range(5):.",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "range_count",
+        "count": 5
+       },
+       {
+        "rule": "loop_test_compares",
+        "value": 5
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B17",
+     "text": "Random index inside the loop",
+     "feedback": "Inside the loop, pick a word with a random index: word = words[random.randint(0, 9)].",
+     "check": {
+      "kind": "code",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "random_index",
+        "name": "words"
+       },
+       {
+        "rule": "any",
+        "checks": [
+         {
+          "rule": "call_in_loop",
+          "name": "randint"
+         },
+         {
+          "rule": "call_in_loop",
+          "name": "choice"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B1",
+     "text": "Input",
+     "feedback": "Show the word, then ask the user to type it: typed = input(\"Type the word: \").",
+     "check": {
+      "kind": "code",
+      "rule": "has_loop",
+      "withInput": true
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B2",
+     "text": "Compare",
+     "feedback": "Compare what was typed with the word picked (not words[i]), and add 1: if typed == word: correct = correct + 1.",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "if_tests_input_var"
+       },
+       {
+        "rule": "update_in_if",
+        "op": "add",
+        "noResetInLoop": true
+       },
+       {
+        "rule": "prints_expected",
+        "tests": [
+         "a",
+         "b",
+         "c"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "if_tests_input_var"
+        },
+        {
+         "rule": "update_in_if",
+         "op": "add",
+         "noResetInLoop": true
+        }
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3"
+     ]
+    },
+    {
+     "id": "MP5",
+     "block": "B11",
+     "text": "Count output",
+     "feedback": "After the loop, show the count once: print(\"Typed correctly:\", correct).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_expected_once_after_loop",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ]
+     },
+     "followThroughOn": [
+      "MP1",
+      "MP2",
+      "MP3",
+      "MP4"
+     ]
+    }
+   ],
+   "guidance": [
+    "The tests give the random index (or, for random.choice, the word).",
+    "random.choice(words) is fine for MP2. randint(0, 10) or randint(1, 10) isn't penalised.",
+    "MP4 is judged by running: the count must be right for the words picked."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "import random\ncorrect = 0\nfor i in range(5):\n    word = words[random.randint(0, 9)]\n    print(word)\n    typed = input(\"Type the word: \")\n    if typed == word:\n        correct = correct + 1\nprint(\"Typed correctly:\", correct)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "import random\nscore = 0\ncount = 0\nwhile count < 5:\n    w = random.choice(words)\n    print(w)\n    t = input(\"Spell it: \")\n    if w == t:\n        score += 1\n    count += 1\nprint(f\"{score} typed correctly\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Correct, written differently: random.choice, a while loop, the word first in the comparison, and an f-string"
+    },
+    {
+     "id": "B",
+     "code": "import random\ncorrect = 0\nword = words[random.randint(0, 9)]\nfor i in range(5):\n    print(word)\n    typed = input(\"Type the word: \")\n    if typed == word:\n        correct = correct + 1\nprint(\"Typed correctly:\", correct)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The word is picked once, before the loop: the same word 5 times (MP4 and MP5 follow through)",
+     "mistake": "once-before-loop"
+    },
+    {
+     "id": "X",
+     "code": "import random\ncorrect = 0\nfor i in range(5):\n    word = words[random.randint(0, 9)]\n    print(word)\n    typed = input(\"Type the word: \")\n    if typed == words[i]:\n        correct = correct + 1\nprint(\"Typed correctly:\", correct)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "Compares with words[i], not the word shown (MP5 follows through)",
+     "mistake": "wrong-compare"
+    },
+    {
+     "id": "R",
+     "code": "import random\nfor i in range(5):\n    correct = 0\n    word = words[random.randint(0, 9)]\n    print(word)\n    typed = input(\"Type the word: \")\n    if typed == word:\n        correct = correct + 1\nprint(\"Typed correctly:\", correct)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "correct = 0 inside the loop (MP5 follows through)",
+     "mistake": "score-reset"
+    },
+    {
+     "id": "P",
+     "code": "import random\ncorrect = 0\nfor i in range(5):\n    word = words[random.randint(0, 9)]\n    print(word)\n    typed = input(\"Type the word: \")\n    if typed == word:\n        correct = correct + 1\n    print(\"Typed correctly:\", correct)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0
+     },
+     "total": 4,
+     "what": "The count is shown inside the loop, after every word",
+     "mistake": "printed-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
+  }
+ ],
+ "judgementCalls": [
+  {
+   "text": "Rungs 1–4 practise one shape in 12 contexts: a loop of n questions, two random numbers made inside it, the question shown in the input prompt, the answer checked against a + b or a × b, and the score shown after the loop. The tests give the random numbers (EM4 rule); the score each mistake gives is checked to differ from the right one."
+  },
+  {
+   "text": "A missing int() on the answer: Python never matches \"7\" with 7, so a new marker rerun runs the answer as if input() were cast when it compares an uncast input with a sum or product, and keeps the marks with the int note (casting is ignored in the exam). A missing import random, or random(1, 20) as in ERL, also keeps the marks with a note (as B17)."
+  },
+  {
+   "text": "\"Checks against a op b\" is marked on the code with a new rule (compares_expr): the answer compared with a + b (or a × b), or with a variable that holds it. Comparing with a, the first number, loses it; the score output follows through."
+  },
+  {
+   "text": "The ERL view shows random.randint as random(…), so random(…) in Python can't be a wrong option in Decode or a Parsons distractor (it would look the same as the right line). It is in the test answers of every rung and of rung 5, with its note."
+  },
+  {
+   "text": "Dice race: the bullet names the three outputs (Player 1 wins, Player 2 wins, Draw) so they can be checked by running; the brief says \"output who wins, or Draw\". \"Compared after the loop\" is a new rule (compares_after_loop): two totals compared in an if that isn't inside a loop. Showing the winner after every roll loses that mark and keeps the outcomes mark (each line is right for the rolls so far)."
+  },
+  {
+   "text": "Spelling test: \"compare\" is judged by running (the count must be right for the words picked), so comparing with words[i] loses it; the count output follows through. Its title is the same as B6-R3B (Spelling test, a rung 3 context in B6); kept as the brief wrote it."
+  }
+ ]
+}
