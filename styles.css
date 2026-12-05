@@ -58,6 +58,7 @@
   --lvl-amber: #f5a524;     /* levels 4-6 */
   --lvl-green: #4fcb7d;     /* levels 7-9 */
   --lvl-top: #a8f0c4;       /* level 10: light green */
+  --grade9: #8e24aa;        /* Exam Mode grade 9: purple, used by no other tile */
   --rag-none: #d0d4dc;      /* grey: placement to do (teacher view's Freshness) */
   --placement-bg: #ffffff;  /* "Placement to do" (student cards): a dashed blue outline, blue text */
   --placement-ink: #1f4fd1;
@@ -743,6 +744,7 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .rag-lv-amber { background: var(--lvl-amber); }
 .rag-lv-green { background: var(--lvl-green); }
 .rag-lv-top { background: var(--lvl-top); }
+.rag-grade9 { background: var(--grade9); color: var(--rag-ink-light); }
 .rag-none { background: var(--rag-none); }
 .rag-placement { background: var(--placement-bg); color: var(--placement-ink); border: 2px dashed var(--placement-ink); }
 .rag-key .rag { margin: .1rem .1rem; }
@@ -819,6 +821,7 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .rag-tile-lv-amber { border-left: 10px solid var(--lvl-amber); }
 .rag-tile-lv-green { border-left: 10px solid var(--lvl-green); }
 .rag-tile-lv-top { border-left: 10px solid var(--lvl-top); }
+.rag-tile-grade9 { border-left: 10px solid var(--grade9); }
 .rag-tile-none { border-left: 10px solid var(--rag-none); }
 .unit-averages { margin: .5rem 0 1rem; line-height: 2; }
 .flag-easy { background: var(--lvl-green); color: var(--rag-ink); border-color: var(--rag-ink); cursor: help; }
@@ -1226,9 +1229,7 @@ a.assignment-task:hover { border-color: var(--text); }
 .ex-band { display: inline-block; font-size: .85rem; border: 1px solid var(--border); border-radius: 999px; padding: 0 .45rem; }
 .em-scores { border-collapse: collapse; width: 100%; }
 .em-scores th, .em-scores td { border: 1px solid var(--border); padding: .35rem .6rem; text-align: left; }
-/* Exam Mode overview: one fold-out per score bracket, and the closed detail below it. */
-.ex-bracket { margin: .4rem 0; padding: .5rem .8rem; border: 2px solid var(--border); border-radius: 8px; background: var(--card); overflow-wrap: break-word; }
-.ex-bracket summary, .ex-deeper > summary { cursor: pointer; }
-.ex-bracket-empty { color: var(--muted); }
+/* Exam Mode page: the closed detail. */
+.ex-deeper > summary { cursor: pointer; }
 .ex-deeper { margin: 1rem 0; }
 .ex-deeper > summary { font-weight: 700; }

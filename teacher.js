@@ -179,6 +179,9 @@
     // are of the stage's units only.
     const table = TD.scoreTable(data, unitIds, null, stageUnitIds());
     const s = table.summary;
+    // The third row: Exam Mode (TD.examTilesHtml), for the whole class, from each pack's latest score.
+    $("st-exam-summary").innerHTML = TD.examTilesHtml(exData ? TD.examTileCounts(TD.examStudents(data), exLivePacks(), EX) : null);
+    $("st-exam-key").innerHTML = TD.examKeyHtml();
     // One tile per group (TD.SUMMARY_TILES), counting student-units: the table's cells (TD.cellTileOf). Each tile's label is a chip in the colour the unit cards
     // use for that band, so the label says what it counts and the colour matches the cells.
     // Two labelled rows (prompt 25): Freshness (four tiles), then Level (five, Placement to do last).
@@ -799,13 +802,13 @@
     if (!tb || !on) return;
     const chosen = (currentClass() || {}).id || null;
     if (chosen !== exClassId) { exClassId = chosen; exOverview = null; closeExamDetail(); }
-    if (!exClassId) { $("ex-summary").innerHTML = $("ex-rungs").innerHTML = ""; $("ex-packs").innerHTML = '<p class="small">Make a class first (Classes page).</p>'; $("ex-missed").innerHTML = ""; $("ex-help").innerHTML = ""; return; }
+    if (!exClassId) { $("ex-load").innerHTML = $("ex-rungs").innerHTML = ""; $("ex-packs").innerHTML = '<p class="small">Make a class first (Classes page).</p>'; $("ex-missed").innerHTML = ""; $("ex-help").innerHTML = ""; return; }
     if (fresh || exLoadedFor !== exClassId) loadExamOverview();
   }
   async function loadExamOverview() {
     const id = exClassId;
     exLoadedFor = id;
-    $("ex-summary").innerHTML = '<p class="small">Loading…</p>';
+    $("ex-load").innerHTML = '<p class="small">Loading…</p>';
     $("ex-rungs").innerHTML = "";
     $("ex-packs").innerHTML = '<p class="small">Loading…</p>';
     $("ex-missed").innerHTML = "";
@@ -813,7 +816,8 @@
     await loadExamData();
     const r = await tb.examOverview(id);
     if (exClassId !== id) return; // another class was chosen meanwhile
-    if (r.error) { exOverview = null; $("ex-summary").innerHTML = '<p class="problem">' + esc(r.error) + "</p>"; $("ex-packs").innerHTML = ""; return; }
+    $("ex-load").innerHTML = "";
+    if (r.error) { exOverview = null; $("ex-load").innerHTML = '<p class="problem">' + esc(r.error) + "</p>"; $("ex-packs").innerHTML = ""; return; }
     exOverview = r;
     drawExamOverview();
   }
@@ -871,9 +875,6 @@
     // EM5: grouped like the student's landing page, with a Mixed sets column; the table scrolls sideways on a phone.
     const g = exGrouped(r.packs.map((p) => p.id));
     const packs = g.blocks.concat(g.together);
-    // The overview first: student-packs in score brackets (TD.examBrackets). A redraw keeps the open ones open.
-    const open = [...$("ex-summary").querySelectorAll("details[open]")].map((d) => d.dataset.bracket);
-    $("ex-summary").innerHTML = !r.students.length ? '<p class="small">No students in this class yet.</p>' : TD.examBracketsHtml(TD.examBrackets(r.students, packs), exPackName, open);
     // Rung pass rates: how many students have passed each rung of each pack (an older server doesn't send them).
     $("ex-rungs").innerHTML = !r.students.length ? '<p class="small">No students in this class yet.</p>'
       : packs.some((id) => !(r.average[id] || {}).rung_passed) ? '<p class="small">Rung pass rates need the newest version of the server.</p>'
@@ -927,16 +928,11 @@
     if (who) openExamDetail(who.dataset.exStudent);
   });
 
-  $("ex-summary").addEventListener("click", (e) => {
-    const who = e.target.closest("button[data-ex-student]");
-    if (who) openExamDetail(who.dataset.exStudent);
-  });
-
   // One student's attempts, newest first (teacher-api exam_student_detail checks they are in the class): question,
   // rung, first or retry, score, each mark point (✓ or ✗, auto or self), notes, time, and the code of attempts that
   // lost marks while it is kept (30 days), shown as on the Misconceptions page.
   function closeExamDetail() { $("ex-detail-section").hidden = true; $("ex-detail").innerHTML = ""; }
-  $("ex-detail-close").addEventListener("click", () => { closeExamDetail(); const b = $("ex-summary").querySelector("details[open] button[data-ex-student], summary"); if (b) b.focus(); });
+  $("ex-detail-close").addEventListener("click", () => { closeExamDetail(); const b = $("ex-packs").querySelector("button[data-ex-student]"); if (b) b.focus(); });
   async function openExamDetail(nickname) {
     const data = collect();
     const id = data && Object.keys(data.students).find((k) => data.students[k].name === nickname);

@@ -344,44 +344,46 @@
   ];
   const SUMMARY_ROWS = [{ id: "freshness", label: "Freshness" }, { id: "level", label: "Level" }];
 
-  // The Exam Mode page's overview: student-packs (one student's one pack) in score brackets, by the student's best
-  // score on the pack's full questions (best_pct, a whole number; not the secured score, which is never under 50%).
-  // A pack with no full question answered is in no bracket. students: exam.js classOverview's.
-  const EXAM_BRACKETS = [
-    { key: "b90", label: "90% and above", min: 90 },
-    { key: "b70", label: "70% to 89%", min: 70 },
-    { key: "b50", label: "50% to 69%", min: 50 },
-    { key: "b21", label: "21% to 49%", min: 21 },
-    { key: "b0", label: "20% and below", min: 0 },
+  // ---------- The Students page's third row of tiles: Exam Mode ----------
+  // One unit is one student's one Exam Mode pack, counted in the band of its LATEST score: the newest finished full
+  // (rung 5) question of that pack, mixed sets included. A paste-flagged answer isn't a score (exam.js completionsOf).
+  // A pack with no finished full question isn't counted. Not the first or best score.
+  // PLACEHOLDER cut-offs (percentages): change them here and nowhere else (the tiles and the colour key read these).
+  const EXAM_CUTS = { g4: 40, g56: 50, g78: 70, g9: 90 };
+  const examRange = (lo, hi) => lo + "\u2013" + (hi - 1) + "%";
+  const EXAM_BANDS = [
+    { key: "below", cls: "lv-red", min: 0, label: "Below grade 4", range: "under " + EXAM_CUTS.g4 + "%" },
+    { key: "g4", cls: "lv-amber", min: EXAM_CUTS.g4, label: "Grade 4", range: examRange(EXAM_CUTS.g4, EXAM_CUTS.g56) },
+    { key: "g56", cls: "lv-green", min: EXAM_CUTS.g56, label: "Grades 5\u20136", range: examRange(EXAM_CUTS.g56, EXAM_CUTS.g78) },
+    { key: "g78", cls: "lv-top", min: EXAM_CUTS.g78, label: "Grades 7\u20138", range: examRange(EXAM_CUTS.g78, EXAM_CUTS.g9) },
+    { key: "g9", cls: "grade9", min: EXAM_CUTS.g9, label: "Grade 9", range: EXAM_CUTS.g9 + "%+" },
   ];
-  // packIds: the order each student's packs are listed in. -> [{ key, label, min, count, students: [{ nickname,
-  // packs: [{ id, pct }] }] }], students by name.
-  function examBrackets(students, packIds) {
-    const out = EXAM_BRACKETS.map((b) => Object.assign({ count: 0, students: [] }, b));
-    for (const s of (students || []).slice().sort((a, b) => a.nickname.localeCompare(b.nickname))) {
-      for (const id of packIds) {
-        const pct = (s.packs[id] || {}).best_pct;
-        if (pct == null) continue;
-        const b = out.find((x) => pct >= x.min);
-        b.count += 1;
-        let who = b.students[b.students.length - 1];
-        if (!who || who.nickname !== s.nickname) b.students.push((who = { nickname: s.nickname, packs: [] }));
-        who.packs.push({ id, pct });
-      }
+  // pct is compared as it is (39.5% is still below grade 4).
+  const examBandOf = (pct) => EXAM_BANDS.reduce((found, b) => (pct >= b.min ? b : found), EXAM_BANDS[0]);
+  // The latest score of one pack from one student's records, as a percentage, or null. Exam: exam.js.
+  function examLatestPct(pack, recs, Exam) {
+    const done = Exam.completionsOf(Exam.fullQuestionsOf(pack), recs, { mixed: true }).filter((c) => c.max > 0);
+    if (!done.length) return null;
+    const last = done.reduce((a, b) => (b.t >= a.t ? b : a));
+    return (100 * last.total) / last.max;
+  }
+  // students: examStudents(data); packs: the live packs. -> { below, g4, g56, g78, g9 }: how many student-packs.
+  function examTileCounts(students, packs, Exam) {
+    const out = Object.fromEntries(EXAM_BANDS.map((b) => [b.key, 0]));
+    for (const s of students) for (const p of packs) {
+      const pct = examLatestPct(p, s.recs, Exam);
+      if (pct != null) out[examBandOf(pct).key] += 1;
     }
     return out;
   }
-  // One fold-out per bracket: "10 packs at 90% and above", opening to the students and their packs there.
-  // openKeys: the brackets to draw open.
-  function examBracketsHtml(brackets, packName, openKeys) {
-    return brackets.map((b) => {
-      const head = "<strong>" + b.count + (b.count === 1 ? " pack" : " packs") + "</strong> at " + b.label;
-      if (!b.count) return '<p class="ex-bracket ex-bracket-empty">' + head + "</p>";
-      return '<details class="ex-bracket" data-bracket="' + b.key + '"' + ((openKeys || []).includes(b.key) ? " open" : "") + "><summary>" + head + "</summary><ul>" +
-        b.students.map((s) => '<li><button type="button" class="ex-name" data-ex-student="' + htmlEsc(s.nickname) + '">' + htmlEsc(s.nickname) + "</button>: " +
-          s.packs.map((p) => htmlEsc(packName(p.id)) + " (" + p.pct + "%)").join(", ") + "</li>").join("") + "</ul></details>";
-    }).join("");
+  const examKeyHtml = () => "Exam Mode, each pack's latest score: " + EXAM_BANDS.map((b) => '<span class="rag rag-' + b.cls + '">' + b.label + " (" + b.range + ")</span>").join(" ") + ".";
+  // The row itself, in the other tile rows' markup. counts: examTileCounts', or null while the questions load.
+  function examTilesHtml(counts) {
+    return '<div class="rag-row" role="group" aria-labelledby="st-row-exam"><p class="rag-row-label" id="st-row-exam">Exam Mode</p>' + (!counts ? '<p class="small">Loading\u2026</p></div>'
+      : '<div class="rag-tiles rag-tiles-5">' + EXAM_BANDS.map((b) => '<div class="rag-tile rag-tile-' + b.cls + '" title="' + b.label + ": latest score " + b.range + '"><span class="rag rag-' + b.cls + '">' + b.label + "</span><strong>" +
+        unitCountText(counts[b.key]) + '</strong><span class="small">latest scores ' + b.range + "</span></div>").join("") + "</div></div>");
   }
+
   // The one rule for what a cell is, used by both the tiles' counts and the table's chips (overviewCell), so the two
   // can't drift apart: the tile key (also the chip's colour class) of scoreTable's cell, or null for a unit not started.
   // A secured score is at least 50%, so anything under 80% is Revisit soon.
@@ -897,7 +899,7 @@
     FAILS_IN_A_ROW_ALERT, TOP_FAILED_TASKS, BUTTON_NAMES, PLACEMENT_STATUS, FULL_COLUMNS,
     collect, overviewRows, sortOverview, filterByName, taskStats, misconceptionStats, quickLook,
     detailRows, filterDetail, mostFailedTasks, workshop, BUILDER_MAX_TASKS, spreadLevels, buildSpread, swapOptions, addOptions, toCsv, fullExportRows, fullExportCsv, dataDictionaryCsv, assignmentStats,
-    lastButtonPresses, ragOf, levelBand, SUMMARY_TILES, SUMMARY_ROWS, EXAM_BRACKETS, examBrackets, examBracketsHtml, cellTileOf, unitCountText, scoreTable, studentAverage, sortScoreTable, studentDetail, classScoresCsv,
+    lastButtonPresses, ragOf, levelBand, SUMMARY_TILES, SUMMARY_ROWS, EXAM_CUTS, EXAM_BANDS, examBandOf, examLatestPct, examTileCounts, examKeyHtml, examTilesHtml, cellTileOf, unitCountText, scoreTable, studentAverage, sortScoreTable, studentDetail, classScoresCsv,
     overviewGroups, overviewCell, overviewAverage, overviewTablesHtml, pasteFlagHtml, PASTE_FLAGGED, levelShown, FAILURE_NAMES, failureName,
   };
 });
