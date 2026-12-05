@@ -19846,93 +19846,120 @@
     }
   },
   {
-    "id": "for-L10b",
+    "id": "for-L10e",
     "unit": "loops-count",
     "level": 10,
     "type": "write",
-    "title": "Times grid",
-    "description": "Print a multiplication grid.\n1. Ask for a size. Cast the input with int().\n2. Print a grid with that many rows and columns. Each number is its row times its column.\n3. Put a space after each number.\nExample: you type `3`. It prints `1 2 3` then `2 4 6` then `3 6 9`.",
+    "title": "Times table target",
+    "description": "Print part of a times table and total the big answers.\n1. Ask for the table, how many lines and a target. Cast each input with int().\n2. Print each line of the table, starting at 1, laid out as in the example.\n3. Then print `Over target:` and how many answers are more than the target.\n4. Then print `Their total:` and the total of those answers.\nExample: you type `3` then `4` then `6`. It prints `1 x 3 = 3` then `2 x 3 = 6` then `3 x 3 = 9` then `4 x 3 = 12` then `Over target: 2` then `Their total: 21`.",
     "starter": "# Write the whole program here\n",
-    "solution": "size = int(input(\"Size: \"))\nfor row in range(1, size + 1):\n    line = \"\"\n    for col in range(1, size + 1):\n        line = line + str(row * col) + \" \"\n    print(line)",
+    "solution": "table = int(input(\"Table: \"))\nlength = int(input(\"How many lines? \"))\ntarget = int(input(\"Target: \"))\ncount = 0\ntotal = 0\nfor i in range(1, length + 1):\n    answer = i * table\n    print(i, \"x\", table, \"=\", answer)\n    if answer > target:\n        count = count + 1\n        total = total + answer\nprint(\"Over target:\", count)\nprint(\"Their total:\", total)",
     "tests": [
       {
         "inputs": [
-          "3"
+          "3",
+          "4",
+          "6"
         ],
-        "expected": "1 2 3\n2 4 6\n3 6 9"
+        "expected": "1 x 3 = 3\n2 x 3 = 6\n3 x 3 = 9\n4 x 3 = 12\nOver target: 2\nTheir total: 21"
       },
       {
         "inputs": [
-          "1"
+          "5",
+          "6",
+          "20"
         ],
-        "expected": "1"
+        "expected": "1 x 5 = 5\n2 x 5 = 10\n3 x 5 = 15\n4 x 5 = 20\n5 x 5 = 25\n6 x 5 = 30\nOver target: 2\nTheir total: 55"
       },
       {
         "inputs": [
-          "5"
+          "7",
+          "3",
+          "50"
         ],
-        "expected": "1 2 3 4 5\n2 4 6 8 10\n3 6 9 12 15\n4 8 12 16 20\n5 10 15 20 25"
+        "expected": "1 x 7 = 7\n2 x 7 = 14\n3 x 7 = 21\nOver target: 0\nTheir total: 0"
+      },
+      {
+        "inputs": [
+          "4",
+          "0",
+          "10"
+        ],
+        "expected": "Over target: 0\nTheir total: 0"
       }
     ],
     "hints": [
-      "Outer loop for rows, inner loop for columns.",
-      "Each number is row * col.",
-      "Build a line of text with + (it is stored while it grows, so commas can't be used), then print it after the inner loop."
+      "One for loop is enough: use range(1, length + 1).",
+      "Work out each answer once and keep it in a variable.",
+      "Does an answer equal to the target count as more than it?"
     ],
     "tags": [
       "times tables",
-      "NESTED_LOOP_WRONG_INNER",
-      "RANGE_STOP_EXCLUSIVE"
+      "RANGE_STOP_EXCLUSIVE",
+      "GT_VS_GTE"
     ],
     "skills": [
-      "nested-loop",
-      "range"
+      "range",
+      "accumulator",
+      "counting"
     ],
     "buggy_variants": [
       {
-        "misconception": "NESTED_LOOP_WRONG_INNER",
-        "code": "size = int(input(\"Size: \"))\nfor row in range(1, size + 1):\n    line = \"\"\n    for col in range(1, row + 1):\n        line = line + str(row * col) + \" \"\n    print(line)",
+        "misconception": "RANGE_STOP_EXCLUSIVE",
+        "code": "table = int(input(\"Table: \"))\nlength = int(input(\"How many lines? \"))\ntarget = int(input(\"Target: \"))\ncount = 0\ntotal = 0\nfor i in range(1, length):\n    answer = i * table\n    print(i, \"x\", table, \"=\", answer)\n    if answer > target:\n        count = count + 1\n        total = total + answer\nprint(\"Over target:\", count)\nprint(\"Their total:\", total)",
         "outputs": [
           {
-            "output": "1\n2 4\n3 6 9",
+            "output": "1 x 3 = 3\n2 x 3 = 6\n3 x 3 = 9\nOver target: 1\nTheir total: 9",
             "errorKind": ""
           },
           {
-            "output": "1",
+            "output": "1 x 5 = 5\n2 x 5 = 10\n3 x 5 = 15\n4 x 5 = 20\n5 x 5 = 25\nOver target: 1\nTheir total: 25",
             "errorKind": ""
           },
           {
-            "output": "1\n2 4\n3 6 9\n4 8 12 16\n5 10 15 20 25",
+            "output": "1 x 7 = 7\n2 x 7 = 14\nOver target: 0\nTheir total: 0",
+            "errorKind": ""
+          },
+          {
+            "output": "Over target: 0\nTheir total: 0",
             "errorKind": ""
           }
         ]
       },
       {
-        "misconception": "RANGE_STOP_EXCLUSIVE",
-        "code": "size = int(input(\"Size: \"))\nfor row in range(1, size):\n    line = \"\"\n    for col in range(1, size):\n        line = line + str(row * col) + \" \"\n    print(line)",
+        "misconception": "GT_VS_GTE",
+        "code": "table = int(input(\"Table: \"))\nlength = int(input(\"How many lines? \"))\ntarget = int(input(\"Target: \"))\ncount = 0\ntotal = 0\nfor i in range(1, length + 1):\n    answer = i * table\n    print(i, \"x\", table, \"=\", answer)\n    if answer >= target:\n        count = count + 1\n        total = total + answer\nprint(\"Over target:\", count)\nprint(\"Their total:\", total)",
         "outputs": [
           {
-            "output": "1 2\n2 4",
+            "output": "1 x 3 = 3\n2 x 3 = 6\n3 x 3 = 9\n4 x 3 = 12\nOver target: 3\nTheir total: 27",
             "errorKind": ""
           },
           {
-            "output": "",
+            "output": "1 x 5 = 5\n2 x 5 = 10\n3 x 5 = 15\n4 x 5 = 20\n5 x 5 = 25\n6 x 5 = 30\nOver target: 3\nTheir total: 75",
             "errorKind": ""
           },
           {
-            "output": "1 2 3 4\n2 4 6 8\n3 6 9 12\n4 8 12 16",
+            "output": "1 x 7 = 7\n2 x 7 = 14\n3 x 7 = 21\nOver target: 0\nTheir total: 0",
+            "errorKind": ""
+          },
+          {
+            "output": "Over target: 0\nTheir total: 0",
             "errorKind": ""
           }
         ]
       }
     ],
     "worked_example": {
-      "skill": "nested-loop",
-      "problem": "A cinema prints 2 rows with 3 seats in each.",
-      "code": "for row in range(1, 3):\n    for seat in range(1, 4):\n        print(\"Row\", row, \"seat\", seat)",
-      "output": "Row 1 seat 1\nRow 1 seat 2\nRow 1 seat 3\nRow 2 seat 1\nRow 2 seat 2\nRow 2 seat 3",
-      "key_idea": "The whole inner loop runs once for every time round the outer loop."
-    }
+      "skill": "range",
+      "problem": "A bakery numbers its 4 ovens from 1 to 4.",
+      "code": "for oven in range(1, 5):\n    print(\"Oven\", oven)",
+      "output": "Oven 1\nOven 2\nOven 3\nOven 4",
+      "key_idea": "range(start, stop) starts at start and stops just before stop, so the stop value is never included."
+    },
+    "former_ids": [
+      "for-L10b"
+    ],
+    "former_ids_are_replacements": true
   },
   {
     "id": "for-L10c",

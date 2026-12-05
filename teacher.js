@@ -175,16 +175,17 @@
       $("overview-tables").innerHTML = "";
       return;
     }
-    const table = TD.scoreTable(data, unitIds, null, stageUnitIds()); // the tiles and class averages: the stage's units only
+    // The tiles count every unit shown below, for the whole class (never the name filter's rows); the class averages
+    // are of the stage's units only.
+    const table = TD.scoreTable(data, unitIds, null, stageUnitIds());
     const s = table.summary;
-    // One tile per group (TD.SUMMARY_TILES), each student in exactly one: by their secured average, or with nothing
-    // secured yet by their average level, or Placement to do. Each tile's label is a chip in the colour the unit cards
+    // One tile per group (TD.SUMMARY_TILES), counting student-units: the table's cells (TD.cellTileOf). Each tile's label is a chip in the colour the unit cards
     // use for that band, so the label says what it counts and the colour matches the cells.
     // Two labelled rows (prompt 25): Freshness (four tiles), then Level (five, Placement to do last).
     $("st-summary").innerHTML = TD.SUMMARY_ROWS.map((row) => { const tiles = TD.SUMMARY_TILES.filter((t) => t.row === row.id);
       return '<div class="rag-row" role="group" aria-labelledby="st-row-' + row.id + '"><p class="rag-row-label" id="st-row-' + row.id + '">' + esc(row.label) + "</p>" +
         '<div class="rag-tiles rag-tiles-' + tiles.length + '">' + tiles.map((t) => '<div class="rag-tile rag-tile-' + t.cls + '" title="' + esc(t.label + ": " + t.note) + '"><span class="rag rag-' + t.cls + '">' + esc(t.label) + "</span><strong>" +
-        s.tiles[t.key] + '</strong><span class="small">' + esc(t.note) + "</span></div>").join("") + "</div></div>"; }).join("");
+        TD.unitCountText(s.tiles[t.key]) + '</strong><span class="small">' + esc(t.note) + "</span></div>").join("") + "</div></div>"; }).join("");
     const started = table.unitAverages.filter((u) => u.average != null);
     $("st-averages").innerHTML = '<p class="small">Class average secured score per unit (students who have secured it):</p>' + (started.length
       ? started.map((u) => '<span class="rag rag-' + u.band.cls + '">' + esc(unitTitle(u.unit)) + ": " + u.average + "% · " + esc(u.band.label) + "</span>").join(" ")
@@ -798,19 +799,21 @@
     if (!tb || !on) return;
     const chosen = (currentClass() || {}).id || null;
     if (chosen !== exClassId) { exClassId = chosen; exOverview = null; closeExamDetail(); }
-    if (!exClassId) { $("ex-packs").innerHTML = '<p class="small">Make a class first (Classes page).</p>'; $("ex-missed").innerHTML = ""; $("ex-help").innerHTML = ""; return; }
+    if (!exClassId) { $("ex-summary").innerHTML = $("ex-rungs").innerHTML = ""; $("ex-packs").innerHTML = '<p class="small">Make a class first (Classes page).</p>'; $("ex-missed").innerHTML = ""; $("ex-help").innerHTML = ""; return; }
     if (fresh || exLoadedFor !== exClassId) loadExamOverview();
   }
   async function loadExamOverview() {
     const id = exClassId;
     exLoadedFor = id;
+    $("ex-summary").innerHTML = '<p class="small">Loading…</p>';
+    $("ex-rungs").innerHTML = "";
     $("ex-packs").innerHTML = '<p class="small">Loading…</p>';
     $("ex-missed").innerHTML = "";
     $("ex-help").innerHTML = "";
     await loadExamData();
     const r = await tb.examOverview(id);
     if (exClassId !== id) return; // another class was chosen meanwhile
-    if (r.error) { exOverview = null; $("ex-packs").innerHTML = '<p class="problem">' + esc(r.error) + "</p>"; return; }
+    if (r.error) { exOverview = null; $("ex-summary").innerHTML = '<p class="problem">' + esc(r.error) + "</p>"; $("ex-packs").innerHTML = ""; return; }
     exOverview = r;
     drawExamOverview();
   }
@@ -868,6 +871,15 @@
     // EM5: grouped like the student's landing page, with a Mixed sets column; the table scrolls sideways on a phone.
     const g = exGrouped(r.packs.map((p) => p.id));
     const packs = g.blocks.concat(g.together);
+    // The overview first: student-packs in score brackets (TD.examBrackets). A redraw keeps the open ones open.
+    const open = [...$("ex-summary").querySelectorAll("details[open]")].map((d) => d.dataset.bracket);
+    $("ex-summary").innerHTML = !r.students.length ? '<p class="small">No students in this class yet.</p>' : TD.examBracketsHtml(TD.examBrackets(r.students, packs), exPackName, open);
+    // Rung pass rates: how many students have passed each rung of each pack (an older server doesn't send them).
+    $("ex-rungs").innerHTML = !r.students.length ? '<p class="small">No students in this class yet.</p>'
+      : packs.some((id) => !(r.average[id] || {}).rung_passed) ? '<p class="small">Rung pass rates need the newest version of the server.</p>'
+      : '<div class="table-wrap"><table class="ex-table"><thead><tr><th scope="col">Pack</th>' + [1, 2, 3, 4, 5].map((n) => '<th scope="col" class="num">Rung ' + n + "</th>").join("") + "</tr></thead><tbody>" +
+        packs.map((id) => '<tr><th scope="row">' + esc(exPackName(id)) + "</th>" + r.average[id].rung_passed.map((n, i) => '<td class="num" data-label="Rung ' + (i + 1) + '">' + Math.round((100 * n) / r.students.length) + "% <span class=\"small\">(" + n + ")</span></td>").join("") + "</tr>").join("") +
+        "</tbody></table></div>";
     const rank = (c) => (c.passed ? 6 : c.reached) * 1000 + (c.secured == null ? 0 : c.secured) * 2 + (c.best_pct == null ? -1 : c.best_pct) / 100;
     const cols = [{ key: "name", label: "Student", cmp: (a, b) => a.nickname.localeCompare(b.nickname) }].concat(packs.map((id) => ({ key: "pack:" + id, label: exPackName(id),
       cmp: (a, b) => rank(a.packs[id]) - rank(b.packs[id]) })),
@@ -915,11 +927,16 @@
     if (who) openExamDetail(who.dataset.exStudent);
   });
 
+  $("ex-summary").addEventListener("click", (e) => {
+    const who = e.target.closest("button[data-ex-student]");
+    if (who) openExamDetail(who.dataset.exStudent);
+  });
+
   // One student's attempts, newest first (teacher-api exam_student_detail checks they are in the class): question,
   // rung, first or retry, score, each mark point (✓ or ✗, auto or self), notes, time, and the code of attempts that
   // lost marks while it is kept (30 days), shown as on the Misconceptions page.
   function closeExamDetail() { $("ex-detail-section").hidden = true; $("ex-detail").innerHTML = ""; }
-  $("ex-detail-close").addEventListener("click", () => { closeExamDetail(); const b = $("ex-packs").querySelector("button[data-ex-student]"); if (b) b.focus(); });
+  $("ex-detail-close").addEventListener("click", () => { closeExamDetail(); const b = $("ex-summary").querySelector("details[open] button[data-ex-student], summary"); if (b) b.focus(); });
   async function openExamDetail(nickname) {
     const data = collect();
     const id = data && Object.keys(data.students).find((k) => data.students[k].name === nickname);

@@ -325,27 +325,68 @@
   // student's unit cards: 1-3 red, 4-6 amber, 7-9 green, 10 light green). { cls, label: "Level 8", rag }.
   const levelBand = (level) => Secured.levelBand(level);
 
-  // The summary tiles on the Students page, in order. Each student is in exactly one (summaryTileOf), and each tile's
-  // colour is one the unit cards use: the freshness ramp for a secured average, the level ramp for a student with
-  // nothing secured yet (by their average level), grey for a student with no placed unit.
-  // A student with a secured unit is counted by the band of their secured average (Secured.band): an average between
-  // two bands takes the one below, so 95% is Fresh and 85% Fading, and only 100% is Secured.
-  // Each tile has a row (prompt 25): the Students page shows them in two labelled rows, SUMMARY_ROWS: the four freshness tiles, then
-  // the five level tiles (Placement to do last).
+  // The summary tiles on the Students page, in order. They count student-units (one student's one unit) across the
+  // whole class, not students: every cell of the table below them is counted in at most one tile, by cellTileOf. Each
+  // tile's colour is that cell's chip: the freshness ramp for a secured unit, the level ramp for a placed unit that
+  // isn't secured, grey for a unit whose quick check isn't finished. A unit not started is in no tile.
+  // Each tile has a row (prompt 25): the Students page shows them in two labelled rows, SUMMARY_ROWS: the four
+  // freshness tiles, then the five level tiles (Placement to do last).
   const SUMMARY_TILES = [
-    { key: "gold", cls: "gold", row: "freshness", label: "Secured (100%)", note: "secured average 100%" },
-    { key: "fresh", cls: "fresh", row: "freshness", label: "Fresh (90%)", note: "secured average 90% to 99%" },
-    { key: "fading", cls: "fading", row: "freshness", label: "Fading (80%)", note: "secured average 80% to 89%" },
-    { key: "soon", cls: "soon", row: "freshness", label: "Revisit soon (under 80%)", note: "secured average under 80%" },
-    { key: "lv-red", cls: "lv-red", row: "level", label: "Levels 1 to 3: still learning", note: "nothing secured yet, average level 1 to 3" },
-    { key: "lv-amber", cls: "lv-amber", row: "level", label: "Levels 4 to 6: still learning", note: "nothing secured yet, average level 4 to 6" },
-    { key: "lv-green", cls: "lv-green", row: "level", label: "Levels 7 to 9: still learning", note: "nothing secured yet, average level 7 to 9" },
-    { key: "lv-top", cls: "lv-top", row: "level", label: "Level 10: not secured yet", note: "nothing secured yet, average level 10" },
-    { key: "none", cls: "none", row: "level", label: Secured.PLACEMENT_TO_DO, note: "no quick check finished yet, or no unit started" }, // review finding N2: one phrase
+    { key: "gold", cls: "gold", row: "freshness", label: "Secured (100%)", note: "secured units at 100%" },
+    { key: "fresh", cls: "fresh", row: "freshness", label: "Fresh (90%)", note: "secured units at 90%" },
+    { key: "fading", cls: "fading", row: "freshness", label: "Fading (80%)", note: "secured units at 80%" },
+    { key: "soon", cls: "soon", row: "freshness", label: "Revisit soon (under 80%)", note: "secured units under 80%" },
+    { key: "lv-red", cls: "lv-red", row: "level", label: "Levels 1 to 3: still learning", note: "units at level 1 to 3, not secured" },
+    { key: "lv-amber", cls: "lv-amber", row: "level", label: "Levels 4 to 6: still learning", note: "units at level 4 to 6, not secured" },
+    { key: "lv-green", cls: "lv-green", row: "level", label: "Levels 7 to 9: still learning", note: "units at level 7 to 9, not secured" },
+    { key: "lv-top", cls: "lv-top", row: "level", label: "Level 10: not secured yet", note: "units at level 10, not secured" },
+    { key: "none", cls: "none", row: "level", label: Secured.PLACEMENT_TO_DO, note: "units started, quick check not finished" }, // review finding N2: one phrase
   ];
   const SUMMARY_ROWS = [{ id: "freshness", label: "Freshness" }, { id: "level", label: "Level" }];
-  // A secured average is at least 50% (every secured score is), so anything under 80% is Revisit soon.
-  const summaryTileOf = (r) => (r.average != null ? Secured.band(r.average).cls : r.levelBand ? r.levelBand.cls : "none");
+
+  // The Exam Mode page's overview: student-packs (one student's one pack) in score brackets, by the student's best
+  // score on the pack's full questions (best_pct, a whole number; not the secured score, which is never under 50%).
+  // A pack with no full question answered is in no bracket. students: exam.js classOverview's.
+  const EXAM_BRACKETS = [
+    { key: "b90", label: "90% and above", min: 90 },
+    { key: "b70", label: "70% to 89%", min: 70 },
+    { key: "b50", label: "50% to 69%", min: 50 },
+    { key: "b21", label: "21% to 49%", min: 21 },
+    { key: "b0", label: "20% and below", min: 0 },
+  ];
+  // packIds: the order each student's packs are listed in. -> [{ key, label, min, count, students: [{ nickname,
+  // packs: [{ id, pct }] }] }], students by name.
+  function examBrackets(students, packIds) {
+    const out = EXAM_BRACKETS.map((b) => Object.assign({ count: 0, students: [] }, b));
+    for (const s of (students || []).slice().sort((a, b) => a.nickname.localeCompare(b.nickname))) {
+      for (const id of packIds) {
+        const pct = (s.packs[id] || {}).best_pct;
+        if (pct == null) continue;
+        const b = out.find((x) => pct >= x.min);
+        b.count += 1;
+        let who = b.students[b.students.length - 1];
+        if (!who || who.nickname !== s.nickname) b.students.push((who = { nickname: s.nickname, packs: [] }));
+        who.packs.push({ id, pct });
+      }
+    }
+    return out;
+  }
+  // One fold-out per bracket: "10 packs at 90% and above", opening to the students and their packs there.
+  // openKeys: the brackets to draw open.
+  function examBracketsHtml(brackets, packName, openKeys) {
+    return brackets.map((b) => {
+      const head = "<strong>" + b.count + (b.count === 1 ? " pack" : " packs") + "</strong> at " + b.label;
+      if (!b.count) return '<p class="ex-bracket ex-bracket-empty">' + head + "</p>";
+      return '<details class="ex-bracket" data-bracket="' + b.key + '"' + ((openKeys || []).includes(b.key) ? " open" : "") + "><summary>" + head + "</summary><ul>" +
+        b.students.map((s) => '<li><button type="button" class="ex-name" data-ex-student="' + htmlEsc(s.nickname) + '">' + htmlEsc(s.nickname) + "</button>: " +
+          s.packs.map((p) => htmlEsc(packName(p.id)) + " (" + p.pct + "%)").join(", ") + "</li>").join("") + "</ul></details>";
+    }).join("");
+  }
+  // The one rule for what a cell is, used by both the tiles' counts and the table's chips (overviewCell), so the two
+  // can't drift apart: the tile key (also the chip's colour class) of scoreTable's cell, or null for a unit not started.
+  // A secured score is at least 50%, so anything under 80% is Revisit soon.
+  const cellTileOf = (c) => (!c || !c.started ? null : !c.placed ? "none" : c.secured ? c.band.cls : c.levelBand.cls);
+  const unitCountText = (n) => n + (n === 1 ? " unit" : " units");
 
   // One row per student, one cell per unit in unitIds. A cell has unitCell's fields (tooEasy and tooHard: the student
   // pressed that button in the unit), plus tooEasyAt and tooHardAt (the newest press), placed, and:
@@ -354,7 +395,7 @@
   //   - not started, or placement to do (grey): score, band and levelBand null.
   // A student's average (studentAverage, below) counts only averageUnitIds: the units of the class's stage. The table
   // can show more units than that (the Students page shows every unit): those still have their cells, but they never
-  // change an average, a tile or the RAG. averageUnitIds left out: every unit in unitIds counts.
+  // change an average or the RAG. The tiles count every cell the table shows, in or out of the stage (cellTileOf). averageUnitIds left out: every unit in unitIds counts.
   // The class average per unit is of the students who have secured it; a unit outside averageUnitIds has none
   // (counted false).
   function scoreTable(data, unitIds, now, averageUnitIds) {
@@ -382,10 +423,13 @@
       const times = data.attempts.filter((a) => a.studentId === id).map((a) => a.at).sort();
       return Object.assign({ studentId: id, name: s.name, cells }, studentAverage(cells, avgUnits), { lastActive: times[times.length - 1] || null });
     });
-    // green, amber, red and notPlaced: the RAG counts (as the class scores export's RAG column). tiles: the summary
-    // tiles' counts (SUMMARY_TILES), each student in one tile.
+    // green, amber, red and notPlaced: the RAG counts of students (as the class scores export's RAG column). tiles: the
+    // summary tiles' counts of student-units (SUMMARY_TILES), one for every cell of every row that cellTileOf places.
     const summary = { green: 0, amber: 0, red: 0, notPlaced: 0, tiles: Object.fromEntries(SUMMARY_TILES.map((t) => [t.key, 0])) };
-    for (const r of rows) { summary[r.rag || "notPlaced"] += 1; r.summaryTile = summaryTileOf(r); summary.tiles[r.summaryTile] += 1; }
+    for (const r of rows) {
+      summary[r.rag || "notPlaced"] += 1;
+      for (const u of unitIds) { const key = cellTileOf(r.cells[u]); if (key) summary.tiles[key] += 1; }
+    }
     const unitAverages = unitIds.map((u) => {
       const counted = avgUnits.includes(u);
       const xs = counted ? rows.map((r) => r.cells[u].score).filter((x) => x != null) : [];
@@ -395,8 +439,8 @@
     return { rows, summary, unitAverages };
   }
 
-  // The one rule for a student's average, used everywhere an average is shown (scoreTable: the Students table, its
-  // tiles and Average column, the teacher's student page and the Class scores export). cells: scoreTable's cells;
+  // The one rule for a student's average, used everywhere an average is shown (scoreTable: the Students table's
+  // Average column, the teacher's student page and the Class scores export). cells: scoreTable's cells;
   // unitIds: the units that count, the class's stage's (Curriculum.stageUnits). The average of their secured units;
   // with none secured, their average level over their placed units instead (averageLevel, in the level's colour); with
   // no placed unit, neither. startedAny: whether any of those units is started, so a student with no placed unit reads
@@ -470,15 +514,16 @@
   // sort order never change because of it.
   function overviewCell(c, flagsHtml, pasteHtml) {
     const paste = pasteHtml ? " " + pasteHtml : "";
-    if (!c || !c.started) return { fresh: NOT_STARTED_HTML, level: NOT_STARTED_HTML + paste };
+    const tile = cellTileOf(c); // the same rule the summary tiles count by
+    if (!tile) return { fresh: NOT_STARTED_HTML, level: NOT_STARTED_HTML + paste };
     const placement = c.placementStatus === "done" ? "Placement: started at " + c.placementStart : "Placement: " + PLACEMENT_STATUS[c.placementStatus];
-    const fresh = !c.placed ? PLACEMENT_GREY_HTML
-      : c.secured ? '<span class="rag rag-' + c.band.cls + '">' + c.score + "% · " + htmlEsc(c.band.label) + "</span>"
+    const fresh = tile === "none" ? PLACEMENT_GREY_HTML
+      : c.secured ? '<span class="rag rag-' + tile + '">' + c.score + "% · " + htmlEsc(c.band.label) + "</span>"
       : '<span class="small">Not secured yet</span>';
     const flags = flagsHtml && (c.tooEasy || c.tooHard) ? flagsHtml(c) : "";
     // While the quick check isn't finished: the student's own blue "Placement to do" chip, never a level.
     const level = (c.placementToDo ? PLACEMENT_TO_DO_HTML
-      : c.placed && !c.secured ? '<span class="rag rag-' + c.levelBand.cls + '">' + htmlEsc(c.levelBand.label) + "</span>" : '<span class="lvl">Level ' + c.level + "</span>") +
+      : c.placed && !c.secured ? '<span class="rag rag-' + tile + '">' + htmlEsc(c.levelBand.label) + "</span>" : '<span class="lvl">Level ' + c.level + "</span>") +
       paste + (c.complete ? ' <span class="badge-complete" title="Passed a level 10 task">★ Complete</span>' : "") +
       '<br><span class="small">' + htmlEsc(placement) + "</span>" + (flags ? "<br>" + flags : "");
     return { fresh, level };
@@ -852,7 +897,7 @@
     FAILS_IN_A_ROW_ALERT, TOP_FAILED_TASKS, BUTTON_NAMES, PLACEMENT_STATUS, FULL_COLUMNS,
     collect, overviewRows, sortOverview, filterByName, taskStats, misconceptionStats, quickLook,
     detailRows, filterDetail, mostFailedTasks, workshop, BUILDER_MAX_TASKS, spreadLevels, buildSpread, swapOptions, addOptions, toCsv, fullExportRows, fullExportCsv, dataDictionaryCsv, assignmentStats,
-    lastButtonPresses, ragOf, levelBand, SUMMARY_TILES, SUMMARY_ROWS, summaryTileOf, scoreTable, studentAverage, sortScoreTable, studentDetail, classScoresCsv,
+    lastButtonPresses, ragOf, levelBand, SUMMARY_TILES, SUMMARY_ROWS, EXAM_BRACKETS, examBrackets, examBracketsHtml, cellTileOf, unitCountText, scoreTable, studentAverage, sortScoreTable, studentDetail, classScoresCsv,
     overviewGroups, overviewCell, overviewAverage, overviewTablesHtml, pasteFlagHtml, PASTE_FLAGGED, levelShown, FAILURE_NAMES, failureName,
   };
 });

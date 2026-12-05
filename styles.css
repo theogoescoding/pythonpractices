@@ -1226,3 +1226,9 @@ a.assignment-task:hover { border-color: var(--text); }
 .ex-band { display: inline-block; font-size: .85rem; border: 1px solid var(--border); border-radius: 999px; padding: 0 .45rem; }
 .em-scores { border-collapse: collapse; width: 100%; }
 .em-scores th, .em-scores td { border: 1px solid var(--border); padding: .35rem .6rem; text-align: left; }
+/* Exam Mode overview: one fold-out per score bracket, and the closed detail below it. */
+.ex-bracket { margin: .4rem 0; padding: .5rem .8rem; border: 2px solid var(--border); border-radius: 8px; background: var(--card); overflow-wrap: break-word; }
+.ex-bracket summary, .ex-deeper > summary { cursor: pointer; }
+.ex-bracket-empty { color: var(--muted); }
+.ex-deeper { margin: 1rem 0; }
+.ex-deeper > summary { font-weight: 700; }

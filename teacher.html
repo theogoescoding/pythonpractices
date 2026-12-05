@@ -240,7 +240,7 @@
         <summary>More about the colours</summary>
         <p class="small">A secured unit never falls below 50%, so it is never red. An average of several units can fall between these bands, and takes the band below it.
           A unit stays grey until the student has done its placement test. A placed unit that isn't secured yet shows its level in that level's colour, never 0%.
-          A student's average is of their secured units; the summary tiles count each student once, by that average or, with nothing secured yet, by their average level.
+          A student's average is of their secured units. The tiles above count units, not students: one student's one unit counts once, so they match the cells in the tables (every unit shown, for the whole class, whatever the name filter shows). Units not started are in no tile.
           A unit is secured after two level 10 passes with no hints (a pass after "Show me how" doesn't count). It stays at 100% for a week after the last
           level 10 pass, then drops 10 points for each full week (90%, 80%, 70%, 60%), never below its floor, and one more
           level 10 pass with no hints brings it back to 100%. The floor is 50% at first and 10 points higher after each return to 100%, so after five returns it is 100% and the unit stays secured.</p>
@@ -251,7 +251,7 @@
       <section class="teacher-section" data-collapse="students">
       <h3>Secured score per unit</h3>
       <p class="small">Two rows per student, one column per unit. The units are in blocks, one per group (A-level too). Select a block's heading to close or open it; this browser remembers which you closed.
-        Averages and the tiles count only the units for the class's stage; other units still show as columns.
+        Averages count only the units for the class's stage; other units still show as columns. The tiles count every unit shown.
         Select a column heading to sort. Select it again to reverse the order. Unit columns sort by secured score, and every table follows the same order. Select a name to open that student.
         The Freshness row shows the secured score and its label (or Not secured yet). The Level row shows the level (in its colour while the unit isn't secured yet),
         the placement result, <span class="badge-complete">★ Complete</span> once a level 10 task is passed, and these flags, with the time of the newest press:</p>
@@ -497,10 +497,22 @@
           <p class="small">On by default for GCSE classes, off for KS3 and A-level. When it's off, your students don't see Exam Mode. Their work so far is kept.</p>
           <p id="ex-status" class="small" role="status"></p>
         </section>
+        <section class="teacher-section" data-collapse="exam-summary">
+          <h3>How the class is doing</h3>
+          <p class="small">Each student's packs, counted across the class, by their best score on the pack's full questions. Packs with no full question answered aren't counted. Select a line to see who is there.</p>
+          <div id="ex-summary" aria-live="polite"></div>
+        </section>
+        <details class="ex-deeper">
+        <summary>Look closer: packs, rung pass rates, mark points and help used</summary>
         <section class="teacher-section" data-collapse="exam-packs">
           <h3>Packs</h3>
           <p class="small">For each pack: the rung each student has reached, and their first-attempt and best scores on its full questions. Select a student's name to see their attempts.</p>
           <div id="ex-packs" aria-live="polite"></div>
+        </section>
+        <section class="teacher-section" data-collapse="exam-rungs">
+          <h3>Rung pass rates</h3>
+          <p class="small">The share of the class (and number of students) who have passed each rung.</p>
+          <div id="ex-rungs"></div>
         </section>
         <section class="teacher-section" data-collapse="exam-board">
           <h3>Exam leaderboard</h3>
@@ -517,6 +529,7 @@
           <p class="small">For each question: the share of mark points students checked themselves (when the marker couldn't decide), and the share of attempts where they used "Say it simply".</p>
           <div id="ex-help"></div>
         </section>
+        </details>
         <section id="ex-detail-section" class="ex-detail" hidden aria-labelledby="ex-detail-h">
           <h3 id="ex-detail-h" tabindex="-1"></h3>
           <p><button type="button" id="ex-detail-close" class="secondary">Close</button></p>

@@ -756,7 +756,9 @@
       const cells = out.map((s) => s.packs[p.id]);
       const firsts = cells.filter((c) => c.first_pct != null), bests = cells.filter((c) => c.best_pct != null);
       average[p.id] = { reached: mean(cells.map((c) => c.reached)), first_pct: firsts.length ? Math.round(mean(firsts.map((c) => c.first_pct))) : null,
-        best_pct: bests.length ? Math.round(mean(bests.map((c) => c.best_pct))) : null, students: cells.length, passed: cells.filter((c) => c.passed).length };
+        best_pct: bests.length ? Math.round(mean(bests.map((c) => c.best_pct))) : null, students: cells.length, passed: cells.filter((c) => c.passed).length,
+        // How many students have passed each rung, 1 to 5 (the landing card's rule, rungStatus).
+        rung_passed: [1, 2, 3, 4, 5].map((n) => students.filter((s) => rungStatus(p, n, s.recs).passed).length) };
     }
     const missed = [];
     for (const p of packs) {
