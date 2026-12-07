@@ -59,7 +59,11 @@
   --lvl-green: #4fcb7d;     /* levels 7-9 */
   --lvl-top: #a8f0c4;       /* level 10: light green */
   --grade9: #8e24aa;        /* Exam Mode grade 9: purple, used by no other tile */
-  --rag-none: #d0d4dc;      /* grey: placement to do (teacher view's Freshness) */
+  --em-done: #00796b;       /* Exam Mode completed pack: teal, used by no Level or Freshness tile */
+  --on-em-done: #ffffff;
+  --em-done-ink: #00574d;
+  --em-done-bg: #e6f4f1;
+  --rag-none: #d0d4dc;     /* grey: placement to do (teacher view's Freshness) */
   --placement-bg: #ffffff;  /* "Placement to do" (student cards): a dashed blue outline, blue text */
   --placement-ink: #1f4fd1;
   color-scheme: light;
@@ -93,6 +97,10 @@
   --exam: #ff9ab4;
   --on-exam: #0b1220;
   --exam-ink: #ff9ab4;
+  --em-done: #4dd0c0;
+  --on-em-done: #0b1220;
+  --em-done-ink: #7ee8da;
+  --em-done-bg: #10302c;
   --tok-k: #d6a8ff;
   --tok-s: #8fe0a3;
   --tok-n: #ffb27a;
@@ -132,6 +140,10 @@
   --exam: #ffa3c0;
   --on-exam: #000000;
   --exam-ink: #ffa3c0;
+  --em-done: #5ef0dc;
+  --on-em-done: #000000;
+  --em-done-ink: #5ef0dc;
+  --em-done-bg: #000000;
   --tok-k: #ffb3ff;
   --tok-s: #9dffb0;
   --tok-n: #ffd27a;
@@ -1226,6 +1238,21 @@ a.assignment-task:hover { border-color: var(--text); }
 .ex-grid th, .ex-grid td { min-width: 9.5rem; }
 .ex-grid th:first-child { min-width: 8rem; position: sticky; left: 0; background: var(--card); z-index: 1; }
 .ex-grid .ex-group th { text-align: center; background: var(--code-bg); }
+/* Student fixes after first use: completed packs, collapsible sections, the finish panel */
+.em-pack-card.em-completed { border-left-color: var(--em-done); background: var(--em-done-bg); }
+.em-badge-completed { display: inline-block; background: var(--em-done); color: var(--on-em-done); border-radius: 999px; padding: .05rem .6rem; font-weight: 700; font-size: .85rem; vertical-align: middle; }
+.em-completed-on { color: var(--em-done-ink); font-weight: 600; margin: .1rem 0; }
+.em-section { margin: 1rem 0; border: 2px solid var(--border); border-radius: 10px; padding: 0 1rem; background: var(--card); }
+.em-section > summary { cursor: pointer; padding: .6rem 0; font-size: 1.15rem; font-weight: 700; display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; }
+.em-section[open] > summary { border-bottom: 1px solid var(--border); }
+.em-section-count { font-size: .95rem; font-weight: 600; color: var(--exam-ink); }
+.em-finish { border: 2px solid var(--exam-ink); border-radius: 10px; padding: .5rem 1rem; margin: 1rem 0; background: var(--card); }
+.em-finish h3 { margin: .2rem 0; }
+.em-finish p { margin: .4rem 0; }
+.em-finish-actions { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; }
+.em-finish-actions .em-continue { margin-right: 0; font-size: 1.05rem; }
+.em-secondary-link { display: inline-block; border: 2px solid var(--exam); color: var(--exam-ink); border-radius: 8px; padding: .35rem .9rem; font-weight: 700; text-decoration: none; background: var(--card); }
+.em-secondary-link:hover { text-decoration: underline; }
 .ex-band { display: inline-block; font-size: .85rem; border: 1px solid var(--border); border-radius: 999px; padding: 0 .45rem; }
 .em-scores { border-collapse: collapse; width: 100%; }
 .em-scores th, .em-scores td { border: 1px solid var(--border); padding: .35rem .6rem; text-align: left; }

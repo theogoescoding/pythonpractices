@@ -1622,14 +1622,14 @@
    "title": "Plant sale",
    "marks": 4,
    "context": "exam",
-   "stem": "A school plant sale sells 5 pots. This program should output the total takings and how many pots cost more than Â£3, after the loop. There are two errors in the program.",
+   "stem": "A school plant sale sells 5 pots. This program should output the total takings and how many pots cost more than £3, after the loop. There are two errors in the program.",
    "blocks": [
     "B6",
     "B2"
    ],
    "rung": 4,
    "variant": "C",
-   "modelPython": "total = 0\ncount = 0\nfor pot in range(5):\n    price = float(input(\"Price: \"))\n    total = total + price\n    if price > 3:\n        count = count + 1\nprint(\"Total:\", total)\nprint(\"Over Â£3:\", count)\n",
+   "modelPython": "total = 0\ncount = 0\nfor pot in range(5):\n    price = float(input(\"Price: \"))\n    total = total + price\n    if price > 3:\n        count = count + 1\nprint(\"Total:\", total)\nprint(\"Over £3:\", count)\n",
    "tests": [
     {
      "id": "five",
@@ -1650,7 +1650,7 @@
     }
    ],
    "activity": {
-    "code": "total = 0\ncount = 0\nfor pot in range(5):\n    price = float(input(\"Price: \"))\n    print(total + price)\n    if price > 3:\n        count = count\nprint(\"Total:\", total)\nprint(\"Over Â£3:\", count)",
+    "code": "total = 0\ncount = 0\nfor pot in range(5):\n    price = float(input(\"Price: \"))\n    print(total + price)\n    if price > 3:\n        count = count\nprint(\"Total:\", total)\nprint(\"Over £3:\", count)",
     "errors": [
      {
       "line": 5,

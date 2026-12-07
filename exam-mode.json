@@ -4669,7 +4669,7 @@
    "mistakes": [
     {
      "id": "wrong-way-round",
-     "text": "input(\"â€¦\") = age: the assignment the wrong way round (OCR 2025 6(a)(i))"
+     "text": "input(\"…\") = age: the assignment the wrong way round (OCR 2025 6(a)(i))"
     },
     {
      "id": "quotes-round-variable",
@@ -5531,7 +5531,7 @@
          },
          {
           "code": "print(shoeSize, skaterName)",
-          "why": "This shows the two values but none of the message, so it doesn't say Skates size â€¦ for â€¦."
+          "why": "This shows the two values but none of the message, so it doesn't say Skates size … for …."
          }
         ]
        }
@@ -6824,13 +6824,13 @@
    ],
    "judgementCalls": [
     {
-     "text": "input(\"â€¦\") = name (the wrong way round): Python can't read it, so the marker turns the line round to mark the rest. The answer loses only the mark for the variable that line should have stored, with its own feedback line. It isn't also penalised as a syntax slip."
+     "text": "input(\"…\") = name (the wrong way round): Python can't read it, so the marker turns the line round to mark the rest. The answer loses only the mark for the variable that line should have stored, with its own feedback line. It isn't also penalised as a syntax slip."
     },
     {
      "text": "A space in a given name (member num = input()): Python can't read it, so the whole answer goes to \"check yourself\" (decision 5's strict path). The rung 5 test answer for a changed identifier uses membernum instead, which Python can read and which loses MP2."
     },
     {
-     "text": "input used as a variable name (input = input(\"â€¦\")) loses the mark for the variable it should have been stored in. A later line such as memberNum = input(\"â€¦\") still gets its mark: it is right as an examiner reads it, though real Python would stop there."
+     "text": "input used as a variable name (input = input(\"…\")) loses the mark for the variable it should have been stored in. A later line such as memberNum = input(\"…\") still gets its mark: it is right as an examiner reads it, though real Python would stop there."
     },
     {
      "text": "Postcode: the prompt can be shown inside input() or by a print() just before it; both get MP1. The check ignores case and a missing colon or trailing space (enter your postcode is fine; decision 35); a different prompt (Postcode: ) doesn't get it. Marked on the code, not by running it."
@@ -6900,20 +6900,20 @@
      "context": "familiar",
      "rider": null,
      "opening": "Write a program that:",
-     "stem": "A zoo's ticket machine charges Â£6 for a child and Â£10 for an adult.",
+     "stem": "A zoo's ticket machine charges £6 for a child and £10 for an adult.",
      "bullets": [
       "takes the ticket type as input (adult or child)",
       "checks whether the ticket type is child",
-      "outputs Â£6 for a child, otherwise Â£10."
+      "outputs £6 for a child, otherwise £10."
      ],
-     "sayItSimply": "Ask which ticket: adult or child. If it is child, show Â£6. Otherwise show Â£10.",
+     "sayItSimply": "Ask which ticket: adult or child. If it is child, show £6. Otherwise show £10.",
      "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
      "blocks": [
       "B1",
       "B2"
      ],
-     "modelPython": "ticket = input(\"Adult or child? \")\nif ticket == \"child\":\n    print(\"Â£6\")\nelse:\n    print(\"Â£10\")\n",
-     "modelERL": "ticket = input(\"Adult or child? \")\nif ticket == \"child\" then\n    print(\"Â£6\")\nelse\n    print(\"Â£10\")\nendif",
+     "modelPython": "ticket = input(\"Adult or child? \")\nif ticket == \"child\":\n    print(\"£6\")\nelse:\n    print(\"£10\")\n",
+     "modelERL": "ticket = input(\"Adult or child? \")\nif ticket == \"child\" then\n    print(\"£6\")\nelse\n    print(\"£10\")\nendif",
      "expectedWords": [
       "child",
       "adult"
@@ -6928,10 +6928,10 @@
         "adult"
        ],
        "expectText": [
-        "Â£6"
+        "£6"
        ],
        "expectNotText": [
-        "Â£10"
+        "£10"
        ]
       },
       {
@@ -6943,10 +6943,10 @@
         "adult"
        ],
        "expectText": [
-        "Â£10"
+        "£10"
        ],
        "expectNotText": [
-        "Â£6"
+        "£6"
        ]
       }
      ],
@@ -6983,8 +6983,8 @@
       {
        "id": "MP3",
        "block": "B2",
-       "text": "Outputs Â£6 for a child and Â£10 otherwise",
-       "feedback": "Show Â£6 under the if and Â£10 under else, so only one price is shown: print(\"Â£6\") â€¦ else: print(\"Â£10\").",
+       "text": "Outputs £6 for a child and £10 otherwise",
+       "feedback": "Show £6 under the if and £10 under else, so only one price is shown: print(\"£6\") … else: print(\"£10\").",
        "check": {
         "kind": "test",
         "rule": "prints_text",
@@ -7001,12 +7001,12 @@
      "penaliseOnceOn": "MP2",
      "guidance": [
       "Missing quote marks round child, or = for ==: penalised once, on MP2.",
-      "Â£6 or 6 are both fine."
+      "£6 or 6 are both fine."
      ],
      "testAnswers": [
       {
        "id": "M",
-       "code": "ticket = input(\"Adult or child? \")\nif ticket == \"child\":\n    print(\"Â£6\")\nelse:\n    print(\"Â£10\")\n",
+       "code": "ticket = input(\"Adult or child? \")\nif ticket == \"child\":\n    print(\"£6\")\nelse:\n    print(\"£10\")\n",
        "expected": {
         "MP1": 1,
         "MP2": 1,
@@ -7028,7 +7028,7 @@
       },
       {
        "id": "G1",
-       "code": "ticket = input(\"Ticket: \")\nif ticket == \"child\":\n    print(\"Â£6\")\nelse:\n    print(\"Â£10\")\n",
+       "code": "ticket = input(\"Ticket: \")\nif ticket == \"child\":\n    print(\"£6\")\nelse:\n    print(\"£10\")\n",
        "expected": {
         "MP1": 1,
         "MP2": 1,
@@ -7039,7 +7039,7 @@
       },
       {
        "id": "P1",
-       "code": "ticket = input(\"Ticket: \")\nif ticket == child:\n    print(\"Â£6\")\nelse:\n    print(\"Â£10\")\n",
+       "code": "ticket = input(\"Ticket: \")\nif ticket == child:\n    print(\"£6\")\nelse:\n    print(\"£10\")\n",
        "expected": {
         "MP1": 1,
         "MP2": 0,
@@ -7052,7 +7052,7 @@
       },
       {
        "id": "G2",
-       "code": "t = input(\"Adult or child? \")\nif t == \"child\":\n    print(\"Â£6\")\nelse:\n    print(\"Â£10\")\n",
+       "code": "t = input(\"Adult or child? \")\nif t == \"child\":\n    print(\"£6\")\nelse:\n    print(\"£10\")\n",
        "expected": {
         "MP1": 1,
         "MP2": 1,
@@ -7063,7 +7063,7 @@
       },
       {
        "id": "P2",
-       "code": "t = input(\"Adult or child? \")\nif t == \"child\":\n    print(\"Â£6\")\nprint(\"Â£10\")\n",
+       "code": "t = input(\"Adult or child? \")\nif t == \"child\":\n    print(\"£6\")\nprint(\"£10\")\n",
        "expected": {
         "MP1": 1,
         "MP2": 1,
@@ -7075,7 +7075,7 @@
       },
       {
        "id": "S",
-       "code": "ticket = input(\"Ticket: \")\nif ticket = \"child\":\n    print(\"Â£6\")\nelse:\n    print(\"Â£10\")\n",
+       "code": "ticket = input(\"Ticket: \")\nif ticket = \"child\":\n    print(\"£6\")\nelse:\n    print(\"£10\")\n",
        "expected": {
         "MP1": 1,
         "MP2": 0,
@@ -7129,7 +7129,7 @@
          },
          {
           "code": "if \"child\":",
-          "why": "This doesn't look at ticket at all. Text on its own counts as true, so every ticket would cost Â£6."
+          "why": "This doesn't look at ticket at all. Text on its own counts as true, so every ticket would cost £6."
          }
         ]
        },
@@ -7138,19 +7138,19 @@
         "options": [
          {
           "right": true,
-          "code": "    print(\"Â£6\")\nelse:\n    print(\"Â£10\")",
-          "erl": "    print(\"Â£6\")\nelse\n    print(\"Â£10\")\nendif"
+          "code": "    print(\"£6\")\nelse:\n    print(\"£10\")",
+          "erl": "    print(\"£6\")\nelse\n    print(\"£10\")\nendif"
          },
          {
           "mistake": "both-outputs",
-          "why": "print(\"Â£10\") isn't in an else, so it runs every time: a child sees Â£6 and Â£10.",
-          "code": "    print(\"Â£6\")\nprint(\"Â£10\")",
-          "erl": "    print(\"Â£6\")\nendif\nprint(\"Â£10\")"
+          "why": "print(\"£10\") isn't in an else, so it runs every time: a child sees £6 and £10.",
+          "code": "    print(\"£6\")\nprint(\"£10\")",
+          "erl": "    print(\"£6\")\nendif\nprint(\"£10\")"
          },
          {
-          "why": "The prices are the wrong way round: this charges a child Â£10.",
-          "code": "    print(\"Â£10\")\nelse:\n    print(\"Â£6\")",
-          "erl": "    print(\"Â£10\")\nelse\n    print(\"Â£6\")\nendif"
+          "why": "The prices are the wrong way round: this charges a child £10.",
+          "code": "    print(\"£10\")\nelse:\n    print(\"£6\")",
+          "erl": "    print(\"£10\")\nelse\n    print(\"£6\")\nendif"
          }
         ]
        }
@@ -7183,7 +7183,7 @@
         "mistake": "both-outputs",
         "reasons": [
          {
-          "text": "B shows one price. A has no else, so print(\"Â£10\") runs every time and a child sees both prices.",
+          "text": "B shows one price. A has no else, so print(\"£10\") runs every time and a child sees both prices.",
           "right": true
          },
          {
@@ -7316,7 +7316,7 @@
        "id": "MP3",
        "block": "B2",
        "text": "Outputs Slow down or OK correctly",
-       "feedback": "Show Slow down under the if and OK under else: print(\"Slow down\") â€¦ else: print(\"OK\").",
+       "feedback": "Show Slow down under the if and OK under else: print(\"Slow down\") … else: print(\"OK\").",
        "check": {
         "kind": "test",
         "rule": "prints_text",
@@ -7854,16 +7854,16 @@
      "title": "Delivery charge",
      "marks": 3,
      "context": "familiar",
-     "stem": "An online shop gives free delivery on orders of Â£25 or more.",
+     "stem": "An online shop gives free delivery on orders of £25 or more.",
      "blocks": [
       "B2"
      ],
      "rung": 2,
      "variant": "A",
-     "modelPython": "total = float(input(\"Order total: \"))\nif total >= 25:\n    print(\"Free delivery\")\nelse:\n    print(\"Delivery costs Â£3\")\n",
+     "modelPython": "total = float(input(\"Order total: \"))\nif total >= 25:\n    print(\"Free delivery\")\nelse:\n    print(\"Delivery costs £3\")\n",
      "tests": [],
      "activity": {
-      "code": "total = float(input(\"Order total: \"))\nif total >= 25:\n    print(\"Free delivery\")\nelse:\n    print(\"Delivery costs Â£3\")\n",
+      "code": "total = float(input(\"Order total: \"))\nif total >= 25:\n    print(\"Free delivery\")\nelse:\n    print(\"Delivery costs £3\")\n",
       "items": [
        {
         "type": "choice",
@@ -8008,28 +8008,28 @@
      "title": "Garden centre",
      "marks": 3,
      "context": "familiar",
-     "stem": "A garden centre sells plants for Â£2 each, or Â£1.50 each when you buy 10 or more.",
+     "stem": "A garden centre sells plants for £2 each, or £1.50 each when you buy 10 or more.",
      "blocks": [
       "B2"
      ],
      "rung": 2,
      "variant": "C",
-     "modelPython": "plants = int(input(\"How many plants? \"))\nif plants < 10:\n    print(\"Price: Â£2 each\")\nelse:\n    print(\"Price: Â£1.50 each\")\n",
+     "modelPython": "plants = int(input(\"How many plants? \"))\nif plants < 10:\n    print(\"Price: £2 each\")\nelse:\n    print(\"Price: £1.50 each\")\n",
      "tests": [],
      "activity": {
-      "code": "plants = int(input(\"How many plants? \"))\nif plants < 10:\n    print(\"Price: Â£2 each\")\nelse:\n    print(\"Price: Â£1.50 each\")\n",
+      "code": "plants = int(input(\"How many plants? \"))\nif plants < 10:\n    print(\"Price: £2 each\")\nelse:\n    print(\"Price: £1.50 each\")\n",
       "items": [
        {
         "type": "choice",
-        "prompt": "Which of these inputs makes the program output Price: Â£1.50 each?",
+        "prompt": "Which of these inputs makes the program output Price: £1.50 each?",
         "verify": {
          "optionsAreInputs": true,
-         "output": "Price: Â£1.50 each"
+         "output": "Price: £1.50 each"
         },
         "options": [
          {
           "text": "9",
-          "why": "9 < 10 is true, so the if part runs: Â£2 each."
+          "why": "9 < 10 is true, so the if part runs: £2 each."
          },
          {
           "text": "10",
@@ -8037,11 +8037,11 @@
          },
          {
           "text": "5",
-          "why": "5 < 10 is true, so the if part runs: Â£2 each."
+          "why": "5 < 10 is true, so the if part runs: £2 each."
          },
          {
           "text": "1",
-          "why": "1 < 10 is true, so the if part runs: Â£2 each."
+          "why": "1 < 10 is true, so the if part runs: £2 each."
          }
         ]
        },
@@ -8076,9 +8076,9 @@
          "10"
         ],
         "accept": [
-         "Price: Â£1.50 each"
+         "Price: £1.50 each"
         ],
-        "why": "10 < 10 is false, because < doesn't include 10. So the else part runs: Price: Â£1.50 each."
+        "why": "10 < 10 is false, because < doesn't include 10. So the else part runs: Price: £1.50 each."
        }
       ]
      }
@@ -8195,11 +8195,11 @@
      "context": "familiar",
      "rider": null,
      "opening": "Complete the algorithm so that it:",
-     "stem": "A tennis club charges members aged 18 or over Â£30 a year, and younger members Â£15.",
+     "stem": "A tennis club charges members aged 18 or over £30 a year, and younger members £15.",
      "bullets": [
       "takes the member's age as input",
-      "outputs Adult fee: Â£30 if the age is 18 or over",
-      "otherwise outputs Junior fee: Â£15."
+      "outputs Adult fee: £30 if the age is 18 or over",
+      "otherwise outputs Junior fee: £15."
      ],
      "sayItSimply": "Fill each gap so 18-year-olds and anyone older get the adult fee, and everyone younger gets the junior fee.",
      "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
@@ -8207,8 +8207,8 @@
       "B1",
       "B2"
      ],
-     "modelPython": "age = int(input(\"Enter your age: \"))\nif age >= 18:\n    print(\"Adult fee: Â£30\")\nelse:\n    print(\"Junior fee: Â£15\")\n",
-     "modelERL": "age = input(\"Enter your age: \")\nif age >= 18 then\n    print(\"Adult fee: Â£30\")\nelse\n    print(\"Junior fee: Â£15\")\nendif",
+     "modelPython": "age = int(input(\"Enter your age: \"))\nif age >= 18:\n    print(\"Adult fee: £30\")\nelse:\n    print(\"Junior fee: £15\")\n",
+     "modelERL": "age = input(\"Enter your age: \")\nif age >= 18 then\n    print(\"Adult fee: £30\")\nelse\n    print(\"Junior fee: £15\")\nendif",
      "tests": [
       {
        "id": "17",
@@ -8260,7 +8260,7 @@
      "variant": "B",
      "activity": {
       "type": "complete",
-      "code": "age = int(input(\"Enter your age: \"))\nif ____ ____ 18:\n    print(\"Adult fee: Â£30\")\nelse:\n    ____(\"Junior fee: Â£15\")",
+      "code": "age = int(input(\"Enter your age: \"))\nif ____ ____ 18:\n    print(\"Adult fee: £30\")\nelse:\n    ____(\"Junior fee: £15\")",
       "gaps": [
        {
         "accept": [
@@ -8319,20 +8319,20 @@
      "context": "familiar",
      "rider": null,
      "opening": "Complete the algorithm so that it:",
-     "stem": "A hairdresser charges Â£20 for a cut and Â£45 for a colour.",
+     "stem": "A hairdresser charges £20 for a cut and £45 for a colour.",
      "bullets": [
       "takes the service as input (cut or colour)",
-      "outputs Â£20 for a cut",
-      "otherwise outputs Â£45."
+      "outputs £20 for a cut",
+      "otherwise outputs £45."
      ],
-     "sayItSimply": "Fill each gap so a cut shows Â£20 and anything else shows Â£45.",
+     "sayItSimply": "Fill each gap so a cut shows £20 and anything else shows £45.",
      "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
      "blocks": [
       "B1",
       "B2"
      ],
-     "modelPython": "service = input(\"Cut or colour? \")\nif service == \"cut\":\n    print(\"Â£20\")\nelse:\n    print(\"Â£45\")\n",
-     "modelERL": "service = input(\"Cut or colour? \")\nif service == \"cut\" then\n    print(\"Â£20\")\nelse\n    print(\"Â£45\")\nendif",
+     "modelPython": "service = input(\"Cut or colour? \")\nif service == \"cut\":\n    print(\"£20\")\nelse:\n    print(\"£45\")\n",
+     "modelERL": "service = input(\"Cut or colour? \")\nif service == \"cut\" then\n    print(\"£20\")\nelse\n    print(\"£45\")\nendif",
      "tests": [
       {
        "id": "cut",
@@ -8343,10 +8343,10 @@
         "colour"
        ],
        "expectText": [
-        "Â£20"
+        "£20"
        ],
        "expectNotText": [
-        "Â£45"
+        "£45"
        ]
       },
       {
@@ -8358,10 +8358,10 @@
         "colour"
        ],
        "expectText": [
-        "Â£45"
+        "£45"
        ],
        "expectNotText": [
-        "Â£20"
+        "£20"
        ]
       }
      ],
@@ -8369,7 +8369,7 @@
      "variant": "C",
      "activity": {
       "type": "complete",
-      "code": "service = input(\"Cut or colour? \")\nif service ____ ____:\n    print(____)\nelse:\n    print(\"Â£45\")",
+      "code": "service = input(\"Cut or colour? \")\nif service ____ ____:\n    print(____)\nelse:\n    print(\"£45\")",
       "gaps": [
        {
         "accept": [
@@ -8400,18 +8400,18 @@
        },
        {
         "accept": [
-         "\"Â£20\"",
-         "'Â£20'"
+         "\"£20\"",
+         "'£20'"
         ],
-        "why": "A cut costs Â£20, and the price is text, so it goes in quote marks: \"Â£20\".",
+        "why": "A cut costs £20, and the price is text, so it goes in quote marks: \"£20\".",
         "wrong": [
          {
-          "answer": "\"Â£45\"",
-          "why": "That's the price of a colour. This line runs for a cut: \"Â£20\"."
+          "answer": "\"£45\"",
+          "why": "That's the price of a colour. This line runs for a cut: \"£20\"."
          },
          {
-          "answer": "Â£20",
-          "why": "Text must be in quote marks: \"Â£20\"."
+          "answer": "£20",
+          "why": "Text must be in quote marks: \"£20\"."
          }
         ]
        }
@@ -8582,13 +8582,13 @@
      "title": "Coffee cart",
      "marks": 4,
      "context": "exam",
-     "stem": "A coffee cart charges Â£2.50 for a small coffee and Â£3.50 for any other size. This program should output the price for the size entered. There are two errors in the program.",
+     "stem": "A coffee cart charges £2.50 for a small coffee and £3.50 for any other size. This program should output the price for the size entered. There are two errors in the program.",
      "blocks": [
       "B2"
      ],
      "rung": 4,
      "variant": "C",
-     "modelPython": "size = input(\"Small or large? \")\nif size == \"small\":\n    print(\"Â£2.50\")\nelse:\n    print(\"Â£3.50\")\n",
+     "modelPython": "size = input(\"Small or large? \")\nif size == \"small\":\n    print(\"£2.50\")\nelse:\n    print(\"£3.50\")\n",
      "tests": [
       {
        "id": "small",
@@ -8599,10 +8599,10 @@
         "large"
        ],
        "expectText": [
-        "Â£2.50"
+        "£2.50"
        ],
        "expectNotText": [
-        "Â£3.50"
+        "£3.50"
        ]
       },
       {
@@ -8614,15 +8614,15 @@
         "large"
        ],
        "expectText": [
-        "Â£3.50"
+        "£3.50"
        ],
        "expectNotText": [
-        "Â£2.50"
+        "£2.50"
        ]
       }
      ],
      "activity": {
-      "code": "size = input(\"Small or large? \")\nif size = \"small\":\n    print(\"Â£2.50\")\nelse:\n    print(Â£3.50)",
+      "code": "size = input(\"Small or large? \")\nif size = \"small\":\n    print(\"£2.50\")\nelse:\n    print(£3.50)",
       "errors": [
        {
         "line": 2,
@@ -8635,9 +8635,9 @@
        {
         "line": 5,
         "fix": [
-         "print(\"Â£3.50\")"
+         "print(\"£3.50\")"
         ],
-        "why": "The price is text with a Â£ sign, so it needs quote marks: print(\"Â£3.50\")."
+        "why": "The price is text with a £ sign, so it needs quote marks: print(\"£3.50\")."
        }
       ],
       "wrongFixes": [
@@ -8660,7 +8660,7 @@
      "context": "exam",
      "rider": "You do not need to validate the input.",
      "opening": "Write a program that:",
-     "stem": "A car wash charges Â£8 for a car and Â£12 for a van.",
+     "stem": "A car wash charges £8 for a car and £12 for a van.",
      "bullets": [
       "takes the vehicle type as input (car or van)",
       "outputs the price for that vehicle."
@@ -8670,8 +8670,8 @@
       "B1",
       "B2"
      ],
-     "modelPython": "vehicle = input(\"Car or van? \")\nif vehicle == \"car\":\n    print(\"Â£8\")\nelse:\n    print(\"Â£12\")\n",
-     "modelERL": "vehicle = input(\"Car or van? \")\nif vehicle == \"car\" then\n    print(\"Â£8\")\nelse\n    print(\"Â£12\")\nendif",
+     "modelPython": "vehicle = input(\"Car or van? \")\nif vehicle == \"car\":\n    print(\"£8\")\nelse:\n    print(\"£12\")\n",
+     "modelERL": "vehicle = input(\"Car or van? \")\nif vehicle == \"car\" then\n    print(\"£8\")\nelse\n    print(\"£12\")\nendif",
      "expectedWords": [
       "car",
       "van"
@@ -8723,7 +8723,7 @@
        "id": "MP2",
        "block": "B2",
        "text": "Outputs 8 for a car",
-       "feedback": "Show Â£8 for a car, and only Â£8: print(\"Â£8\") under the if, with the other price under else.",
+       "feedback": "Show £8 for a car, and only £8: print(\"£8\") under the if, with the other price under else.",
        "check": {
         "kind": "test",
         "rule": "prints_text",
@@ -8736,7 +8736,7 @@
        "id": "MP3",
        "block": "B2",
        "text": "Outputs 12 for a van",
-       "feedback": "Show Â£12 for a van: print(\"Â£12\") under else (or under elif vehicle == \"van\":).",
+       "feedback": "Show £12 for a van: print(\"£12\") under else (or under elif vehicle == \"van\":).",
        "check": {
         "kind": "test",
         "rule": "prints_text",
@@ -8750,13 +8750,13 @@
      "guidance": [
       "OCR style: checks / correct if true / correct if false.",
       "Missing quote marks round car or van, or = for ==: penalised once, on MP1.",
-      "Â£8, 8 or 8.00 are all fine.",
+      "£8, 8 or 8.00 are all fine.",
       "No else is needed if the van has its own elif or if."
      ],
      "testAnswers": [
       {
        "id": "M",
-       "code": "vehicle = input(\"Car or van? \")\nif vehicle == \"car\":\n    print(\"Â£8\")\nelse:\n    print(\"Â£12\")\n",
+       "code": "vehicle = input(\"Car or van? \")\nif vehicle == \"car\":\n    print(\"£8\")\nelse:\n    print(\"£12\")\n",
        "expected": {
         "MP1": 1,
         "MP2": 1,
@@ -8778,7 +8778,7 @@
       },
       {
        "id": "A1",
-       "code": "vehicle = input(\"Car or van? \")\nif vehicle == \"car\":\n    print(\"Â£8\")\nelif vehicle == \"van\":\n    print(\"Â£12\")\n",
+       "code": "vehicle = input(\"Car or van? \")\nif vehicle == \"car\":\n    print(\"£8\")\nelif vehicle == \"van\":\n    print(\"£12\")\n",
        "expected": {
         "MP1": 1,
         "MP2": 1,
@@ -8789,7 +8789,7 @@
       },
       {
        "id": "A2",
-       "code": "v = input(\"Vehicle: \")\nif v == \"van\":\n    price = 12\nelse:\n    price = 8\nprint(\"Price: Â£\" + str(price))\n",
+       "code": "v = input(\"Vehicle: \")\nif v == \"van\":\n    price = 12\nelse:\n    price = 8\nprint(\"Price: £\" + str(price))\n",
        "expected": {
         "MP1": 1,
         "MP2": 1,
@@ -8800,7 +8800,7 @@
       },
       {
        "id": "Q",
-       "code": "vehicle = input(\"Car or van? \")\nif vehicle == car:\n    print(\"Â£8\")\nelse:\n    print(\"Â£12\")\n",
+       "code": "vehicle = input(\"Car or van? \")\nif vehicle == car:\n    print(\"£8\")\nelse:\n    print(\"£12\")\n",
        "expected": {
         "MP1": 0,
         "MP2": 1,
@@ -8813,7 +8813,7 @@
       },
       {
        "id": "S",
-       "code": "vehicle = input(\"Car or van? \")\nif vehicle = \"car\":\n    print(\"Â£8\")\nelse:\n    print(\"Â£12\")\n",
+       "code": "vehicle = input(\"Car or van? \")\nif vehicle = \"car\":\n    print(\"£8\")\nelse:\n    print(\"£12\")\n",
        "expected": {
         "MP1": 0,
         "MP2": 1,
@@ -8826,19 +8826,19 @@
       },
       {
        "id": "B",
-       "code": "vehicle = input(\"Car or van? \")\nif vehicle == \"car\":\n    print(\"Â£8\")\nprint(\"Â£12\")\n",
+       "code": "vehicle = input(\"Car or van? \")\nif vehicle == \"car\":\n    print(\"£8\")\nprint(\"£12\")\n",
        "expected": {
         "MP1": 1,
         "MP2": 0,
         "MP3": 1
        },
        "total": 2,
-       "what": "No else: a car is shown Â£8 and Â£12",
+       "what": "No else: a car is shown £8 and £12",
        "mistake": "both-outputs"
       },
       {
        "id": "P",
-       "code": "vehicle = input(\"Car or van? \")\nprint(\"Â£8\")\nprint(\"Â£12\")\n",
+       "code": "vehicle = input(\"Car or van? \")\nprint(\"£8\")\nprint(\"£12\")\n",
        "expected": {
         "MP1": 0,
         "MP2": 0,
@@ -9247,13 +9247,13 @@
      "text": "Missing quote marks round a word that is compared (== van, == child) and = for == in a condition are each penalised once, on the check mark (Car wash MP1, Matching codes MP1, MP2 in Spot it and Test result); the rest is marked as if they were right (decision 21)."
     },
     {
-     "text": "Both outputs (no else) loses only the output mark for the case that shows both messages: Car wash MP2 (a car sees Â£8 and Â£12), Test result MP3, Matching codes MP2. The check mark is kept."
+     "text": "Both outputs (no else) loses only the output mark for the case that shows both messages: Car wash MP2 (a car sees £8 and £12), Test result MP3, Matching codes MP2. The check mark is kept."
     },
     {
      "text": "Test result: > 40 loses MP2 (40 must pass) and the output mark follows through. < 40 with Pass still under the if keeps MP2 (the check splits at 40) and loses MP3 (every result is the wrong way round): one mistake, one mark."
     },
     {
-     "text": "Car wash: MP1 is marked on the code (an if that compares the variable the input was stored in); MP2 and MP3 by running it with car and van. Â£8, 8 and 8.00 all count. An answer with no if at all (both prices printed every time) scores 0: neither vehicle is shown just its own price."
+     "text": "Car wash: MP1 is marked on the code (an if that compares the variable the input was stored in); MP2 and MP3 by running it with car and van. £8, 8 and 8.00 all count. An answer with no if at all (both prices printed every time) scores 0: neither vehicle is shown just its own price."
     },
     {
      "text": "Matching codes: MP1 needs code1 compared with code2 (either order, == or !=). The tests swap in other codes, so comparing with a typed-in code (AB12) loses both marks."
@@ -11700,7 +11700,7 @@
    ],
    "judgementCalls": [
     {
-     "text": "\"Repeats n times\" is exact (no tolerance): none of these questions has a mark-scheme note allowing one more or one fewer. It is checked by running the answer (the inputs taken, or the lines output), or on the code for a for â€¦ in range(â€¦) with numbers."
+     "text": "\"Repeats n times\" is exact (no tolerance): none of these questions has a mark-scheme note allowing one more or one fewer. It is checked by running the answer (the inputs taken, or the lines output), or on the code for a for … in range(…) with numbers."
     },
     {
      "text": "Input only before the loop (2022 4(c)) loses only the \"input inside the loop\" mark. The loop and repeat marks are kept, and in Spot it and Raffle tickets the output mark follows through (marked on the code). In Lap times it loses MP3, which is the input-and-output-inside-the-loop mark."
@@ -11721,7 +11721,7 @@
      "text": "Raffle tickets: Thank you is counted line by line, so other messages for fewer than 5 tickets are fine."
     },
     {
-     "text": "Read the ERL: \"How many times is â€¦ shown?\" and \"What is the last line?\" answers are checked by running the program (the count of lines, or the last line)."
+     "text": "Read the ERL: \"How many times is … shown?\" and \"What is the last line?\" answers are checked by running the program (the count of lines, or the last line)."
     },
     {
      "text": "Complete, Skipping: <= 4 (5 jumps) is tagged as the off-by-one mistake, the same idea as range(1, 5) for 5 times."
@@ -11840,7 +11840,7 @@
        "id": "MP2",
        "block": "B8",
        "text": "Keeps asking again, inside the loop, until the code is 4321",
-       "feedback": "Loop while the code is wrong, and ask again inside the loop: while code != \"4321\": then code = input(â€¦) indented.",
+       "feedback": "Loop while the code is wrong, and ask again inside the loop: while code != \"4321\": then code = input(…) indented.",
        "check": {
         "kind": "test",
         "rule": "finishes_on_stop",
@@ -13275,7 +13275,7 @@
      "title": "Ticket scanner",
      "marks": 2,
      "context": "exam",
-     "stem": "A theatre's ticket scanner should keep scanning tickets until end is typed, showing Ticket â€¦ checked for each, then Scanning finished. There is one error in the program.",
+     "stem": "A theatre's ticket scanner should keep scanning tickets until end is typed, showing Ticket … checked for each, then Scanning finished. There is one error in the program.",
      "blocks": [
       "B8"
      ],
@@ -13535,7 +13535,7 @@
        "id": "MP2",
        "block": "B8",
        "text": "Repeats until the password is letmein, asking again inside the loop",
-       "feedback": "Loop while the password is wrong, and ask again inside the loop: while password != \"letmein\": then password = input(â€¦).",
+       "feedback": "Loop while the password is wrong, and ask again inside the loop: while password != \"letmein\": then password = input(…).",
        "check": {
         "kind": "test",
         "rule": "finishes_on_stop",
@@ -13589,7 +13589,7 @@
      "penaliseOnceOn": "MP2",
      "guidance": [
       "letmein with no quote marks: penalised once, on MP2.",
-      "A while True loop with if â€¦ break is fine.",
+      "A while True loop with if … break is fine.",
       "Welcome follows through when the loop is wrong (marked on the code)."
      ],
      "testAnswers": [
@@ -13647,7 +13647,7 @@
         "MP3": 1
        },
        "total": 2,
-       "what": "!= â€¦ or != â€¦: always true, so it never stops (MP3 follows through)",
+       "what": "!= … or != …: always true, so it never stops (MP3 follows through)",
        "mistake": "always-true-or",
        "misconception": {
         "MP2": "always-true-or"
@@ -14445,7 +14445,7 @@
      "text": "Input only before the loop (2022 5(e)): it never asks again, so it loses the \"asks again inside the loop\" mark (or, in Password and the door code, the loop mark). The loop test and output marks follow through, marked on the code."
     },
     {
-     "text": "The always-true != â€¦ or != â€¦ test (Password) loses the loop mark with its own feedback line (\"Your loop never stopsâ€¦\"); Welcome follows through."
+     "text": "The always-true != … or != … test (Password) loses the loop mark with its own feedback line (\"Your loop never stops…\"); Welcome follows through."
     },
     {
      "text": "The loop condition the wrong way round (while x == 0) loses the stop mark; the output marks follow through."
@@ -16091,14 +16091,14 @@
      "title": "Plant sale",
      "marks": 4,
      "context": "exam",
-     "stem": "A school plant sale sells 5 pots. This program should output the total takings and how many pots cost more than Â£3, after the loop. There are two errors in the program.",
+     "stem": "A school plant sale sells 5 pots. This program should output the total takings and how many pots cost more than £3, after the loop. There are two errors in the program.",
      "blocks": [
       "B6",
       "B2"
      ],
      "rung": 4,
      "variant": "C",
-     "modelPython": "total = 0\ncount = 0\nfor pot in range(5):\n    price = float(input(\"Price: \"))\n    total = total + price\n    if price > 3:\n        count = count + 1\nprint(\"Total:\", total)\nprint(\"Over Â£3:\", count)\n",
+     "modelPython": "total = 0\ncount = 0\nfor pot in range(5):\n    price = float(input(\"Price: \"))\n    total = total + price\n    if price > 3:\n        count = count + 1\nprint(\"Total:\", total)\nprint(\"Over £3:\", count)\n",
      "tests": [
       {
        "id": "five",
@@ -16119,7 +16119,7 @@
       }
      ],
      "activity": {
-      "code": "total = 0\ncount = 0\nfor pot in range(5):\n    price = float(input(\"Price: \"))\n    print(total + price)\n    if price > 3:\n        count = count\nprint(\"Total:\", total)\nprint(\"Over Â£3:\", count)",
+      "code": "total = 0\ncount = 0\nfor pot in range(5):\n    price = float(input(\"Price: \"))\n    print(total + price)\n    if price > 3:\n        count = count\nprint(\"Total:\", total)\nprint(\"Over £3:\", count)",
       "errors": [
        {
         "line": 5,

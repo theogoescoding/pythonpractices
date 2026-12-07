@@ -1333,6 +1333,34 @@ console.log("EM5: progress, revisiting, mixed sets and warnings");
   check(bo.every((b, i) => i === 0 || data.teachingOrder.indexOf(b) > data.teachingOrder.indexOf(bo[i - 1])) && sec.combinations.every((p) => p.kind === "combination") &&
     sec.nextUp === sec.blocks[0].id && Exam.landingSections(data, live, full.concat([1, 2, 3].map((i) => R("B1-Q" + i, 5, 2, 2, { visit: v(50 + i) })))).nextUp === "B4",
     "landing: Blocks in teaching order, then Putting blocks together; Next up is the first pack not passed");
+  // ----- 4b. Student fixes after first use: completed packs, rung picker, sections, finish panel, encoding -----
+  const doneRecs = [1, 2, 3].map((i) => R("B1-Q" + i, 5, 2, 2, { visit: v(70 + i) }));
+  const B1p = P("B1"), stBefore = Exam.packStatus(B1p, [], {}), stAfter = Exam.packStatus(B1p, doneRecs, {});
+  check(!stBefore.completed && stBefore.completedAt === null && stBefore.next === "#pack/B1/" + Exam.rungsOf(B1p)[0].key &&
+    stAfter.completed && stAfter.passed && stAfter.completedAt === Date.parse(doneRecs[2].at),
+    "completed: a pack is completed when rung 5 is passed (the existing rule), the date is that pass's time; Continue starts at rung 1 before then");
+  const secDone = Exam.landingSections(data, live, doneRecs);
+  check(secDone.groups.length >= 2 && secDone.groups.reduce((n, g) => n + g.packs.length, 0) === sec.blocks.length + sec.combinations.length &&
+    secDone.groups.find((g) => g.packs.some((p) => p.id === "B1")).complete === 1 && secDone.groups[secDone.groups.length - 1].id === "together" &&
+    secDone.groups.every((g) => g.id === "together" || g.packs.every((p) => data.blocks.find((b) => b.id === p.blocks[0]).tier === Number(g.id.slice(4)))),
+    "sections: block packs grouped by their block's tier, then Putting blocks together; each counts its completed packs");
+  const ejs = fs.readFileSync(path.join(ROOT, "exam.js"), "utf8");
+  check(/st\.completed \? "#pack\/" \+ p\.id : st\.next/.test(ejs) && /st\.completed \? "Try again"/.test(ejs) && /em-badge-completed">Completed/.test(ejs) && /"Completed " \+ esc\(shortDay\(st\.completedAt\)\)/.test(ejs) &&
+    /In progress: /.test(ejs) && /"Not started"/.test(ejs),
+    "pages: a completed pack shows a Completed badge and date, its button is Try again and opens the rung picker; the picker shows each rung's status");
+  check(/const lead = st\.completed \? "" : X\.packStatusText\(st\)/.test(ejs) && /statusLine\(st, cur, p\) \+/.test(ejs),
+    "pages: a completed pack card drops the \"Passed\" status word (the Completed badge says it); other cards keep their status text");
+  check(/em-next-rung/.test(ejs) && /"Next rung"/.test(ejs) && /rs\.passed \? link\("em-continue em-next-rung"/.test(ejs) && /"Try another variant"/.test(ejs) && /"Back to packs"/.test(ejs) && /a go counts towards passing|Going again is your choice/.test(ejs) &&
+    (ejs.match(/finish: finishPanel\(/g) || []).length === 4 && (ejs.match(/finishPanel\(q, true\)/g) || []).length === 2,
+    "pages: every rung 1-4 page ends with the finish panel; Next rung (a button-styled link) only once the rung is passed");
+  check(/try \{ const v = JSON\.parse\(localStorage\.getItem\(SECTIONS_KEY/.test(ejs) && /try \{ localStorage\.setItem\(SECTIONS_KEY/.test(ejs) && /<details class="em-section"/.test(ejs),
+    "pages: the sections are collapsible, open or closed is remembered per student in localStorage (inside try/catch)");
+  const css2 = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
+  check((css2.match(/--em-done:/g) || []).length === 3 && (css2.match(/--on-em-done:/g) || []).length === 3 && !/--em-done:\s*(#8e24aa|#c62828|#f5a524|#4fcb7d|#a8f0c4|#ffd34d|#a9d6ff|#1f63c6|#3f2f9e)/i.test(css2),
+    "styles.css: the completed-pack colour is in all three themes and isn't one of the Level, Freshness or grade tile colours");
+  const packText = fs.readdirSync(path.join(ROOT, "exam-packs")).filter((f) => f.endsWith(".json")).map((f) => fs.readFileSync(path.join(ROOT, "exam-packs", f), "utf8")).concat(fs.readFileSync(path.join(ROOT, "exam-mode.json"), "utf8"));
+  check(packText.every((s) => !/Â|â€|\\u00c2|\\u00e2\\u20ac/i.test(s)),
+    "no pack text contains a mis-encoded character (Â before £, â€¦ for …)");
   // ----- 5. Mixed sets: which questions -----
   const all17 = data.blocks.map((b) => b.id);
   const cand = Exam.mixedCandidates(data, ["B1", "B2"]);
@@ -1385,7 +1413,7 @@ console.log("EM5: progress, revisiting, mixed sets and warnings");
   const eh = fs.readFileSync(path.join(ROOT, "exam.html"), "utf8"), ej = fs.readFileSync(path.join(ROOT, "exam.js"), "utf8");
   check(/<a href="#mixed" data-section="mixed">Mixed sets<\/a>/.test(eh) && /id="em-nudges"/.test(eh) && eh.indexOf("secured.js") > 0 && eh.indexOf("secured.js") < eh.indexOf('src="exam.js"') &&
     /keepVisit = true; route\(\); \}\); \/\/ EM5: the same time through/.test(ej) && /Blocks this question used: /.test(ej) && /"Putting blocks together"/.test(ej) && /em-next-label">Next up/.test(ej) &&
-    /\(st\.revisit \? "Revisit" : st\.started \? "Continue" : "Start"\)/.test(ej),
+    /\(st\.completed \? "Try again" : st\.revisit \? "Revisit" : st\.started \? "Continue" : "Start"\)/.test(ej),
     "pages: Mixed sets in the navigation, the nudge area, secured.js before exam.js; Retry keeps the visit; blocks named after marking; two landing sections, Next up and Revisit");
 }
 

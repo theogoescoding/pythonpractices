@@ -2429,7 +2429,7 @@
  ],
  "judgementCalls": [
   {
-   "text": "\"Repeats n times\" is exact (no tolerance): none of these questions has a mark-scheme note allowing one more or one fewer. It is checked by running the answer (the inputs taken, or the lines output), or on the code for a for â€¦ in range(â€¦) with numbers."
+   "text": "\"Repeats n times\" is exact (no tolerance): none of these questions has a mark-scheme note allowing one more or one fewer. It is checked by running the answer (the inputs taken, or the lines output), or on the code for a for … in range(…) with numbers."
   },
   {
    "text": "Input only before the loop (2022 4(c)) loses only the \"input inside the loop\" mark. The loop and repeat marks are kept, and in Spot it and Raffle tickets the output mark follows through (marked on the code). In Lap times it loses MP3, which is the input-and-output-inside-the-loop mark."
@@ -2450,7 +2450,7 @@
    "text": "Raffle tickets: Thank you is counted line by line, so other messages for fewer than 5 tickets are fine."
   },
   {
-   "text": "Read the ERL: \"How many times is â€¦ shown?\" and \"What is the last line?\" answers are checked by running the program (the count of lines, or the last line)."
+   "text": "Read the ERL: \"How many times is … shown?\" and \"What is the last line?\" answers are checked by running the program (the count of lines, or the last line)."
   },
   {
    "text": "Complete, Skipping: <= 4 (5 jumps) is tagged as the off-by-one mistake, the same idea as range(1, 5) for 5 times."

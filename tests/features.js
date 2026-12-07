@@ -891,8 +891,9 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     const teacher = read("teacher.html");
     const teacherSrc = read("teacher.js");
     const sections = [...teacher.matchAll(/<section class="[^"]*teacher-section[^"]*" data-collapse="([^"]+)"[^>]*>\s*<h3[^>]*>([^<]+)<\/h3>/g)].map((m) => m[2]);
-    check(sections.join() === "Teachers,Name and stage,Student logins,Import a full export,Delete this class,Secured score per unit,This class,All my classes,Compare classes,Exports,Level changes,Needs review,Misconception table,Failed attempts with no match, by task,Not matched yet",
-      "Teacher view: every section (the class's teachers, class name and stage, student logins, import a full export, delete class, the score table, the two leaderboard sections and Compare classes (on Leaderboards since review findings L6 and T4), exports, level changes, and the Misconceptions page's Needs review list, table, unmatched attempts and not-matched-yet list) is collapsible");
+    check(sections.join() === "Teachers,Name and stage,Student logins,Import a full export,Delete this class,Secured score per unit,This class,All my classes,Exam Mode,Compare classes," +
+      "Exam Mode for this class,Packs,Rung pass rates,Exam leaderboard,Most-missed mark points,Self-check and \"Say it simply\",Preview,Exports,Exam Mode,Level changes,Needs review,Misconception table,Failed attempts with no match, by task,Not matched yet",
+      "Teacher view: every section (the class's teachers, class name and stage, student logins, import a full export, delete class, the score table, the two leaderboard sections, the Exam Mode board (EM3) and Compare classes (on Leaderboards since review findings L6 and T4), the Exam Mode page's six (EM2, EM3 and rung pass rates) and its Preview (EM4), exports, the Exam Mode report (EM3), level changes, and the Misconceptions page's Needs review list, table, unmatched attempts and not-matched-yet list) is collapsible");
     const key = (teacherSrc.match(/Collapse\.enhance\(document\.querySelector\("main"\), "([^"]+)"\)/) || [])[1];
     check(key && key !== "pythonPractice.collapsedGroups" && /<script src="collapse\.js"><\/script>\s*<script src="tour\.js"><\/script>\s*<script src="teacher-tour\.js"><\/script>\s*<script src="teacher\.js">/.test(teacher) && !/localStorage\./.test(teacherSrc),
       "Teacher view: sections open and close with collapse.js, remembered under their own key (not the student view's)");
@@ -1314,7 +1315,7 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     // The teacher page loads tour.js only for its overlay, under the teacher tour (teacher-tour.js, prompt 23): the student
     // tutorial itself still never runs there (Tour.allowed), and the teacher page never calls Tour.home or Tour.task.
     check(/<script src="tour\.js"><\/script>\s*<script src="teacher-tour\.js"><\/script>/.test(read("teacher.html")) && !/Tour\.(home|task)\(/.test(read("teacher.js") + read("teacher-tour.js")) &&
-      !Tour.allowed(win("/pythonpractices/teacher.html")) && !Tour.allowed(win("/practice.html", "?preview=var-L9d")) &&
+      !Tour.allowed(win("/pythonpractices/teacher.html")) && !Tour.allowed(win("/teacher.html")) && !Tour.allowed(win("/practice.html", "?preview=var-L9d")) &&
       !Tour.allowed(win("/practice.html", "", true)) && Tour.allowed(win("/app.html")) && Tour.allowed(win("/practice.html", "?unit=maths")) &&
       /<script src="tour\.js"><\/script>\s*<script src="collapse\.js"><\/script>\s*<script src="home\.js">/.test(read("app.html")) && /<script src="app\.js"><\/script>\s*<script src="tour\.js"><\/script>/.test(read("practice.html")),
       "Tutorial: the student pages load it; it never runs on the teacher pages (which load tour.js only for the teacher tour's overlay), in teacher practice or in a frame");
@@ -1351,27 +1352,34 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
 
     // The side menu, in order, with Students as the default page; old addresses still open the right page.
     const nav = [...teacher.matchAll(/<a href="#(\w+)" data-page="\w+"( data-backend)?>([^<]+)<\/a>/g)].map((m) => m[3]);
-    check(nav.join() === "Students,Homework,Assignments,Misconceptions,Leaderboards,Certificates,Reports,Task browser,Classes,Curriculum,Settings" && !/tab-nav/.test(teacher) &&
-      ["classes", "students", "leaderboards", "certificates", "homework", "student", "assignments", "reports", "misconceptions", "tasks", "curriculum", "settings"].every((p) => teacher.includes('id="page-' + p + '"')) &&
+    check(nav.join() === "Students,Homework,Assignments,Exam Mode,Misconceptions,Leaderboards,Certificates,Reports,Task browser,Classes,Curriculum,Settings" && !/tab-nav/.test(teacher) &&
+      ["classes", "students", "leaderboards", "certificates", "homework", "student", "assignments", "exam", "reports", "misconceptions", "tasks", "curriculum", "settings"].every((p) => teacher.includes('id="page-' + p + '"')) &&
       /\["students", null\]/.test(teacherSrc) && /overview: "students", log: "reports", workshop: "misconceptions"/.test(teacherSrc) && /"#students"\)/.test(backendSrc),
-      "Teacher view: a side menu (Students, Homework, Assignments, Misconceptions, Leaderboards, Certificates, Reports, Task browser, Classes, Curriculum (prompt 28), Settings; the order since review finding L1) replaces the tabs; Students is the default page, and #overview, #log and #workshop still open Students, Reports or Misconceptions");
+      "Teacher view: a side menu (Students, Homework, Assignments, Exam Mode (EM2), Misconceptions, Leaderboards, Certificates, Reports, Task browser, Classes, Curriculum (prompt 28), Settings; the order since review finding L1) replaces the tabs; Students is the default page, and #overview, #log and #workshop still open Students, Reports or Misconceptions");
 
     // The Misconceptions page (the workshop, moved from Reports).
     const pageOf = (id) => { const i = teacher.indexOf('<section id="page-' + id + '"'); return teacher.slice(i, teacher.indexOf("<!-- =====", i + 10)); };
     const mcPage = pageOf("misconceptions"), reportsPage = pageOf("reports");
-    check(/<a href="#assignments" data-page="assignments" data-backend>Assignments<\/a>\s*<a href="#misconceptions" data-page="misconceptions">Misconceptions<\/a>\s*<a href="#leaderboards"/.test(teacher) &&
+    check(/<a href="#assignments" data-page="assignments" data-backend>Assignments<\/a>\s*(<!--[^>]*-->\s*)?<a href="#exam" data-page="exam" data-backend>Exam Mode<\/a>\s*<a href="#misconceptions" data-page="misconceptions">Misconceptions<\/a>\s*<a href="#leaderboards"/.test(teacher) &&
       /const PAGES = \[[^\]]*"reports", "misconceptions", "tasks"/.test(teacherSrc) && /else if \(p === "misconceptions"\) renderMisconceptions\(data\);/.test(teacherSrc),
-      "Misconceptions: its own side menu item, between Assignments and Leaderboards since review finding L1 (#misconceptions)");
+      "Misconceptions: its own side menu item, between Assignments and Leaderboards since review finding L1 (#misconceptions), with Exam Mode (EM2, backend mode) after Assignments");
     // The old address: route() maps #workshop to the new page (run on its own).
     const routeSrc = teacherSrc.slice(teacherSrc.indexOf("const route = () =>"), teacherSrc.indexOf("const page = () =>"));
     const routeFor = (hash) => new Function("location", "PAGES", "OLD_PAGES", routeSrc + "; return route();")({ hash },
       JSON.parse(teacherSrc.match(/const PAGES = (\[[^\]]*\])/)[1]), { overview: "students", log: "reports", workshop: "misconceptions" });
     check(routeFor("#workshop")[0] === "misconceptions" && routeFor("#misconceptions")[0] === "misconceptions" && routeFor("#log")[0] === "reports" && routeFor("#nothing")[0] === "students",
       "Misconceptions: the old workshop address (#workshop) opens the new page; #log still opens Reports");
-    check(/if \(mcUnit !== "all" && !unitIds\.includes\(mcUnit\)\) mcUnit = "all";/.test(teacherSrc) && /let mcUnit = null;/.test(teacherSrc) && /const stageUnitIds = \(\) => self\.Curriculum\.stageUnits\(stage\(\)\);/.test(teacherSrc) &&
+    check(/if \(mcUnit !== "all" && !unitIds\.includes\(mcUnit\) && !\(mcUnit === HW\.EXAM_SECTION && examOn\)\) mcUnit = "all";/.test(teacherSrc) && /let mcUnit = null;/.test(teacherSrc) && /const stageUnitIds = \(\) => self\.Curriculum\.stageUnits\(stage\(\)\);/.test(teacherSrc) &&
       /function renderMisconceptions\(data\) \{\s*const unitIds = stageUnitIds\(\);/.test(teacherSrc) && /<option value="all">All units<\/option>/.test(teacherSrc) &&
       ["ks3", "gcse", "a-level"].every((st) => Curriculum.stageUnits(st).length > 0) && /<select id="mc-unit">/.test(mcPage),
       "Misconceptions: the unit picker lists the class's stage's units, then All units (the class-wide list), which it opens on since review finding L7");
+    // EM3b (decision 29): "Exam Mode" last in the picker while the class has Exam Mode on; it shows the Exam Mode page's
+    // most-missed mark points (teacher-api exam_overview, drawn by the same examMissedHtml) in place of the most-failed tasks.
+    check(/const examOn = !!\(tb && currentClass\(\) && switchOf\(currentClass\(\)\)\.on\);/.test(teacherSrc) &&
+      /'<option value="all">All units<\/option>' \+\s*\(examOn \? '<option value="' \+ HW\.EXAM_SECTION \+ '">Exam Mode<\/option>' : ""\)/.test(teacherSrc) &&
+      /\$\("ex-missed"\)\.innerHTML = examMissedHtml\(r\.missed\);/.test(teacherSrc) && /examMissedHtml\(st\.r\.missed\)/.test(teacherSrc) && /tb\.examOverview\(classId\)/.test(teacherSrc) &&
+      /id="mc-exam-section" class="teacher-section" aria-labelledby="mc-exam-h" hidden>/.test(mcPage) && /id="mc-failed-section"/.test(mcPage) && /id="mc-exam-link"/.test(mcPage),
+      "Misconceptions (EM3b): \"Exam Mode\" in the unit picker only when the class has Exam Mode on; it shows the class's most-missed Exam Mode mark points with the Exam Mode page's data and code; the link line stays");
     const mcAttempt = (result, dt, extra) => Object.assign({ kind: "attempt", result, hints: 0, phase: "practice", taskLevel: 6, at: new Date(Date.parse("2026-01-05T09:00:00Z") + dt).toISOString() }, extra);
     const mcData = { students: { a: { name: "Ann" }, b: { name: "Bo" } }, levelLog: [], buttonLog: [], progress: {}, attempts: [
       mcAttempt("fail", 0, { studentId: "a", taskId: "if-L6a", unit: "selection", category: "WRONG_OUTPUT", misconceptions: ["M1"] }), mcAttempt("fail", 3600000, { studentId: "b", taskId: "if-L6a", unit: "selection", category: "WRONG_OUTPUT" }),
@@ -1629,22 +1637,21 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     check(lrow("Kim").average === 100 && lrow("Kim").rag === "green" && lrow("Gus").average === null && lrow("Gus").averageLevel === 8 && lrow("Gus").rag === "green" &&
       lrow("Hal").rag === "green" && lt.summary.red === 0 && lt.summary.green === 3 && lt.unitAverages[1].average === null && lt.unitAverages[0].average === 100 && lt.unitAverages[0].students === 1,
       "Summary strip: a student counts by their secured units' average (Kim's level 2 unsecured unit doesn't pull her to red), or with none secured by their average level's colour; a placed but unsecured unit is never counted as red for being 0%");
-    // The summary tiles: one per group, each student in exactly one, each in a colour the unit cards use.
+    // The summary tiles count student-units (one student's one unit), by the same rule as the table's cells.
     const tileData = { levelLog: [], buttonLog: [],
       students: { a: { name: "Ava" }, b: { name: "Ben" }, c: { name: "Cal" }, e: { name: "Eve" }, f: { name: "Fay" }, g: { name: "Gil" }, n: { name: "Nia" }, m: { name: "Max" } },
       progress: { a: { units: { selection: done(10) } }, b: { units: { selection: done(10) } }, c: { units: { selection: done(2) } }, e: { units: { selection: done(5) } },
         f: { units: { selection: done(8) } }, g: { units: { selection: done(10) } }, n: { units: { selection: { level: 3, placement: { status: "pending" } } } }, m: { units: {} } },
       attempts: [pass(D + 8 * W, { studentId: "a" }), pass(D + 8 * W + H, { studentId: "a" }), pass(D, { studentId: "b" }), pass(D + H, { studentId: "b" })] };
     const tt = TD.scoreTable(tileData, ["selection"], D + H + 8 * W + 2 * H);
-    const tileOf = (n) => tt.rows.find((r) => r.name === n).summaryTile;
+    const tileOf = (n) => TD.cellTileOf(tt.rows.find((r) => r.name === n).cells.selection);
     check(TD.SUMMARY_TILES.length === 9 && TD.SUMMARY_TILES.map((t) => t.key + "/" + t.cls + "/" + t.label).join("|") ===
       "gold/gold/Secured (100%)|fresh/fresh/Fresh (90%)|fading/fading/Fading (80%)|soon/soon/Revisit soon (under 80%)|" +
       "lv-red/lv-red/Levels 1 to 3: still learning|lv-amber/lv-amber/Levels 4 to 6: still learning|lv-green/lv-green/Levels 7 to 9: still learning|" +
       "lv-top/lv-top/Level 10: not secured yet|none/none/Placement to do" && TD.SUMMARY_TILES.every((t) => t.note && t.note.length > 10) &&
-      ["Ava:gold", "Ben:soon", "Cal:lv-red", "Eve:lv-amber", "Fay:lv-green", "Gil:lv-top", "Nia:none", "Max:none"].every((x) => tileOf(x.split(":")[0]) === x.split(":")[1]),
-      "Summary tiles: nine, in order (Secured gold, Fresh light blue, Fading blue, Revisit soon indigo, the four level bands in their level colours, Placement to do grey), each label saying what it counts");
-    // Students averaging 100, 95, 90, 85 and 75% (two units each, scores from days since each unit's last pass), with the
-    // level and Not placed yet students: each in the tile of their average's band (an average between bands takes the one below).
+      ["Ava:gold", "Ben:soon", "Cal:lv-red", "Eve:lv-amber", "Fay:lv-green", "Gil:lv-top", "Nia:none"].every((x) => tileOf(x.split(":")[0]) === x.split(":")[1]) && tileOf("Max") === null,
+      "Summary tiles: nine, in order (Secured gold, Fresh light blue, Fading blue, Revisit soon indigo, the four level bands in their level colours, Placement to do grey); a unit not started is in no tile");
+    // Five students with two secured units each (scores from days since each unit's last pass), and six more.
     const NOW = D + 400 * Secured.DAY_MS;
     const passPair = (sid, unit, daysAgo) => [pass(NOW - daysAgo * Secured.DAY_MS - H, { studentId: sid, unit }), pass(NOW - daysAgo * Secured.DAY_MS, { studentId: sid, unit })];
     const avgDays = { p100: [0, 0], p95: [0, 8], p90: [8, 8], p85: [8, 15], p75: [15, 22] }; // 0 days 100%, 8 days 90%, 15 days 80%, 22 days 70%
@@ -1657,23 +1664,40 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     Object.assign(sample.students, { c: { name: "Cal" }, e: { name: "Eve" }, f: { name: "Fay" }, g: { name: "Gil" }, n: { name: "Nia" }, m: { name: "Max" } });
     Object.assign(sample.progress, { c: tileData.progress.c, e: tileData.progress.e, f: tileData.progress.f, g: tileData.progress.g, n: tileData.progress.n, m: tileData.progress.m });
     const st = TD.scoreTable(sample, ["selection", "maths"], NOW);
-    const avgOf = (sid) => st.rows.find((r) => r.studentId === sid).average;
-    const tileOfS = (sid) => st.rows.find((r) => r.studentId === sid).summaryTile;
-    check(["p100", "p95", "p90", "p85", "p75"].map((sid) => avgOf(sid) + ":" + tileOfS(sid)).join() === "100:gold,95:fresh,90:fresh,85:fading,75:soon" &&
-      [100, 95, 90, 85, 75].map((a) => TD.summaryTileOf({ average: a })).join() === "gold,fresh,fresh,fading,soon",
-      "Summary tiles: a student averaging 100% is Secured, 95% and 90% Fresh, 85% Fading and 75% Revisit soon (an average between two bands takes the one below)");
-    // Revisit soon counts any secured average under 80%, and its label and tooltip say so (75% is in it, so "50% to 70%"
-    // would be wrong); the unit colour keys keep 50–70%, the only unit scores in that band.
     const soonTile = TD.SUMMARY_TILES.find((t) => t.key === "soon");
-    const under80 = (t) => (/under 80%/.test(t.label) ? 80 : null);
-    check(tileOfS("p75") === "soon" && avgOf("p75") === 75 && st.summary.tiles.soon === 1 && soonTile.label === "Revisit soon (under 80%)" && soonTile.note === "secured average under 80%" &&
-      avgOf("p75") < under80(soonTile) && [79, 71, 60, 50].every((a) => TD.summaryTileOf({ average: a }) === "soon") && TD.summaryTileOf({ average: 80 }) === "fading" &&
+    // Unit scores: p100 100,100; p95 100,90; p90 90,90; p85 90,80; p75 80,70.
+    check(TD.SUMMARY_TILES.map((t) => t.key + "=" + st.summary.tiles[t.key]).join() === "gold=3,fresh=4,fading=2,soon=1,lv-red=1,lv-amber=1,lv-green=1,lv-top=1,none=1",
+      "Summary tiles: each secured unit counts by its own score, not the student's average (3 at 100%, 4 at 90%, 2 at 80%, 1 under 80%), and each other started unit by its level or Placement to do");
+    check(soonTile.label === "Revisit soon (under 80%)" && soonTile.note === "secured units under 80%" &&
       !/50% to 70%/.test(read("teacher-data.js") + read("teacher.js")) &&
       /rag-soon">50–70% Revisit soon</.test(read("app.html")) && /rag-soon">50–70% Revisit soon</.test(teacher),
-      "Summary tiles: Revisit soon is labelled \"Revisit soon (under 80%)\" and counts a student averaging 75% (any average from 50% to 79%); the unit colour keys still show 50–70%, a unit's only scores there");
-    check(TD.SUMMARY_TILES.map((t) => t.key + "=" + st.summary.tiles[t.key]).join() === "gold=1,fresh=2,fading=1,soon=1,lv-red=1,lv-amber=1,lv-green=1,lv-top=1,none=2" &&
-      Object.values(st.summary.tiles).reduce((x, y) => x + y, 0) === Object.keys(sample.students).length,
-      "Summary tiles: on a sample of 11 students each tile counts the right students (1 Secured, 2 Fresh, 1 Fading, 1 Revisit soon, 1 in each level band, 2 Not placed yet), and they add up to 11");
+      "Summary tiles: Revisit soon is labelled \"Revisit soon (under 80%)\"; the unit colour keys still show 50–70%");
+    // The tiles against the table as drawn: count the chips in the Freshness and Level rows and compare. The tables
+    // include a unit outside the class's stage (maths here), which the tiles count too.
+    {
+      const narrow = TD.scoreTable(sample, ["selection", "maths"], NOW, ["selection"]);
+      const drawn = TD.overviewTablesHtml({ rows: narrow.rows, unitIds: ["selection", "maths"], unitGroups: [], unitTitle: (u) => u, sortKey: "name", sortDir: 1, when: String });
+      const chips = {};
+      for (const row of drawn.match(/<tr class="ov-(fresh|level)">[\s\S]*?<\/tr>/g)) {
+        const kind = /ov-fresh/.test(row) ? "freshness" : "level";
+        for (const cell of row.split('<td class="unit-cell"').slice(1)) {
+          if (cell.startsWith(' data-label="Average"')) continue;
+          for (const t of TD.SUMMARY_TILES) {
+            // Placement to do shows in both rows (grey, then blue): counted once, from its Level row chip.
+            const cls = t.key === "none" ? "placement" : t.cls;
+            if (t.row === kind && cell.includes('class="rag rag-' + cls + '"')) chips[t.key] = (chips[t.key] || 0) + 1;
+          }
+        }
+      }
+      check(TD.SUMMARY_TILES.every((t) => (chips[t.key] || 0) === narrow.summary.tiles[t.key]),
+        "Summary tiles: every tile's count equals the number of chips of its colour in the table drawn below (out-of-stage units included)");
+      const cells = narrow.rows.flatMap((r) => Object.values(r.cells));
+      const sum = (row) => TD.SUMMARY_TILES.filter((t) => t.row === row).reduce((n, t) => n + narrow.summary.tiles[t.key], 0);
+      const secured = cells.filter((c) => c.secured).length, learning = cells.filter((c) => c.started && !c.secured).length;
+      check(sum("freshness") === secured && sum("level") === learning && secured + learning === cells.filter((c) => c.started).length && secured === 10 && learning === 5,
+        "Summary tiles: the freshness tiles add up to the secured student-units (" + sum("freshness") + "), the level tiles to the started, not secured ones (" + sum("level") + "), together every started student-unit (" + (secured + learning) + ")");
+    }
+    check(TD.unitCountText(32) === "32 units" && TD.unitCountText(1) === "1 unit" && TD.unitCountText(0) === "0 units", "Summary tiles: counts read \"32 units\", \"1 unit\", \"0 units\"");
     check(/\.rag-tiles \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/.test(cssAll) && /\.rag-tile \{ min-width: 0; overflow-wrap: break-word;/.test(cssAll) &&
       !/\.rag-tile[^{]*\{[^}]*overflow-wrap: anywhere/.test(cssAll) && /\.rag-tile \.rag \{ display: block; \}/.test(cssAll) &&
       TD.SUMMARY_TILES.every((t) => new RegExp("\\.rag-tile-" + t.cls + " \\{ border-left: 10px solid var\\(--").test(cssAll) && new RegExp("\\.rag-" + t.cls + " \\{[^}]*background: var\\(--").test(cssAll)),
@@ -1702,11 +1726,6 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
         [699, 390].every((w) => colsFor(4, w) === "repeat(2, minmax(0, 1fr))" && colsFor(5, w) === "repeat(2, minmax(0, 1fr))") && !/repeat\(9/.test(cssAll) && TD.SUMMARY_TILES.length === 9,
         "Summary tiles (prompt 25): two rows on a desktop, four freshness tiles then five level tiles, each filling the width (1280px, 1000px, 700px); under 700px (699px, 390px) two tiles to a line, so they wrap with no sideways scrolling");
     }
-    const tileTotal = Object.values(tt.summary.tiles).reduce((x, y) => x + y, 0);
-    check(tileTotal === Object.keys(tileData.students).length && tt.rows.every((r) => r.summaryTile in tt.summary.tiles) &&
-      Object.entries(tt.summary.tiles).every(([k, v]) => v === tt.rows.filter((r) => r.summaryTile === k).length) &&
-      Object.values(lt.summary.tiles).reduce((x, y) => x + y, 0) === lt.rows.length && Object.values(tab.summary.tiles).reduce((x, y) => x + y, 0) === tab.rows.length,
-      "Summary tiles: each student is counted once, and the counts add up to the number of students");
     const tileCls = TD.SUMMARY_TILES.map((t) => t.cls);
     const cardCls = Secured.BANDS.map((b) => b.cls).concat([1, 4, 7, 10].map((l) => Secured.levelBand(l).cls), ["none"]);
     const edge = (cls) => ((cssAll.match(new RegExp("\\.rag-tile-" + cls + " \\{[^}]*var\\(--([\\w-]+)\\)")) || [])[1]);
@@ -1917,7 +1936,8 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     check(browser.indexOf("if (preview) { stopRecording(Store);") > 0 && browser.indexOf("if (preview) { stopRecording(Store);") < browser.indexOf("Store.loadProgress(") &&
       /const student = preview \? PREVIEW_STUDENT : Store\.currentStudent\(\)/.test(browser) && /if \(previewId && !preview\) \{ location\.replace\("app\.html"\); return; \}/.test(browser) &&
       App.previewAllowed({ parent: null }) === false && (() => { const w = {}; w.parent = w; return App.previewAllowed(w) === false; })() &&
-      App.previewAllowed({ parent: { location: { pathname: "/pythonpractices/teacher.html" } } }) === true,
+      App.previewAllowed({ parent: { location: { pathname: "/pythonpractices/teacher.html" } } }) === true &&
+      App.previewAllowed({ parent: { location: { pathname: "/teacher.html" } } }) === true, // the custom domain serves the site from the root
       "Teacher practice: practice.html?preview=<id> stops recording before it reads or saves anything, uses no student, and only runs inside teacher.html");
     check(/src="practice\.html\?preview=' \+ encodeURIComponent\(t\.id\)/.test(teacherSrc) && /id="tb-hint">Hint \(free\)/.test(teacherSrc) && /id="tb-show-solution">Show solution/.test(teacherSrc) &&
       /id="tb-check">Check answer/.test(teacherSrc) && /href="#tasks=' \+ encodeURIComponent/.test(teacherSrc) && /route\(\)/.test(teacherSrc),
@@ -3173,7 +3193,7 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     const hs = read("supabase/functions/_shared/homework-server.js"), sapi = read("supabase/functions/student-api/index.ts"), tapi = read("supabase/functions/teacher-api/index.ts");
     const mig = read("supabase/migrations/0018_homework.sql");
     check(/import "\.\.\/\.\.\/\.\.\/homework\.js";/.test(sapi) && /import "\.\.\/\.\.\/\.\.\/homework\.js";/.test(tapi) && /deps\.Homework\.progress\(/.test(hs) &&
-      /"paste_flag"\]/.test(sapi) && /async homework\(sid\)/.test(sapi) && /homework: \(await myHomework\(sid\)\) \?\? \[\]/.test(sapi) &&
+      /"paste_flag"[\],]/.test(sapi) && /async homework\(sid\)/.test(sapi) && /homework: \(await myHomework\(sid\)\) \?\? \[\]/.test(sapi) &&
       ["list_homework", "create_homework", "delete_homework", "homework_report"].every((a) => new RegExp("async " + a + "\\(tid, body\\)").test(tapi)) &&
       /deps\.Sharing\.requireClass\(sb, tid, classId, false\)/.test(hs) && /deps\.Sharing\.onClass\(sb, tid, h\.class_id\)/.test(hs) &&
       !/pin_hash|login_code|student_code|code_hash/.test(hs),
@@ -3857,17 +3877,17 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     const detail15 = TD15.studentDetail(data15, "a", gcse15, NOW, 30, gcse15);
     const csv15 = TD15.classScoresCsv(TD15.scoreTable(data15, gcse15, NOW, gcse15), gcse15, Curriculum.unitTitle).split("\n");
     const avgCell = TD15.overviewAverage(row15).fresh;
-    check(row15.cells.recursion.score === 100 && row15.cells.output.score === 70 && row15.average === 70 && row15.band.label === "Revisit soon" && row15.summaryTile === "soon" &&
-      studentsTable.summary.tiles.soon === 1 && studentsTable.summary.tiles.gold === 0 && detail15.average === 70 && csv15[1].split(",")[1] === "70" && />70% · Revisit soon</.test(avgCell) &&
+    check(row15.cells.recursion.score === 100 && row15.cells.output.score === 70 && row15.average === 70 && row15.band.label === "Revisit soon" && TD15.cellTileOf(row15.cells.output) === "soon" &&
+      studentsTable.summary.tiles.soon === 1 && studentsTable.summary.tiles.gold === 1 && detail15.average === 70 && csv15[1].split(",")[1] === "70" && />70% · Revisit soon</.test(avgCell) &&
       TD15.scoreTable(data15, all15, NOW).rows[0].average === 85,
-      "B1: a GCSE class student with a secured unit at 70% and an A-level unit at 100% has the same average, 70%, on the Students table (and its tile), the teacher's student page and the Class scores export (the A-level unit still shows as a column)");
+      "B1: a GCSE class student with a secured unit at 70% and an A-level unit at 100% has the same average, 70%, on the Students table (its tiles count each unit: one under 80%, one at 100%), the teacher's student page and the Class scores export (the A-level unit still shows as a column)");
     const recAvg = studentsTable.unitAverages.find((u) => u.unit === "recursion");
     check(TD15.studentAverage(row15.cells, gcse15).average === 70 && TD15.studentAverage(row15.cells, all15).average === 85 && recAvg.counted === false && recAvg.average === null &&
       studentsTable.unitAverages.find((u) => u.unit === "output").average === 70 &&
       (tj.match(/TD\.scoreTable\(/g) || []).length === 5 && (tj.match(/TD\.scoreTable\([^;]*?, null, (stageUnitIds\(\)|self\.Curriculum\.stageUnits\()/g) || []).length === 5 &&
       /const inStage = stageUnitIds\(\);/.test(tj) && /TD\.studentDetail\(data, studentId, unitIds, null, RECENT_ATTEMPTS, inStage\)/.test(tj) && /Object\.assign\(\{ studentId: id, name: s\.name, cells \}, studentAverage\(cells, avgUnits\)/.test(read("teacher-data.js")),
       "B1: one rule for averages (TD.studentAverage), and every place that shows one passes the class's stage's units: the Students table, its tiles and class averages, the student page, the Class scores export and Compare classes");
-    check(/Averages and the tiles count only the units for the class's stage; other units still show as columns\./.test(th) && /Not in this class\\'s stage/.test(tj),
+    check(/Averages count only the units for the class's stage; other units still show as columns\./.test(th) && /Not in this class\\'s stage/.test(tj),
       "B1: the Students page says, in one sentence, that only the stage's units count in averages; Compare classes says when a unit isn't in a class's stage");
 
     // B2: the Homework page follows the class chosen at the top: the real renderHomework, loadHomework and the form's
@@ -3970,13 +3990,13 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     check(!/[Nn]ot placed yet/.test(teacherSide) && !/[Nn]ot placed/.test(read("teacher.html")),
       "N2: \"Not placed yet\" no longer appears anywhere on the teacher side (pages, tiles, the colour key, the Leaderboards help or the exports)");
     const tile = TD17.SUMMARY_TILES.find((x) => x.key === "none");
-    check(tile.label === "Placement to do" && TD17.SUMMARY_TILES.indexOf(tile) === 8 && TD17.SUMMARY_TILES.length === 9 && t17.summary.tiles.none === 2 &&
-      row("Ann").summaryTile === "none" && row("Bo").summaryTile === "none" && row("Cy").summaryTile === "lv-amber",
-      "N2: the summary tile is called \"Placement to do\" (last of the nine, as before), and it still counts the students with no unit placed (here 2)");
+    check(tile.label === "Placement to do" && TD17.SUMMARY_TILES.indexOf(tile) === 8 && TD17.SUMMARY_TILES.length === 9 && t17.summary.tiles.none === 1 &&
+      TD17.cellTileOf(row("Ann").cells.selection) === "none" && TD17.cellTileOf(row("Bo").cells.selection) === null && TD17.cellTileOf(row("Cy").cells.selection) === "lv-amber",
+      "N2: the summary tile is called \"Placement to do\" (last of the nine, as before), and it counts the units whose quick check isn't finished (here 1)");
     const csv17 = TD17.classScoresCsv(t17, ["selection"], (u) => u).split(/\r?\n/);
     check(csv17[0] === "Name,Average secured score,RAG,selection: secured score,selection: label,selection: level" &&
       csv17.find((l) => l.startsWith("Ann,")) === "Ann,Placement to do,,Placement to do,Placement to do,Placement to do" &&
-      csv17.find((l) => l.startsWith("Bo,")) === "Bo,not started,,not started,," && tile.note === "no quick check finished yet, or no unit started",
+      csv17.find((l) => l.startsWith("Bo,")) === "Bo,not started,,not started,," && tile.note === "units started, quick check not finished",
       "N2: the Class scores export says \"Placement to do\" in the same cells as the screen (average, secured score, label and level), and \"not started\" as the average of a student who has started nothing; the same columns");
     const home17 = read("home.js"), app17 = read("app.html"), prog17 = read("progress.js");
     check(/levelText = "Quick check to finish"/.test(home17) && /rag-placement">Placement to do<\/span> until you finish the quick check/.test(app17) &&
@@ -4026,7 +4046,7 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     const stFlat = stPage.replace(/\s+/g, " ");
     check(stPage.indexOf('id="st-summary"') < stPage.indexOf('class="small rag-key"') && stPage.indexOf('class="small rag-key"') < stPage.indexOf('data-collapse="students"') &&
       /<details class="rag-more">\s*<summary>More about the colours<\/summary>/.test(stPage) && !/Each student has two rows/.test(stPage) &&
-      (stFlat.match(/Averages and the tiles count only the units for the class's stage; other units still show as columns\./g) || []).length === 1 &&
+      (stFlat.match(/Averages count only the units for the class's stage; other units still show as columns\. The tiles count every unit shown\./g) || []).length === 1 &&
       (stFlat.match(/A paste is flagged when the editor is empty and the paste is 3 lines or more, or when a single paste is more than 8 lines\./g) || []).length === 1 &&
       /drops 10 points for each full week/.test(stFlat.slice(stFlat.indexOf("rag-more"))) && (stPage.match(/Two rows per student/g) || []).length === 1,
       "L4 and S1: the Students page has one help paragraph (no repeated \"Each student has two rows\"), the colour key right under the tiles, and the longer rules in a closed \"More about the colours\"; the averages and paste-rule sentences are kept once each");
@@ -4043,11 +4063,28 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
       /<div class="delete-zone">\s*<p><button type="button" id="delete-mine"/.test(appHtml) && /\.delete-zone \{ margin-top: 2rem;/.test(read("styles.css")),
       "L5: in backend mode the home page's header has a \"Change nickname\" link that opens the same form; Delete everything saved for me sits apart from it, below a line");
     // L7.
-    check(/if \(mcUnit !== "all" && !unitIds\.includes\(mcUnit\)\) mcUnit = "all";/.test(tj),
+    check(/if \(mcUnit !== "all" && !unitIds\.includes\(mcUnit\) && !\(mcUnit === HW\.EXAM_SECTION && examOn\)\) mcUnit = "all";/.test(tj),
       "L7: the Misconceptions page opens on All units");
-    // T1: unchanged.
-    check(TD19.summaryTileOf({ average: 85 }) === "fading" && TD19.summaryTileOf({ average: 100 }) === "gold" && TD19.SUMMARY_TILES.length === 9,
-      "T1: the summary tiles are unchanged: each student still counts by their average (85% is Fading)");
+    // Decision 30: every homework card on the student's home page links through (the real renderHomework from home.js).
+    {
+      const from = homeJs.indexOf("  const homeworkHref = ");
+      const hwSrc = homeJs.slice(from, homeJs.indexOf("\n  }\n", homeJs.indexOf("  function renderHomework(student) {")) + 4);
+      const el = { homework: { hidden: true }, "homework-list": { innerHTML: "" } };
+      const HWlib = require(path.join(ROOT, "homework.js"));
+      const due = HWlib.ukDate(Date.now() + 3 * 86400000);
+      const list = [{ units: ["selection"] }, { units: ["exam-mode"] }, { units: ["lists", "exam-mode"] }, { units: [] }]
+        .map((x, i) => Object.assign({ id: "h" + i, task_count: 3, due_on: due, created_at: new Date().toISOString(), done: 1, complete: false }, x));
+      const draw = new Function("backend", "Store", "$", "esc", "self", hwSrc + "\nreturn renderHomework;")(true, { homework: () => list }, (id) => el[id],
+        (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"), { Homework: HWlib, Curriculum });
+      draw({ id: "s1" });
+      const cards = el["homework-list"].innerHTML.split("<li>").slice(1);
+      check(cards.length === 4 && /^<a href="practice\.html\?unit=selection" class="unit-card homework-card">/.test(cards[0]) &&
+        /^<a href="exam\.html" class="unit-card homework-card">/.test(cards[1]) &&
+        /^<div class="unit-card homework-card">/.test(cards[2]) && /<a href="practice\.html\?unit=lists">Lists<\/a>, <a href="exam\.html">Exam Mode<\/a>/.test(cards[2]) &&
+        /^<a href="#units-h" class="unit-card homework-card">/.test(cards[3]) && /Any unit/.test(cards[3]) && !el.homework.hidden,
+        "Homework cards (decision 30): a one-unit card opens that unit, an Exam Mode card opens Exam Mode, a mixed card links each section, and \"Any unit\" goes to the unit list");
+    }
+    // T1: changed after pilot feedback: the tiles count units (checked with the tiles above).
     // T2: "630 of 12,000", until prompt 24 made the combined total the number only (it has no limit). The notes keep
     // the maximum (from the server's max), and the % column is unchanged.
     const lbJs = read("leaderboard.js");
@@ -4229,9 +4266,9 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     check(TD21.workshop(empty, [], {}, {}).tasks.length === 0 && /\$\("ws-unseen"\)\.innerHTML = !w\.tasks\.length \? '<p class="small">No failed attempts yet\.<\/p>' : unseen\.length \?/.test(tj),
       "S6: Not matched yet says \"No failed attempts yet.\" for a class with no failed attempts, instead of listing every misconception");
     const navLinks = [...th.matchAll(/<a href="#(\w+)" data-page="\w+"( data-backend)?>/g)].map((m) => m[1] + (m[2] ? "*" : ""));
-    check(navLinks.join() === "students,homework*,assignments*,misconceptions,leaderboards,certificates,reports,tasks,classes*,curriculum,settings*" &&
-      /document\.querySelectorAll\("\[data-backend\]"\)\.forEach\(\(b\) => \{ b\.hidden = !tb; \}\);/.test(tj) && ["cl-local", "as-local", "set-local", "hw-local"].every((id) => th.includes('id="' + id + '"')),
-      "S10: local mode's menu hides Homework, Assignments, Classes and Settings (data-backend); their pages still say why they need backend mode");
+    check(navLinks.join() === "students,homework*,assignments*,exam*,misconceptions,leaderboards,certificates,reports,tasks,classes*,curriculum,settings*" &&
+      /document\.querySelectorAll\("\[data-backend\]"\)\.forEach\(\(b\) => \{ b\.hidden = !tb; \}\);/.test(tj) && ["cl-local", "as-local", "set-local", "hw-local", "ex-local"].every((id) => th.includes('id="' + id + '"')),
+      "S10: local mode's menu hides Homework, Assignments, Exam Mode (EM2), Classes and Settings (data-backend); their pages still say why they need backend mode");
     const certHtml = read("certificate.html"), certJs = read("certificate.js");
     check(/<p class="cert-missing" id="cert-missing" hidden>This certificate couldn't be shown\. Open it again from the teacher view's Print button\.<\/p>/.test(certHtml) &&
       /if \(!name \|\| !block \|\| !date\) \{ \$\("cert-missing"\)\.hidden = false; return; \}/.test(certJs),
@@ -4298,8 +4335,8 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
 
     // ---------- Feature 1: the teacher tour ----------
     const TT = fresh(ttSrc), Tour23 = fresh(tourSrc23);
-    const pages = ["students", "homework", "assignments", "misconceptions", "leaderboards", "certificates", "reports", "tasks", "classes", "curriculum", "settings"]; // Curriculum since prompt 28
-    const onServer = ["homework", "assignments", "classes", "settings"];
+    const pages = ["students", "homework", "assignments", "exam", "misconceptions", "leaderboards", "certificates", "reports", "tasks", "classes", "curriculum", "settings"]; // Curriculum since prompt 28, Exam Mode since EM2
+    const onServer = ["homework", "assignments", "exam", "classes", "settings"];
     const back = TT.stepsFor(true), local = TT.stepsFor(false);
     check(TT.STEPS.map((s) => s.id).join() === "overview," + pages.join() && back.concat(local).every((s) => sentences(s.text) === 2 && s.text.length <= 140 && s.title && s.targets.length) &&
       pages.every((p) => TT.STEPS.find((s) => s.id === p).targets[0] === '.side-nav a[data-page="' + p + '"]' && th.includes('data-page="' + p + '"')) &&
@@ -4440,7 +4477,7 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     new Function("$", "TD", "esc", "s", drawSrc)((id) => page25[id], TD25, escF, sum25);
     const html25 = page25["st-summary"].innerHTML;
     const rowsHtml = html25.split('<div class="rag-row"').slice(1);
-    const tilesIn = (h) => [...h.matchAll(/<div class="rag-tile rag-tile-([\w-]+)" title="[^"]*"><span class="rag rag-[\w-]+">([^<]+)<\/span><strong>(\d+)<\/strong><span class="small">([^<]+)<\/span><\/div>/g)].map((m) => ({ cls: m[1], label: m[2], count: +m[3], note: m[4] }));
+    const tilesIn = (h) => [...h.matchAll(/<div class="rag-tile rag-tile-([\w-]+)" title="[^"]*"><span class="rag rag-[\w-]+">([^<]+)<\/span><strong>(\d+) units?<\/strong><span class="small">([^<]+)<\/span><\/div>/g)].map((m) => ({ cls: m[1], label: m[2], count: +m[3], note: m[4] }));
     const rowTiles = rowsHtml.map(tilesIn);
     const labels = ["Secured (100%)", "Fresh (90%)", "Fading (80%)", "Revisit soon (under 80%)", "Levels 1 to 3: still learning", "Levels 4 to 6: still learning",
       "Levels 7 to 9: still learning", "Level 10: not secured yet", "Placement to do"];
@@ -4451,10 +4488,43 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
       /<div id="st-summary" class="rag-summary" aria-live="polite"><\/div>/.test(th),
       "Summary tiles (prompt 25): two labelled rows, \"Freshness\" with four tiles (Secured, Fresh, Fading, Revisit soon) and \"Level\" with five (Levels 1 to 3, 4 to 6, 7 to 9, Level 10, Placement to do), each tile with its wording and note as before");
     const counts = Object.fromEntries(rowTiles.flat().map((t) => [t.cls, t.count]));
-    check(counts.gold === 1 && counts["lv-red"] === 1 && counts["lv-amber"] === 1 && counts["lv-green"] === 1 && counts.none === 1 &&
-      counts.fresh === 0 && counts.fading === 0 && counts.soon === 0 && counts["lv-top"] === 0 && Object.values(counts).reduce((x, y) => x + y, 0) === 5 &&
+    check(counts.gold === 1 && counts["lv-red"] === 1 && counts["lv-amber"] === 1 && counts["lv-green"] === 1 && counts.none === 0 &&
+      counts.fresh === 0 && counts.fading === 0 && counts.soon === 0 && counts["lv-top"] === 0 && Object.values(counts).reduce((x, y) => x + y, 0) === 4 &&
       Object.entries(sum25.tiles).every(([k, v]) => counts[k] === v),
-      "Summary tiles (prompt 25): for a mixed class each tile still shows its count (one secured at 100%, one each at levels 1 to 3, 4 to 6 and 7 to 9, one with Placement to do), five students in all");
+      "Summary tiles (prompt 25): for a mixed class each tile still shows its count (one secured at 100%, one each at levels 1 to 3, 4 to 6 and 7 to 9; the student with nothing started is in no tile), four units in all");
+
+    // ---------- The Exam Mode tile row ----------
+    {
+      check([[39, "below"], [39.5, "below"], [40, "g4"], [49, "g4"], [50, "g56"], [69, "g56"], [70, "g78"], [89, "g78"], [90, "g9"], [100, "g9"], [0, "below"]].every(([p, k]) => TD25.examBandOf(p).key === k),
+        "Exam tiles: 39 is below grade 4, 40 and 49 are grade 4, 50 and 69 grades 5-6, 70 and 89 grades 7-8, 90 and 100 grade 9");
+      const EX = require(path.join(ROOT, "exam.js"));
+      const packs = EX.livePacks(require(path.join(ROOT, "exam-mode.json")).packs);
+      const qOf = (p) => EX.fullQuestionsOf(p)[0];
+      const at = (p, mins, total, extra) => Object.assign({ questionId: qOf(p).id, rung: 5, at: new Date(Date.UTC(2026, 11, 1, 9, mins)).toISOString(), visit: "v-" + mins, attempt: 1, first: mins === 0, total, max: 10, points: [] }, extra);
+      const [a, b, c] = packs;
+      // Ann: pack a best 100% then latest 30%; pack b latest 90%. Bo: pack a 40%; pack c only a flagged answer.
+      const students = [{ nickname: "Ann", recs: [at(a, 5, 3), at(a, 0, 10), at(b, 1, 9)] }, { nickname: "Bo", recs: [at(a, 2, 4), at(c, 3, 10, { pasteFlag: true })] }];
+      check(TD25.examLatestPct(a, students[0].recs, EX) === 30 && TD25.examLatestPct(c, students[1].recs, EX) === null,
+        "Exam tiles: a pack counts its latest score (30%), not its first or best (100%); a paste-flagged answer is no score");
+      const n = TD25.examTileCounts(students, packs, EX);
+      const attempted = students.reduce((s, x) => s + packs.filter((p) => TD25.examLatestPct(p, x.recs, EX) != null).length, 0);
+      check(Object.values(n).reduce((x, y) => x + y, 0) === attempted && attempted === 3 && n.below === 1 && n.g4 === 1 && n.g9 === 1,
+        "Exam tiles: the five counts add up to the student-packs with an attempt (3)");
+      const h = TD25.examTilesHtml(n);
+      check(/<p class="rag-row-label" id="st-row-exam">Exam Mode<\/p><div class="rag-tiles rag-tiles-5">/.test(h) && (h.match(/<strong>\d+ units?<\/strong>/g) || []).length === 5 && !/<button|<a |<details/.test(h) &&
+        th.indexOf('id="st-summary"') < th.indexOf('id="st-exam-summary"') && !/How the class is doing/.test(th),
+        "Exam tiles: a third row headed Exam Mode under Level, five tiles reading \"N units\", nothing to click; the old overview block is gone");
+    }
+
+    {
+      const EX = require(path.join(ROOT, "exam.js"));
+      const packs = EX.livePacks(require(path.join(ROOT, "exam-mode.json")).packs);
+      const q = packs[0].questions.find((x) => x.rung === 5);
+      const done = [1, 2, 3].map((n) => ({ questionId: q.id, rung: 5, at: new Date(Date.now() - n * 1000).toISOString(), first: n === 3, attempt: 4 - n, total: q.markPoints.length, max: q.markPoints.length, points: [] }));
+      const o = EX.classOverview(packs, [{ nickname: "Ann", recs: done }, { nickname: "Bo", recs: [] }]);
+      check(packs.every((p) => o.average[p.id].rung_passed.length === 5 && o.average[p.id].rung_passed[4] === o.average[p.id].passed),
+        "Exam overview: each pack's five rung pass counts are sent, and rung 5's equals the number who passed the pack");
+    }
 
     // ---------- Part B: the Progress summary ----------
     // Now: Wednesday 18 November 2026, so this week is Monday 16 to Sunday 22 November (UK time).
@@ -4602,11 +4672,12 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     const cards = Card.parse("#" + Card.url([{ name: "11A", stage: "GCSE", code: "ABC234" }, { name: "11B <b>", stage: "KS3", code: "" }], true).split("#")[1]);
     const one = text(Card.card(doc, cards[0])), noCode = text(Card.card(doc, cards[1]));
     check(cards.length === 2 && cards[1].name === "11B <b>" &&
-      JSON.stringify(one) === JSON.stringify(["Pythons and Ladders", "11A", "GCSE", "Class code", "ABC234", "Website: ", "[SITE ADDRESS]", "How to join",
-        "Go to [SITE ADDRESS].", "Choose 'New student'.", "Type the class code above and your nickname.", "Write down the code and PIN you are given. Keep them secret.", "If you forget your PIN, ask your teacher."]) &&
+      JSON.stringify(one) === JSON.stringify(["Pythons and Ladders", "11A", "GCSE", "Class code", "ABC234", "Website: ", "pythonsandladders.uk", "How to join",
+        "Go to pythonsandladders.uk.", "Choose 'New student'.", "Type the class code above and your nickname.", "Write down the code and PIN you are given. Keep them secret.", "If you forget your PIN, ask your teacher."]) &&
       noCode.includes(Card.NO_CODE) && /print=1/.test(Card.url(cards, true)) && Card.parse("#classes=not-json").length === 0 &&
-      (read("class-card.js").match(/\[SITE ADDRESS\]/g) || []).length === 1 && !/\[SITE ADDRESS\]/.test(read("class-card.html")) && !/innerHTML/.test(read("class-card.js")),
-      "Class code card: the class name and stage, the class code, the site address placeholder ([SITE ADDRESS], set in one place), the four instructions and \"If you forget your PIN, ask your teacher.\", all as text; local mode's card says it has no class code");
+      Card.SITE_ADDRESS === "pythonsandladders.uk" && (read("class-card.js").match(/pythonsandladders\.uk/g) || []).length === 1 &&
+      !/\[SITE ADDRESS\]|github\.io|https?:\/\//.test(read("class-card.js") + read("class-card.html")) && !/innerHTML/.test(read("class-card.js")),
+      "Class code card: the class name and stage, the class code, the site address (pythonsandladders.uk without https://, set in one place; no placeholder or old address), the four instructions and \"If you forget your PIN, ask your teacher.\", all as text; local mode's card says it has no class code");
     const cardHtml = read("class-card.html");
     check(/@page \{ size: A4 portrait; margin: 12mm; \}/.test(cardHtml) && /\.cc-card \{ width: 186mm; height: 271mm;[^}]*break-after: page;[^}]*break-inside: avoid;/.test(cardHtml) &&
       /\.cc-card:last-child \{ break-after: auto;/.test(cardHtml) && !/<nav|<button|class="side-nav"|<a /i.test(cardHtml.replace(/<!--[\s\S]*?-->/g, "")) &&
@@ -4628,7 +4699,7 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     const links = (h) => [...h.matchAll(/<a class="term-link" href="glossary\.html#term-([\w-]+)" target="_blank" rel="noopener" title="[^"]*">([^<]+)<span class="visually-hidden">/g)].map((m) => m[1] + "=" + m[2]);
 
     // Part A: the card's steps.
-    check(JSON.stringify(Card.STEPS) === JSON.stringify(["Go to [SITE ADDRESS].", "Choose 'New student'.", "Type the class code above and your nickname.", "Write down the code and PIN you are given. Keep them secret."]) &&
+    check(JSON.stringify(Card.STEPS) === JSON.stringify(["Go to pythonsandladders.uk.", "Choose 'New student'.", "Type the class code above and your nickname.", "Write down the code and PIN you are given. Keep them secret."]) &&
       !/Join a class|Choose a PIN/.test(read("class-card.js")) && /Choose 'New student'/.test(read("README.md")),
       "Class code card (prompt 27): step 2 is \"Choose 'New student'.\" and step 4 \"Write down the code and PIN you are given. Keep them secret.\" (steps 1 and 3 unchanged, no others)");
 
@@ -4675,6 +4746,203 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     check((appJs.match(/linked\(t\)/g) || []).length === 2 && /'<p class="description">' \+ linked\(t\)\.description \+ "<\/p>"/.test(appJs) && /\(linked\(t\)\.hints\[i\] \|\| esc\(h\)\)/.test(appJs) &&
       /loadJson\("glossary\.json"\)\.catch\(\(\) => null\)/.test(appJs) && !/Glossary/.test(read("task-view.js")) && !/Glossary|linked\(/.test(appJs.slice(appJs.indexOf("function renderResults"), appJs.indexOf("function renderResults") + 3000)),
       "Glossary links: only the task's description and hints are linked; the code, the editor (task-view.js) and the test results never are; without glossary.json the text shows as before");
+
+    // Prompt 31: descriptions in the style guide's layout. Numbered step lines link too; example lines, code spans and
+    // the task's own printed lines ("1. Open the file") never do. A code span shows as <code>, escaped, spaces kept.
+    const styled = { unit: "data-types", description: "A shop sells pens.\n1. Read the price. Use int() on each input. This is called casting.\n2. Print `integer` and then the total.\nExample: a string prints `Total:  18`.", hints: ["An integer has no decimal point."], tests: [{ inputs: ["3"], expected: "Total:  18" }] };
+    const rs = G.linkTask(styled, compiled);
+    // (Prompt 32: a description with steps is one block per line.)
+    const blocks = [...rs.description.matchAll(/<span class="desc-line[^"]*">([\s\S]*?)<\/span>(?=<span class="desc-line|$)/g)].map((m) => m[1]);
+    const [, stepLine, codeLine, exampleLine] = blocks;
+    check(blocks.length === 4 && links(stepLine).join() === "input=input,casting=casting" && !links(codeLine).length && /<code>integer<\/code>/.test(codeLine) &&
+      !links(exampleLine).length && /a string prints <code>Total:  18<\/code>\.$/.test(exampleLine) && links(rs.hints[0]).join() === "integer=integer",
+      "Glossary links (prompt 31): a numbered step line links its terms; a term in a `code span` or on an example line doesn't (so the hint links it instead), and a code span keeps its double space");
+    // Prompt 32: step spacing. With numbered steps each line is its own block, a step or example line marked for a gap
+    // above it; without steps the lines are joined with line breaks as before. The task browser builds the same blocks.
+    const TV = require(path.join(ROOT, "task-view.js"));
+    const unlink = (h) => h.replace(/<a class="term-link"[^>]*>([^<]*)<span class="visually-hidden">[^<]*<\/span><\/a>/g, "$1");
+    const kinds = [...rs.description.matchAll(/<span class="desc-line([^"]*)">/g)].map((m) => m[1].trim() || "plain");
+    const noSteps = { unit: "maths", description: "Print the total.\nfor example:\nTotal: 5", hints: [], tests: [{ inputs: [], expected: "Total: 5" }] };
+    const samples = [styled, noSteps, { unit: "output", description: "Write the missing line:\n1. Open the file\n2. Press Run", hints: [], tests: [{ inputs: [], expected: "1. Open the file\n2. Press Run" }] }, byId["types-L10d"], byId["ifelse-L10a"], byId["out-L7d"]];
+    check(kinds.join() === "plain,desc-step,desc-step,desc-example" && !/desc-line/.test(G.linkTask(noSteps, compiled).description) && G.linkTask(noSteps, compiled).description === "Print the total.\nfor example:\nTotal: 5" &&
+      samples.every((t) => unlink(G.linkTask(t, compiled).description) === TV.descriptionHtml(t.description, t)) && !/desc-line/.test(TV.descriptionHtml(byId["out-L7d"].description, byId["out-L7d"])) &&
+      /\.description \.desc-line \{ display: block; \}/.test(read("styles.css")) && /\.description \.desc-step, \.description \.desc-example \{ margin-top: \.35rem; \}/.test(read("styles.css")),
+      "Step spacing (prompt 32): a description with numbered steps shows each line as a block, with a small gap above each step and example line; one without steps (or whose numbered lines are its own printed output) is unchanged; the practice page and the task browser build the same HTML");
+    // Prompt 32: "call" links only from Functions, no return value onward ("Python calls this type float" isn't a call).
+    const callIn = (u, d) => links(G.linkTask({ unit: u, description: d, hints: [] }, compiled).description).join();
+    check(callIn("data-types", byId["types-L1c"].description) === "real-float=real number" && !/term-call/.test(G.linkTask(byId["types-L1c"], compiled).description) &&
+      callIn("functions-basic", "The last line calls it.") === "call=calls" && callIn("recursion", "Each call prints n.") === "call=call" && callIn("output", "You need five print() calls here.") === "",
+      "Glossary links (prompt 32): \"call\" links only from Functions, no return value onward, so \"Python calls this type float\" (types-L1c) no longer links");
+    check(callIn("maths", "Each pupil eats 3 slices of pizza.") === "" && callIn("strings", "Slice out the 4 digits.") === "slice=Slice" &&
+      !/term-list"/.test(G.linkTask(byId["var-L10m"], compiled).description + G.linkTask(byId["out-L10q"], compiled).description),
+      "Glossary links (prompt 32): \"slice\" doesn't link in Maths (slices of pizza); the block's descriptions no longer say \"list\" where they don't mean a Python list");
+    // Prompt 35: "Expected output" is the name of the box below the task, so its "output" doesn't link.
+    const expectedTasks = require(path.join(ROOT, "tasks.json")).filter((t) => /Expected output/.test(t.description));
+    check(callIn("output", "Print the lines in the Expected output box exactly.") === "" && callIn("output", "The output of print() goes on the screen.") === "output=output" &&
+      expectedTasks.length >= 20 && expectedTasks.every((t) => !/term-output"/.test(G.linkTask(t, compiled).description)),
+      "Glossary links (prompt 35): \"output\" in \"Expected output\" (the box's name) never links, in any of the " + expectedTasks.length + " tasks that mention it; \"output\" elsewhere still does");
+    const printedSteps = G.linkTask({ unit: "lists", description: "Print this list exactly:\n1. Read the list", hints: [], tests: [{ inputs: [], expected: "1. Read the list" }] }, compiled);
+    check(links(printedSteps.description).join() === "list=list" && /\n1\. Read the list$/.test(printedSteps.description) && !/desc-line/.test(printedSteps.description),
+      "Glossary links (prompt 31): a numbered line that the program itself prints is output, not a step, so it is never linked");
+    // Prompt 35: a blank typed value is written in words, never as an empty code span.
+    {
+      const Tm35 = require(path.join(ROOT, "templates.js"));
+      const D35 = require(path.join(ROOT, "tools", "derive-templates.js"));
+      const A35 = require(path.join(ROOT, "tools", "audit-task-style.js"));
+      const tests35 = [{ inputs: ["Up"], expected: "Now showing: Up" }, { inputs: ["", " ", "   ", "Rome"], expected: "x" }];
+      const filled = Tm35.fillOutputs("Example: you type [[typed:1]]. It prints `[[outs:0]]`.", tests35);
+      check(filled === "Example: you type nothing (just Enter) then a space then 3 spaces then `Rome`. It prints `Now showing: Up`." &&
+        Tm35.fillOutputs("[[typed:0]]", tests35) === "`Up`" && !/``/.test(filled),
+        "Typed values (prompt 35): [[typed:k]] writes Enter alone as \"nothing (just Enter)\" and spaces as \"a space\" or \"3 spaces\"; other values stay in a code span");
+      // The audit reads those words back as exactly what was typed: one space and two spaces are different answers.
+      const one = { type: "write", description: "Check it.\n1. Read it.\nExample: you type `tennis`. It prints `Sport: tennis`.\nExample: you type a space. It prints `Sport is missing`.",
+        tests: [{ inputs: ["tennis"], expected: "Sport: tennis" }, { inputs: ["  "], expected: "Sport is missing" }] };
+      const two = Object.assign({}, one, { description: one.description.replace("a space.", "2 spaces.") });
+      const st = (t) => A35.examplesIn(t).examples.map((e) => e.status).join();
+      check(st(one) === "visible,new" && st(two) === "visible,hidden",
+        "Typed values (prompt 35): the audit reads \"a space\" and \"2 spaces\" as the exact input, so an example of one space isn't taken for a hidden test of two (E2), and two spaces is");
+      // derive-templates.js: in new-style text only the example lines become markers, so a fixed message in a step stays as
+      // text and nothing points at a hidden test.
+      const conv = JSON.parse(read("templates.json")).filter((t) => A35.converted(t));
+      const hiddenMarks = conv.filter((t) => /\[\[(out|outs|in|typed):[1-9]/.test(t.description || ""));
+      const stepMarks = conv.filter((t) => t.derived && /^\d+\. .*\[\[(out|outs|in|typed):/m.test(t.description || ""));
+      const exLine = D35.markExampleLinesForTest("Check it.\n1. If it is blank, print `Title can't be blank`.\nExample: you type `Up`. It prints `Now showing: Up`.",
+        [{ inputs: ["Up"], expected: "Now showing: Up" }, { inputs: ["", "Up"], expected: "Title can't be blank\nNow showing: Up" }], "write");
+      check(!hiddenMarks.length && !stepMarks.length && /print `Title can't be blank`/.test(exLine) && /\nExample: you type `\[\[in:0\]\]`\. It prints `\[\[outs:0\]\]`\.$/.test(exLine) &&
+        D35.markExampleLinesForTest("Check it.\n1. Read it.\nExample: you type ` `. It prints `x`.", [{ inputs: [" "], expected: "x" }], "write").endsWith("you type [[typed:0]]. It prints `[[outs:0]]`."),
+        "Derived templates (prompt 35): only example lines become markers, built from the example test (with [[typed:0]] for a blank input); no converted template points at a hidden test, and no step holds a marker" +
+        (hiddenMarks.length + stepMarks.length ? " (" + hiddenMarks.concat(stepMarks).map((t) => t.id).slice(0, 5).join(", ") + ")" : ""));
+      const valBlock = Curriculum.UNIT_GROUPS.find((g) => g.id === "validation").units;
+      check(valBlock.every((u) => A35.CONVERTED.units.includes(u)) && valBlock.length === 9,
+        "Task style (prompt 35): every unit of the Validation block is converted to the style guide and checked by the audit");
+    }
+    // Prompt 36: at 390px the predict answer options set the page width (a fieldset's default min-width is min-content,
+    // and a flex item's is auto), so the page scrolled sideways. Each must be able to shrink, long answers wrap, and a code
+    // box that scrolls inside itself is reachable with Tab.
+    {
+      const css36 = read("styles.css"), app36 = read("app.js");
+      const rule = (sel) => { const m = css36.match(new RegExp("(^|\\n)" + sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " \\{([^}]*)\\}")); return m ? m[2] : ""; };
+      check(/min-width: 0/.test(rule(".options")) && /min-inline-size: 0/.test(rule(".options")) && /min-width: 0/.test(rule(".option pre")) &&
+        /white-space: pre-wrap/.test(rule(".option pre")) && /min-width: 0/.test(rule(".option")) &&
+        /min-width: 0/.test(rule(".pp-options .option code")) && /overflow-wrap: anywhere/.test(rule(".pp-options .option code")) &&
+        /overflow-x: auto/.test(rule("pre.code, pre.output, .compare pre, .io-lines pre, .option pre, .worked pre")) &&
+        /pre\[tabindex="0"\]:focus-visible \{[^}]*outline/.test(css36) &&
+        /function markScrollers\(root\)[\s\S]{0,400}p\.scrollWidth > p\.clientWidth \+ 1\) p\.setAttribute\("tabindex", "0"\)/.test(app36) && /\n    markScrollers\(card\);\n  \}/.test(app36),
+        "Phone layout (prompt 36): predict options and their answers can shrink (min-width 0 on the fieldset, each option and its pre), long answers wrap with every space kept, code boxes scroll inside themselves, and one that scrolls gets tabindex 0 and a focus outline");
+    }
+    // Prompt 37: a predict answer shows each printed line as its own block with a hanging indent, so a wrapped line is
+    // indented and a real new printed line starts at the edge; partial-Parsons choices hang the same way.
+    {
+      const TV37 = require(path.join(ROOT, "task-view.js"));
+      const css37 = read("styles.css"), app37 = read("app.js");
+      check(TV37.optionOutputHtml("Slices must be a whole number\n\n<b> x") === '<span class="out-line">Slices must be a whole number</span><span class="out-line"></span><span class="out-line">&lt;b&gt; x</span>' &&
+        /class="nothing"/.test(TV37.optionOutputHtml("")) && /'<pre>' \+ TaskView\.optionOutputHtml\(opt\) \+ "<\/pre><\/label>"/.test(app37) &&
+        /\.option pre \.out-line \{ display: block; padding-left: 2ch; text-indent: -2ch; \}/.test(css37) && /\.option pre \.out-line:empty::before/.test(css37) &&
+        /\.pp-options \.option code \{[^}]*padding-left: 2ch; text-indent: -2ch; \}/.test(css37),
+        "Wrapped answers (prompt 37): each printed line of a predict answer is a block with a hanging indent (an empty line keeps its height, text is escaped), and partial-Parsons choices hang the same way");
+    }
+    const TaskView = require(path.join(ROOT, "task-view.js"));
+    const nasty ="Print `<b>bold</b> & \"x\"` then <img src=x onerror=alert(1)> and a lone ` mark.";
+    const safe = [G.linkTask({ unit: "data-types", description: nasty, hints: [] }, compiled).description, TaskView.descriptionHtml(nasty)];
+    check(safe.every((h) => !/<b>|<img/.test(h) && h.includes("<code>&lt;b&gt;bold&lt;/b&gt; &amp; &quot;x&quot;</code>") && h.includes("&lt;img src=x onerror=alert(1)&gt;") && h.includes("a lone ` mark")) &&
+      TaskView.descriptionHtml("Print `Pasta  £2.10`.") === "Print <code>Pasta  £2.10</code>.",
+      "Code spans (prompt 31): `…` becomes <code> with its text escaped (a description can never inject HTML) and every space kept, on the practice page (with or without the glossary) and in the task browser");
+    const css = read("styles.css");
+    check(/\.description code \{[^}]*monospace[^}]*white-space: pre-wrap;[^}]*overflow-wrap: anywhere;/.test(css) &&
+      /description: TaskView\.descriptionHtml\(t\.description, t\)/.test(appJs) && /'<p class="description">' \+ TaskView\.descriptionHtml\(v\.description, t\)/.test(read("task-browser.js")),
+      "Code spans (prompt 31): monospace, spaces kept exactly and still wrapping on a phone; the practice page's unlinked fallback and the teacher's task browser show them too");
+
+    // Prompt 33, decision 2: a write task with no input has no example line (the Expected output box shows the output);
+    // one with input keeps it. The shared description check (validate.js) and the audit (W11) enforce it, and
+    // derive-templates.js leaves the line out of such a task's derived template (but not a fill task's).
+    {
+      const Ex = require(path.join(ROOT, "tools", "make-examples.js"));
+      const Au = require(path.join(ROOT, "tools", "audit-task-style.js"));
+      const { markExampleLinesForTest } = require(path.join(ROOT, "tools", "derive-templates.js"));
+      const allT = require(path.join(ROOT, "tasks.json")), allP = JSON.parse(read("templates.json"));
+      const noInputWrite = allT.filter((t) => Au.converted(t) && ["write", "scratch"].includes(t.type) && !t.error_kind && !t.tests[0].inputs.length);
+      const withInputWrite = allT.filter((t) => Au.converted(t) && ["write", "scratch"].includes(t.type) && !t.error_kind && t.tests[0].inputs.length);
+      const fakeWithLine = Object.assign({}, byId["out-L9a"], { description: byId["out-L9a"].description + "\nExample: It prints `SPORTS DAY`." });
+      const fakeNoLine = Object.assign({}, byId["types-L8c"], { description: byId["types-L8c"].description.split("\nExample")[0] });
+      check(noInputWrite.length >= 20 && noInputWrite.every((t) => !Ex.parseExamples(t.description).length && !/the example\b/.test(t.description)) &&
+        withInputWrite.every((t) => Ex.parseExamples(t.description).length >= 1) &&
+        Ex.descriptionProblems(fakeWithLine).some((p) => /no input has no example line/.test(p)) && Ex.descriptionProblems(fakeNoLine).some((p) => /with input needs an example line/.test(p)) &&
+        Au.analyse(fakeWithLine).fails.includes("W11") && !Au.analyse(byId["out-L9a"]).fails.includes("W11") && !Au.analyse(byId["out-L9a"]).fails.includes("W10"),
+        "Decision 2 (prompt 33): the " + noInputWrite.length + " converted write tasks with no input have no example line (their steps point at the Expected output box); the " + withInputWrite.length + " with input keep theirs; the description check and the audit (W11) flag either mistake");
+      const t0 = [{ inputs: [], expected: "Hi" }];
+      check(markExampleLinesForTest("Print it.\nExample: It prints `Hi`.", t0, "write") === "Print it." && markExampleLinesForTest("Fill in the blank.\nExample: It prints `Hi`.", t0, "fill") === "Fill in the blank.\nExample: It prints `[[outs:0]]`." &&
+        allP.filter((p) => p.derived && Au.converted(p) && ["write", "scratch"].includes(p.type) && byId[p.source] && !byId[p.source].tests[0].inputs.length).every((p) => !/^Example/m.test(p.description)),
+        "Decision 2 (prompt 33): derive-templates.js leaves the example line out of a no-input write task's derived template, but keeps a fill task's");
+    }
+
+    // Prompt 33: the Functions units' examples name the calls the program makes, and what each returns, recorded by
+    // running the solution ("It calls `total(3, 4)`, which returns `7`."); at most two calls, then "and so on".
+    {
+      const Ex = require(path.join(ROOT, "tools", "make-examples.js"));
+      const Au = require(path.join(ROOT, "tools", "audit-task-style.js"));
+      const fnWrite = require(path.join(ROOT, "tasks.json")).filter((t) => ["functions-basic", "functions-return"].includes(t.unit) && t.type === "write" && t.tests[0].inputs.length);
+      const ex = fnWrite.map((t) => ({ t, e: Ex.parseExamples(t.description) }));
+      const jobs = ex.flatMap(({ t, e }) => e.map((x) => ({ code: t.solution, inputs: x.typed })));
+      const got = Ex.callsOf(jobs).map((r) => Ex.callsText(r.calls));
+      let k = 0;
+      const allMatch = ex.every(({ e }) => e.every((x) => x.calls === got[k++]));
+      check(fnWrite.length >= 20 && ex.every(({ e }) => e.length && e.every((x) => x.calls)) && allMatch &&
+        Ex.callsText([{ name: "total", args: ["3", "4"], ret: "7" }]) === "It calls `total(3, 4)`, which returns `7`." &&
+        Ex.callsText([{ name: "row", args: ["1"], ret: null }, { name: "row", args: ["2"], ret: null }, { name: "row", args: ["3"], ret: null }]) === "It calls `row(1)`, then `row(2)`, and so on." &&
+        /^Example: you type `25`\. It calls `discount\(25\)`, which returns `15`\. It prints `Sale price: 15`\.$/m.test(byId["fr-L8a"].description),
+        "Functions units (prompt 33): all " + fnWrite.length + " write tasks with input name the calls their program makes and what each returns, as running the solution gives");
+      check(!Au.analyse(Object.assign({}, byId["fr-L9b"], { description: "Define `area(length, width)`. It returns `length * width`." })).fails.includes("W6") &&
+        require(path.join(ROOT, "tasks.json")).filter((t) => t.unit === "file-handling" && t.type === "write").length === 0,
+        "Audit (prompt 33): a glossary term inside a code span (`area(length, width)`) is never counted as a bracketed definition; File handling has no write tasks, so no example shows a file's contents");
+    }
+
+    // Prompt 34: a scenario must not use a word derive-templates.js swaps, or a variant reads "A music room fines late
+    // books". These four once did; only maths-L10h still names its food, once, plus the printed label that changes with it.
+    {
+      const P = Object.fromEntries(JSON.parse(read("templates.json")).map((t) => [t.id, t]));
+      const swaps = (s) => (String(s).match(/\{\{(?:cap\()?w\d+\)?\}\}|\{\{\[[^\]]*\]\[p\d+\]\}\}/g) || []).length;
+      check(["d-while-L9d", "d-var-L9a", "d-out-L10j"].every((id) => !swaps(P[id].description.split("\n")[0])) && swaps(P["d-maths-L10h"].description) === 2 &&
+        /^Books returned late are fined\.$/m.test(byId["while-L9d"].description) && /^Greet a new pupil\.$/m.test(byId["var-L9a"].description) && /^Make a lab safety card\.$/m.test(byId["out-L10j"].description),
+        "Scenarios (prompt 34): no swapped word in the scenario of while-L9d, var-L9a or out-L10j's derived templates; maths-L10h names its food once, plus its printed label");
+      const me = read("tools/make-examples.js");
+      check(/Check these variants: the new text uses a swapped word more often/.test(me),
+        "make-examples.js --derive lists any rebuilt template whose new text uses a swapped word more often, for a person to check (prompt 34)");
+    }
+
+    // Prompt 31 (D2): example markers. [[out:k]] / [[out:k:j]] as before; [[in:k:j]] test k's input j; [[in:k]] all of
+    // test k's inputs, in code spans joined by "then". Hand-made templates fill them from their own variant's tests.
+    const two = [{ inputs: ["3", "20"], expected: "A\nB" }, { inputs: [], expected: "" }];
+    check(Templates.fillOutputs("[[out:0]]|[[out:0:1]]|[[out:0:5]]|[[in:0:1]]|[[in:0:9]]|`[[in:0]]`|[[in:1]]|[[out:7]]|`[[outs:0]]`|[[outs:7]]", two) === "A\nB|B||20||`3` then `20`|||`A` then `B`|",
+      "Example markers: [[out:k]], [[out:k:j]], [[in:k:j]], [[in:k]] and [[outs:k]] fill from a variant's tests (nothing for a test or line that isn't there)");
+    // A derived template's example prints `[[outs:0]]`: its example test can take the other branch in some variants.
+    const d10a = JSON.parse(read("templates.json")).find((t) => t.id === "d-ifelse-L10a");
+    // (Prompt 32: all of the example test's inputs as one marker too, since a variant can read a different number.)
+    check(/^Example: you type `\[\[in:0\]\]`\. It prints `\[\[outs:0\]\]`\.$/m.test(d10a.description) && !/\[\[out:[1-9]/.test(d10a.description) && (d10a.description.match(/^Example/gm) || []).length === 1,
+      "The ticket task's derived template shows only its own example test (whichever branch it takes), never a hidden test's output");
+    const handTpl = { id: "t-demo", units: ["data-types"], level: 8, type: "write", title: "Demo", starter: "", params: {}, skills: ["casting"], tags: ["demo"],
+      description: "Count the numbers.\nExample: you type `[[in:0]]`. It prints `[[out:0:0]]`.", hints: ["The first input is [[in:0:0]]."],
+      solution: "n = int(input())\nfor i in range(n):\n    input()\nprint(\"Count:\", n)",
+      testParams: { n: { int: [2, 4] } }, testValues: { ys: "Array.from({ length: n }, (_, i) => String(i + 5))" }, testCount: 3,
+      test: { inputs: [{ list: "[String(n)].concat(ys)" }], expected: "Count: {{n}}" } };
+    const hv = Templates.expand(handTpl, 3);
+    check(hv.description === "Count the numbers.\nExample: you type `" + hv.tests[0].inputs.join("` then `") + "`. It prints `" + hv.tests[0].expected + "`." &&
+      hv.hints[0] === "The first input is " + hv.tests[0].inputs[0] + ".",
+      "Hand-made templates fill [[in:…]] and [[out:…]] from their own variant's example test (" + JSON.stringify(hv.description.split("\n")[1]) + ")");
+    const Examples = require(path.join(ROOT, "tools", "make-examples.js"));
+    const tplsNow = JSON.parse(read("templates.json"));
+    const handTypes = tplsNow.filter((t) => !t.derived && t.units[0] === "data-types");
+    const handOk = handTypes.every((tpl) => [1, 2, 3, 4, 5, 6, 7, 8].every((seed) => {
+      const v = Templates.expand(tpl, seed);
+      const ex = Examples.parseExamples(v.description);
+      return ex.length === 1 && JSON.stringify(ex[0].typed) === JSON.stringify(v.tests[0].inputs) && ex[0].printed.join("\n") === Checker.normalise(v.tests[0].expected) && !/\[\[|\{\{/.test(v.description);
+    }));
+    check(handTypes.length === 15 && handOk, "The 15 hand-made Data types templates: every variant's example line is its own example test, inputs and output (8 seeds each)");
+    const ticket = byId["ifelse-L10a"];
+    const ex10a = Examples.parseExamples(ticket.description);
+    check(ex10a.length === 3 && JSON.stringify(ex10a[0].typed) === JSON.stringify(ticket.tests[0].inputs) &&
+      ex10a.slice(1).every((e) => !ticket.tests.some((x) => JSON.stringify(x.inputs) === JSON.stringify(e.typed)) && !ticket.tests.some((x) => x.expected === e.printed.join("\n"))) &&
+      /the same as the total or more/.test(ticket.description) && !/Short by 4|Short by 6/.test(ticket.description),
+      "The ticket task (ifelse-L10a): its first example is test 1; the other two (the exact-money boundary and not enough money) use inputs and outputs that are no test's; no hidden test's output is shown");
     // The links to the page.
     const tNav = read("teacher.html").slice(read("teacher.html").indexOf('<div id="side-nav-links"'), read("teacher.html").indexOf("</nav>"));
     check(/<a href="glossary\.html" class="menu-link">Glossary<\/a>/.test(read("app.html")) && /<a href="glossary\.html" class="menu-link">Glossary<\/a>/.test(read("progress.html")) &&
@@ -4861,7 +5129,7 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     const recSrc = appU.slice(appU.indexOf("  function recordAttempt("), appU.indexOf("  function showDialogIfDue("));
     check(recSrc.indexOf("const saved = Store.logAttempt(") < recSrc.indexOf("reachedFullSecure(") && /let securedDue = false;/.test(appU) &&
       (appU.match(/\$\("next-btn"\)\.focus\(\);\s*showDialogIfDue\(\);/g) || []).length === 3 && !/save[\w]*\([^)]*securedDue|securedDue[^;\n]*Store\./.test(appU) &&
-      /<script src="secured\.js"><\/script>\s*<script src="app\.js">/.test(fs.readFileSync(path.join(ROOT, "practice.html"), "utf8")),
+      /<script src="secured\.js"><\/script>\s*(<!--[^>]*-->\s*)?<script src="exam\.js"><\/script>\s*<script src="app\.js">/.test(fs.readFileSync(path.join(ROOT, "practice.html"), "utf8")),
       "Secured pop-up: the pass is saved first and the pop-up opens after it (Check, predict and trace); it is never saved, so reloading the page doesn't show it again");
 
     // The dialog on a tiny fake page.
@@ -4953,24 +5221,34 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
 
     // ===================== "Assignment complete" =====================
     // The real code that marks an assignment task done (finishTask's assignment branch), on a stand-in for the page.
-    const finSrc = appU.slice(appU.indexOf("      const ids = assignmentTasks.map((x) => x.id);"), appU.indexOf("      renderSide();\n      return {};\n    }\n    const outcome"));
-    const finish = new Function("assignmentTasks", "work", "save", "preview", "assignmentComplete", "passed", "t",
-      "let assignmentDoneDue = false;\n" + finSrc + "\nreturn assignmentDoneDue;");
+    // assignmentIsComplete as the page defines it (EM3b: with its Exam Mode questions, exam = { total, done }).
+    const finSrc = appU.slice(appU.indexOf("      const wasComplete = assignmentIsComplete();"), appU.indexOf("      renderSide();\n      return {};\n    }\n    const outcome"));
+    const finish = new Function("assignmentTasks", "work", "save", "preview", "assignmentComplete", "passed", "t", "exam",
+      "let assignmentDoneDue = false;\nconst assignmentIsComplete = () => assignmentComplete(assignmentTasks.map((x) => x.id), work.tried, exam);\n" + finSrc + "\nreturn assignmentDoneDue;");
+    check(/const assignmentIsComplete = \(\) => assignmentComplete\(assignmentTasks\.map\(\(x\) => x\.id\), work\.tried, examProgress\(\)\);/.test(appU),
+      "Assignment complete: the page's rule is assignmentComplete over its tasks and its Exam Mode questions (EM3b)");
     const aTasks = [{ id: "A" }, { id: "B" }, { id: "C" }];
     const work = { tried: {} };
     let saves = 0;
-    const step = (id, passed, wk, prev) => finish(aTasks, wk || work, () => { saves++; }, !!prev, App.assignmentComplete, passed, { id });
+    const step = (id, passed, wk, prev, exam) => finish(aTasks, wk || work, () => { saves++; }, !!prev, App.assignmentComplete, passed, { id }, exam);
     const shown = [step("A", true), step("B", false), step("B", true), step("C", false), step("C", true), step("A", true)];
     check(shown.join() === "false,false,false,false,true,false" && JSON.stringify(work.tried) === '{"A":"passed","B":"passed","C":"passed"}' && saves === 6 &&
       App.assignmentComplete(["A", "B", "C"], work.tried) && !App.assignmentComplete(["A", "B", "C"], { A: "passed", B: "tried", C: "passed" }) && !App.assignmentComplete([], {}),
       "Assignment complete: it shows when the last task still needed is passed (every task has a pass), not before, and not for a pass after that");
     const reloaded = JSON.parse(JSON.stringify(work)); // the saved work, as the page loads it again
     check(!step("B", true, reloaded) && /let assignmentDoneDue = false;/.test(appU) && !/assignmentDoneDue[^;\n]*(save|Store)/.test(appU) &&
-      finSrc.indexOf("save();") < finSrc.indexOf("assignmentDoneDue = true"),
-      "Assignment complete: an assignment already complete when the page loads doesn't show it again (it's never saved; the pass is saved before it opens)");
+      finSrc.indexOf("work.tried[t.id] =") < finSrc.indexOf("save();") && !/showDialogIfDue/.test(finSrc),
+      "Assignment complete: an assignment already complete when the page loads doesn't show it again (the pass is saved in finishTask; the screen itself opens later, once the page is drawn)");
+    // EM3b: with Exam Mode questions still to do, passing every task doesn't complete it; once they're done it does.
+    const wEx = { tried: {} };
+    const exShown = [step("A", true, wEx, false, { total: 1, done: 0 }), step("B", true, wEx, false, { total: 1, done: 0 }), step("C", true, wEx, false, { total: 1, done: 0 })];
+    const wEx2 = { tried: { A: "passed", B: "passed" } };
+    check(exShown.join() === "false,false,false" && step("C", true, wEx2, false, { total: 2, done: 2 }) && wEx2.completeShown === true &&
+      /function completedFromExamMode\(\) \{\s*if \(preview \|\| !assignmentExam\.length \|\| work\.completeShown \|\| !assignmentIsComplete\(\)\) return;/.test(appU),
+      "Assignment complete (EM3b): not while an Exam Mode question is still to do (passing the bank tasks alone no longer completes it); it opens once, on the pass or on coming back from Exam Mode with the last question done");
     const fresh = { tried: { A: "passed", B: "passed" } };
     const finishSrc = appU.slice(appU.indexOf("  function finishTask(passed) {"), appU.indexOf("    const outcome = { passed, hints: c.hints"));
-    check(!step("C", true, fresh, true) && /if \(inAssignment\) \{/.test(finishSrc) && (appU.match(/assignmentDoneDue = true/g) || []).length === 1 &&
+    check(!step("C", true, fresh, true) && /if \(inAssignment\) \{/.test(finishSrc) && (appU.match(/assignmentDoneDue = true/g) || []).length === 2 &&
       !/finishTask\(/.test(appU.slice(appU.indexOf("  function finishPlacementStep("), appU.indexOf("  function logPlacementResult("))) &&
       /const assignmentId = preview \? "teacher-practice"/.test(appU),
       "Assignment complete: only in the student's own assignment work, never in practice, placement or teacher practice");

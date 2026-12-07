@@ -110,7 +110,7 @@
      "id": "MP2",
      "block": "B8",
      "text": "Keeps asking again, inside the loop, until the code is 4321",
-     "feedback": "Loop while the code is wrong, and ask again inside the loop: while code != \"4321\": then code = input(â€¦) indented.",
+     "feedback": "Loop while the code is wrong, and ask again inside the loop: while code != \"4321\": then code = input(…) indented.",
      "check": {
       "kind": "test",
       "rule": "finishes_on_stop",
@@ -1545,7 +1545,7 @@
    "title": "Ticket scanner",
    "marks": 2,
    "context": "exam",
-   "stem": "A theatre's ticket scanner should keep scanning tickets until end is typed, showing Ticket â€¦ checked for each, then Scanning finished. There is one error in the program.",
+   "stem": "A theatre's ticket scanner should keep scanning tickets until end is typed, showing Ticket … checked for each, then Scanning finished. There is one error in the program.",
    "blocks": [
     "B8"
    ],
@@ -1805,7 +1805,7 @@
      "id": "MP2",
      "block": "B8",
      "text": "Repeats until the password is letmein, asking again inside the loop",
-     "feedback": "Loop while the password is wrong, and ask again inside the loop: while password != \"letmein\": then password = input(â€¦).",
+     "feedback": "Loop while the password is wrong, and ask again inside the loop: while password != \"letmein\": then password = input(…).",
      "check": {
       "kind": "test",
       "rule": "finishes_on_stop",
@@ -1859,7 +1859,7 @@
    "penaliseOnceOn": "MP2",
    "guidance": [
     "letmein with no quote marks: penalised once, on MP2.",
-    "A while True loop with if â€¦ break is fine.",
+    "A while True loop with if … break is fine.",
     "Welcome follows through when the loop is wrong (marked on the code)."
    ],
    "testAnswers": [
@@ -1917,7 +1917,7 @@
       "MP3": 1
      },
      "total": 2,
-     "what": "!= â€¦ or != â€¦: always true, so it never stops (MP3 follows through)",
+     "what": "!= … or != …: always true, so it never stops (MP3 follows through)",
      "mistake": "always-true-or",
      "misconception": {
       "MP2": "always-true-or"
@@ -2715,7 +2715,7 @@
    "text": "Input only before the loop (2022 5(e)): it never asks again, so it loses the \"asks again inside the loop\" mark (or, in Password and the door code, the loop mark). The loop test and output marks follow through, marked on the code."
   },
   {
-   "text": "The always-true != â€¦ or != â€¦ test (Password) loses the loop mark with its own feedback line (\"Your loop never stopsâ€¦\"); Welcome follows through."
+   "text": "The always-true != … or != … test (Password) loses the loop mark with its own feedback line (\"Your loop never stops…\"); Welcome follows through."
   },
   {
    "text": "The loop condition the wrong way round (while x == 0) loses the stop mark; the output marks follow through."

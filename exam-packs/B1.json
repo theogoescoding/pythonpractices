@@ -23,7 +23,7 @@
  "mistakes": [
   {
    "id": "wrong-way-round",
-   "text": "input(\"â€¦\") = age: the assignment the wrong way round (OCR 2025 6(a)(i))"
+   "text": "input(\"…\") = age: the assignment the wrong way round (OCR 2025 6(a)(i))"
   },
   {
    "id": "quotes-round-variable",
@@ -885,7 +885,7 @@
        },
        {
         "code": "print(shoeSize, skaterName)",
-        "why": "This shows the two values but none of the message, so it doesn't say Skates size â€¦ for â€¦."
+        "why": "This shows the two values but none of the message, so it doesn't say Skates size … for …."
        }
       ]
      }
@@ -2178,13 +2178,13 @@
  ],
  "judgementCalls": [
   {
-   "text": "input(\"â€¦\") = name (the wrong way round): Python can't read it, so the marker turns the line round to mark the rest. The answer loses only the mark for the variable that line should have stored, with its own feedback line. It isn't also penalised as a syntax slip."
+   "text": "input(\"…\") = name (the wrong way round): Python can't read it, so the marker turns the line round to mark the rest. The answer loses only the mark for the variable that line should have stored, with its own feedback line. It isn't also penalised as a syntax slip."
   },
   {
    "text": "A space in a given name (member num = input()): Python can't read it, so the whole answer goes to \"check yourself\" (decision 5's strict path). The rung 5 test answer for a changed identifier uses membernum instead, which Python can read and which loses MP2."
   },
   {
-   "text": "input used as a variable name (input = input(\"â€¦\")) loses the mark for the variable it should have been stored in. A later line such as memberNum = input(\"â€¦\") still gets its mark: it is right as an examiner reads it, though real Python would stop there."
+   "text": "input used as a variable name (input = input(\"…\")) loses the mark for the variable it should have been stored in. A later line such as memberNum = input(\"…\") still gets its mark: it is right as an examiner reads it, though real Python would stop there."
   },
   {
    "text": "Postcode: the prompt can be shown inside input() or by a print() just before it; both get MP1. The check ignores case and a missing colon or trailing space (enter your postcode is fine; decision 35); a different prompt (Postcode: ) doesn't get it. Marked on the code, not by running it."

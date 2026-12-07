@@ -18,7 +18,7 @@
   // that changes the packs is a new address and no browser keeps serving the old pack list from its cache. They fetch it
   // with cache: "no-cache" as well: GitHub Pages lets browsers keep this file (with its version) for 10 minutes, so the
   // browser checks with the server each time (a small "not changed" reply when it hasn't).
-  const DATA_VERSION = "61077c7f1d";
+  const DATA_VERSION = "21c107f01f";
   const DATA_URL = "exam-mode.json?v=" + DATA_VERSION;
 
   // The mark-point rules exam_marker.py knows (its _rule). A rule not in this list is an error in exam-mode.json.
@@ -582,9 +582,12 @@
       for (let j = i; j >= 0 && w < PASS_COMPLETIONS; j--) { w += comps[j].help ? HELP_WEIGHT : 1; t += comps[j].total; m += comps[j].max; }
       return { done: w, ok: m > 0 && (100 * t) / m >= PASS_PCT, pct: m ? Math.round((100 * t) / m) : null };
     };
-    const passed = comps.some((c, i) => { const w = windowTo(i); return w.done >= PASS_COMPLETIONS && w.ok; });
+    // passedAt: the time of the latest completion that finished a passing window (the date a rung was last passed), else null.
+    let passedAt = null;
+    comps.forEach((c, i) => { const w = windowTo(i); if (w.done >= PASS_COMPLETIONS && w.ok) passedAt = c.t; });
+    const passed = passedAt !== null;
     const last = comps.length ? windowTo(comps.length - 1) : { done: 0, pct: null };
-    return { passed, done: Math.min(PASS_COMPLETIONS, last.done), pct: last.pct, needed: PASS_COMPLETIONS, completions: comps.length };
+    return { passed, passedAt, done: Math.min(PASS_COMPLETIONS, last.done), pct: last.pct, needed: PASS_COMPLETIONS, completions: comps.length };
   }
   // "2 of 3 done, 85% so far" (decision 10), "Passed", or "Not started"; a half shows as ½.
   const halves = (x) => (Math.floor(x) || (x % 1 ? "" : "0")) + (x % 1 ? "½" : "");
@@ -622,7 +625,8 @@
     const next = revisit ? rung5 : firstUnpassed && firstUnpassed < 5 ? "#pack/" + pack.id + "/" + rungsOf(pack)[firstUnpassed - 1].key
       : firstUnpassed === 5 || !secured.secured ? rung5 : "#pack/" + pack.id;
     const started = (recs || []).some((r) => r.recorded !== false && !isMixed(r) && pack.questions.some((q) => q.id === r.questionId));
-    return { rungs, reached, passed: rungs[4].passed, firstUnpassed, secured, revisit, started, next };
+    // completed: the pack's top-level rung (5) is passed (the same rule as passed); completedAt: when it was last passed.
+    return { rungs, reached, passed: rungs[4].passed, completed: rungs[4].passed, completedAt: rungs[4].passedAt, firstUnpassed, secured, revisit, started, next };
   }
   // "Passed", "Rung 3 passed", "No rung passed yet" or "Not started yet".
   const packStatusText = (st) => (st.passed ? "Passed" : st.reached ? "Rung " + st.reached + " passed" : st.started ? "No rung passed yet" : "Not started yet");
@@ -661,7 +665,12 @@
     const combos = packs.filter((p) => kindOf(p) === "combination");
     const order = blockPacks.concat(combos);
     const next = order.find((p) => !rungStatus(p, 5, recs).passed) || null;
-    return { blocks: blockPacks, combinations: combos, nextUp: next ? next.id : null };
+    // groups (for the collapsible sections): the block packs by the block's tier (in teaching order), then the combinations.
+    const tierOf = (p) => ((data.blocks || []).find((b) => b.id === p.blocks[0]) || {}).tier;
+    const groups = [1, 2, 3].map((t) => ({ id: "tier" + t, title: "Tier " + t + " blocks", packs: blockPacks.filter((p) => tierOf(p) === t) }))
+      .concat([{ id: "together", title: "Putting blocks together", packs: combos }]).filter((g) => g.packs.length)
+      .map((g) => Object.assign(g, { complete: g.packs.filter((p) => rungStatus(p, 5, recs).passed).length }));
+    return { blocks: blockPacks, combinations: combos, nextUp: next ? next.id : null, groups };
   }
 
   // ---------- Mixed sets (EM5; decisions 11 and 19) ----------
@@ -1426,6 +1435,11 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
   }
   function focusHeading() { const h = app.querySelector("h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus(); } }
 
+  // A finish-panel link to the page already open (Try this rung again, with one variant) does nothing as a link: redraw instead.
+  app.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest(".em-finish a");
+    if (a && a.getAttribute("href") === location.hash) { e.preventDefault(); route(); }
+  });
   function route() {
     releaseHeld(); // leaving a full question: its attempt goes as it is (any unchecked point as not checked)
     viewStarted = Date.now();
@@ -1510,28 +1524,56 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const packs = visiblePacks();
     const sec = X.landingSections(data, packs, saved.attempts);
     const score = (s) => s.total + "/" + s.max;
+    const statusLine = (st, cur, p) => {
+      const rung = cur && cur.completions ? "Rung " + st.firstUnpassed + " (" + X.rungName(p, st.firstUnpassed) + "): " + X.rungStatusText(cur) : "";
+      const lead = st.completed ? "" : X.packStatusText(st);
+      const text = (lead ? "<strong>" + esc(lead) + "</strong>" + (rung ? " · " : "") : "") + esc(rung);
+      return text ? '<p class="em-pack-status">' + text + "</p>" : "";
+    };
     const card = (p) => {
       const st = X.packStatus(p, saved.attempts, { visits: saved.visits });
       const g = X.packProgress(p, saved.attempts);
       const cur = st.firstUnpassed ? st.rungs[st.firstUnpassed - 1] : null;
       const next = p.id === sec.nextUp;
-      return '<li class="em-pack-card' + (next ? " em-next" : "") + (st.passed ? " em-passed" : "") + '">' + (next ? '<p class="em-next-label">Next up</p>' : "") +
-        "<h4>Pack " + esc(p.id) + ": " + esc(packTitle(p)) + "</h4>" +
+      return '<li class="em-pack-card' + (next ? " em-next" : "") + (st.passed ? " em-passed" : "") + (st.completed ? " em-completed" : "") + '">' + (next ? '<p class="em-next-label">Next up</p>' : "") +
+        "<h4>Pack " + esc(p.id) + ": " + esc(packTitle(p)) + (st.completed ? ' <span class="em-badge-completed">Completed</span>' : "") + "</h4>" +
+        (st.completed && st.completedAt ? '<p class="em-completed-on small">Completed ' + esc(shortDay(st.completedAt)) + "</p>" : "") +
         '<p class="small">Blocks: ' + p.blocks.map((b) => esc(blockTitle(b))).join(", ") + ".</p>" +
-        '<p class="em-pack-status"><strong>' + esc(X.packStatusText(st)) + "</strong>" +
-        (cur && cur.completions ? " · Rung " + st.firstUnpassed + " (" + esc(X.rungName(p, st.firstUnpassed)) + "): " + esc(X.rungStatusText(cur)) : "") + "</p>" +
+        // A completed card has the Completed badge, so its status line doesn't also say "Passed" (any rung still to pass is still listed).
+        statusLine(st, cur, p) +
         (st.secured.secured ? '<p class="em-secured">Secured score: ' + st.secured.score + "% · " + esc(st.secured.band) + (st.revisit ? ' <span class="flag">Revisit</span>' : "") + "</p>" : "") +
         "<p>" + (g.first ? "Full questions: first attempt " + score(g.first) + ", best " + score(g.best) + " (" + g.fullTried + " of " + g.fullCount + " tried)" : "Full questions: not tried yet") + "</p>" +
-        '<p class="em-pack-actions"><a class="em-continue" href="' + esc(st.next) + '">' + (st.revisit ? "Revisit" : st.started ? "Continue" : "Start") + '</a> <a href="#pack/' + esc(p.id) + '">All rungs</a></p></li>';
+        // A completed pack's button is "Try again", which opens the rung picker (the pack page); before that, Continue goes on from where the student is.
+        '<p class="em-pack-actions"><a class="em-continue" href="' + esc(st.completed ? "#pack/" + p.id : st.next) + '">' +
+        (st.completed ? "Try again" : st.revisit ? "Revisit" : st.started ? "Continue" : "Start") + '</a> <a href="#pack/' + esc(p.id) + '">All rungs</a></p></li>';
     };
-    const list = (id, title, ps, empty) => '<h3 id="' + id + '">' + esc(title) + "</h3>" +
-      (ps.length ? '<ul class="em-packs" aria-labelledby="' + id + '">' + ps.map(card).join("") + "</ul>" : '<p class="small">' + esc(empty) + "</p>");
+    // Collapsible sections by tier (then "Putting blocks together"). Open: the one the student is working in (the one with
+    // "Next up"), unless they have opened or closed it themselves, which is remembered per student in this browser.
+    const memory = readOpenSections();
+    const section = (g) => {
+      const open = g.id in memory ? !!memory[g.id] : g.packs.some((p) => p.id === sec.nextUp);
+      return '<details class="em-section" data-section="' + esc(g.id) + '"' + (open ? " open" : "") + '><summary><span class="em-section-name">' + esc(g.title) + '</span> <span class="em-section-count">' +
+        g.complete + " of " + g.packs.length + " complete</span></summary>" +
+        '<ul class="em-packs">' + g.packs.map(card).join("") + "</ul></details>";
+    };
     setView('<h2>Exam Mode</h2><p>Practise OCR J277 Paper 2 programming questions, marked point by point like the real exam.</p>' +
       '<p class="small"><a href="#tutorial">How Exam Mode works</a> · <a href="#mixed">Mixed sets</a>: questions from the blocks you choose, as in the exam.</p>' +
-      '<p class="small">A rung is passed when you score 80% or more first time across 3 goes at it. A pack is passed when you pass rung 5.</p>' +
-      list("blocks-h", "Blocks", sec.blocks, "No block packs yet.") +
-      list("together-h", "Putting blocks together", sec.combinations, "No packs yet."), "");
+      '<p class="small">A rung is passed when you score 80% or more first time across 3 goes at it. A pack is completed when you pass rung 5.</p>' +
+      (sec.groups.length ? sec.groups.map(section).join("") : '<p class="small">No packs yet.</p>'), "");
+    app.querySelectorAll("details.em-section").forEach((d) => { d.dataset.shown = d.open ? "1" : "0"; d.addEventListener("toggle", () => {
+      if ((d.open ? "1" : "0") === d.dataset.shown) return; // the page's own opening of the section, not the student's choice
+      d.dataset.shown = d.open ? "1" : "0";
+      const m = readOpenSections();
+      m[d.dataset.section] = d.open;
+      writeOpenSections(m);
+    }); });
   }
+  // Which sections the student has opened or closed (this browser only; storage can fail, so every use is guarded).
+  const SECTIONS_KEY = "pyPractice.exam.sections." + student.id;
+  function readOpenSections() { try { const v = JSON.parse(localStorage.getItem(SECTIONS_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
+  function writeOpenSections(m) { try { localStorage.setItem(SECTIONS_KEY, JSON.stringify(m)); } catch (e) { /* storage full or blocked: carry on */ } }
+  // "7 Dec": a day and a short month, UK time, as on the Students page.
+  const shortDay = (ms) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" });
 
   // Blocks: the 17, in teaching order, each plain job first (decision 23), with the packs that practise it.
   function showBlocks() {
@@ -1554,8 +1596,11 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const others = fullQuestions().filter((q) => !shown.includes(q));
     const fullItem = (q) => '<li><a href="#q/' + esc(q.id) + '">' + esc(q.title) + "</a> [" + q.marks + '] <span class="small">Best: ' + best(q.id, 5) + "</span></li>";
     const st = X.packStatus(pack, saved.attempts, { visits: saved.visits });
-    const rungLine = (n) => ' <span class="em-rung-status' + (st.rungs[n - 1].passed ? " em-rung-passed" : "") + '">' + esc(X.rungStatusText(st.rungs[n - 1])) + "</span>";
-    setView("<h2>Pack " + esc(pack.id) + ": " + esc(packTitle(pack)) + "</h2>" + (preview && !X.isLive(pack) ? '<p class="small"><span class="flag">Draft</span> Students can\'t see this pack yet.</p>' : "") +
+    // The rung picker's status for each rung: Passed, In progress (with the goes so far) or Not started.
+    const rungLine = (n) => { const s = st.rungs[n - 1]; return ' <span class="em-rung-status' + (s.passed ? " em-rung-passed" : "") + '">' +
+      esc(s.passed ? "Passed" : s.completions ? "In progress: " + X.rungStatusText(s) : "Not started") + "</span>"; };
+    setView("<h2>Pack " + esc(pack.id) + ": " + esc(packTitle(pack)) + (st.completed ? ' <span class="em-badge-completed">Completed</span>' : "") + "</h2>" +
+      (st.completed ? '<p class="small">' + (st.completedAt ? "Completed " + esc(shortDay(st.completedAt)) + ". " : "") + "Pick any rung to practise it again.</p>" : "") + (preview && !X.isLive(pack) ? '<p class="small"><span class="flag">Draft</span> Students can\'t see this pack yet.</p>' : "") +
       pnlWarningsHtml(pack) +
       '<p class="small">Blocks: ' + pack.blocks.map((b) => esc(blockTitle(b))).join(", ") + ".</p>" +
       '<p class="em-pack-status"><strong>' + esc(X.packStatusText(st)) + "</strong>" +
@@ -1585,8 +1630,34 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
         esc(st.tries ? opts.checkAgain || "Check again" : opts.check || "Check my answer") + "</button> ") +
       (st.tries ? '<button type="button" class="secondary" id="' + p + 'again">Try again</button> ' : "") +
       (st.tries && !st.shown ? '<button type="button" class="secondary" id="' + p + 'show">Show answer</button> ' : "") +
-      '<button type="button" class="' + (st.tries ? "primary" : "secondary") + '" id="' + p + 'next"' + (X.nextEnabled(st) ? "" : ' disabled aria-describedby="' + p + 'next-why"') + ">" + esc(opts.next) + "</button>" +
-      (X.nextEnabled(st) ? "" : ' <span class="small" id="' + p + 'next-why">Check your answer once first.</span>') + "</p>";
+      // Once the rung is passed the finish panel's "Next rung" button replaces this Next.
+      (opts.finish && opts.finish.passed ? "" : '<button type="button" class="' + (st.tries ? "primary" : "secondary") + '" id="' + p + 'next"' + (X.nextEnabled(st) ? "" : ' disabled aria-describedby="' + p + 'next-why"') + ">" + esc(opts.next) + "</button>" +
+        (X.nextEnabled(st) ? "" : ' <span class="small" id="' + p + 'next-why">Check your answer once first.</span>')) + "</p>" +
+      (opts.finish ? opts.finish.html : "");
+  }
+  // The finish panel after a program on rungs 1-4 (pass or fail): this go's marks, whether the rung is passed, then the
+  // choices: Next rung (only once the rung is passed), Try another variant (a choice, never required) and Back to packs.
+  // -> { html, passed }; the html is "" until the program is finished (done).
+  function finishPanel(q, done) {
+    if (!done) return { html: "", passed: false };
+    const p = packOf(q.id) || pack, n = q.rung, R = X.rungsOf(p);
+    const rs = X.rungStatus(p, n, saved.attempts);
+    const c = X.completionsOf([q], saved.attempts).find((x) => x.visit === thisVisit[q.id]);
+    const variants = X.questionsAt(p, n);
+    const other = variants.filter((v) => v.id !== q.id).sort((a, b) => (saved.visits[a.id] || 0) - (saved.visits[b.id] || 0))[0];
+    const base = "#pack/" + p.id + "/" + R[n - 1].key;
+    const link = (cls, href, text) => '<a class="' + cls + '" href="' + esc(href) + '">' + esc(text) + "</a> ";
+    let btns;
+    if (asgCtx) btns = link("em-continue", assignmentHref(asgCtx.id), "Back to the assignment");
+    else btns = (rs.passed ? link("em-continue em-next-rung", nextAfter(n), "Next rung") : "") +
+      link("em-secondary-link", other ? base + "/" + other.variant : base + "/" + q.variant, other ? "Try another variant" : "Try this rung again") +
+      link("em-secondary-link", "#home", "Back to packs");
+    return { passed: rs.passed && !asgCtx, html: '<section class="em-finish" aria-labelledby="fin-h"><h3 id="fin-h" tabindex="-1">Rung ' + n + " finished</h3>" +
+      '<p class="em-finish-score">' + (c ? "Your score this go: <strong>" + c.total + " of " + c.max + " mark" + (c.max === 1 ? "" : "s") + "</strong>." : "This go wasn't recorded, so it doesn't change your score.") + "</p>" +
+      '<p class="em-finish-rung">' + (rs.passed ? "<strong>Rung " + n + " passed.</strong>" + " Next is rung " + (n + 1) + ": " + esc(nextName(n)) + "."
+        : "<strong>Rung " + n + " not passed yet</strong> (" + esc(X.rungStatusText(rs)) + "). A rung is passed with 80% or more first time across 3 goes.") + "</p>" +
+      '<p class="em-finish-actions">' + btns + "</p>" +
+      '<p class="small">Going again is your choice. Another go counts towards passing the rung.</p></section>' };
   }
   const stepNotes = (st, filled) => (st.shown ? '<p class="em-note">Answer shown. Your first try is the one that counts, and tries at this step from now on aren\'t recorded.</p>'
     : st.shownBefore ? '<p class="em-note">You\'ve seen this answer before, so tries at this step are practice and aren\'t recorded.</p>'
@@ -1601,13 +1672,13 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
   }
   const stepState = (qid, rung, step) => X.freshStep(!!saved.modelSeen[X.shownId(qid, rung, step)]);
   // The end of a rung: the steps shown or wrong first time, each with "Try this step again" (practice only).
-  function summaryHtml(title, items, nextHtml) {
+  function summaryHtml(title, items, finishHtml) {
     const look = items.filter((i) => X.needsAnotherLook(i.st));
     return '<section class="em-summary" aria-labelledby="sum-h"><h3 id="sum-h" tabindex="-1">' + esc(title) + "</h3>" +
       (look.length ? "<p>Have another look at:</p><ul>" + look.map((i) => "<li><strong>" + esc(i.label) + '</strong> <span class="small">(' +
         (i.st.shown ? "answer shown" : "wrong first time") + ')</span> <button type="button" class="secondary" data-again="' + esc(i.key) + '">Try this step again</button></li>').join("") +
         '</ul><p class="small">Trying a step again is practice. It doesn\'t change your recorded score.</p>' : "<p>Every step was right first time.</p>") +
-      "<p>" + nextHtml + "</p></section>";
+      "</section>" + finishHtml;
   }
 
   // Rung 1: Decode (rebuilt in EM1b, decision 21). Part 1, bullet to code: for each bullet, pick the line that earns its
@@ -1678,7 +1749,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
         '<div id="part2-result" aria-live="polite">' + (s.part2 ? part2Result() : "") + stepNotes(s.st2, s.filled2) + "</div>" +
         actionsHtml(s.st2, { prefix: "p2-", check: "Check part 2", hideCheck: !!s.part2, next: s.st2.practice ? "Back to the summary" : "Next: the end of rung 1" });
       const summary = !s.finished ? "" : summaryHtml("Rung 1 done", [{ key: "1", label: "Part 1: Bullet to code", st: s.st1 }, { key: "2", label: "Part 2: Mark it like an examiner", st: s.st2 }],
-        asgCtx ? '<a href="' + esc(nextHref("")) + '">Back to the assignment →</a>' : '<a href="' + esc(nextAfter(1)) + '">Next: ' + esc(nextName(1)) + " →</a>");
+        finishPanel(q, true).html);
       setView("<h2>" + esc(rungLabel(1)) + " – " + esc(q.title) + "</h2>" + paperHtml(q) + sayItSimplyHtml(q) + langToggleHtml() + part1 + part2 + summary, X.rungName(pack, 1));
       wireSayItSimply(q, 1);
       wireLangToggle(draw);
@@ -1766,7 +1837,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
         '<div class="parsons"><div class="parsons-col"><h3 id="avail-h">Lines to use</h3><ul id="p-avail" class="p-list" aria-labelledby="avail-h"></ul></div>' +
         '<div class="parsons-col"><h3 id="prog-h">Your program</h3><ul id="p-prog" class="p-list program" aria-labelledby="prog-h"></ul></div></div>' +
         '<div id="em-result" aria-live="polite">' + parsons.result + stepNotes(st, parsons.filled) + "</div>" +
-        actionsHtml(st, { prefix: "sk-", next: asgCtx ? "Back to the assignment" : "Next: " + nextName(2) }), X.rungName(pack, 2));
+        actionsHtml(st, { prefix: "sk-", next: asgCtx ? "Back to the assignment" : "Next: " + nextName(2), finish: finishPanel(q, st.tries > 0 || st.shown) }), X.rungName(pack, 2));
       wireSayItSimply(q, 2);
       wireLangToggle(draw);
       drawParsons();
@@ -1780,7 +1851,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
         draw();
         $("em-result").firstChild.focus();
       });
-      $("sk-next").addEventListener("click", () => {
+      if ($("sk-next")) $("sk-next").addEventListener("click", () => {
         if (X.nextFillsIn(parsons.st)) { putRight(); parsons.filled = true; parsons.result = ""; }
         go(nextAfter(2));
       });
@@ -1895,7 +1966,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
       setView("<h2>" + esc(rungLabel(3)) + " – " + esc(q.title) + "</h2>" + paperHtml(q) + sayItSimplyHtml(q) + langToggleHtml() + erlNote(f.code) + code + "</pre>" +
         '<p class="small">' + (complete ? "Type each gap in Python or in OCR Exam Reference Language." : "Answer in Python. The checker accepts input() with or without int().") + "</p>" +
         '<div id="em-result" aria-live="polite">' + fillAnswers.result + stepNotes(fillAnswers.st, fillAnswers.filled) + "</div>" +
-        actionsHtml(fillAnswers.st, { prefix: "fl-", next: asgCtx ? "Back to the assignment" : "Next: " + nextName(3) }), X.rungName(pack, 3));
+        actionsHtml(fillAnswers.st, { prefix: "fl-", next: asgCtx ? "Back to the assignment" : "Next: " + nextName(3), finish: finishPanel(q, fillAnswers.st.tries > 0 || fillAnswers.st.shown) }), X.rungName(pack, 3));
       wireSayItSimply(q, 3);
       wireLangToggle(draw);
       document.querySelectorAll(".blank").forEach((inp) => inp.addEventListener("input", () => { fillAnswers.a[+inp.dataset.i] = inp.value; inp.style.width = Math.max(5, inp.value.length + 2) + "ch"; }));
@@ -1918,7 +1989,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
         draw();
         $("em-result").firstChild.focus();
       });
-      $("fl-next").addEventListener("click", () => {
+      if ($("fl-next")) $("fl-next").addEventListener("click", () => {
         if (X.nextFillsIn(fillAnswers.st)) { fillAnswers.a = rightNow().slice(); fillAnswers.filled = true; fillAnswers.result = ""; }
         go(nextAfter(3));
       });
@@ -1995,7 +2066,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
         (cur ? actionsHtml(st, { prefix: "st-", check: "Check step " + cur.n, checkAgain: "Check step " + cur.n + " again",
           next: st.practice ? "Back to the summary" : S.idx === steps.length - 1 ? "Finish rung 4" : "Next: step " + steps[S.idx + 1].n }) :
           summaryHtml("Rung 4 done", steps.map((s, i) => ({ key: String(i), label: "Step " + s.n + ": " + s.task, st: S.st[i] })),
-            asgCtx ? '<a href="' + esc(nextHref("")) + '">Back to the assignment →</a>' : '<a href="' + esc(nextAfter(4)) + '">Next: ' + esc(nextName(4)) + " →</a>")), X.rungName(pack, 4));
+            finishPanel(q, true).html)), X.rungName(pack, 4));
       wireEditor((v) => { stepsCode = v; }, pasteHandler(q.id, 4));
       $("run-btn").addEventListener("click", async () => {
         const t = q.tests[0];
@@ -2101,7 +2172,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
           return '<fieldset class="em-q"><legend>' + (i + 1) + ". " + esc(it.prompt) + "</legend>" + body + fb + "</fieldset>";
         }).join("") + "</form>" +
         '<div id="em-result" aria-live="polite">' + (r ? '<h3 tabindex="-1" id="read-h">Your mark: ' + r.total + "/" + r.max + "</h3>" : "") + stepNotes(S.st, S.filled) + "</div>" +
-        actionsHtml(S.st, { prefix: "rd-", hideCheck: !!r, next: asgCtx ? "Back to the assignment" : "Next: " + nextName(2) }), X.rungName(pack, 2));
+        actionsHtml(S.st, { prefix: "rd-", hideCheck: !!r, next: asgCtx ? "Back to the assignment" : "Next: " + nextName(2), finish: finishPanel(q, !!r) }), X.rungName(pack, 2));
       app.querySelectorAll("#read-form input").forEach((el) => el.addEventListener(el.type === "radio" ? "change" : "input", () => { S.answers[+el.name.slice(1)] = el.value; }));
       $("read-form").addEventListener("submit", (e) => { e.preventDefault(); if ($("rd-check")) $("rd-check").click(); });
       const on = (id, f) => { const el = $(id); if (el) el.addEventListener("click", f); };
@@ -2170,7 +2241,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
             fb + "</fieldset>";
         }).join("") + "</form>" +
         '<div id="em-result" aria-live="polite">' + (r ? '<h3 tabindex="-1" id="fix-h">Your mark: ' + r.total + "/" + r.max + "</h3>" : "") + stepNotes(S.st, S.filled) + "</div>" +
-        actionsHtml(S.st, { prefix: "fx-", hideCheck: !!r, next: asgCtx ? "Back to the assignment" : "Next: " + nextName(4) }), X.rungName(pack, 4));
+        actionsHtml(S.st, { prefix: "fx-", hideCheck: !!r, next: asgCtx ? "Back to the assignment" : "Next: " + nextName(4), finish: finishPanel(q, !!r) }), X.rungName(pack, 4));
       wireLangToggle(draw);
       app.querySelectorAll("#fix-form select, #fix-form input").forEach((el) => el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => {
         const i = +el.name.slice(1);
@@ -2271,8 +2342,11 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
             '<button type="button" class="secondary" data-self="0" data-id="' + esc(p.id) + '">No</button></p></div>';
           return html + "</li>";
         }).join("") + "</ul>" +
+        (mx ? "" : '<section class="em-finish" aria-labelledby="fin-h"><h3 id="fin-h">Question finished</h3><p class="em-finish-score">Your score this go: <strong>' + total() + " of " + r.max + " mark" + (r.max === 1 ? "" : "s") + "</strong>.</p>" +
+          '<p class="em-finish-rung">' + (X.rungStatus(pack, 5, saved.attempts).passed ? "<strong>Rung 5 passed: pack " + esc(pack.id) + " completed.</strong>" : "<strong>Rung 5 not passed yet</strong> (" + esc(X.rungStatusText(X.rungStatus(pack, 5, saved.attempts))) + "). A rung is passed with 80% or more first time across 3 goes.") + "</p>" +
+          '<p class="small">Another question, or trying this one again, is your choice.</p></section>') +
         '<p class="em-after"><button type="button" class="secondary" id="retry-btn">Retry</button> <button type="button" class="secondary" id="model-btn">See the model answer and mark scheme</button> ' +
-        '<button type="button" class="primary" id="next-btn">Move on</button></p><div id="em-model"></div>';
+        '<button type="button" class="primary" id="next-btn">' + (mx ? "Move on" : "Try another question") + '</button>' + (mx ? "" : ' <a class="em-secondary-link" href="#home">Back to packs</a>') + '</p><div id="em-model"></div>';
       res.querySelectorAll("button[data-self]").forEach((b) => b.addEventListener("click", () => {
         const p = r.points.find((x) => x.id === b.dataset.id);
         p.awarded = +b.dataset.self;
