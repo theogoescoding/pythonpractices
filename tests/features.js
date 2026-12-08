@@ -892,8 +892,8 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
     const teacherSrc = read("teacher.js");
     const sections = [...teacher.matchAll(/<section class="[^"]*teacher-section[^"]*" data-collapse="([^"]+)"[^>]*>\s*<h3[^>]*>([^<]+)<\/h3>/g)].map((m) => m[2]);
     check(sections.join() === "Teachers,Name and stage,Student logins,Import a full export,Delete this class,Secured score per unit,This class,All my classes,Exam Mode,Compare classes," +
-      "Exam Mode for this class,Packs,Rung pass rates,Exam leaderboard,Most-missed mark points,Self-check and \"Say it simply\",Preview,Exports,Exam Mode,Level changes,Needs review,Misconception table,Failed attempts with no match, by task,Not matched yet",
-      "Teacher view: every section (the class's teachers, class name and stage, student logins, import a full export, delete class, the score table, the two leaderboard sections, the Exam Mode board (EM3) and Compare classes (on Leaderboards since review findings L6 and T4), the Exam Mode page's six (EM2, EM3 and rung pass rates) and its Preview (EM4), exports, the Exam Mode report (EM3), level changes, and the Misconceptions page's Needs review list, table, unmatched attempts and not-matched-yet list) is collapsible");
+      "Exam Mode for this class,How the class is doing,Exam sets,Exam level pass rates,Exam leaderboard,Most-missed mark points,Self-check and \"Say it simply\",Preview,Exports,Exam Mode,Level changes,Needs review,Misconception table,Failed attempts with no match, by task,Not matched yet",
+      "Teacher view: every section (the class's teachers, class name and stage, student logins, import a full export, delete class, the score table, the two leaderboard sections, the Exam Mode board (EM3) and Compare classes (on Leaderboards since review findings L6 and T4), the Exam Mode page's seven (EM2, EM3, How the class is doing and exam level pass rates) and its Preview (EM4), exports, the Exam Mode report (EM3), level changes, and the Misconceptions page's Needs review list, table, unmatched attempts and not-matched-yet list) is collapsible");
     const key = (teacherSrc.match(/Collapse\.enhance\(document\.querySelector\("main"\), "([^"]+)"\)/) || [])[1];
     check(key && key !== "pythonPractice.collapsedGroups" && /<script src="collapse\.js"><\/script>\s*<script src="tour\.js"><\/script>\s*<script src="teacher-tour\.js"><\/script>\s*<script src="teacher\.js">/.test(teacher) && !/localStorage\./.test(teacherSrc),
       "Teacher view: sections open and close with collapse.js, remembered under their own key (not the student view's)");
@@ -4512,8 +4512,33 @@ function runFeatureTests({ tasks, misconceptions, runPython }) {
         "Exam tiles: the five counts add up to the student-packs with an attempt (3)");
       const h = TD25.examTilesHtml(n);
       check(/<p class="rag-row-label" id="st-row-exam">Exam Mode<\/p><div class="rag-tiles rag-tiles-5">/.test(h) && (h.match(/<strong>\d+ units?<\/strong>/g) || []).length === 5 && !/<button|<a |<details/.test(h) &&
-        th.indexOf('id="st-summary"') < th.indexOf('id="st-exam-summary"') && !/How the class is doing/.test(th),
-        "Exam tiles: a third row headed Exam Mode under Level, five tiles reading \"N units\", nothing to click; the old overview block is gone");
+        th.indexOf('id="st-summary"') < th.indexOf('id="st-exam-summary"') && th.indexOf('How the class is doing') > th.indexOf('id="page-exam"'),
+        "Exam tiles: a third row headed Exam Mode under Level, five tiles reading \"N units\", nothing to click; the band list lives on the Exam Mode page, not the Students page");
+      // ----- The Exam Mode page's "How the class is doing": one line per band, rows lowest first, counts equal rows -----
+      const rows = TD25.examBandRows(students, packs, EX);
+      const nameOf = (id) => "Exam set " + id;
+      const bandHtml = (open) => TD25.examBandListHtml(rows, nameOf, open);
+      const countRows = (html, key) => { const m = html.match(new RegExp('data-ex-band="' + key + '"[\\s\\S]*?<strong class="ex-band-count">(\\d+)</strong>[\\s\\S]*?(?=<li class="ex-band-line|</ul>$)')); return m ? +m[1] : -1; };
+      const openRows = (html, key) => { const m = html.match(new RegExp('<div id="ex-band-' + key + '"[\\s\\S]*?</div>')); return m ? (m[0].match(/<tr><th scope="row">/g) || []).length : -1; };
+      check(Object.keys(rows).join() === "below,g4,g56,g78,g9" && Object.keys(rows).every((k) => n[k] === rows[k].length) && Object.values(rows).flat().length === attempted &&
+        Object.entries(rows).every(([k, list]) => list.every((r, i) => TD25.examBandOf(r.pct).key === k && (i === 0 || list[i - 1].pct <= r.pct))),
+        "Exam bands: each tile's count is the number of rows in its band, every row is in the right band, and rows run lowest score first");
+      check(TD25.EXAM_BANDS.every((b) => countRows(bandHtml(b.key), b.key) === rows[b.key].length && openRows(bandHtml(b.key), b.key) === rows[b.key].length) &&
+        (bandHtml("g4").match(/aria-expanded="true"/g) || []).length === 1 && (bandHtml(null).match(/aria-expanded="true"/g) || []).length === 0 && (bandHtml(null).match(/class="ex-band-btn"/g) || []).length === 5 &&
+        !/<table/.test(bandHtml(null)) && /<th scope="row">Ann<\/th><td data-label="Exam set">Exam set /.test(bandHtml("below")) && /Exam Mode|Grade 4|Grades 5/.test(bandHtml(null)),
+        "Exam bands: five lines, only the selected band shows its students and exam sets (one open at a time), and a band's number equals its listed rows");
+      // A bigger class: 9 students over every live exam set, scores spread over every band; every count still equals its rows.
+      const many = []; let seq = 0;
+      for (let i = 0; i < 9; i++) many.push({ nickname: "S" + i, recs: packs.slice(0, 6).map((p, j) => at(p, 10 + seq++, [0, 3, 4, 5, 7, 9, 10, 2, 6][(i + j) % 9], { max: 10 })) });
+      const manyRows = TD25.examBandRows(many, packs, EX), manyCounts = TD25.examTileCounts(many, packs, EX);
+      check(TD25.EXAM_BANDS.every((b) => manyRows[b.key].length === manyCounts[b.key] && openRows(TD25.examBandListHtml(manyRows, nameOf, b.key), b.key) === manyCounts[b.key]) &&
+        Object.values(manyCounts).reduce((x, y) => x + y, 0) === 54 && TD25.EXAM_BANDS.every((b) => manyCounts[b.key] > 0),
+        "Exam bands: with 9 students and 6 exam sets each, all 54 latest scores are listed and every band's count equals its rows");
+      const tf = fs.readFileSync(path.join(ROOT, "teacher.js"), "utf8");
+      check(/id="ex-bands"/.test(th) && /<h3>How the class is doing<\/h3>/.test(th) && th.indexOf('id="ex-bands"') < th.indexOf('class="ex-deeper"') && th.indexOf('id="ex-bands"') > th.indexOf('id="page-exam"') &&
+        /\$\("ex-bands"\)\.addEventListener\("click"/.test(tf) && /exBandOpen = exBandOpen === key \? null : key/.test(tf) && /TD\.examBandRows\(TD\.examStudents\(d\), exLivePacks\(\), EX\)/.test(tf) &&
+        /<summary>Look closer: exam sets, exam level pass rates, mark points and help used<\/summary>/.test(th),
+        "Exam Mode page: How the class is doing sits above the closed Look closer section, selecting a line opens one band, and it reads the same rows as the Students page tiles");
     }
 
     {

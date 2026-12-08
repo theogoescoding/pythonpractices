@@ -367,16 +367,40 @@
     const last = done.reduce((a, b) => (b.t >= a.t ? b : a));
     return (100 * last.total) / last.max;
   }
-  // students: examStudents(data); packs: the live packs. -> { below, g4, g56, g78, g9 }: how many student-packs.
-  function examTileCounts(students, packs, Exam) {
-    const out = Object.fromEntries(EXAM_BANDS.map((b) => [b.key, 0]));
+  // students: examStudents(data); packs: the live packs. -> { below: [{ student, packId, pct }], g4: [...], ... }: each
+  // band's student-packs, lowest score first (then by name, then by pack). The tiles' counts and the Exam Mode page's band
+  // list both come from this, so a band's count is always the number of rows in its list.
+  function examBandRows(students, packs, Exam) {
+    const out = Object.fromEntries(EXAM_BANDS.map((b) => [b.key, []]));
     for (const s of students) for (const p of packs) {
       const pct = examLatestPct(p, s.recs, Exam);
-      if (pct != null) out[examBandOf(pct).key] += 1;
+      if (pct != null) out[examBandOf(pct).key].push({ student: s.nickname, packId: p.id, pct });
     }
+    for (const k of Object.keys(out)) out[k].sort((a, b) => a.pct - b.pct || a.student.localeCompare(b.student) || (a.packId < b.packId ? -1 : a.packId > b.packId ? 1 : 0));
     return out;
   }
-  const examKeyHtml = () => "Exam Mode, each pack's latest score: " + EXAM_BANDS.map((b) => '<span class="rag rag-' + b.cls + '">' + b.label + " (" + b.range + ")</span>").join(" ") + ".";
+  // -> { below, g4, g56, g78, g9 }: how many student-packs.
+  function examTileCounts(students, packs, Exam) {
+    const rows = examBandRows(students, packs, Exam);
+    return Object.fromEntries(EXAM_BANDS.map((b) => [b.key, rows[b.key].length]));
+  }
+  // The Exam Mode page's "How the class is doing": one line per band; selecting a line opens that band's students and exam
+  // sets (each with the latest score on the set, lowest first). Only one band is open at a time (openKey). packName(id)
+  // gives the exam set's name. rows: examBandRows' reply, or null while the questions load.
+  function examBandListHtml(rows, packName, openKey) {
+    if (!rows) return '<p class="small">Loading…</p>';
+    const esc2 = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    return '<ul class="ex-bands">' + EXAM_BANDS.map((b) => {
+      const list = rows[b.key], open = b.key === openKey;
+      return '<li class="ex-band-line' + (open ? " open" : "") + '"><button type="button" class="ex-band-btn" data-ex-band="' + b.key + '" aria-expanded="' + open + '" aria-controls="ex-band-' + b.key + '">' +
+        '<span class="rag rag-' + b.cls + '">' + b.label + '</span> <span class="ex-band-range">' + b.range + '</span> <strong class="ex-band-count">' + list.length + '</strong> <span class="small">' + (list.length === 1 ? "latest score" : "latest scores") + "</span></button>" +
+        (!open ? "" : '<div id="ex-band-' + b.key + '" class="ex-band-rows">' + (!list.length ? '<p class="small">No one is in this band yet.</p>'
+          : '<table class="ex-table"><thead><tr><th scope="col">Student</th><th scope="col">Exam set</th><th scope="col" class="num">Latest score</th></tr></thead><tbody>' +
+            list.map((r) => "<tr><th scope=\"row\">" + esc2(r.student) + "</th><td data-label=\"Exam set\">" + esc2(packName(r.packId)) + '</td><td class="num" data-label="Latest score">' + Math.round(r.pct) + "%</td></tr>").join("") +
+            "</tbody></table>") + "</div>") + "</li>";
+    }).join("") + "</ul>";
+  }
+  const examKeyHtml = () => "Exam Mode, each exam set's latest score: " + EXAM_BANDS.map((b) => '<span class="rag rag-' + b.cls + '">' + b.label + " (" + b.range + ")</span>").join(" ") + ".";
   // The row itself, in the other tile rows' markup. counts: examTileCounts', or null while the questions load.
   function examTilesHtml(counts) {
     return '<div class="rag-row" role="group" aria-labelledby="st-row-exam"><p class="rag-row-label" id="st-row-exam">Exam Mode</p>' + (!counts ? '<p class="small">Loading\u2026</p></div>'
@@ -899,7 +923,7 @@
     FAILS_IN_A_ROW_ALERT, TOP_FAILED_TASKS, BUTTON_NAMES, PLACEMENT_STATUS, FULL_COLUMNS,
     collect, overviewRows, sortOverview, filterByName, taskStats, misconceptionStats, quickLook,
     detailRows, filterDetail, mostFailedTasks, workshop, BUILDER_MAX_TASKS, spreadLevels, buildSpread, swapOptions, addOptions, toCsv, fullExportRows, fullExportCsv, dataDictionaryCsv, assignmentStats,
-    lastButtonPresses, ragOf, levelBand, SUMMARY_TILES, SUMMARY_ROWS, EXAM_CUTS, EXAM_BANDS, examBandOf, examLatestPct, examTileCounts, examKeyHtml, examTilesHtml, cellTileOf, unitCountText, scoreTable, studentAverage, sortScoreTable, studentDetail, classScoresCsv,
+    lastButtonPresses, ragOf, levelBand, SUMMARY_TILES, SUMMARY_ROWS, EXAM_CUTS, EXAM_BANDS, examBandOf, examLatestPct, examBandRows, examBandListHtml, examTileCounts, examKeyHtml, examTilesHtml, cellTileOf, unitCountText, scoreTable, studentAverage, sortScoreTable, studentDetail, classScoresCsv,
     overviewGroups, overviewCell, overviewAverage, overviewTablesHtml, pasteFlagHtml, PASTE_FLAGGED, levelShown, FAILURE_NAMES, failureName,
   };
 });

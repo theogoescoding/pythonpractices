@@ -242,7 +242,7 @@
         <summary>More about the colours</summary>
         <p class="small">A secured unit never falls below 50%, so it is never red. An average of several units can fall between these bands, and takes the band below it.
           A unit stays grey until the student has done its placement test. A placed unit that isn't secured yet shows its level in that level's colour, never 0%.
-          A student's average is of their secured units. The tiles above count units, not students: one student's one unit counts once, so they match the cells in the tables (every unit shown, for the whole class, whatever the name filter shows). Units not started are in no tile. In the Exam Mode row a unit is one student's one Exam Mode pack, counted by its latest full-question score; packs with none aren't counted.
+          A student's average is of their secured units. The tiles above count units, not students: one student's one unit counts once, so they match the cells in the tables (every unit shown, for the whole class, whatever the name filter shows). Units not started are in no tile. In the Exam Mode row a unit is one student's one Exam Mode exam set, counted by its latest full-question score; exam sets with none aren't counted.
           A unit is secured after two level 10 passes with no hints (a pass after "Show me how" doesn't count). It stays at 100% for a week after the last
           level 10 pass, then drops 10 points for each full week (90%, 80%, 70%, 60%), never below its floor, and one more
           level 10 pass with no hints brings it back to 100%. The floor is 50% at first and 10 points higher after each return to 100%, so after five returns it is 100% and the unit stays secured.</p>
@@ -307,7 +307,7 @@
       <!-- EM3: Exam Mode's own board, for the class chosen at the top. It adds nothing to the points above. -->
       <section class="teacher-section" data-collapse="lb-exam">
         <h3>Exam Mode</h3>
-        <p class="small">A separate board: Exam Mode adds nothing to the points above. It counts each student's first try at each question and rung,
+        <p class="small">A separate board: Exam Mode adds nothing to the points above. It counts each student's first try at each question and exam level,
           the marks given automatically (not the ones they checked themselves) and "Say it simply" at half marks. Paste-flagged answers don't count. A student appears once they have answered 5 questions.</p>
         <div id="lb-exam" class="boards"></div>
       </section>
@@ -500,16 +500,21 @@
           <p id="ex-status" class="small" role="status"></p>
         </section>
         <div id="ex-load" aria-live="polite"></div>
+        <section class="teacher-section" data-collapse="exam-bands">
+          <h3>How the class is doing</h3>
+          <p class="small">Each student's latest score on each exam set they have tried (its newest finished full question, mixed sets included), in the same bands as the tiles on the Students page. Select a line to see the students and exam sets in that band, lowest score first.</p>
+          <div id="ex-bands" aria-live="polite"></div>
+        </section>
         <details class="ex-deeper">
-        <summary>Look closer: packs, rung pass rates, mark points and help used</summary>
+        <summary>Look closer: exam sets, exam level pass rates, mark points and help used</summary>
         <section class="teacher-section" data-collapse="exam-packs">
-          <h3>Packs</h3>
-          <p class="small">For each pack: the rung each student has reached, and their first-attempt and best scores on its full questions. Select a student's name to see their attempts.</p>
+          <h3>Exam sets</h3>
+          <p class="small">For each exam set: the exam level each student has reached, and their first-attempt and best scores on its full questions. Select a student's name to see their attempts.</p>
           <div id="ex-packs" aria-live="polite"></div>
         </section>
         <section class="teacher-section" data-collapse="exam-rungs">
-          <h3>Rung pass rates</h3>
-          <p class="small">The share of the class (and number of students) who have passed each rung.</p>
+          <h3>Exam level pass rates</h3>
+          <p class="small">The share of the class (and number of students) who have passed each exam level.</p>
           <div id="ex-rungs"></div>
         </section>
         <section class="teacher-section" data-collapse="exam-board">
@@ -537,7 +542,7 @@
       <!-- EM4 (decision 32): every pack, drafts first, as a student sees it; nothing is saved (exam.html?preview=). -->
       <section class="teacher-section" data-collapse="exam-preview" aria-labelledby="ex-preview-h">
         <h3 id="ex-preview-h">Preview</h3>
-        <p class="small">Try any pack as your students see it: draft packs (which they can't see yet) first, then the live ones. Nothing you do in a preview is saved.</p>
+        <p class="small">Try any exam set as your students see it: draft exam sets (which they can't see yet) first, then the live ones. Nothing you do in a preview is saved.</p>
         <ul id="ex-preview-list" class="ex-preview-list"></ul>
         <div id="ex-preview"></div>
       </section>
@@ -568,7 +573,7 @@
           every column in plain English; your browser may ask whether to allow two downloads). <strong>Levels table</strong>: each student's level, placement,
           level 10 and button flags in every unit. <strong>Detail log</strong>: one row per attempt and button use, including code and output.
           <strong>Workshop tables</strong>: the misconception table and the per-task unmatched table from the Misconceptions page.
-          <strong>Exam Mode</strong>: each student's rungs passed, secured score and first-attempt and best scores in each pack, their mixed-set average, the most-missed mark points, and Exam Mode homework results.</p>
+          <strong>Exam Mode</strong>: each student's exam levels passed, secured score and first-attempt and best scores in each exam set, their mixed-set average, the most-missed mark points, and Exam Mode homework results.</p>
       </details>
       <dialog id="export-dialog" class="export-dialog" aria-labelledby="export-dialog-h">
         <h3 id="export-dialog-h"></h3>
@@ -584,7 +589,7 @@
       <!-- EM3: Exam Mode's numbers for the class (the same as the Exam Mode page and the Exam Mode export). -->
       <section class="teacher-section" data-collapse="exam-report">
       <h3>Exam Mode</h3>
-      <p class="small">Each student's highest rung passed ("Rung 3 passed", or Passed), the pack's secured score, their first-attempt and best scores on each pack's full questions and their mixed-set average, then the mark points the class missed most on their first attempts. Paste-flagged answers count towards no score.</p>
+      <p class="small">Each student's highest exam level passed ("Exam level 3 passed", or Passed), the exam set's secured score, their first-attempt and best scores on each exam set's full questions and their mixed-set average, then the mark points the class missed most on their first attempts. Paste-flagged answers count towards no score.</p>
       <div id="rp-exam"></div>
       </section>
 

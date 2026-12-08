@@ -1027,7 +1027,7 @@ check(all.tried === 5 && all.first.total === 3 && all.first.max === 6 && all.bes
 const B3 = data.packs.find((p) => p.id === "B3");
 check(Exam.packProgress(B3, []).next === "#pack/B3/spot" && Exam.packProgress(B3, [{ questionId: "B3-R1A", rung: 1, step: 1, total: 3, max: 3, recorded: true }]).next === "#pack/B3/read",
   "a block pack's rungs have their own addresses (spot, read, complete, fix, write)");
-check(Exam.rungName(B3, 2) === "Read the ERL" && Exam.rungName(C1, 2) === "Skeleton" && Exam.rungNameOf(data.packs, "B3", 4) === "Fix" && Exam.rungNameOf(data.packs, "gone", 4) === "One bullet at a time" &&
+check(Exam.rungName(B3, 2) === "Read the ERL" && Exam.rungName(C1, 2) === "Put in order" && Exam.rungNameOf(data.packs, "B3", 4) === "Fix" && Exam.rungNameOf(data.packs, "gone", 4) === "One bullet at a time" &&
   Exam.RUNG_SETS.block.map((r) => r.ui).join() === "decode,read,fill,fix,full", "rung names come from the pack's kind (block: Spot it, Read the ERL, Complete, Fix, Write)");
 // Variants (decision 32): the least done, in A, B, C order; records keep the variant's question id.
 {
@@ -1056,9 +1056,9 @@ check(Exam.rungName(B3, 2) === "Read the ERL" && Exam.rungName(C1, 2) === "Skele
     Exam.itemParts(withDraft, "B3-R1A").length === 0 && Exam.rungOfQuestion(withDraft, "B3-Q1") === 0,
     "a draft pack's questions can't be set as assignments or counted as homework");
   const asg = Exam.assignableQuestions(data.packs);
-  check(asg.filter((x) => x.packId === "C1").length === 15 && asg.filter((x) => x.packId === "B3").length === 16 && asg.find((x) => x.id === "C1-R1B").label === "Rung 1: Decode – Car park (version B)" &&
-    asg.find((x) => x.id === "B3-R4C").label === "Rung 4: Fix – Parcel delivery (version C)" && asg.find((x) => x.id === "B3-Q1").label === "Write – Ride height" && Exam.itemParts(data.packs, "B3-R4C").length === 1,
-    "assignments: every variant of a live pack can be set, labelled with its version and its pack's rung name");
+  check(asg.filter((x) => x.packId === "C1").length === 15 && asg.filter((x) => x.packId === "B3").length === 16 && asg.find((x) => x.id === "C1-R1B").label === "Exam level 1: Decode – Car park (version B)" &&
+    asg.find((x) => x.id === "B3-R4C").label === "Exam level 4: Fix – Parcel delivery (version C)" && asg.find((x) => x.id === "B3-Q1").label === "Write – Ride height" && Exam.itemParts(data.packs, "B3-R4C").length === 1,
+    "assignments: every variant of a live pack can be set, labelled with its version and its exam level name");
   const examSrc0 = fs.readFileSync(path.join(ROOT, "exam.js"), "utf8");
   const page0 = examSrc0.slice(examSrc0.indexOf("// ===================== Browser page"));
   check(/const visiblePacks = \(\) => \(preview \? data\.packs\.filter\(\(p\) => p\.id === previewId\) : X\.livePacks\(data\.packs\)\)/.test(page0) &&
@@ -1102,9 +1102,9 @@ check(Exam.rungName(B3, 2) === "Read the ERL" && Exam.rungName(C1, 2) === "Skele
     "homework: one task per rung for a block pack (5: both parts of rung 1, rungs 2, 3, 4 and a full question; half of rung 1 isn't one; a better retry counts again)");
 }
 check(Exam.TUTORIAL.length === 4 && ["blocks", "marks", "riders", "rungs"].every((id) => Exam.TUTORIAL.some((t) => t.id === id && t.title && t.html)) &&
-  /mark point/.test(Exam.TUTORIAL.find((t) => t.id === "marks").html) && /You must use either/.test(Exam.TUTORIAL.find((t) => t.id === "riders").html) &&
+  /<strong>marks<\/strong>/.test(Exam.TUTORIAL.find((t) => t.id === "marks").html) && !/mark point/i.test(Exam.TUTORIAL.map((t) => t.html).join(" ")) && /You must use either/.test(Exam.TUTORIAL.find((t) => t.id === "riders").html) &&
   /Read the ERL/.test(Exam.TUTORIAL.find((t) => t.id === "rungs").html),
-  "tutorial: blocks, bullets becoming mark points, riders, and how a pack works (both kinds)");
+  "tutorial: building blocks, bullets becoming marks, riders, and how an exam set works (both kinds)");
 check(Exam.NOTE_TEXT.int === "Your answer would get the marks in the exam. In real Python, add int() around input().", "the int() note's wording (decision 3)");
 // EM1c: the page names blocks only by their display title, in the plain-job-first layout with its exact labels.
 const examSrc = fs.readFileSync(path.join(ROOT, "exam.js"), "utf8");
@@ -1251,38 +1251,80 @@ console.log("EM5: progress, revisiting, mixed sets and warnings");
   const B2 = P("B2"), C1p = P("C1");
   let t0 = Date.parse("2026-11-02T09:00:00Z");
   const R = (qid, rung, total, max, o) => Object.assign({ id: "x-" + (t0 += 60000).toString(36), at: new Date(t0).toISOString(), questionId: qid, rung, total, max, recorded: true, first: false }, o || {});
-  // ----- 1. Passing a rung: 3 completions at 80%, help as half, paste flags left out -----
+  // ----- 1. Passing an exam level 1-4: 100% on an attempt, or moved on after 3 attempts (help as half, paste flags left out) -----
   const v = (n) => "v-t" + n;
-  const three = [R("B2-R2A", 2, 3, 3, { visit: v(1) }), R("B2-R2B", 2, 2, 3, { visit: v(2) }), R("B2-R2C", 2, 3, 3, { visit: v(3) })]; // 8/9 = 89%
-  check(Exam.rungStatus(B2, 2, three).passed && !Exam.rungStatus(B2, 2, three.slice(0, 2)).passed && Exam.rungStatusText(Exam.rungStatus(B2, 2, three.slice(0, 2))) === "2 of 3 done, 83% so far" &&
-    Exam.rungStatusText(Exam.rungStatus(B2, 2, three)) === "Passed" && Exam.rungStatusText(Exam.rungStatus(B2, 2, [])) === "Not started",
-    "rung pass: 3 completions at 80% or more passes (89%); 2 don't (\"2 of 3 done, 83% so far\")");
-  const low = [R("B2-R2A", 2, 3, 3, { visit: v(4) }), R("B2-R2B", 2, 2, 3, { visit: v(5) }), R("B2-R2C", 2, 2, 3, { visit: v(6) })]; // 7/9 = 78%
-  check(!Exam.rungStatus(B2, 2, low).passed && Exam.rungStatus(B2, 2, low).pct === 78, "rung pass: 78% across 3 completions doesn't pass");
-  const helped = [R("B2-R2A", 2, 3, 3, { visit: v(7), help: true }), R("B2-R2B", 2, 3, 3, { visit: v(8) }), R("B2-R2C", 2, 3, 3, { visit: v(9) })];
-  const helped4 = helped.concat([R("B2-R2A", 2, 3, 3, { visit: v(10) })]);
-  check(!Exam.rungStatus(B2, 2, helped).passed && Exam.rungStatus(B2, 2, helped).done === 2.5 && Exam.rungStatusText(Exam.rungStatus(B2, 2, helped)) === "2½ of 3 done, 100% so far" &&
-    Exam.rungStatus(B2, 2, helped4).passed, "rung pass: a completion with \"Say it simply\" counts as half (2½ of 3), so it takes a fourth to pass");
-  const pasted = [R("B2-R2A", 2, 3, 3, { visit: v(11) }), R("B2-R2B", 2, 3, 3, { visit: v(12), pasteFlag: true }), R("B2-R2C", 2, 3, 3, { visit: v(13) })];
-  check(!Exam.rungStatus(B2, 2, pasted).passed && Exam.rungStatus(B2, 2, pasted).completions === 2, "rung pass: a paste-flagged completion doesn't count at all (decision 16)");
-  const retried = [R("B2-R2A", 2, 0, 3, { visit: v(14) }), R("B2-R2A", 2, 3, 3, { visit: v(14) }), R("B2-R2B", 2, 3, 3, { visit: v(15) }), R("B2-R2C", 2, 3, 3, { visit: v(16) })];
-  check(!Exam.rungStatus(B2, 2, retried).passed && Exam.rungStatus(B2, 2, retried).completions === 3 && Exam.rungStatus(B2, 2, retried).pct === 67,
-    "rung pass: each completion's first check counts; a retry in the same visit doesn't (0/3 then 3/3 counts as 0/3)");
-  const old = [R("B2-R2A", 2, 3, 3, { first: true }), R("B2-R2A", 2, 1, 3, { first: false }), R("B2-R2B", 2, 3, 3, { first: true }), R("B2-R2C", 2, 3, 3, { first: true })];
-  check(Exam.rungStatus(B2, 2, old).passed && Exam.rungStatus(B2, 2, old).completions === 3, "rung pass: records from before EM5 (no visit): each question's first attempt is its one completion");
-  const r1 = [R("B2-R1A", 1, 3, 3, { visit: v(17), step: 1 }), R("B2-R1B", 1, 3, 3, { visit: v(18), step: 1 }), R("B2-R1B", 1, 4, 4, { visit: v(18), step: 2 })];
-  check(Exam.rungStatus(B2, 1, r1).completions === 1, "rung pass: a rung 1 completion needs both its parts");
-  const thenBad = three.concat([R("B2-R2A", 2, 0, 3, { visit: v(19) }), R("B2-R2B", 2, 0, 3, { visit: v(20) })]);
-  check(Exam.rungStatus(B2, 2, thenBad).passed, "rung pass: once passed, a rung stays passed");
+  const lv = (stat) => Exam.rungStatus(B2, 2, stat);
+  const A = (qid, total, visit, o) => R(qid, 2, total, 3, Object.assign({ visit: v(visit) }, o || {}));
+  const three = [A("B2-R2A", 3, 1), A("B2-R2B", 2, 2), A("B2-R2C", 3, 3)]; // 100% on the first attempt: passed (the rest is practice)
+  check(lv(three).passed && lv(three).outcome === "passed" && !lv(three).movedOn && lv(three).finished && lv([A("B2-R2A", 3, 101)]).passed && lv([A("B2-R2A", 3, 101)]).attemptsLeft === 0 &&
+    Exam.rungStatusText(lv(three)) === "Passed" && Exam.rungStatusText(lv([])) === "Not started",
+    "exam level rule: 100% on the first attempt passes");
+  const lastTry = [A("B2-R2A", 2, 102), A("B2-R2B", 2, 103), A("B2-R2C", 3, 104)];
+  check(lv(lastTry).passed && lv(lastTry).passedAt === Date.parse(lastTry[2].at) && !lv(lastTry).movedOn &&
+    !lv(lastTry.slice(0, 2)).passed && !lv(lastTry.slice(0, 2)).finished && lv(lastTry.slice(0, 2)).attemptsLeft === 1 && Exam.rungStatusText(lv(lastTry.slice(0, 2))) === "2 of 3 attempts used",
+    "exam level rule: 100% on the third attempt passes; two attempts under 100% leave one attempt (\"2 of 3 attempts used\")");
+  const low = [A("B2-R2A", 2, 4), A("B2-R2B", 2, 5), A("B2-R2C", 2, 6)]; // 89%-style scores never pass: 67% each
+  check(!lv(low).passed && lv(low).movedOn && lv(low).outcome === "moved-on" && lv(low).finished && lv(low).movedOnAt === Date.parse(low[2].at) && lv(low).attemptsLeft === 0 &&
+    Exam.rungStatusText(lv(low)) === "Moved on" && lv(low.slice(0, 2)).attemptsLeft === 1 && lv(low.slice(0, 1)).attemptsLeft === 2 && !lv(low.slice(0, 2)).movedOn,
+    "exam level rule: 3 attempts under 100% moves on (not passed); 1 and 2 attempts leave 2 and 1 attempts");
+  const almost = [A("B2-R2A", 3, 105, { total: 2, max: 3 }), A("B2-R2B", 29, 106, { total: 99, max: 100 }), A("B2-R2C", 0, 107, { total: 0, max: 3 })];
+  check(!lv(almost.slice(0, 2)).passed && lv(almost).movedOn, "exam level rule: 99% is not 100%; 0% still moves on at the third attempt");
+  const afterMove = low.concat([A("B2-R2A", 3, 108)]);
+  check(lv(afterMove).movedOn && !lv(afterMove).passed && lv(afterMove).outcome === "moved-on",
+    "exam level rule: whichever comes first - a 100% after moving on is practice and doesn't change \"Moved on\"");
+  const helped = [A("B2-R2A", 2, 7, { help: true }), A("B2-R2B", 2, 8), A("B2-R2C", 2, 9)];
+  const helped4 = helped.concat([A("B2-R2A", 2, 10)]);
+  check(!lv(helped).movedOn && lv(helped).done === 2.5 && lv(helped).attemptsLeft === 1 && Exam.rungStatusText(lv(helped)) === "2½ of 3 attempts used" && lv(helped4).movedOn,
+    "exam level rule: a \"Say it simply\" attempt counts as half (2½ of 3), so it takes a fourth attempt to move on; half an attempt left counts as 1 left");
+  check(lv([A("B2-R2A", 3, 109, { help: true })]).passed, "exam level rule: 100% with \"Say it simply\" passes (its marks are counted as before; it only counts half towards the 3 attempts)");
+  const pasted = [A("B2-R2A", 2, 11), A("B2-R2B", 3, 12, { pasteFlag: true }), A("B2-R2C", 2, 13)];
+  check(!lv(pasted).passed && !lv(pasted).movedOn && lv(pasted).completions === 2, "exam level rule: a paste-flagged attempt counts for nothing (it can't pass and isn't one of the 3, decision 16)");
+  const retried = [A("B2-R2A", 0, 14), A("B2-R2A", 3, 14), A("B2-R2B", 2, 15), A("B2-R2C", 2, 16)];
+  check(!lv(retried).passed && lv(retried).completions === 3 && lv(retried).movedOn,
+    "exam level rule: each attempt's first check counts; a retry in the same visit doesn't (0/3 then 3/3 counts as 0/3)");
+  const old = [R("B2-R2A", 2, 3, 3, { first: true }), R("B2-R2A", 2, 1, 3, { first: false }), R("B2-R2B", 2, 2, 3, { first: true }), R("B2-R2C", 2, 2, 3, { first: true })];
+  check(lv(old).passed && lv(old).completions === 3 && !lv(old.slice(1)).passed && lv(old.slice(1)).completions === 2,
+    "exam level rule: records from before EM5 (no visit): each question's first attempt is its one attempt");
+  const r1half = [R("B2-R1A", 1, 3, 3, { visit: v(17), step: 1 })];
+  const r1full = r1half.concat([R("B2-R1A", 1, 4, 4, { visit: v(17), step: 2 })]);
+  const r1bad = r1half.concat([R("B2-R1A", 1, 3, 4, { visit: v(17), step: 2 })]);
+  check(Exam.rungStatus(B2, 1, r1half).completions === 0 && !Exam.rungStatus(B2, 1, r1half).passed, "exam level rule: an exam level 1 attempt needs both its parts");
+  check(Exam.rungStatus(B2, 1, r1full).passed && Exam.rungStatus(B2, 1, r1full).completions === 1 && !Exam.rungStatus(B2, 1, r1bad).passed && Exam.rungStatus(B2, 1, r1bad).completions === 1,
+    "exam level rule: 100% on exam level 1 means every mark of both parts (6 of 7 isn't enough)");
+  const thenBad = three.concat([A("B2-R2A", 0, 19), A("B2-R2B", 0, 20)]);
+  check(lv(thenBad).passed && lv(thenBad).outcome === "passed", "exam level rule: once passed, an exam level stays passed");
   const mixedOnly = [1, 2, 3].map((i) => R("B2-Q" + i, 5, 3, 3, { visit: v(30 + i), set: "mixed" }));
   check(!Exam.rungStatus(B2, 5, mixedOnly).passed && Exam.rungStatus(B2, 5, mixedOnly).completions === 0 && !Exam.packProgress(B2, mixedOnly).started,
-    "rung pass: mixed-set answers aren't rung progress (decision 11)");
-  // Pack status: reached is the highest rung passed; passed is rung 5; Continue goes to the first rung not passed.
+    "exam level: mixed-set answers aren't exam level progress (decision 11)");
+  // ----- 1b. Exam level 5 keeps its own rule: 80% first time across 3 attempts; it can't be moved on from -----
+  const F = (i, total, o) => R("B2-Q" + i, 5, total, 3, Object.assign({ visit: v(200 + i) }, o || {}));
+  const full5 = [F(1, 3), F(2, 2), F(3, 3)]; // 8/9 = 89%
+  const f5 = (x) => Exam.rungStatus(B2, 5, x);
+  check(f5(full5).passed && !f5(full5.slice(0, 2)).passed && Exam.rungStatusText(f5(full5.slice(0, 2))) === "2 of 3 attempts done, 83% so far" && Exam.rungStatusText(f5(full5)) === "Passed" &&
+    f5(full5).rule === "window" && f5(full5).done === 3,
+    "exam level 5 keeps its rule: 3 attempts at 80% or more first time passes (89%); 2 don't (\"2 of 3 attempts done, 83% so far\")");
+  const low5 = [F(1, 3), F(2, 2), F(3, 2)]; // 7/9 = 78%
+  check(!f5(low5).passed && f5(low5).pct === 78 && !f5(low5).movedOn && !f5(low5).finished && f5(low5).outcome === null,
+    "exam level 5 keeps its rule: 78% across 3 attempts doesn't pass, and it can't be \"moved on\" from");
+  const many5 = [1, 2, 3].map((i) => F(i, 1, { visit: v(300 + i) })).concat([1, 2, 3].map((i) => F(i, 1, { visit: v(310 + i) })));
+  check(!f5(many5).passed && !f5(many5).movedOn && !f5(many5).finished && f5(many5).completions === 6 && !Exam.packStatus(B2, many5, {}).completed && !Exam.packStatus(B2, many5, {}).passed,
+    "exam level 5: six attempts at 33% never pass or move on, so the exam set is not completed");
+  const helped5 = [F(1, 3, { help: true }), F(2, 3), F(3, 3)], helped54 = helped5.concat([F(1, 3, { visit: v(320) })]);
+  check(!f5(helped5).passed && f5(helped5).done === 2.5 && f5(helped54).passed, "exam level 5 keeps its rule: a \"Say it simply\" attempt counts as half, so it takes a fourth to pass");
+  const pasted5 = [F(1, 3), F(2, 3, { pasteFlag: true }), F(3, 3)];
+  check(!f5(pasted5).passed && f5(pasted5).completions === 2, "exam level 5 keeps its rule: a paste-flagged attempt doesn't count");
+  check(f5(full5.concat([F(1, 0, { visit: v(330) }), F(2, 0, { visit: v(331) })])).passed, "exam level 5 keeps its rule: once passed, it stays passed");
+  // Exam set status: reached is the highest exam level passed; passed is exam level 5; Continue goes to the first exam level neither passed nor moved on from.
   const full = [1, 2, 3].map((i) => R("B2-Q" + i, 5, 3, 3, { visit: v(40 + i) }));
   const st = Exam.packStatus(B2, three.concat(full), { now: t0 });
-  check(st.reached === 5 && st.passed && st.firstUnpassed === 1 && st.next === "#pack/B2/spot" && Exam.packStatusText(st) === "Passed" &&
-    Exam.packStatusText(Exam.packStatus(B2, three, { now: t0 })) === "Rung 2 passed" && Exam.packStatusText(Exam.packStatus(B2, [], {})) === "Not started yet",
-    "pack status: \"Rung 2 passed\", \"Passed\" when rung 5 is passed; Continue goes to the first rung not passed");
+  check(st.reached === 5 && st.passed && st.firstUnpassed === 1 && st.firstOpen === 1 && st.next === "#pack/B2/spot" && Exam.packStatusText(st) === "Passed" &&
+    Exam.packStatusText(Exam.packStatus(B2, three, { now: t0 })) === "Exam level 2 passed" && Exam.packStatusText(Exam.packStatus(B2, [], {})) === "Not started yet",
+    "exam set status: \"Exam level 2 passed\", \"Passed\" when exam level 5 is passed; Continue goes to the first exam level not passed");
+  const movedR1 = [1, 2, 3].map((i) => [R("B2-R1A", 1, 2, 3, { visit: v(400 + i), step: 1 }), R("B2-R1A", 1, 3, 4, { visit: v(400 + i), step: 2 })]).flat();
+  const sm = Exam.packStatus(B2, movedR1, { now: t0 });
+  check(sm.rungs[0].movedOn && !sm.rungs[0].passed && sm.reached === 0 && sm.firstUnpassed === 1 && sm.firstOpen === 2 && sm.next === "#pack/B2/read" && Exam.packStatusText(sm) === "Moved on to exam level 2" &&
+    !sm.completed && Exam.startHighNudge(sm, 2) === null && Exam.startHighNudge(sm, 3).rung === 2,
+    "exam set status: Continue skips an exam level that was moved on from; it isn't counted as passed (reached stays 0); no start-high nudge for it");
   // ----- 2. Secured: secured.js's rule with Exam Mode top passes (the same cases as secured.js's own tests) -----
   const DAY = 86400000, start = Date.parse("2026-10-01T09:00:00Z");
   const top = (d, o) => Object.assign({ id: "x-s" + d, at: new Date(start + d * DAY).toISOString(), questionId: "B2-Q" + (1 + (d % 3)), rung: 5, total: 3, max: 3, recorded: true, first: false, visit: "v-s" + d }, o || {});
@@ -1302,14 +1344,14 @@ console.log("EM5: progress, revisiting, mixed sets and warnings");
   check(revisit.revisit && /^#q\/B2-Q/.test(revisit.next) && !Exam.packStatus(B2, [top(0), top(1)], { now: start + 2 * DAY }).revisit,
     "revisit: under 100% the card says Revisit and Continue goes to rung 5 (the question done least)");
   // ----- 3. Nudges and the "not done yet" warning -----
-  check(Exam.startHighNudge(Exam.packStatus(B2, three, {}), 3).rung === 1 && /You haven't passed rung 1 yet/.test(Exam.startHighNudge(Exam.packStatus(B2, three, {}), 3).text) &&
-    Exam.startHighNudge(Exam.packStatus(B2, three, {}), 1) === null && Exam.startHighNudge({ firstUnpassed: null }, 5) === null,
-    "nudge, starting high: opening a rung above the first not passed says so (no block); not on that rung or below");
-  check(Exam.lowNudge(3, 1, 3).rung === 2 && Exam.lowNudge(3, 1, 3).text === "Try rung 2 first." && Exam.lowNudge(3, 2, 4) === null && Exam.lowNudge(1, 0, 3).rung === null,
-    "nudge, doing badly: a first try under 50% suggests rung N - 1 (none below rung 1); 50% doesn't");
+  check(Exam.startHighNudge(Exam.packStatus(B2, three, {}), 3).rung === 1 && /You haven't passed exam level 1 yet/.test(Exam.startHighNudge(Exam.packStatus(B2, three, {}), 3).text) &&
+    Exam.startHighNudge(Exam.packStatus(B2, three, {}), 1) === null && Exam.startHighNudge({ firstOpen: null }, 5) === null,
+    "nudge, starting high: opening an exam level above the first not finished says so (no block); not on that exam level or below");
+  check(Exam.lowNudge(3, 1, 3).rung === 2 && Exam.lowNudge(3, 1, 3).text === "Try exam level 2 first." && Exam.lowNudge(3, 2, 4) === null && Exam.lowNudge(1, 0, 3).rung === null,
+    "nudge, doing badly: a first try under 50% suggests exam level N - 1 (none below exam level 1); 50% doesn't");
   const B3p = P("B3");
   const w = (units) => Exam.pnlWarnings(B3p, units, Curr);
-  check(w({}).length === 2 && w({}).map((x) => x.text).join(" | ") === "You haven't done Selection level 8 yet. You can still try this pack. | You haven't done Range checks level 7 yet. You can still try this pack." &&
+  check(w({}).length === 2 && w({}).map((x) => x.text).join(" | ") === "You haven't done Selection (Pythons and Ladders level 8) yet. You can still try this exam set. | You haven't done Range checks (Pythons and Ladders level 7) yet. You can still try this exam set." &&
     w({ selection: { level: 8 }, "validation-range": { level: 7 } }).length === 0 && w({ selection: { level: 7 }, "validation-range": { level: 9 } }).length === 1 &&
     w({ selection: { level: 9, placement: { status: "pending" } }, "validation-range": { level: 9 } }).length === 1,
     "\"not done yet\": a unit not started, below the level, or its placement not done, warns with the unit and level; reaching the level clears it");
@@ -1350,9 +1392,97 @@ console.log("EM5: progress, revisiting, mixed sets and warnings");
     "pages: a completed pack shows a Completed badge and date, its button is Try again and opens the rung picker; the picker shows each rung's status");
   check(/const lead = st\.completed \? "" : X\.packStatusText\(st\)/.test(ejs) && /statusLine\(st, cur, p\) \+/.test(ejs),
     "pages: a completed pack card drops the \"Passed\" status word (the Completed badge says it); other cards keep their status text");
-  check(/em-next-rung/.test(ejs) && /"Next rung"/.test(ejs) && /rs\.passed \? link\("em-continue em-next-rung"/.test(ejs) && /"Try another variant"/.test(ejs) && /"Back to packs"/.test(ejs) && /a go counts towards passing|Going again is your choice/.test(ejs) &&
+  // The finish panel's four states (X.levelFinish) and where Next exam level shows (never while attempts are left).
+  const finishTexts = [];
+  {
+    const rsx = (xs) => Exam.rungStatus(B2, 2, xs);
+    const cx = (xs, i) => Exam.completionsOf([B2.questions.find((q) => q.id === xs[i].questionId)], xs).find((c) => c.visit === xs[i].visit);
+    const fl = (xs, i) => Exam.levelFinish(2, rsx(xs.slice(0, i + 1)), cx(xs.slice(0, i + 1), i));
+    const tryTwo = [A("B2-R2A", 2, 501), A("B2-R2B", 2, 502), A("B2-R2C", 2, 503)];
+    check(fl(tryTwo, 0).state === "open" && fl(tryTwo, 0).text === "Score 2 of 3. You have 2 attempts left. Get 100% to move on now, or you'll move on after your third attempt." &&
+      fl(tryTwo, 1).text === "Score 2 of 3. You have 1 attempt left. Get 100% to move on now, or you'll move on after your third attempt.",
+      "finish text, attempts left: \"Score X of Y. You have N attempts left. Get 100% to move on now, or you'll move on after your third attempt.\"");
+    check(fl(three, 0).state === "passed" && fl(three, 0).text === "Exam level 2 passed: 100% on this attempt." && fl(three, 0).score === "Score 3 of 3." && fl(three, 0).heading === "Exam level 2 passed",
+      "finish text, passed: \"Exam level N passed: 100% on this attempt.\"");
+    check(fl(tryTwo, 2).state === "moved-on" && fl(tryTwo, 2).text === "You've used your 3 attempts. Moving on to exam level 3." && Exam.levelFinish(4, rsx(tryTwo), cx(tryTwo, 2)).text === "You've used your 3 attempts. Moving on to exam level 5.",
+      "finish text, third attempt without 100%: \"You've used your 3 attempts. Moving on to exam level N+1.\"");
+    const extra = tryTwo.concat([A("B2-R2A", 3, 504)]), extraPassed = three.concat([A("B2-R2A", 1, 505)]);
+    check(fl(extra, 3).state === "already-moved-on" && /You already moved on from exam level 2\./.test(fl(extra, 3).text) && fl(extraPassed, 3).state === "already-passed" && /You already passed exam level 2\./.test(fl(extraPassed, 3).text) &&
+      Exam.levelFinish(2, rsx(tryTwo.slice(0, 1)), null).text.startsWith("This attempt wasn't recorded"),
+      "finish text: an extra attempt after a pass or moving on says so (practice), and an unrecorded attempt says it wasn't recorded");
+    finishTexts.push(...[fl(tryTwo, 0), fl(three, 0), fl(tryTwo, 2), fl(extraPassed, 3), fl(extra, 3)].flatMap((x) => [x.heading, x.text, x.score]));
+    const all = ["passed", "moved-on", "open", "already-passed", "already-moved-on"];
+    check(all.every((st) => [fl(three, 0), fl(tryTwo, 2), fl(tryTwo, 0), fl(extraPassed, 3), fl(extra, 3)].some((x) => x.state === st)) &&
+      [fl(three, 0), fl(tryTwo, 2), fl(tryTwo, 0), fl(extraPassed, 3), fl(extra, 3)].every((x) => !/\b(done|finished)\b/i.test(x.heading + " " + x.text) || x.state !== "open"),
+      "finish text: every state is covered, and the attempts-left state never says done or finished");
+  }
+  const noNext = (ejs.match(/next: asgCtx \? "Back to the assignment" : null, finish: finishPanel\(/g) || []).length;
+  check(/opts\.next == null \? ""/.test(ejs) && noNext === 4 && !/"Next: " \+ nextName\(/.test(ejs) &&
+    /link\("em-continue", other \? base \+ "\/" \+ other\.variant : base \+ "\/" \+ q\.variant, "Try again"\)/.test(ejs) && /fin\.state === "open" \?/.test(ejs) &&
+    (ejs.match(/link\("em-continue em-next-rung", nextAfter\(n\), "Next exam level"\)/g) || []).length === 1 && /"Try another version"/.test(ejs) && /"Back to exam sets"/.test(ejs) &&
     (ejs.match(/finish: finishPanel\(/g) || []).length === 4 && (ejs.match(/finishPanel\(q, true\)/g) || []).length === 2,
-    "pages: every rung 1-4 page ends with the finish panel; Next rung (a button-styled link) only once the rung is passed");
+    "pages: the early Next is gone on every single-step exam level page (only after a pass or the third attempt, from the finish panel); Try again only while attempts are left");
+  check(/summaryHtml\(levelDoneTitle\(q\),/.test(ejs) && (ejs.match(/summaryHtml\(levelDoneTitle/g) || []).length === 2 && !/"Rung \d done"/.test(ejs) &&
+    /rs\.finished \? " done" : ": this attempt"/.test(ejs) && /"Next: see your score"/.test(ejs),
+    "pages: a summary says \"done\" only once the exam level is passed or moved on from");
+  check(/const rungLabel = \(n\) => "Exam level " \+ n \+ " of 5: "/.test(ejs) && /showTutorial|rungLabel\(1\)/.test(ejs), "pages: each exam level page heading reads \"Exam level N of 5: name\"");
+  check(/Exam level 5 is passed with 80% or more first time across 3 attempts\./.test(ejs) && /Exam level 5 passed: exam set /.test(ejs) && /X\.rungStatus\(pack, 5, saved\.attempts\)\.passed/.test(ejs),
+    "pages: exam level 5's panel keeps its rule and only its words changed");
+  // ----- Wording: no student-facing text says pack, rung, block, variant, "go" or mark point (code names are fine) -----
+  {
+    // The string literals of a JS source, comments and regex literals skipped (a small scanner: enough for this file's style).
+    const literals = (src) => {
+      const out = []; let i = 0, prev = "";
+      const regexOk = () => /[(,=:\[!&|?{};+\-*%<>~^]$/.test(prev) || prev === "" || /\b(return|typeof|case)$/.test(prev);
+      while (i < src.length) {
+        const c = src[i];
+        if (/\s/.test(c)) { i++; continue; }
+        if (c === "/" && src[i + 1] === "/") { while (i < src.length && src[i] !== "\n") i++; continue; }
+        if (c === "/" && src[i + 1] === "*") { i += 2; while (i < src.length && !(src[i] === "*" && src[i + 1] === "/")) i++; i += 2; continue; }
+        if (c === "/" && regexOk()) { i++; let cls = false; while (i < src.length && (src[i] !== "/" || cls)) { if (src[i] === "\\") i++; else if (src[i] === "[") cls = true; else if (src[i] === "]") cls = false; i++; } i++; while (/[a-z]/.test(src[i] || "")) i++; prev = "/re/"; continue; }
+        if (c === '"' || c === "'" || c === "`") {
+          const q = c; i++; let s = "";
+          while (i < src.length && src[i] !== q) { if (src[i] === "\\") { s += src[i + 1]; i += 2; continue; } s += src[i]; i++; }
+          i++; out.push(s); prev = "str"; continue;
+        }
+        prev = /[A-Za-z0-9_$]/.test(c) ? (prev.match(/[A-Za-z0-9_$]+$/) || [""])[0] + c : c; i++;
+      }
+      return out;
+    };
+    // What a student reads: attributes, tags and #pack/ addresses removed; a lone code word or a list of css classes isn't text.
+    const readable = (t) => t.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/\s(?:class|id|href|src|for|name|value|type|aria-[a-z]+|data-[a-z-]+|role|title)=("[^"]*"|'[^']*')/g, " ").replace(/<[^>]+>/g, " ").replace(/#pack\/[\w\/-]*/g, " ").replace(/\s+/g, " ").trim();
+    const BAD = /\b(packs?|rungs?|variants?|parsons|ebb|mark points?)\b|(?<!building )\bblocks?\b|\b(?:a|another|this|each|your|first|next|third|last|one|\d+|more|every)\s+goe?s?\b/i;
+    const isText = (t) => /\s/.test(t.trim()) && !/(?:class|id|href)="[^"]*$/.test(t) && !t.split(/\s+/).filter(Boolean).every((w) => /^[a-z][a-z0-9-]*$/.test(w) && w.includes("-"));
+    const bad = literals(ejs).filter(isText).map(readable).filter((t) => BAD.test(t));
+    check(bad.length === 0, "wording: no string in exam.js (the student pages and the library text) says pack, rung, block, variant, go, Parsons or mark point" + (bad.length ? " — " + bad.slice(0, 4).join(" | ") : ""));
+    const htmlText = readable(fs.readFileSync(path.join(ROOT, "exam.html"), "utf8").replace(/<!--[\s\S]*?-->/g, " "));
+    check(!BAD.test(htmlText) && />Exam sets<\/a>/.test(fs.readFileSync(path.join(ROOT, "exam.html"), "utf8")) && />Building blocks<\/a>/.test(fs.readFileSync(path.join(ROOT, "exam.html"), "utf8")),
+      "wording: exam.html's navigation says Exam sets and Building blocks");
+    // Text built by the library, for every status a student can be in.
+    const states = [[], three, low, lastTry.slice(0, 2), movedR1, helped, many5, full5, full];
+    const texts = [];
+    for (const recs of states) {
+      const ps = Exam.packStatus(B2, recs, { now: t0 });
+      texts.push(Exam.packStatusText(ps), ...ps.rungs.map((r) => Exam.rungStatusText(r)));
+      for (let n = 1; n <= 5; n++) { const h = Exam.startHighNudge(ps, n); if (h) texts.push(h.text); }
+    }
+    texts.push(...[1, 2, 3, 4, 5].map((n) => Exam.lowNudge(n, 0, 3).text), ...Exam.pnlWarnings(P("B3"), {}, Curr).map((x) => x.text), ...Exam.landingSections(data, live, []).groups.map((g) => g.title),
+      ...Exam.TUTORIAL.map((t) => t.title + " " + readable(t.html)), ...Exam.assignableQuestions(data.packs).map((x) => x.label));
+    texts.push(...finishTexts);
+    const badText = texts.filter((t) => BAD.test(String(t)));
+    check(texts.length > 60 && badText.length === 0, "wording: the status text, nudges, warnings, section titles, tutorial, assignment labels and finish text never say pack, rung, block, variant, go or mark point" + (badText.length ? " — " + badText.slice(0, 4).join(" | ") : ""));
+    const skel = texts.concat(literals(ejs).filter(isText).map(readable), Object.values(Exam.RUNG_NAMES), Exam.RUNG_SETS.combination.concat(Exam.RUNG_SETS.block).map((r) => r.name + " " + r.what)).filter((t) => /\bskeleton\b/i.test(t));
+    check(skel.length === 0 && Exam.rungName(P("C1"), 2) === "Put in order" && Exam.RUNG_NAMES[2] === "Put in order" && Exam.rungNameOf(data.packs, "C1", 2) === "Put in order" &&
+      Exam.assignableQuestions(data.packs).some((x) => x.label.startsWith("Exam level 2: Put in order")) && !/Skeleton/.test(Exam.TUTORIAL.map((t) => t.html).join(" ")) && /<strong>Put in order<\/strong>/.test(Exam.TUTORIAL.find((t) => t.id === "rungs").html) &&
+      Exam.RUNG_SETS.combination[1].key === "skeleton" && Exam.RUNG_SETS.combination[1].ui === "skeleton",
+      "wording: level 2 of the main exam sets is \"Put in order\" everywhere a student or teacher sees it (the library names, tutorial, assignment labels and page text); its key and page stay \"skeleton\" internally");
+    const practiceBtn = /id="' \+ p \+ 'again">([^<]+)<\/button>/.exec(ejs), finishBtn = /link\("em-continue", other \? base \+ "\/" \+ other\.variant : base \+ "\/" \+ q\.variant, "([^"]+)"\)/.exec(ejs);
+    check(practiceBtn && finishBtn && practiceBtn[1] === "Practise this step" && finishBtn[1] === "Try again" && practiceBtn[1] !== finishBtn[1] && !/id="' \+ p \+ 'again">Try again</.test(ejs) &&
+      literals(ejs).filter((l) => l === "Try again").length === 2, // the completed card and the finish link
+      "single-step pages: the in-step practice button reads \"Practise this step\" and the finish panel's link that starts a new attempt reads \"Try again\", so the two never share a label");    const lonely = texts.concat(literals(ejs).filter(isText).map(readable)).filter((t) => /(^|[^\w-])levels?\b/i.test(t.replace(/\bexam levels?\b/gi, " ").replace(/Pythons and Ladders levels?/g, " ")));
+    check(/" \(Pythons and Ladders level " \+ w\.level \+ "\)<\/a>"/.test(ejs), "wording: the exam set page's \"not done yet\" link says \"Pythons and Ladders level N\", not a bare level");
+    check(lonely.length === 0, "wording: \"level\" always appears as \"Exam level N\" or \"Pythons and Ladders level\" on the Exam Mode pages" + (lonely.length ? " — " + lonely.slice(0, 4).join(" | ") : ""));
+  }
   check(/try \{ const v = JSON\.parse\(localStorage\.getItem\(SECTIONS_KEY/.test(ejs) && /try \{ localStorage\.setItem\(SECTIONS_KEY/.test(ejs) && /<details class="em-section"/.test(ejs),
     "pages: the sections are collapsible, open or closed is remembered per student in localStorage (inside try/catch)");
   const css2 = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
@@ -1412,9 +1542,9 @@ console.log("EM5: progress, revisiting, mixed sets and warnings");
   // ----- 8. The pages -----
   const eh = fs.readFileSync(path.join(ROOT, "exam.html"), "utf8"), ej = fs.readFileSync(path.join(ROOT, "exam.js"), "utf8");
   check(/<a href="#mixed" data-section="mixed">Mixed sets<\/a>/.test(eh) && /id="em-nudges"/.test(eh) && eh.indexOf("secured.js") > 0 && eh.indexOf("secured.js") < eh.indexOf('src="exam.js"') &&
-    /keepVisit = true; route\(\); \}\); \/\/ EM5: the same time through/.test(ej) && /Blocks this question used: /.test(ej) && /"Putting blocks together"/.test(ej) && /em-next-label">Next up/.test(ej) &&
+    /keepVisit = true; route\(\); \}\); \/\/ EM5: the same time through/.test(ej) && /Building blocks this question used: /.test(ej) && /"Putting building blocks together"/.test(ej) && /em-next-label">Next up/.test(ej) &&
     /\(st\.completed \? "Try again" : st\.revisit \? "Revisit" : st\.started \? "Continue" : "Start"\)/.test(ej),
-    "pages: Mixed sets in the navigation, the nudge area, secured.js before exam.js; Retry keeps the visit; blocks named after marking; two landing sections, Next up and Revisit");
+    "pages: Mixed sets in the navigation, the nudge area, secured.js before exam.js; Retry keeps the visit; building blocks named after marking; two landing sections, Next up and Revisit");
 }
 
 // The review docs (EM4 section 5) are made from the pack files, so they never drift from the data.

@@ -373,7 +373,7 @@
   const STORAGE_PREFIX = "pyPractice.exam.v1."; // + student id → { attempts, help, pasteFlags, modelSeen, tutorialSeen, visits }
   // A combination pack's rungs (C1's: decode, skeleton, fill, steps, full). RUNG_KEYS and RUNG_NAMES are those; a block
   // pack has its own (RUNG_SETS.block, decision 32). Always go through rungsOf(pack) / rungName(pack, n).
-  const RUNG_NAMES = { 1: "Decode", 2: "Skeleton", 3: "Fill the gaps", 4: "One bullet at a time", 5: "Full question" };
+  const RUNG_NAMES = { 1: "Decode", 2: "Put in order", 3: "Fill the gaps", 4: "One bullet at a time", 5: "Full question" };
   const RUNG_KEYS = ["decode", "skeleton", "fill", "steps"];
 
   // ---------- Packs, rungs and variants (EM4, decision 32) ----------
@@ -382,7 +382,7 @@
   const RUNG_SETS = {
     combination: [
       { n: 1, key: "decode", ui: "decode", name: "Decode", what: "Pick the line of code each bullet needs, then mark two answers like an examiner." },
-      { n: 2, key: "skeleton", ui: "skeleton", name: "Skeleton", what: "Put the lines of the answer in order." },
+      { n: 2, key: "skeleton", ui: "skeleton", name: "Put in order", what: "Put the lines of the answer in order." },
       { n: 3, key: "fill", ui: "fill", name: "Fill the gaps", what: "Complete the program." },
       { n: 4, key: "steps", ui: "steps", name: "One bullet at a time", what: "Build the answer one step at a time. You can run your code." },
       { n: 5, key: "full", ui: "full", name: "Full question", what: "Exam-style, marked point by point. No Run button." },
@@ -574,9 +574,33 @@
     }
     return out.sort((a, b) => a.t - b.t);
   }
+  // Exam levels 1-4 (the rungs with several versions) have their own rule: PASSED the first time an attempt scores 100%;
+  // MOVED ON after 3 attempts (a "Say it simply" attempt counts half, as above) if none of them scored 100%. Whichever
+  // comes first fixes the outcome: a 100% after moving on is practice and doesn't change it. An attempt is one
+  // completion (completionsOf: every part's first check, paste-flagged ones left out). Both outcomes are worked out from
+  // the attempt records, as passedAt always was: nothing new is stored. Exam level 5 keeps the 80% window above (and
+  // PASS_PCT, which Secured uses): it can't be "moved on" from, so it never counts as passed without the 80% rule.
+  const LEVEL_ATTEMPTS = 3;
+  function levelStatus(comps) {
+    let used = 0, passedAt = null, movedOnAt = null;
+    for (const c of comps) {
+      used += c.help ? HELP_WEIGHT : 1;
+      if (passedAt === null && c.max > 0 && c.total === c.max) passedAt = c.t;
+      if (movedOnAt === null && used >= LEVEL_ATTEMPTS) movedOnAt = c.t;
+    }
+    const outcome = passedAt !== null && (movedOnAt === null || passedAt <= movedOnAt) ? "passed" : movedOnAt !== null ? "moved-on" : null;
+    const last = comps.length ? comps[comps.length - 1] : null;
+    return { rule: "level", outcome, passed: outcome === "passed", movedOn: outcome === "moved-on", finished: outcome !== null,
+      passedAt: outcome === "passed" ? passedAt : null, movedOnAt: outcome === "moved-on" ? movedOnAt : null,
+      done: Math.min(LEVEL_ATTEMPTS, used), attemptsLeft: outcome ? 0 : Math.ceil(LEVEL_ATTEMPTS - used), needed: LEVEL_ATTEMPTS,
+      pct: last && last.max ? Math.round((100 * last.total) / last.max) : null, completions: comps.length };
+  }
   // -> { passed, done (0-3, halves for help), pct (the current window's %, or null), needed: 3, completions }
+  // Exam levels 1-4 also have: outcome ("passed", "moved-on" or null), movedOn, finished (passed or moved on), movedOnAt,
+  // attemptsLeft (0-3, a half attempt counts as one). Exam level 5: movedOn is always false and finished = passed.
   function rungStatus(pack, n, recs) {
     const comps = completionsOf(questionsAt(pack, n), recs);
+    if (n < 5) return levelStatus(comps);
     const windowTo = (i) => {
       let w = 0, t = 0, m = 0;
       for (let j = i; j >= 0 && w < PASS_COMPLETIONS; j--) { w += comps[j].help ? HELP_WEIGHT : 1; t += comps[j].total; m += comps[j].max; }
@@ -587,12 +611,27 @@
     comps.forEach((c, i) => { const w = windowTo(i); if (w.done >= PASS_COMPLETIONS && w.ok) passedAt = c.t; });
     const passed = passedAt !== null;
     const last = comps.length ? windowTo(comps.length - 1) : { done: 0, pct: null };
-    return { passed, passedAt, done: Math.min(PASS_COMPLETIONS, last.done), pct: last.pct, needed: PASS_COMPLETIONS, completions: comps.length };
+    return { rule: "window", outcome: passed ? "passed" : null, passed, movedOn: false, finished: passed, passedAt, movedOnAt: null, done: Math.min(PASS_COMPLETIONS, last.done), attemptsLeft: null,
+      pct: last.pct, needed: PASS_COMPLETIONS, completions: comps.length };
   }
-  // "2 of 3 done, 85% so far" (decision 10), "Passed", or "Not started"; a half shows as ½.
+  // Exam levels 1-4: "Passed", "Moved on", "Not started" or "1 of 3 attempts used"; exam level 5: "2 of 3 attempts done,
+  // 85% so far" (decision 10). A half shows as ½.
   const halves = (x) => (Math.floor(x) || (x % 1 ? "" : "0")) + (x % 1 ? "½" : "");
-  const rungStatusText = (st) => (st.passed ? "Passed" : !st.completions ? "Not started" : halves(st.done) + " of " + st.needed + " done, " + st.pct + "% so far");
+  const rungStatusText = (st) => (st.passed ? "Passed" : st.movedOn ? "Moved on" : !st.completions ? "Not started"
+    : st.rule === "level" ? halves(st.done) + " of " + st.needed + " attempts used" : halves(st.done) + " of " + st.needed + " attempts done, " + st.pct + "% so far");
 
+  // What the finish panel says after an attempt on exam level n (1-4), from rungStatus (rs) and this attempt's completion
+  // (c: { total, max, t }, or null if it wasn't recorded). state: "passed" (this attempt scored 100%), "moved-on" (this was
+  // the third attempt), "open" (attempts left), "already-passed" or "already-moved-on" (an extra attempt, practice only).
+  // score is the line shown above the text for the first two states; the text for "open" and the "already" states has it in.
+  function levelFinish(n, rs, c) {
+    const score = c ? "Score " + c.total + " of " + c.max + "." : "This attempt wasn't recorded, so your score and attempts don't change.";
+    if (c && rs.passed && rs.passedAt === c.t) return { state: "passed", heading: "Exam level " + n + " passed", score, text: "Exam level " + n + " passed: 100% on this attempt." };
+    if (c && rs.movedOn && rs.movedOnAt === c.t) return { state: "moved-on", heading: "Moving on", score, text: "You've used your 3 attempts. Moving on to exam level " + (n + 1) + "." };
+    if (rs.finished) return { state: rs.passed ? "already-passed" : "already-moved-on", heading: "Exam level " + n + (rs.passed ? " passed" : ": moved on"), score: "",
+      text: score + " " + (rs.passed ? "You already passed exam level " + n + "." : "You already moved on from exam level " + n + ".") + " More attempts are practice. They don't change this." };
+    return { state: "open", heading: "Your score", score: "", text: score + " You have " + rs.attemptsLeft + " attempt" + (rs.attemptsLeft === 1 ? "" : "s") + " left. Get 100% to move on now, or you'll move on after your third attempt." };
+  }
   // ---------- A pack's secured score (EM5, decision 21: secured.js's rule) ----------
   // A top pass is a full question of the pack (in the pack or a mixed set) at 80% or more first time through, with no
   // "Say it simply" and no paste flag. Two secure it at 100%; it fades 10 points a week to its floor; one more brings it
@@ -619,24 +658,28 @@
     rungs.forEach((s, i) => { if (s.passed) reached = i + 1; });
     const unpassed = rungs.findIndex((s) => !s.passed);
     const firstUnpassed = unpassed < 0 ? null : unpassed + 1;
+    // firstOpen: the first exam level neither passed nor moved on from (exam level 5 is open until passed). Continue goes there.
+    const unfinished = rungs.findIndex((s) => !s.finished);
+    const firstOpen = unfinished < 0 ? null : unfinished + 1;
     const secured = packSecured(pack, recs, o.now);
     const revisit = !!(secured.secured && secured.score < 100);
     const rung5 = "#q/" + ((poolShown(pack, recs, o.visits)[0] || fullQuestionsOf(pack)[0]) || { id: "" }).id;
-    const next = revisit ? rung5 : firstUnpassed && firstUnpassed < 5 ? "#pack/" + pack.id + "/" + rungsOf(pack)[firstUnpassed - 1].key
-      : firstUnpassed === 5 || !secured.secured ? rung5 : "#pack/" + pack.id;
+    const next = revisit ? rung5 : firstOpen && firstOpen < 5 ? "#pack/" + pack.id + "/" + rungsOf(pack)[firstOpen - 1].key
+      : firstOpen === 5 || !secured.secured ? rung5 : "#pack/" + pack.id;
     const started = (recs || []).some((r) => r.recorded !== false && !isMixed(r) && pack.questions.some((q) => q.id === r.questionId));
     // completed: the pack's top-level rung (5) is passed (the same rule as passed); completedAt: when it was last passed.
-    return { rungs, reached, passed: rungs[4].passed, completed: rungs[4].passed, completedAt: rungs[4].passedAt, firstUnpassed, secured, revisit, started, next };
+    return { rungs, reached, passed: rungs[4].passed, completed: rungs[4].passed, completedAt: rungs[4].passedAt, firstUnpassed, firstOpen, secured, revisit, started, next };
   }
-  // "Passed", "Rung 3 passed", "No rung passed yet" or "Not started yet".
-  const packStatusText = (st) => (st.passed ? "Passed" : st.reached ? "Rung " + st.reached + " passed" : st.started ? "No rung passed yet" : "Not started yet");
+  // "Passed", "Exam level 3 passed", "Moved on to exam level 3", "No exam level passed yet" or "Not started yet".
+  const packStatusText = (st) => (st.passed ? "Passed" : st.reached ? "Exam level " + st.reached + " passed" : st.firstOpen > 1 ? "Moved on to exam level " + st.firstOpen
+    : st.started ? "No exam level passed yet" : "Not started yet");
 
-  // ---------- Nudges (EM5, decision 10). No blocks: every rung stays open. ----------
-  // Starting high: opening a rung above the first one not passed.
-  const startHighNudge = (status, n) => (status.firstUnpassed && n > status.firstUnpassed
-    ? { rung: status.firstUnpassed, text: "You haven't passed rung " + status.firstUnpassed + " yet. It might help to start there." } : null);
-  // Doing badly: a first attempt (a completion) under 50% on rung n suggests rung n − 1 (if there is one).
-  const lowNudge = (n, total, max) => (max > 0 && (100 * total) / max < LOW_PCT ? { rung: n > 1 ? n - 1 : null, text: n > 1 ? "Try rung " + (n - 1) + " first." : "Have another look at the Pythons and Ladders level below." } : null);
+  // ---------- Nudges (EM5, decision 10). No blocks: every exam level stays open. ----------
+  // Starting high: opening an exam level above the first one not finished (passed or moved on from).
+  const startHighNudge = (status, n) => (status.firstOpen && n > status.firstOpen
+    ? { rung: status.firstOpen, text: "You haven't passed exam level " + status.firstOpen + " yet. It might help to start there." } : null);
+  // Doing badly: a first attempt (a completion) under 50% on exam level n suggests exam level n − 1 (if there is one).
+  const lowNudge = (n, total, max) => (max > 0 && (100 * total) / max < LOW_PCT ? { rung: n > 1 ? n - 1 : null, text: n > 1 ? "Try exam level " + (n - 1) + " first." : "Have another look at the Pythons and Ladders level for this topic." } : null);
 
   // ---------- "Not done yet" warning (EM5, decision 1) ----------
   // A pack's pnl ([{ unit, levels }]): the Pythons and Ladders unit and level where its construct is first taught (the
@@ -652,7 +695,7 @@
       if (placed && Number(st.level) >= level) continue;
       const u = Curriculum && Curriculum.UNITS ? Curriculum.UNITS.find((x) => x.id === e.unit) : null;
       const title = (u && u.title) || e.unit;
-      out.push({ unit: e.unit, level, title, text: "You haven't done " + title + " level " + level + " yet. You can still try this pack." });
+      out.push({ unit: e.unit, level, title, text: "You haven't done " + title + " (Pythons and Ladders level " + level + ") yet. You can still try this exam set." });
     }
     return out;
   }
@@ -667,8 +710,8 @@
     const next = order.find((p) => !rungStatus(p, 5, recs).passed) || null;
     // groups (for the collapsible sections): the block packs by the block's tier (in teaching order), then the combinations.
     const tierOf = (p) => ((data.blocks || []).find((b) => b.id === p.blocks[0]) || {}).tier;
-    const groups = [1, 2, 3].map((t) => ({ id: "tier" + t, title: "Tier " + t + " blocks", packs: blockPacks.filter((p) => tierOf(p) === t) }))
-      .concat([{ id: "together", title: "Putting blocks together", packs: combos }]).filter((g) => g.packs.length)
+    const groups = [1, 2, 3].map((t) => ({ id: "tier" + t, title: "Tier " + t + " building blocks", packs: blockPacks.filter((p) => tierOf(p) === t) }))
+      .concat([{ id: "together", title: "Putting building blocks together", packs: combos }]).filter((g) => g.packs.length)
       .map((g) => Object.assign(g, { complete: g.packs.filter((p) => rungStatus(p, 5, recs).passed).length }));
     return { blocks: blockPacks, combinations: combos, nextUp: next ? next.id : null, groups };
   }
@@ -852,29 +895,30 @@
 
   // ---------- The tutorial, shown on the first visit (EM1b, decision 21): blocks, bullets → mark points, riders ----------
   const TUTORIAL = [
-    { id: "blocks", title: "Exam questions are built from blocks",
+    { id: "blocks", title: "Exam questions are built from building blocks",
       // decision 23 (EM1c): the plain-job-first layout, with B8 as the example (drawn from exam-mode.json by the page).
-      html: "<p>The programming questions in Paper 2 are built from a small set of <strong>blocks</strong>, such as storing what the user types, a loop, or a running total.</p>" +
-        "<p>Each block has a title saying what the code does, and examples of question wording that tell you the block is needed. For example:</p>" +
+      html: "<p>The programming questions in Paper 2 are built from a small set of <strong>building blocks</strong>, such as storing what the user types, a loop, or a running total.</p>" +
+        "<p>Each building block has a title saying what the code does, and examples of question wording that tell you the building block is needed. For example:</p>" +
         "<div class=\"em-tutorial-block\" data-block-example=\"B8\"></div>" +
-        "<p>The Blocks page, in the menu above, shows all 17.</p>" },
+        "<p>The Building blocks page, in the menu above, shows all 17.</p>" },
     { id: "marks", title: "Each bullet earns marks",
-      html: "<p>The bullets in a question become the <strong>mark points</strong> in the mark scheme. The examiner gives each mark point they can see in your answer, even if other parts of it are wrong.</p>" +
-        "<div class=\"em-example\"><p><strong>Bullet:</strong> adds the minutes to a running total</p><p><strong>Mark point:</strong> Adds the minutes to the total (<code>total = total + minutes</code>)</p></div>" +
+      html: "<p>The bullets in a question become the <strong>marks</strong> in the mark scheme. The examiner gives each mark they can see in your answer, even if other parts of it are wrong.</p>" +
+        "<div class=\"em-example\"><p><strong>Bullet:</strong> adds the minutes to a running total</p><p><strong>Mark:</strong> Adds the minutes to the total (<code>total = total + minutes</code>)</p></div>" +
         "<p>So answer every bullet. A program that only does some of them still earns those marks.</p>" },
     { id: "riders", title: "Read the lines around the bullets",
       html: "<p>The lines before and after the bullets (the <strong>riders</strong>) tell you how you may answer.</p>" +
         "<ul><li><strong>\"Write an algorithm\"</strong>: code, pseudocode or a flowchart all get marks.</li>" +
         "<li><strong>\"You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.\"</strong>: code only. Pseudocode in English or a flowchart gets no marks.</li></ul>" +
         "<p>Questions are shown in OCR Exam Reference Language (ERL), as in the exam. In Exam Mode you always answer in Python.</p>" },
-    { id: "rungs", title: "How a pack works",
-      html: "<p>Each pack practises one combination of blocks in five rungs. Each rung is set somewhere different, so you can't copy from the rung before.</p>" +
+    { id: "rungs", title: "How an exam set works",
+      html: "<p>Each exam set practises one combination of building blocks in five exam levels. Each exam level is set somewhere different, so you can't copy from the one before.</p>" +
         "<ol><li><strong>Decode</strong>: pick the line of code each bullet needs, then mark two answers like an examiner.</li>" +
-        "<li><strong>Skeleton</strong>: put the lines of an answer in order.</li><li><strong>Fill the gaps</strong>: complete a program.</li>" +
+        "<li><strong>Put in order</strong>: put the lines of an answer in order.</li><li><strong>Fill the gaps</strong>: complete a program.</li>" +
         "<li><strong>One bullet at a time</strong>: build an answer step by step. You can run your code.</li>" +
         "<li><strong>Full questions</strong>: exam-style, marked point by point. No Run button.</li></ol>" +
-        "<p>A pack that practises one block has its own five rungs: <strong>Spot it</strong>, <strong>Read the ERL</strong>, <strong>Complete</strong> an algorithm, <strong>Fix</strong> a line with an error, and <strong>Write</strong> full questions.</p>" +
-        "<p>Each time you redo a rung you get a different version of it. \"Say it simply\" gives the question in plain English. Each use is recorded. After a full question you can retry, see the model answer (after that, your tries aren't recorded) or move on.</p>" },
+        "<p>An exam set that practises one building block has its own five exam levels: <strong>Spot it</strong>, <strong>Read the ERL</strong>, <strong>Complete</strong> an algorithm, <strong>Fix</strong> a line with an error, and <strong>Write</strong> full questions.</p>" +
+        "<p>In exam levels 1 to 4, score 100% on an attempt to pass that exam level. If you don't, you move on to the next exam level after your third attempt. Each new attempt is a different version. Exam level 5 is passed with 80% or more first time across 3 attempts.</p>" +
+        "<p>\"Say it simply\" gives the question in plain English. Each use is recorded. After a full question you can retry, see the model answer (after that, your tries aren't recorded) or move on.</p>" },
   ];
 
   // ---------- Rungs 1-4: get it wrong and move on (EM3, decision 27) ----------
@@ -963,7 +1007,7 @@
       for (let n = 1; n <= 4; n++) {
         const list = questionsAt(p, n);
         for (const q of list) out.push({ id: q.id, packId: p.id, rung: n, variant: q.variant || null, title: q.title,
-          label: "Rung " + n + ": " + rungName(p, n) + " – " + q.title + (list.length > 1 && q.variant ? " (version " + q.variant + ")" : "") });
+          label: "Exam level " + n + ": " + rungName(p, n) + " – " + q.title + (list.length > 1 && q.variant ? " (version " + q.variant + ")" : "") });
       }
       for (const q of fullQuestionsOf(p)) out.push({ id: q.id, packId: p.id, rung: 5, variant: null, title: q.title, label: (kindOf(p) === "block" ? "Write" : "Full question") + " – " + q.title });
     }
@@ -1023,7 +1067,7 @@
     itemParts, assignmentItemDone, assignmentItems, examDoneIds,
     // EM5
     PASS_PCT, PASS_COMPLETIONS, HELP_WEIGHT, LOW_PCT, MIXED_SET, CORE_PACK, TIER_WEIGHT, isMixed, completionsOf, rungStatus, rungStatusText, packSecured, topPassTimes,
-    packStatus, packStatusText, startHighNudge, lowNudge, pnlWarnings, landingSections, mixedCandidates, pickMixed, mixedScore, mixedAverage };
+    packStatus, packStatusText, levelFinish, startHighNudge, lowNudge, pnlWarnings, landingSections, mixedCandidates, pickMixed, mixedScore, mixedAverage };
 });
 
 // ===================== Browser page (exam.html only) =====================
@@ -1049,7 +1093,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
   $("student-name").textContent = student.name;
   Store.setupDisplaySettings();
   if (preview) {
-    $("exam-main").insertAdjacentHTML("afterbegin", '<p class="notice em-preview-note"><strong>Teacher preview.</strong> You see this pack as a student would. Nothing you do here is saved.</p>');
+    $("exam-main").insertAdjacentHTML("afterbegin", '<p class="notice em-preview-note"><strong>Teacher preview.</strong> You see this exam set as a student would. Nothing you do here is saved.</p>');
     document.querySelectorAll(".privacy").forEach((p) => { p.textContent = "Teacher preview: nothing is saved, here or on the server."; });
   }
   // Backend mode (EM2): Exam Mode work goes to the class's server too, and the page only opens when the class has
@@ -1107,7 +1151,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
   // ---------- Nudges and the "not done yet" warning (EM5; decisions 1 and 10) ----------
   // Shown above the page (#em-nudges), emptied on every new page. No blocks: every rung stays open.
   const nudgeBox = () => $("em-nudges");
-  const pnlLink = (w) => '<a href="practice.html?unit=' + encodeURIComponent(w.unit) + '">' + esc(w.title) + " level " + w.level + "</a>";
+  const pnlLink = (w) => '<a href="practice.html?unit=' + encodeURIComponent(w.unit) + '">' + esc(w.title) + " (Pythons and Ladders level " + w.level + ")</a>";
   function showNudge(html) { const b = nudgeBox(); if (b && html) b.insertAdjacentHTML("beforeend", '<p class="em-nudge">' + html + "</p>"); }
   // Doing badly: the first time through a rung (one completion) under 50% suggests the rung below and the matching
   // Pythons and Ladders level. Once per visit; not in a mixed set (it isn't a rung) or the teacher's Preview.
@@ -1123,8 +1167,8 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     if (!n) return;
     const e = (p.pnl || [])[0];
     const pl = e ? X.pnlWarnings(p, {}, self.Curriculum)[0] : null;
-    showNudge(esc(n.text) + (n.rung ? ' <a href="#pack/' + esc(p.id) + "/" + X.rungsOf(p)[n.rung - 1].key + '">Go to rung ' + n.rung + ": " + esc(X.rungName(p, n.rung)) + "</a>." : "") +
-      (pl ? " You could also practise " + pnlLink(pl) + " in Pythons and Ladders." : ""));
+    showNudge(esc(n.text) + (n.rung ? ' <a href="#pack/' + esc(p.id) + "/" + X.rungsOf(p)[n.rung - 1].key + '">Go to exam level ' + n.rung + ": " + esc(X.rungName(p, n.rung)) + "</a>." : "") +
+      (pl ? " You could also practise " + pnlLink(pl) + "." : ""));
   }
   // Starting high: opening rung n above the first rung not passed.
   function startHighNudgeFor(p, n) {
@@ -1133,12 +1177,12 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const nu = X.startHighNudge(st, n);
     if (!nu) return;
     const href = nu.rung < 5 ? "#pack/" + p.id + "/" + X.rungsOf(p)[nu.rung - 1].key : "#pack/" + p.id;
-    showNudge(esc(nu.text) + ' <a href="' + esc(href) + '">Go to rung ' + nu.rung + ": " + esc(X.rungName(p, nu.rung)) + "</a>");
+    showNudge(esc(nu.text) + ' <a href="' + esc(href) + '">Go to exam level ' + nu.rung + ": " + esc(X.rungName(p, nu.rung)) + "</a>");
   }
   // The pack page's "not done yet" warning: the main site's own progress (this browser's copy, which backend mode keeps
   // up to date) for each Pythons and Ladders level the pack needs.
   const pnlWarningsHtml = (p) => (preview ? "" : X.pnlWarnings(p, Store.loadProgress(student.id).units, self.Curriculum).map((w) =>
-    '<p class="em-warning">You haven\'t done ' + pnlLink(w) + " yet. You can still try this pack.</p>").join(""));
+    '<p class="em-warning">You haven\'t done ' + pnlLink(w) + " yet. You can still try this exam set.</p>").join(""));
 
   // ---------- The server (backend mode, EM2) ----------
   // Each recorded attempt goes into backend.js's outbox (sent after each try, and again until it arrives), as a row of
@@ -1414,7 +1458,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
   const visiblePacks = () => (preview ? data.packs.filter((p) => p.id === previewId) : X.livePacks(data.packs));
   const visiblePack = (id) => visiblePacks().find((p) => p.id === id) || null;
   const fullQuestions = () => X.fullQuestionsOf(pack);
-  const rungLabel = (n) => "Rung " + n + ": " + X.rungName(pack, n);
+  const rungLabel = (n) => "Exam level " + n + " of 5: " + X.rungName(pack, n);
   // Where a rung's Next goes: the next rung (its variant is chosen when it opens), and after rung 4 the full question
   // done least.
   const nextAfter = (n) => (n < 4 ? "#pack/" + pack.id + "/" + X.rungsOf(pack)[n].key : "#q/" + (X.poolShown(pack, saved.attempts, saved.visits)[0] || fullQuestions()[0]).id);
@@ -1525,7 +1569,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const sec = X.landingSections(data, packs, saved.attempts);
     const score = (s) => s.total + "/" + s.max;
     const statusLine = (st, cur, p) => {
-      const rung = cur && cur.completions ? "Rung " + st.firstUnpassed + " (" + X.rungName(p, st.firstUnpassed) + "): " + X.rungStatusText(cur) : "";
+      const rung = cur && cur.completions ? "Exam level " + st.firstOpen + " (" + X.rungName(p, st.firstOpen) + "): " + X.rungStatusText(cur) : "";
       const lead = st.completed ? "" : X.packStatusText(st);
       const text = (lead ? "<strong>" + esc(lead) + "</strong>" + (rung ? " · " : "") : "") + esc(rung);
       return text ? '<p class="em-pack-status">' + text + "</p>" : "";
@@ -1533,19 +1577,19 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const card = (p) => {
       const st = X.packStatus(p, saved.attempts, { visits: saved.visits });
       const g = X.packProgress(p, saved.attempts);
-      const cur = st.firstUnpassed ? st.rungs[st.firstUnpassed - 1] : null;
+      const cur = st.firstOpen ? st.rungs[st.firstOpen - 1] : null;
       const next = p.id === sec.nextUp;
       return '<li class="em-pack-card' + (next ? " em-next" : "") + (st.passed ? " em-passed" : "") + (st.completed ? " em-completed" : "") + '">' + (next ? '<p class="em-next-label">Next up</p>' : "") +
-        "<h4>Pack " + esc(p.id) + ": " + esc(packTitle(p)) + (st.completed ? ' <span class="em-badge-completed">Completed</span>' : "") + "</h4>" +
+        "<h4>Exam set " + esc(p.id) + ": " + esc(packTitle(p)) + (st.completed ? ' <span class="em-badge-completed">Completed</span>' : "") + "</h4>" +
         (st.completed && st.completedAt ? '<p class="em-completed-on small">Completed ' + esc(shortDay(st.completedAt)) + "</p>" : "") +
-        '<p class="small">Blocks: ' + p.blocks.map((b) => esc(blockTitle(b))).join(", ") + ".</p>" +
+        '<p class="small">Building blocks: ' + p.blocks.map((b) => esc(blockTitle(b))).join(", ") + ".</p>" +
         // A completed card has the Completed badge, so its status line doesn't also say "Passed" (any rung still to pass is still listed).
         statusLine(st, cur, p) +
         (st.secured.secured ? '<p class="em-secured">Secured score: ' + st.secured.score + "% · " + esc(st.secured.band) + (st.revisit ? ' <span class="flag">Revisit</span>' : "") + "</p>" : "") +
         "<p>" + (g.first ? "Full questions: first attempt " + score(g.first) + ", best " + score(g.best) + " (" + g.fullTried + " of " + g.fullCount + " tried)" : "Full questions: not tried yet") + "</p>" +
         // A completed pack's button is "Try again", which opens the rung picker (the pack page); before that, Continue goes on from where the student is.
         '<p class="em-pack-actions"><a class="em-continue" href="' + esc(st.completed ? "#pack/" + p.id : st.next) + '">' +
-        (st.completed ? "Try again" : st.revisit ? "Revisit" : st.started ? "Continue" : "Start") + '</a> <a href="#pack/' + esc(p.id) + '">All rungs</a></p></li>';
+        (st.completed ? "Try again" : st.revisit ? "Revisit" : st.started ? "Continue" : "Start") + '</a> <a href="#pack/' + esc(p.id) + '">All exam levels</a></p></li>';
     };
     // Collapsible sections by tier (then "Putting blocks together"). Open: the one the student is working in (the one with
     // "Next up"), unless they have opened or closed it themselves, which is remembered per student in this browser.
@@ -1557,9 +1601,9 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
         '<ul class="em-packs">' + g.packs.map(card).join("") + "</ul></details>";
     };
     setView('<h2>Exam Mode</h2><p>Practise OCR J277 Paper 2 programming questions, marked point by point like the real exam.</p>' +
-      '<p class="small"><a href="#tutorial">How Exam Mode works</a> · <a href="#mixed">Mixed sets</a>: questions from the blocks you choose, as in the exam.</p>' +
-      '<p class="small">A rung is passed when you score 80% or more first time across 3 goes at it. A pack is completed when you pass rung 5.</p>' +
-      (sec.groups.length ? sec.groups.map(section).join("") : '<p class="small">No packs yet.</p>'), "");
+      '<p class="small"><a href="#tutorial">How Exam Mode works</a> · <a href="#mixed">Mixed sets</a>: questions from the building blocks you choose, as in the exam.</p>' +
+      '<p class="small">Exam levels 1 to 4: score 100% on an attempt to pass, or move on after 3 attempts. Exam level 5: score 80% or more first time across 3 attempts. An exam set is completed when you pass exam level 5.</p>' +
+      (sec.groups.length ? sec.groups.map(section).join("") : '<p class="small">No exam sets yet.</p>'), "");
     app.querySelectorAll("details.em-section").forEach((d) => { d.dataset.shown = d.open ? "1" : "0"; d.addEventListener("toggle", () => {
       if ((d.open ? "1" : "0") === d.dataset.shown) return; // the page's own opening of the section, not the student's choice
       d.dataset.shown = d.open ? "1" : "0";
@@ -1577,12 +1621,12 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
 
   // Blocks: the 17, in teaching order, each plain job first (decision 23), with the packs that practise it.
   function showBlocks() {
-    setView("<h2>Blocks</h2><p>Exam questions are built from these blocks. Each one says what the code does, then the kind of wording in a question that tells you it's needed.</p>" +
+    setView("<h2>Building blocks</h2><p>Exam questions are built from these building blocks. Each one says what the code does, then the kind of wording in a question that tells you it's needed.</p>" +
       '<ol class="em-blocks">' + data.teachingOrder.map((id) => {
         const inPacks = visiblePacks().filter((p) => p.blocks.includes(id));
         return blockCardHtml(blockById[id], "li", '<p class="small em-block-status">' + (inPacks.length ? "Practise it in " +
-          inPacks.map((p) => '<a href="#pack/' + esc(p.id) + '">pack ' + esc(p.id) + "</a>").join(" and ") : "Coming later") + "</p>");
-      }).join("") + "</ol>", "Blocks");
+          inPacks.map((p) => '<a href="#pack/' + esc(p.id) + '">exam set ' + esc(p.id) + "</a>").join(" and ") : "Coming later") + "</p>");
+      }).join("") + "</ol>", "Building blocks");
   }
 
   // A pack: the five rungs (a combination pack's or a block pack's, X.rungsOf), each set in its own context (decision
@@ -1596,26 +1640,26 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const others = fullQuestions().filter((q) => !shown.includes(q));
     const fullItem = (q) => '<li><a href="#q/' + esc(q.id) + '">' + esc(q.title) + "</a> [" + q.marks + '] <span class="small">Best: ' + best(q.id, 5) + "</span></li>";
     const st = X.packStatus(pack, saved.attempts, { visits: saved.visits });
-    // The rung picker's status for each rung: Passed, In progress (with the goes so far) or Not started.
+    // The picker's status for each exam level: Passed, Moved on, In progress (with the attempts so far) or Not started.
     const rungLine = (n) => { const s = st.rungs[n - 1]; return ' <span class="em-rung-status' + (s.passed ? " em-rung-passed" : "") + '">' +
-      esc(s.passed ? "Passed" : s.completions ? "In progress: " + X.rungStatusText(s) : "Not started") + "</span>"; };
-    setView("<h2>Pack " + esc(pack.id) + ": " + esc(packTitle(pack)) + (st.completed ? ' <span class="em-badge-completed">Completed</span>' : "") + "</h2>" +
-      (st.completed ? '<p class="small">' + (st.completedAt ? "Completed " + esc(shortDay(st.completedAt)) + ". " : "") + "Pick any rung to practise it again.</p>" : "") + (preview && !X.isLive(pack) ? '<p class="small"><span class="flag">Draft</span> Students can\'t see this pack yet.</p>' : "") +
+      esc(s.passed ? "Passed" : s.movedOn ? "Moved on" : s.completions ? "In progress: " + X.rungStatusText(s) : "Not started") + "</span>"; };
+    setView("<h2>Exam set " + esc(pack.id) + ": " + esc(packTitle(pack)) + (st.completed ? ' <span class="em-badge-completed">Completed</span>' : "") + "</h2>" +
+      (st.completed ? '<p class="small">' + (st.completedAt ? "Completed " + esc(shortDay(st.completedAt)) + ". " : "") + "Pick any exam level to practise it again.</p>" : "") + (preview && !X.isLive(pack) ? '<p class="small"><span class="flag">Draft</span> Students can\'t see this exam set yet.</p>' : "") +
       pnlWarningsHtml(pack) +
-      '<p class="small">Blocks: ' + pack.blocks.map((b) => esc(blockTitle(b))).join(", ") + ".</p>" +
+      '<p class="small">Building blocks: ' + pack.blocks.map((b) => esc(blockTitle(b))).join(", ") + ".</p>" +
       '<p class="em-pack-status"><strong>' + esc(X.packStatusText(st)) + "</strong>" +
       (st.secured.secured ? " · Secured score: " + st.secured.score + "% · " + esc(st.secured.band) + (st.revisit ? ' <span class="flag">Revisit</span>' : "") : "") + "</p>" +
       '<ol class="em-rungs">' +
       R.slice(0, 4).map((r) => {
         const q = X.pickVariant(pack, r.n, saved.attempts, saved.visits);
         const list = X.questionsAt(pack, r.n);
-        return '<li><a href="#pack/' + esc(pack.id) + "/" + r.key + '"><strong>Rung ' + r.n + ": " + esc(r.name) + "</strong></a> – " + esc(q.title) + ". " + esc(r.what) + rungLine(r.n) +
+        return '<li><a href="#pack/' + esc(pack.id) + "/" + r.key + '"><strong>Exam level ' + r.n + ": " + esc(r.name) + "</strong></a> – " + esc(q.title) + ". " + esc(r.what) + rungLine(r.n) +
           ' <span class="small">Best: ' + best(q.id, r.n) + "</span>" +
           (preview && list.length > 1 ? '<br><span class="small">Every version: ' + list.map((v) => '<a href="#pack/' + esc(pack.id) + "/" + r.key + "/" + esc(v.variant) + '">' + esc(v.variant) + " – " + esc(v.title) + "</a>").join(" · ") + "</span>" : "") + "</li>";
       }).join("") +
-      "<li><strong>Rung 5: " + (pack.kind === "block" ? "Write" : "Full questions") + "</strong> – " + esc(R[4].what) + rungLine(5) + "<ul>" + shown.map(fullItem).join("") + "</ul>" +
-      (others.length ? '<p class="small">More questions in this pack:</p><ul class="small">' + others.map(fullItem).join("") + "</ul>" : "") +
-      "</li></ol>", "Pack " + pack.id);
+      "<li><strong>Exam level 5: " + (pack.kind === "block" ? "Write" : "Full questions") + "</strong> – " + esc(R[4].what) + rungLine(5) + "<ul>" + shown.map(fullItem).join("") + "</ul>" +
+      (others.length ? '<p class="small">More questions in this exam set:</p><ul class="small">' + others.map(fullItem).join("") + "</ul>" : "") +
+      "</li></ol>", "Exam set " + pack.id);
   }
 
   // ---------- Rungs 1-4: get it wrong and move on (EM3, decision 27) ----------
@@ -1628,18 +1672,20 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     return '<p class="em-step-actions">' +
       (opts.hideCheck ? "" : '<button type="button" class="primary" id="' + p + 'check">' +
         esc(st.tries ? opts.checkAgain || "Check again" : opts.check || "Check my answer") + "</button> ") +
-      (st.tries ? '<button type="button" class="secondary" id="' + p + 'again">Try again</button> ' : "") +
+      (st.tries ? '<button type="button" class="secondary" id="' + p + 'again">Practise this step</button> ' : "") +
       (st.tries && !st.shown ? '<button type="button" class="secondary" id="' + p + 'show">Show answer</button> ' : "") +
-      // Once the rung is passed the finish panel's "Next rung" button replaces this Next.
-      (opts.finish && opts.finish.passed ? "" : '<button type="button" class="' + (st.tries ? "primary" : "secondary") + '" id="' + p + 'next"' + (X.nextEnabled(st) ? "" : ' disabled aria-describedby="' + p + 'next-why"') + ">" + esc(opts.next) + "</button>" +
+      // opts.next is null on a page whose Next would jump to another exam level: that only happens from the finish panel,
+      // after a pass or the third attempt (X.rungStatus's level rule). A Next that goes on to the next part stays.
+      (opts.next == null ? "" : '<button type="button" class="' + (st.tries ? "primary" : "secondary") + '" id="' + p + 'next"' + (X.nextEnabled(st) ? "" : ' disabled aria-describedby="' + p + 'next-why"') + ">" + esc(opts.next) + "</button>" +
         (X.nextEnabled(st) ? "" : ' <span class="small" id="' + p + 'next-why">Check your answer once first.</span>')) + "</p>" +
       (opts.finish ? opts.finish.html : "");
   }
-  // The finish panel after a program on rungs 1-4 (pass or fail): this go's marks, whether the rung is passed, then the
-  // choices: Next rung (only once the rung is passed), Try another variant (a choice, never required) and Back to packs.
-  // -> { html, passed }; the html is "" until the program is finished (done).
+  // The finish panel after an attempt on exam levels 1-4 (X.rungStatus's level rule: 100% passes, or move on after 3
+  // attempts). Four states: passed on this attempt; moved on at this attempt; attempts left; already passed or moved on
+  // (this attempt is practice). Next exam level shows only in the first, second and fourth, so a student can't move on early.
+  // -> { html, passed, finished }; the html is "" until the program is finished (done).
   function finishPanel(q, done) {
-    if (!done) return { html: "", passed: false };
+    if (!done) return { html: "", passed: false, finished: false };
     const p = packOf(q.id) || pack, n = q.rung, R = X.rungsOf(p);
     const rs = X.rungStatus(p, n, saved.attempts);
     const c = X.completionsOf([q], saved.attempts).find((x) => x.visit === thisVisit[q.id]);
@@ -1647,18 +1693,21 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const other = variants.filter((v) => v.id !== q.id).sort((a, b) => (saved.visits[a.id] || 0) - (saved.visits[b.id] || 0))[0];
     const base = "#pack/" + p.id + "/" + R[n - 1].key;
     const link = (cls, href, text) => '<a class="' + cls + '" href="' + esc(href) + '">' + esc(text) + "</a> ";
-    let btns;
+    const again = (text) => link("em-secondary-link", other ? base + "/" + other.variant : base + "/" + q.variant, text);
+    const fin = X.levelFinish(n, rs, c);
+    const tryAnother = again(other ? "Try another version" : "Try this exam level again");
+    const heading = fin.heading, text = esc(fin.text).replace(/^(Exam level \d passed: 100% on this attempt\.|You've used your 3 attempts\. Moving on to exam level \d\.)/, "<strong>$1</strong>");
+    let btns = fin.state === "open" ? link("em-continue", other ? base + "/" + other.variant : base + "/" + q.variant, "Try again")
+      : link("em-continue em-next-rung", nextAfter(n), "Next exam level") + (fin.state === "moved-on" ? "" : tryAnother);
     if (asgCtx) btns = link("em-continue", assignmentHref(asgCtx.id), "Back to the assignment");
-    else btns = (rs.passed ? link("em-continue em-next-rung", nextAfter(n), "Next rung") : "") +
-      link("em-secondary-link", other ? base + "/" + other.variant : base + "/" + q.variant, other ? "Try another variant" : "Try this rung again") +
-      link("em-secondary-link", "#home", "Back to packs");
-    return { passed: rs.passed && !asgCtx, html: '<section class="em-finish" aria-labelledby="fin-h"><h3 id="fin-h" tabindex="-1">Rung ' + n + " finished</h3>" +
-      '<p class="em-finish-score">' + (c ? "Your score this go: <strong>" + c.total + " of " + c.max + " mark" + (c.max === 1 ? "" : "s") + "</strong>." : "This go wasn't recorded, so it doesn't change your score.") + "</p>" +
-      '<p class="em-finish-rung">' + (rs.passed ? "<strong>Rung " + n + " passed.</strong>" + " Next is rung " + (n + 1) + ": " + esc(nextName(n)) + "."
-        : "<strong>Rung " + n + " not passed yet</strong> (" + esc(X.rungStatusText(rs)) + "). A rung is passed with 80% or more first time across 3 goes.") + "</p>" +
-      '<p class="em-finish-actions">' + btns + "</p>" +
-      '<p class="small">Going again is your choice. Another go counts towards passing the rung.</p></section>' };
+    else btns += link("em-secondary-link", "#home", "Back to exam sets");
+    const lead = fin.score ? '<p class="em-finish-score">' + esc(fin.score) + "</p>" : "";
+    return { passed: rs.passed && !asgCtx, finished: rs.finished, html: '<section class="em-finish" aria-labelledby="fin-h"><h3 id="fin-h" tabindex="-1">' + esc(heading) + "</h3>" +
+      lead + '<p class="em-finish-rung">' + text + "</p>" +
+      '<p class="em-finish-actions">' + btns + "</p></section>" };
   }
+  // The summary's title: "done" only once the exam level is passed or moved on from (never while attempts are left).
+  const levelDoneTitle = (q) => { const rs = X.rungStatus(packOf(q.id) || pack, q.rung, saved.attempts); return "Exam level " + q.rung + (rs.finished ? " done" : ": this attempt"); };
   const stepNotes = (st, filled) => (st.shown ? '<p class="em-note">Answer shown. Your first try is the one that counts, and tries at this step from now on aren\'t recorded.</p>'
     : st.shownBefore ? '<p class="em-note">You\'ve seen this answer before, so tries at this step are practice and aren\'t recorded.</p>'
       : st.practice ? '<p class="em-note">Practice: this try isn\'t recorded, and your score doesn\'t change.</p>' : "") +
@@ -1718,14 +1767,14 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
       const r = s.part1;
       return '<h3 tabindex="-1" id="p1-h">Part 1: ' + r.total + "/" + r.max + '</h3><ul class="em-points">' + r.points.map((p, i) => "<li>" + markIcon(p.correct) +
         '<span class="visually-hidden">' + markWord(p.correct) + ": </span><strong>Bullet " + (i + 1) + "</strong>" + (p.correct ? ": " + codeHtml(p.answer) : "") +
-        ' <span class="small">Block: ' + esc(blockName(p.point)) + "</span>" +
+        ' <span class="small">Building block: ' + esc(blockName(p.point)) + "</span>" +
         (p.correct ? "" : '<p class="em-why">' + codeHtml(p.given) + ": " + esc(p.why) + "</p><p class=\"em-why\">Write this line instead: " + codeHtml(p.answer) + "</p>") + "</li>").join("") + "</ul>";
     };
     const part2Result = () => {
       const r = s.part2;
       return '<h3 tabindex="-1" id="p2-h">Part 2: ' + r.total + "/" + r.max + '</h3><ul class="em-points">' + d.examiner.map((pair, i) => {
         const w = r.points[2 * i], y = r.points[2 * i + 1];
-        return "<li><strong>" + esc(pointOf(pair.point).text) + '</strong> <span class="small">Block: ' + esc(blockName(pair.point)) + "</span>" +
+        return "<li><strong>" + esc(pointOf(pair.point).text) + '</strong> <span class="small">Building block: ' + esc(blockName(pair.point)) + "</span>" +
           '<p class="em-why">' + markIcon(w.correct) + '<span class="visually-hidden">' + markWord(w.correct) + ": </span>" + (w.correct ? "Answer " + up(w.answer) + " earns it." : "Answer " + up(w.answer) + " earns it, not answer " + up(w.given) + ".") + "</p>" +
           '<p class="em-why">' + markIcon(y.correct) + '<span class="visually-hidden">' + markWord(y.correct) + ": </span>" + (y.correct ? "" : "The reason: ") + esc(y.answer) + "</p></li>";
       }).join("") + "</ul>";
@@ -1739,16 +1788,16 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
         '<div id="part1-result" aria-live="polite">' + (s.part1 ? part1Result() : "") + stepNotes(s.st1, s.filled1) + "</div>" +
         actionsHtml(s.st1, { prefix: "p1-", check: "Check part 1", hideCheck: !!s.part1, next: s.st1.practice ? "Back to the summary" : "Next: mark it like an examiner" });
       const part2 = !s.part2Open ? "" : '<form id="examiner-form" class="em-part" novalidate><h3 id="p2-title" tabindex="-1">Part 2: Mark it like an examiner</h3>' +
-        '<p class="small">Two students answered the question. For each mark point, pick the answer that earns it, and why.</p>' +
-        d.examiner.map((pair, i) => '<fieldset class="em-q"><legend>Mark point: ' + esc(pointOf(pair.point).text) + "</legend>" +
+        '<p class="small">Two students answered the question. For each mark, pick the answer that earns it, and why.</p>' +
+        d.examiner.map((pair, i) => '<fieldset class="em-q"><legend>Mark: ' + esc(pointOf(pair.point).text) + "</legend>" +
           '<div class="em-answers">' + ["a", "b"].map((w) => '<figure><figcaption>Answer ' + up(w) + '</figcaption>' + erlNote(answerCode(pair[w])) + '<pre class="code">' + highlight(viewCode(answerCode(pair[w]), X.erlOpts(q))) + "</pre></figure>").join("") + "</div>" +
           '<fieldset class="em-q"><legend>Which answer earns this mark?</legend>' + ["a", "b"].map((w) => '<label class="em-check"><input type="radio" name="w' + i + '" value="' + w + '"' +
             (s.picks[i].which === w ? " checked" : "") + (s.part2 ? " disabled" : "") + "> Answer " + up(w) + "</label>").join("") + "</fieldset>" +
           '<fieldset class="em-q"><legend>Why?</legend>' + X.sortedReasons(pair).map((r) => '<label class="em-check"><input type="radio" name="r' + i + '" value="' + esc(r.text) + '"' +
             (s.picks[i].reason === r.text ? " checked" : "") + (s.part2 ? " disabled" : "") + "> " + esc(r.text) + "</label>").join("") + "</fieldset></fieldset>").join("") + "</form>" +
         '<div id="part2-result" aria-live="polite">' + (s.part2 ? part2Result() : "") + stepNotes(s.st2, s.filled2) + "</div>" +
-        actionsHtml(s.st2, { prefix: "p2-", check: "Check part 2", hideCheck: !!s.part2, next: s.st2.practice ? "Back to the summary" : "Next: the end of rung 1" });
-      const summary = !s.finished ? "" : summaryHtml("Rung 1 done", [{ key: "1", label: "Part 1: Bullet to code", st: s.st1 }, { key: "2", label: "Part 2: Mark it like an examiner", st: s.st2 }],
+        actionsHtml(s.st2, { prefix: "p2-", check: "Check part 2", hideCheck: !!s.part2, next: s.st2.practice ? "Back to the summary" : "Next: see your score" });
+      const summary = !s.finished ? "" : summaryHtml(levelDoneTitle(q), [{ key: "1", label: "Part 1: Bullet to code", st: s.st1 }, { key: "2", label: "Part 2: Mark it like an examiner", st: s.st2 }],
         finishPanel(q, true).html);
       setView("<h2>" + esc(rungLabel(1)) + " – " + esc(q.title) + "</h2>" + paperHtml(q) + sayItSimplyHtml(q) + langToggleHtml() + part1 + part2 + summary, X.rungName(pack, 1));
       wireSayItSimply(q, 1);
@@ -1785,7 +1834,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
       });
       // Part 2
       on("p2-check", () => {
-        if (s.picks.some((p) => !p.which || !p.reason)) { $("part2-result").innerHTML = '<p class="problem" role="alert">Pick an answer and a reason for every mark point first.</p>'; return; }
+        if (s.picks.some((p) => !p.which || !p.reason)) { $("part2-result").innerHTML = '<p class="problem" role="alert">Pick an answer and a reason for every mark first.</p>'; return; }
         visit(q);
         s.part2 = X.markExaminer(d, s.picks);
         if (X.stepRecorded(s.st2)) record({ questionId: q.id, rung: 1, step: 2, total: s.part2.total, max: s.part2.max, points: s.part2.points.map((p) => ({ id: p.id, awarded: p.correct ? 1 : 0, how: "auto" })),
@@ -1837,7 +1886,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
         '<div class="parsons"><div class="parsons-col"><h3 id="avail-h">Lines to use</h3><ul id="p-avail" class="p-list" aria-labelledby="avail-h"></ul></div>' +
         '<div class="parsons-col"><h3 id="prog-h">Your program</h3><ul id="p-prog" class="p-list program" aria-labelledby="prog-h"></ul></div></div>' +
         '<div id="em-result" aria-live="polite">' + parsons.result + stepNotes(st, parsons.filled) + "</div>" +
-        actionsHtml(st, { prefix: "sk-", next: asgCtx ? "Back to the assignment" : "Next: " + nextName(2), finish: finishPanel(q, st.tries > 0 || st.shown) }), X.rungName(pack, 2));
+        actionsHtml(st, { prefix: "sk-", next: asgCtx ? "Back to the assignment" : null, finish: finishPanel(q, st.tries > 0 || st.shown) }), X.rungName(pack, 2));
       wireSayItSimply(q, 2);
       wireLangToggle(draw);
       drawParsons();
@@ -1846,7 +1895,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
       if ($("sk-show")) $("sk-show").addEventListener("click", () => {
         putRight();
         parsons.st = X.afterShow(parsons.st);
-        parsons.result = '<p class="success" tabindex="-1">This is the skeleton of the answer.</p>';
+        parsons.result = '<p class="success" tabindex="-1">The lines are now in the right order.</p>';
         markShown(q.id, 2, null);
         draw();
         $("em-result").firstChild.focus();
@@ -1940,7 +1989,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
       parsons.program.map((l) => " ".repeat(4 * (l.indent || 0)) + l.text).join("\n"));
     parsons.st = X.afterCheck(parsons.st, ok);
     parsons.filled = false;
-    parsons.result = ok ? '<p class="success" tabindex="-1">✓ Well done – that is the skeleton of the answer.</p>' : '<p class="problem" role="alert" tabindex="-1">' + esc(msg) + "</p>";
+    parsons.result = ok ? '<p class="success" tabindex="-1">✓ Well done – the lines are in the right order.</p>' : '<p class="problem" role="alert" tabindex="-1">' + esc(msg) + "</p>";
     draw();
     $("em-result").firstChild.focus();
   }
@@ -1966,7 +2015,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
       setView("<h2>" + esc(rungLabel(3)) + " – " + esc(q.title) + "</h2>" + paperHtml(q) + sayItSimplyHtml(q) + langToggleHtml() + erlNote(f.code) + code + "</pre>" +
         '<p class="small">' + (complete ? "Type each gap in Python or in OCR Exam Reference Language." : "Answer in Python. The checker accepts input() with or without int().") + "</p>" +
         '<div id="em-result" aria-live="polite">' + fillAnswers.result + stepNotes(fillAnswers.st, fillAnswers.filled) + "</div>" +
-        actionsHtml(fillAnswers.st, { prefix: "fl-", next: asgCtx ? "Back to the assignment" : "Next: " + nextName(3), finish: finishPanel(q, fillAnswers.st.tries > 0 || fillAnswers.st.shown) }), X.rungName(pack, 3));
+        actionsHtml(fillAnswers.st, { prefix: "fl-", next: asgCtx ? "Back to the assignment" : null, finish: finishPanel(q, fillAnswers.st.tries > 0 || fillAnswers.st.shown) }), X.rungName(pack, 3));
       wireSayItSimply(q, 3);
       wireLangToggle(draw);
       document.querySelectorAll(".blank").forEach((inp) => inp.addEventListener("input", () => { fillAnswers.a[+inp.dataset.i] = inp.value; inp.style.width = Math.max(5, inp.value.length + 2) + "ch"; }));
@@ -2064,8 +2113,8 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
         '<p><button type="button" class="secondary" id="run-btn">Run</button></p>' +
         '<div id="em-result" aria-live="polite">' + S.result + (st ? stepNotes(st, S.filled) : "") + "</div>" +
         (cur ? actionsHtml(st, { prefix: "st-", check: "Check step " + cur.n, checkAgain: "Check step " + cur.n + " again",
-          next: st.practice ? "Back to the summary" : S.idx === steps.length - 1 ? "Finish rung 4" : "Next: step " + steps[S.idx + 1].n }) :
-          summaryHtml("Rung 4 done", steps.map((s, i) => ({ key: String(i), label: "Step " + s.n + ": " + s.task, st: S.st[i] })),
+          next: st.practice ? "Back to the summary" : S.idx === steps.length - 1 ? "Next: see your score" : "Next: step " + steps[S.idx + 1].n }) :
+          summaryHtml(levelDoneTitle(q), steps.map((s, i) => ({ key: String(i), label: "Step " + s.n + ": " + s.task, st: S.st[i] })),
             finishPanel(q, true).html)), X.rungName(pack, 4));
       wireEditor((v) => { stepsCode = v; }, pasteHandler(q.id, 4));
       $("run-btn").addEventListener("click", async () => {
@@ -2172,7 +2221,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
           return '<fieldset class="em-q"><legend>' + (i + 1) + ". " + esc(it.prompt) + "</legend>" + body + fb + "</fieldset>";
         }).join("") + "</form>" +
         '<div id="em-result" aria-live="polite">' + (r ? '<h3 tabindex="-1" id="read-h">Your mark: ' + r.total + "/" + r.max + "</h3>" : "") + stepNotes(S.st, S.filled) + "</div>" +
-        actionsHtml(S.st, { prefix: "rd-", hideCheck: !!r, next: asgCtx ? "Back to the assignment" : "Next: " + nextName(2), finish: finishPanel(q, !!r) }), X.rungName(pack, 2));
+        actionsHtml(S.st, { prefix: "rd-", hideCheck: !!r, next: asgCtx ? "Back to the assignment" : null, finish: finishPanel(q, !!r) }), X.rungName(pack, 2));
       app.querySelectorAll("#read-form input").forEach((el) => el.addEventListener(el.type === "radio" ? "change" : "input", () => { S.answers[+el.name.slice(1)] = el.value; }));
       $("read-form").addEventListener("submit", (e) => { e.preventDefault(); if ($("rd-check")) $("rd-check").click(); });
       const on = (id, f) => { const el = $(id); if (el) el.addEventListener("click", f); };
@@ -2241,7 +2290,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
             fb + "</fieldset>";
         }).join("") + "</form>" +
         '<div id="em-result" aria-live="polite">' + (r ? '<h3 tabindex="-1" id="fix-h">Your mark: ' + r.total + "/" + r.max + "</h3>" : "") + stepNotes(S.st, S.filled) + "</div>" +
-        actionsHtml(S.st, { prefix: "fx-", hideCheck: !!r, next: asgCtx ? "Back to the assignment" : "Next: " + nextName(4), finish: finishPanel(q, !!r) }), X.rungName(pack, 4));
+        actionsHtml(S.st, { prefix: "fx-", hideCheck: !!r, next: asgCtx ? "Back to the assignment" : null, finish: finishPanel(q, !!r) }), X.rungName(pack, 4));
       wireLangToggle(draw);
       app.querySelectorAll("#fix-form select, #fix-form input").forEach((el) => el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => {
         const i = +el.name.slice(1);
@@ -2293,8 +2342,8 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const seen = !!saved.modelSeen[q.id];
     const mx = mixedCtx;
     setView((mx ? '<p class="small em-count">Mixed set: question ' + mx.n + " of " + mx.set.questions.length + "</p>" : "") + '<h2>' + esc(q.title) + "</h2>" +
-      (mx && mx.n === 1 && mx.set.addedCore ? '<p class="em-note">The blocks you chose don\'t cover the core combination (input, a loop, a check, a total and an output), so a core-combination question has been added: every set has at least one.</p>' : "") +
-      (mx && mx.n === 1 && mx.set.short ? '<p class="em-note">There aren\'t ' + mx.set.size + " questions for those blocks yet, so this set has " + mx.set.questions.length + ".</p>" : "") +
+      (mx && mx.n === 1 && mx.set.addedCore ? '<p class="em-note">The building blocks you chose don\'t cover the core combination (input, a loop, a check, a total and an output), so a core-combination question has been added: every set has at least one.</p>' : "") +
+      (mx && mx.n === 1 && mx.set.short ? '<p class="em-note">There aren\'t ' + mx.set.size + " questions for those building blocks yet, so this set has " + mx.set.questions.length + ".</p>" : "") +
       paperHtml(q) +
       (seen ? '<p class="notice">You have seen the model answer, so these tries are practice only and aren\'t recorded.</p>' : "") +
       editorHtml(drafts[q.id] || "") + '<p><button type="button" class="primary" id="submit-btn">Submit</button></p><div id="em-result" aria-live="polite"></div>', q.title);
@@ -2329,7 +2378,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const draw = () => {
       res.innerHTML = '<h3 tabindex="-1">Your mark: ' + total() + "/" + r.max + "</h3>" +
         // A mixed set names the blocks only after marking (decision 11).
-        (mx ? '<p class="em-blocks-used">Blocks this question used: ' + packOf(q.id).blocks.map((b) => esc(blockTitle(b))).join(", ") + ".</p>" : "") +
+        (mx ? '<p class="em-blocks-used">Building blocks this question used: ' + packOf(q.id).blocks.map((b) => esc(blockTitle(b))).join(", ") + ".</p>" : "") +
         r.notes.filter((n) => X.NOTE_TEXT[n]).map((n) => '<p class="em-note">' + esc(X.NOTE_TEXT[n]) + "</p>").join("") +
         '<ul class="em-points">' + r.points.map((p) => {
           const m = byId[p.id];
@@ -2342,11 +2391,11 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
             '<button type="button" class="secondary" data-self="0" data-id="' + esc(p.id) + '">No</button></p></div>';
           return html + "</li>";
         }).join("") + "</ul>" +
-        (mx ? "" : '<section class="em-finish" aria-labelledby="fin-h"><h3 id="fin-h">Question finished</h3><p class="em-finish-score">Your score this go: <strong>' + total() + " of " + r.max + " mark" + (r.max === 1 ? "" : "s") + "</strong>.</p>" +
-          '<p class="em-finish-rung">' + (X.rungStatus(pack, 5, saved.attempts).passed ? "<strong>Rung 5 passed: pack " + esc(pack.id) + " completed.</strong>" : "<strong>Rung 5 not passed yet</strong> (" + esc(X.rungStatusText(X.rungStatus(pack, 5, saved.attempts))) + "). A rung is passed with 80% or more first time across 3 goes.") + "</p>" +
+        (mx ? "" : '<section class="em-finish" aria-labelledby="fin-h"><h3 id="fin-h">Question finished</h3><p class="em-finish-score">Your score this attempt: <strong>' + total() + " of " + r.max + " mark" + (r.max === 1 ? "" : "s") + "</strong>.</p>" +
+          '<p class="em-finish-rung">' + (X.rungStatus(pack, 5, saved.attempts).passed ? "<strong>Exam level 5 passed: exam set " + esc(pack.id) + " completed.</strong>" : "<strong>Exam level 5 not passed yet</strong> (" + esc(X.rungStatusText(X.rungStatus(pack, 5, saved.attempts))) + "). Exam level 5 is passed with 80% or more first time across 3 attempts.") + "</p>" +
           '<p class="small">Another question, or trying this one again, is your choice.</p></section>') +
         '<p class="em-after"><button type="button" class="secondary" id="retry-btn">Retry</button> <button type="button" class="secondary" id="model-btn">See the model answer and mark scheme</button> ' +
-        '<button type="button" class="primary" id="next-btn">' + (mx ? "Move on" : "Try another question") + '</button>' + (mx ? "" : ' <a class="em-secondary-link" href="#home">Back to packs</a>') + '</p><div id="em-model"></div>';
+        '<button type="button" class="primary" id="next-btn">' + (mx ? "Move on" : "Try another question") + '</button>' + (mx ? "" : ' <a class="em-secondary-link" href="#home">Back to exam sets</a>') + '</p><div id="em-model"></div>';
       res.querySelectorAll("button[data-self]").forEach((b) => b.addEventListener("click", () => {
         const p = r.points.find((x) => x.id === b.dataset.id);
         p.awarded = +b.dataset.self;
@@ -2399,9 +2448,9 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const hasQuestions = (b) => live.some((p) => X.kindOf(p) === "block" && p.blocks[0] === b);
     const cur = saved.mixed && !saved.mixed.done ? saved.mixed : null;
     const last = (saved.mixed && saved.mixed.chosen) || data.teachingOrder.filter((b) => (blockById[b] || {}).tier === 1);
-    setView("<h2>Mixed sets</h2><p>Exam-style questions from the blocks you choose, mixed up as in the exam. The blocks aren't named until each question is marked. There's no Run button and no timer.</p>" +
+    setView("<h2>Mixed sets</h2><p>Exam-style questions from the building blocks you choose, mixed up as in the exam. The building blocks aren't named until each question is marked. There's no Run button and no timer.</p>" +
       (cur ? '<p class="notice">You have a set in progress: <a href="#mixed/' + Math.min(cur.questions.length, cur.reached || 1) + '">carry on (question ' + Math.min(cur.questions.length, cur.reached || 1) + " of " + cur.questions.length + ")</a>, or start a new one below.</p>" : "") +
-      '<form id="mixed-form" novalidate><fieldset><legend>Blocks</legend>' +
+      '<form id="mixed-form" novalidate><fieldset><legend>Building blocks</legend>' +
       '<p class="em-mixed-shortcuts"><button type="button" class="secondary" id="mx-tier1">All tier 1</button> <button type="button" class="secondary" id="mx-all">All</button> <button type="button" class="secondary" id="mx-none">None</button></p>' +
       '<ul class="em-mixed-blocks">' + data.teachingOrder.map((id) => {
         const b = blockById[id];
@@ -2410,7 +2459,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
       }).join("") + "</ul></fieldset>" +
       '<fieldset><legend>How many questions?</legend>' + MIXED_SIZES.map((n) => '<label class="em-check"><input type="radio" name="size" value="' + n + '"' + (n === ((saved.mixed && saved.mixed.size) || 5) ? " checked" : "") + "> " + n + "</label>").join(" ") + "</fieldset>" +
       '<p><button type="submit" class="primary">Start the set</button></p><p id="mixed-msg" role="alert" class="problem" hidden></p></form>' +
-      '<p class="small">Every set has at least one core-combination question (input, a loop, a check, a total and an output), as in the last question of every Paper 2. Tier 1 blocks come up more often, and questions you\'ve done least come first. A mixed set counts for the leaderboard, homework and each pack\'s secured score, but not for passing rungs.</p>', "Mixed sets");
+      '<p class="small">Every set has at least one core-combination question (input, a loop, a check, a total and an output), as in the last question of every Paper 2. Tier 1 building blocks come up more often, and questions you\'ve done least come first. A mixed set counts for the leaderboard, homework and each exam set\'s secured score, but not for passing exam levels.</p>', "Mixed sets");
     const boxes = () => [...app.querySelectorAll('input[name="block"]')];
     $("mx-tier1").addEventListener("click", () => boxes().forEach((c) => { c.checked = c.dataset.tier === "1"; }));
     $("mx-all").addEventListener("click", () => boxes().forEach((c) => { c.checked = true; }));
@@ -2420,9 +2469,9 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
       const chosen = boxes().filter((c) => c.checked).map((c) => c.value);
       const size = Number((app.querySelector('input[name="size"]:checked') || {}).value) || 5;
       const msg = $("mixed-msg");
-      if (!chosen.length) { msg.textContent = "Tick at least one block."; msg.hidden = false; return; }
+      if (!chosen.length) { msg.textContent = "Tick at least one building block."; msg.hidden = false; return; }
       const pick = X.pickMixed(data, chosen, size, saved.attempts, saved.visits);
-      if (!pick.questions.length) { msg.textContent = "There are no questions for those blocks yet. Tick some more."; msg.hidden = false; return; }
+      if (!pick.questions.length) { msg.textContent = "There are no questions for those building blocks yet. Tick some more."; msg.hidden = false; return; }
       saved.mixed = { id: "m-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), chosen, size,
         questions: pick.questions, addedCore: pick.addedCore, short: pick.short, reached: 1, done: false };
       persist();
@@ -2449,13 +2498,13 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const s = X.mixedScore(saved.attempts, set.id);
     const firstIn = (qid) => saved.attempts.filter((r) => r.recorded !== false && X.isMixed(r) && r.setId === set.id && r.questionId === qid).sort((a, b) => Date.parse(a.at) - Date.parse(b.at))[0];
     setView("<h2>Mixed set: your score</h2>" + (s.answered ? '<p class="em-mixed-score"><strong>' + s.total + " out of " + s.max + "</strong> (" + Math.round((100 * s.total) / s.max) + "%), first tries only.</p>" : "<p>You didn't answer any of this set's questions.</p>") +
-      '<div class="table-wrap"><table class="em-scores"><caption class="visually-hidden">Each question in the set</caption><thead><tr><th scope="col">Question</th><th scope="col">First try</th><th scope="col">Blocks it used</th></tr></thead><tbody>' +
+      '<div class="table-wrap"><table class="em-scores"><caption class="visually-hidden">Each question in the set</caption><thead><tr><th scope="col">Question</th><th scope="col">First try</th><th scope="col">Building blocks it used</th></tr></thead><tbody>' +
       set.questions.map((qid) => {
         const q = questionById(qid), p = packOf(qid), r = firstIn(qid);
         return '<tr><th scope="row">' + esc(q ? q.title : qid) + "</th><td>" + (r ? (r.pasteFlag ? PASTE_FLAGGED : r.total + "/" + r.max) : "Not answered") + "</td><td>" +
           (p ? p.blocks.map((b) => esc(blockTitle(b))).join(", ") : "") + "</td></tr>";
       }).join("") + "</tbody></table></div>" +
-      '<p><a class="em-continue" href="#mixed">Start another set</a> <a href="#home">Back to the packs</a></p>', "Mixed set score");
+      '<p><a class="em-continue" href="#mixed">Start another set</a> <a href="#home">Back to the exam sets</a></p>', "Mixed set score");
   }
 
   // My exam scores: each question's first-attempt score and best score. A paste-flagged answer counts towards no score
@@ -2467,11 +2516,11 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     const helps = saved.help.length;
     const score = (s) => (s ? s.total + "/" + s.max : "–");
     setView("<h2>My exam scores</h2>" + (rows.length ? '<div class="table-wrap"><table class="em-scores"><caption class="visually-hidden">First-attempt and best scores</caption>' +
-      '<thead><tr><th scope="col">Question</th><th scope="col">Rung</th><th scope="col">First attempt</th><th scope="col">Best</th><th scope="col">Attempts</th></tr></thead><tbody>' +
+      '<thead><tr><th scope="col">Question</th><th scope="col">Exam level</th><th scope="col">First attempt</th><th scope="col">Best</th><th scope="col">Attempts</th></tr></thead><tbody>' +
       rows.map((r) => '<tr><th scope="row">' + esc(title(r.questionId)) + (r.pasteFlagged ? " " + PASTE_FLAGGED : "") + "</th><td>" + r.rung + " " + esc(packOf(r.questionId) ? X.rungName(packOf(r.questionId), r.rung) : X.RUNG_NAMES[r.rung]) +
         "</td><td>" + score(r.first) + "</td><td>" + score(r.best) + "</td><td>" + r.attempts + "</td></tr>").join("") +
       "</tbody></table></div>" + (rows.some((r) => r.pasteFlagged) ? '<p class="small">A paste-flagged answer doesn\'t count towards any score.</p>' : "")
-      : "<p>No scores yet. Start with <a href=\"#pack/" + esc(pack.id) + "\">pack " + esc(pack.id) + "</a>.</p>") +
+      : "<p>No scores yet. Start with <a href=\"#pack/" + esc(pack.id) + "\">exam set " + esc(pack.id) + "</a>.</p>") +
       '<p class="small">"Say it simply" used ' + helps + " time" + (helps === 1 ? "" : "s") + ". " +
       (BE ? "Your Exam Mode work is saved to your class on the school's server, so you see the same scores on any computer. Your teacher can see it."
         : "Your Exam Mode work is saved in this browser only. Nothing is sent anywhere.") + "</p>", "My exam scores");
@@ -2487,7 +2536,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
         (r.me ? ' <span class="small">(you)</span>' : "") + '</td><td class="num">' + esc(scoreText(r.score)) + "</td></tr>").join("") + "</tbody></table>";
   }
   async function showLeaderboard() {
-    setView('<h2>Exam leaderboard</h2><p class="small">Your class, by nickname. It counts the first try at each question and rung, the marks given automatically, and ' +
+    setView('<h2>Exam leaderboard</h2><p class="small">Your class, by nickname. It counts the first try at each question and exam level, the marks given automatically, and ' +
       '"Say it simply" at half marks. Paste-flagged answers don\'t count. You appear once you have answered ' + X.BOARD_MIN_QUESTIONS + " questions.</p>" +
       '<div id="exam-boards" aria-live="polite"><p class="small">Loading…</p></div>', "Exam leaderboard");
     const box = $("exam-boards");
@@ -2529,7 +2578,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     data = j;
     for (const b of data.blocks) blockById[b.id] = b;
     pack = visiblePacks()[0] || null;
-    if (preview && !pack) { app.innerHTML = '<p class="problem">There\'s no pack called ' + esc(previewId) + " to preview.</p>"; return; }
+    if (preview && !pack) { app.innerHTML = '<p class="problem">There\'s no exam set called ' + esc(previewId) + " to preview.</p>"; return; }
     if (preview) { window.addEventListener("hashchange", route); route(); return; } // a preview reads nothing from the server and saves nothing
     return syncWithServer().catch(() => { /* the page still opens with this browser's records */ }).then(() => {
       window.addEventListener("hashchange", route);

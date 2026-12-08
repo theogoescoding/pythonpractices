@@ -4,9 +4,9 @@ _Made by `node tools/exam-review.js` from `exam-packs/C1.json`, with the marker 
 
 Pack fingerprint: `5b660695fe7c`
 
-**Status:** live (students see it). **Kind:** combination pack, rungs 1 Decode, 2 Skeleton, 3 Fill the gaps, 4 One bullet at a time, 5 Full question.
+**Status:** live (students see it). **Kind:** combination pack, rungs 1 Decode, 2 Put in order, 3 Fill the gaps, 4 One bullet at a time, 5 Full question.
 
-**In this doc:** Decode: B, C · Skeleton: B, C · Fill the gaps: B, C · One bullet at a time: B, C · Full question: Concert tickets.
+**In this doc:** Decode: B, C · Put in order: B, C · Fill the gaps: B, C · One bullet at a time: B, C · Full question: Concert tickets.
 
 ## Judgement calls for you to check
 
@@ -615,7 +615,7 @@ print(total)
 **Extra checks** (Claude's sanity checks, not the 95% gate):
 - charity no float(): expected 4/4, marked 4/4 (int) ✓
 
-## Rung 2: Skeleton
+## Rung 2: Put in order
 
 _Put the lines of the answer in order._
 
