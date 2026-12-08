@@ -18,7 +18,7 @@
   // that changes the packs is a new address and no browser keeps serving the old pack list from its cache. They fetch it
   // with cache: "no-cache" as well: GitHub Pages lets browsers keep this file (with its version) for 10 minutes, so the
   // browser checks with the server each time (a small "not changed" reply when it hasn't).
-  const DATA_VERSION = "21c107f01f";
+  const DATA_VERSION = "7f2d4861db";
   const DATA_URL = "exam-mode.json?v=" + DATA_VERSION;
 
   // The mark-point rules exam_marker.py knows (its _rule). A rule not in this list is an error in exam-mode.json.
@@ -703,6 +703,8 @@
   // ---------- The landing page's sections (EM5) ----------
   // Blocks: the block packs in teaching order; Putting blocks together: the combination packs (C1-C8) in pack order.
   // Next up: the first pack, in that order, that isn't passed.
+  // The tiers and the combinations, as a student or teacher sees them (the ids tier1-3, together and the block tier numbers stay).
+  const TIER_NAMES = { 1: "Core", 2: "Common", 3: "Curveball" };
   function landingSections(data, packs, recs) {
     const blockPacks = (data.teachingOrder || []).map((b) => packs.find((p) => kindOf(p) === "block" && p.blocks[0] === b)).filter(Boolean);
     const combos = packs.filter((p) => kindOf(p) === "combination");
@@ -710,8 +712,8 @@
     const next = order.find((p) => !rungStatus(p, 5, recs).passed) || null;
     // groups (for the collapsible sections): the block packs by the block's tier (in teaching order), then the combinations.
     const tierOf = (p) => ((data.blocks || []).find((b) => b.id === p.blocks[0]) || {}).tier;
-    const groups = [1, 2, 3].map((t) => ({ id: "tier" + t, title: "Tier " + t + " building blocks", packs: blockPacks.filter((p) => tierOf(p) === t) }))
-      .concat([{ id: "together", title: "Putting building blocks together", packs: combos }]).filter((g) => g.packs.length)
+    const groups = [1, 2, 3].map((t) => ({ id: "tier" + t, title: TIER_NAMES[t], packs: blockPacks.filter((p) => tierOf(p) === t) }))
+      .concat([{ id: "together", title: "Combinations", packs: combos }]).filter((g) => g.packs.length)
       .map((g) => Object.assign(g, { complete: g.packs.filter((p) => rungStatus(p, 5, recs).passed).length }));
     return { blocks: blockPacks, combinations: combos, nextUp: next ? next.id : null, groups };
   }
@@ -918,6 +920,7 @@
         "<li><strong>Full questions</strong>: exam-style, marked point by point. No Run button.</li></ol>" +
         "<p>An exam set that practises one building block has its own five exam levels: <strong>Spot it</strong>, <strong>Read the ERL</strong>, <strong>Complete</strong> an algorithm, <strong>Fix</strong> a line with an error, and <strong>Write</strong> full questions.</p>" +
         "<p>In exam levels 1 to 4, score 100% on an attempt to pass that exam level. If you don't, you move on to the next exam level after your third attempt. Each new attempt is a different version. Exam level 5 is passed with 80% or more first time across 3 attempts.</p>" +
+        "<p>The landing page groups the exam sets by how often a building block comes up in the exam: <strong>Core</strong>, <strong>Common</strong> and <strong>Curveball</strong>. <strong>Combinations</strong> put several building blocks together.</p>" +
         "<p>\"Say it simply\" gives the question in plain English. Each use is recorded. After a full question you can retry, see the model answer (after that, your tries aren't recorded) or move on.</p>" },
   ];
 
@@ -1067,7 +1070,7 @@
     itemParts, assignmentItemDone, assignmentItems, examDoneIds,
     // EM5
     PASS_PCT, PASS_COMPLETIONS, HELP_WEIGHT, LOW_PCT, MIXED_SET, CORE_PACK, TIER_WEIGHT, isMixed, completionsOf, rungStatus, rungStatusText, packSecured, topPassTimes,
-    packStatus, packStatusText, levelFinish, startHighNudge, lowNudge, pnlWarnings, landingSections, mixedCandidates, pickMixed, mixedScore, mixedAverage };
+    packStatus, packStatusText, levelFinish, startHighNudge, lowNudge, pnlWarnings, TIER_NAMES, landingSections, mixedCandidates, pickMixed, mixedScore, mixedAverage };
 });
 
 // ===================== Browser page (exam.html only) =====================
@@ -2451,15 +2454,15 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     setView("<h2>Mixed sets</h2><p>Exam-style questions from the building blocks you choose, mixed up as in the exam. The building blocks aren't named until each question is marked. There's no Run button and no timer.</p>" +
       (cur ? '<p class="notice">You have a set in progress: <a href="#mixed/' + Math.min(cur.questions.length, cur.reached || 1) + '">carry on (question ' + Math.min(cur.questions.length, cur.reached || 1) + " of " + cur.questions.length + ")</a>, or start a new one below.</p>" : "") +
       '<form id="mixed-form" novalidate><fieldset><legend>Building blocks</legend>' +
-      '<p class="em-mixed-shortcuts"><button type="button" class="secondary" id="mx-tier1">All tier 1</button> <button type="button" class="secondary" id="mx-all">All</button> <button type="button" class="secondary" id="mx-none">None</button></p>' +
+      '<p class="em-mixed-shortcuts"><button type="button" class="secondary" id="mx-tier1">All Core</button> <button type="button" class="secondary" id="mx-all">All</button> <button type="button" class="secondary" id="mx-none">None</button></p>' +
       '<ul class="em-mixed-blocks">' + data.teachingOrder.map((id) => {
         const b = blockById[id];
         return '<li><label class="em-check"><input type="checkbox" name="block" value="' + esc(id) + '" data-tier="' + b.tier + '"' + (last.includes(id) ? " checked" : "") + "> " +
-          esc(b.display.title) + ' <span class="small">(tier ' + b.tier + (hasQuestions(id) ? "" : ", no questions of its own yet") + ")</span></label></li>";
+          esc(b.display.title) + ' <span class="small">(' + TIER_NAMES[b.tier] + (hasQuestions(id) ? "" : ", no questions of its own yet") + ")</span></label></li>";
       }).join("") + "</ul></fieldset>" +
       '<fieldset><legend>How many questions?</legend>' + MIXED_SIZES.map((n) => '<label class="em-check"><input type="radio" name="size" value="' + n + '"' + (n === ((saved.mixed && saved.mixed.size) || 5) ? " checked" : "") + "> " + n + "</label>").join(" ") + "</fieldset>" +
       '<p><button type="submit" class="primary">Start the set</button></p><p id="mixed-msg" role="alert" class="problem" hidden></p></form>' +
-      '<p class="small">Every set has at least one core-combination question (input, a loop, a check, a total and an output), as in the last question of every Paper 2. Tier 1 building blocks come up more often, and questions you\'ve done least come first. A mixed set counts for the leaderboard, homework and each exam set\'s secured score, but not for passing exam levels.</p>', "Mixed sets");
+      '<p class="small">Every set has at least one core-combination question (input, a loop, a check, a total and an output), as in the last question of every Paper 2. Core building blocks come up more often, and questions you\'ve done least come first. A mixed set counts for the leaderboard, homework and each exam set\'s secured score, but not for passing exam levels.</p>', "Mixed sets");
     const boxes = () => [...app.querySelectorAll('input[name="block"]')];
     $("mx-tier1").addEventListener("click", () => boxes().forEach((c) => { c.checked = c.dataset.tier === "1"; }));
     $("mx-all").addEventListener("click", () => boxes().forEach((c) => { c.checked = true; }));

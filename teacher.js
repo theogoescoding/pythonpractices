@@ -852,7 +852,7 @@
       (c.first_pct == null ? '<span class="small">No full question yet</span>' : "First " + c.first_pct + "% · Best " + c.best_pct + "%"));
   const exAverageCell = (a) => (!a || a.reached == null ? "–" : "Exam level " + a.reached + " passed on average" + (a.passed != null ? "<br>" + a.passed + " of " + a.students + " passed" : "") + "<br>" +
     (a.first_pct == null ? '<span class="small">No full question yet</span>' : "First " + a.first_pct + "% · Best " + a.best_pct + "%"));
-  // The packs in the landing page's order (EM5): Blocks in teaching order, then Putting blocks together.
+  // The packs in the landing page's order (EM5): Blocks in teaching order, then Combinations.
   function exGrouped(ids) {
     const packs = ids.map((id) => exPacks().find((p) => p.id === id)).filter(Boolean);
     const s = EX.landingSections(exData || { teachingOrder: [] }, packs, []);
@@ -912,7 +912,7 @@
     const head = cols.map((c) => '<th scope="col"' + (c.key === exSort.key ? ' aria-sort="' + (exSort.dir === 1 ? "ascending" : "descending") + '"' : "") +
       '><button type="button" data-ex-sort="' + esc(c.key) + '">' + esc(c.label) + "</button></th>").join("");
     const group = '<tr class="ex-group"><td></td>' + (g.blocks.length ? '<th scope="colgroup" colspan="' + g.blocks.length + '">Building blocks</th>' : "") +
-      (g.together.length ? '<th scope="colgroup" colspan="' + g.together.length + '">Putting building blocks together</th>' : "") + "<td></td></tr>";
+      (g.together.length ? '<th scope="colgroup" colspan="' + g.together.length + '">Combinations</th>' : "") + "<td></td></tr>";
     $("ex-packs").innerHTML = !rows.length ? '<p class="small">No students in this class yet.</p>' :
       '<p class="small">Exam levels 1 to 4 are passed with 100% on an attempt (a student moves on after 3 attempts without it); exam level 5 is passed at 80% or more first time across 3 attempts, and an exam set is passed when exam level 5 is. The band is the exam set\'s secured score (two full questions at 80% or more first time), as on the student\'s card. Scroll sideways to see every exam set.</p>' +
       '<div class="table-wrap"><table class="ex-table ex-grid"><thead>' + group + "<tr>" + head + "</tr></thead><tbody>" + rows.map((s) =>

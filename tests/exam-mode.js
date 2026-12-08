@@ -1373,9 +1373,43 @@ console.log("EM5: progress, revisiting, mixed sets and warnings");
   const sec = Exam.landingSections(data, live, []);
   const bo = sec.blocks.map((p) => p.blocks[0]);
   check(bo.every((b, i) => i === 0 || data.teachingOrder.indexOf(b) > data.teachingOrder.indexOf(bo[i - 1])) && sec.combinations.every((p) => p.kind === "combination") &&
-    sec.nextUp === sec.blocks[0].id && Exam.landingSections(data, live, full.concat([1, 2, 3].map((i) => R("B1-Q" + i, 5, 2, 2, { visit: v(50 + i) })))).nextUp === "B4",
-    "landing: Blocks in teaching order, then Putting blocks together; Next up is the first pack not passed");
-  // ----- 4b. Student fixes after first use: completed packs, rung picker, sections, finish panel, encoding -----
+    sec.nextUp === sec.blocks[0].id && Exam.landingSections(data, live, full.concat([1, 2, 3].map((i) => R("B1-Q" + i, 5, 2, 2, { visit: v(50 + i) })))).nextUp === "B3",
+    "landing: building blocks in teaching order, then Combinations; Next up is the first exam set not passed");
+  // ----- 4a. Tier names and the order of the exam sets (the main site's unit order) -----
+  {
+    const Cur = require(path.join(ROOT, "curriculum.js"));
+    const seq = Cur.UNIT_GROUPS.filter((g) => ["fundamentals", "advanced", "validation", "searching-sorting"].includes(g.id)).flatMap((g) => g.units);
+    const pos = (u) => seq.indexOf(u) + 1;
+    const num = (a, b) => a.localeCompare(b, undefined, { numeric: true });
+    const bk = Object.fromEntries(data.blocks.map((b) => [b.id, { first: Math.min(...b.pnl.map((e) => pos(e.unit))), last: Math.max(...b.pnl.map((e) => pos(e.unit))), tier: b.tier }]));
+    const derived = (t) => Object.keys(bk).filter((b) => bk[b].tier === t).sort((a, b) => bk[a].first - bk[b].first || bk[a].last - bk[b].last || num(a, b));
+    const cdesc = (p) => p.blocks.map((b) => bk[b].first).sort((a, b) => b - a);
+    const cmp = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
+    const combosDerived = data.packs.filter((p) => p.kind !== "block").sort((a, b) => cmp(cdesc(a), cdesc(b)) || num(a.id, b.id)).map((p) => p.id);
+    const ordered = Exam.landingSections(data, Exam.livePacks(data.packs), []);
+    const ids = (g) => g.packs.map((p) => p.id).join();
+    check(seq.length === 28 && seq[0] === "output" && seq[7] === "strings" && pos("variables") === 2 && pos("selection") === 5 && pos("lists") === 10,
+      "unit order: the main site's menu order (fundamentals, then advanced, then validation, then searching and sorting)");
+    check(ids(ordered.groups[0]) === "B1,B2,B3,B6,B4,B5,B7" && ids(ordered.groups[1]) === "B11,B12,B8,B10,B9" && ids(ordered.groups[2]) === "B14,B17,B16,B15,B13" && ids(ordered.groups[3]) === "C1,C5,C3,C2,C6,C7,C4,C8",
+      "order: Core B1 B2 B3 B6 B4 B5 B7; Common B11 B12 B8 B10 B9; Curveball B14 B17 B16 B15 B13; Combinations C1 C5 C3 C2 C6 C7 C4 C8");
+    check([1, 2, 3].every((t, i) => ids(ordered.groups[i]) === derived(t).join()) && ids(ordered.groups[3]) === combosDerived.join(),
+      "order: the data's order is what the main site's unit order gives (first unit that teaches each block; a combination by its latest block)");
+    check(["B1:variables", "B2:selection", "B3:selection", "B6:loops-condition", "B4:loops-count", "B5:lists", "B7:functions-basic", "B11:variables", "B12:maths", "B8:loops-condition", "B10:strings", "B9:functions-return",
+      "B14:data-types", "B17:random", "B16:lists", "B15:file-handling", "B13:arrays-2d"].every((s) => { const [b, u] = s.split(":"); return seq[bk[b].first - 1] === u; }) &&
+      ordered.groups.slice(0, 3).every((g, i) => g.packs.every((p) => bk[p.blocks[0]].tier === i + 1)) && data.blocks.filter((b) => b.tier === 1).length === 7 && data.blocks.filter((b) => b.tier === 2).length === 5 && data.blocks.filter((b) => b.tier === 3).length === 5,
+      "order: each block's matched unit as reported, and no block changed tier (7 Core, 5 Common, 5 Curveball)");
+    check(ordered.groups.map((g) => g.title).join() === "Core,Common,Curveball,Combinations" && ordered.groups.map((g) => g.id).join() === "tier1,tier2,tier3,together" && Exam.TIER_NAMES[1] === "Core" &&
+      data.teachingOrder.join() === ordered.blocks.map((p) => p.blocks[0]).join() && data.packOrder === undefined && data.packs.map((p) => p.id).slice(0, 1).join() === "C1",
+      "headings: Core, Common, Curveball and Combinations (the ids stay tier1, tier2, tier3, together); the Blocks page and the landing page share the order");
+    const ej2 = fs.readFileSync(path.join(ROOT, "exam.js"), "utf8");
+    check(/All Core<\/button>/.test(ej2) && /TIER_NAMES\[b\.tier\]/.test(ej2) && /Core building blocks come up more often/.test(ej2) && /<strong>Curveball<\/strong>/.test(Exam.TUTORIAL.map((t) => t.html).join(" ")),
+      "headings: the mixed-set shortcut, block labels and note, and the tutorial use the new names");
+    const OLD = /\b(tier [123]|less common|occasional|putting (building )?blocks together)\b/i;
+    const visibleTexts = []; // every student-facing string in exam.js, plus the library's text
+    for (const p of [[Exam.TIER_NAMES[1], Exam.TIER_NAMES[2], Exam.TIER_NAMES[3]], ordered.groups.map((g) => g.title), Exam.TUTORIAL.map((t) => t.title + " " + t.html)]) visibleTexts.push(...p);
+    const oldNames = visibleTexts.concat(Exam.livePacks(data.packs).flatMap((p) => [p.title, (p.display || {}).title || ""])).filter((t) => OLD.test(String(t)));
+    check(oldNames.length === 0, "wording: no student-facing text says Tier 1, Tier 2, Tier 3, Less common, Occasional or Putting blocks together" + (oldNames.length ? " — " + oldNames[0] : ""));
+  }  // ----- 4b. Student fixes after first use: completed packs, rung picker, sections, finish panel, encoding -----
   const doneRecs = [1, 2, 3].map((i) => R("B1-Q" + i, 5, 2, 2, { visit: v(70 + i) }));
   const B1p = P("B1"), stBefore = Exam.packStatus(B1p, [], {}), stAfter = Exam.packStatus(B1p, doneRecs, {});
   check(!stBefore.completed && stBefore.completedAt === null && stBefore.next === "#pack/B1/" + Exam.rungsOf(B1p)[0].key &&
@@ -1455,6 +1489,9 @@ console.log("EM5: progress, revisiting, mixed sets and warnings");
     const isText = (t) => /\s/.test(t.trim()) && !/(?:class|id|href)="[^"]*$/.test(t) && !t.split(/\s+/).filter(Boolean).every((w) => /^[a-z][a-z0-9-]*$/.test(w) && w.includes("-"));
     const bad = literals(ejs).filter(isText).map(readable).filter((t) => BAD.test(t));
     check(bad.length === 0, "wording: no string in exam.js (the student pages and the library text) says pack, rung, block, variant, go, Parsons or mark point" + (bad.length ? " — " + bad.slice(0, 4).join(" | ") : ""));
+    const OLDT = /\b(tier [123]|less common|occasional|putting (building )?blocks)\b/i;
+    const oldLit = literals(ejs).filter(isText).map(readable).concat(literals(fs.readFileSync(path.join(ROOT, "teacher.js"), "utf8")).filter(isText).map(readable), literals(fs.readFileSync(path.join(ROOT, "teacher-data.js"), "utf8")).filter(isText).map(readable)).filter((t) => OLDT.test(t));
+    check(oldLit.length === 0 && !OLDT.test(readable(fs.readFileSync(path.join(ROOT, "teacher.html"), "utf8").replace(/<!--[\s\S]*?-->/g, " "))), "wording: no string in exam.js, teacher.js, teacher-data.js or teacher.html says Tier 1, Tier 2, Tier 3, Less common, Occasional or Putting blocks together" + (oldLit.length ? " — " + oldLit[0] : ""));
     const htmlText = readable(fs.readFileSync(path.join(ROOT, "exam.html"), "utf8").replace(/<!--[\s\S]*?-->/g, " "));
     check(!BAD.test(htmlText) && />Exam sets<\/a>/.test(fs.readFileSync(path.join(ROOT, "exam.html"), "utf8")) && />Building blocks<\/a>/.test(fs.readFileSync(path.join(ROOT, "exam.html"), "utf8")),
       "wording: exam.html's navigation says Exam sets and Building blocks");
@@ -1542,7 +1579,7 @@ console.log("EM5: progress, revisiting, mixed sets and warnings");
   // ----- 8. The pages -----
   const eh = fs.readFileSync(path.join(ROOT, "exam.html"), "utf8"), ej = fs.readFileSync(path.join(ROOT, "exam.js"), "utf8");
   check(/<a href="#mixed" data-section="mixed">Mixed sets<\/a>/.test(eh) && /id="em-nudges"/.test(eh) && eh.indexOf("secured.js") > 0 && eh.indexOf("secured.js") < eh.indexOf('src="exam.js"') &&
-    /keepVisit = true; route\(\); \}\); \/\/ EM5: the same time through/.test(ej) && /Building blocks this question used: /.test(ej) && /"Putting building blocks together"/.test(ej) && /em-next-label">Next up/.test(ej) &&
+    /keepVisit = true; route\(\); \}\); \/\/ EM5: the same time through/.test(ej) && /Building blocks this question used: /.test(ej) && /title: "Combinations"/.test(ej) && /em-next-label">Next up/.test(ej) &&
     /\(st\.completed \? "Try again" : st\.revisit \? "Revisit" : st\.started \? "Continue" : "Start"\)/.test(ej),
     "pages: Mixed sets in the navigation, the nudge area, secured.js before exam.js; Retry keeps the visit; building blocks named after marking; two landing sections, Next up and Revisit");
 }
