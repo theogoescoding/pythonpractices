@@ -4,6 +4,8 @@
    tests/validate.js reads these three blocks and checks WCAG AA contrast for text. */
 :root, :root[data-theme="light"] {
   --font-scale: 1;
+  /* Printing a paper practice question: black on white whatever the theme (set here only, so every theme uses these). */
+  --print-ink: #000000; --print-paper: #ffffff; --print-rule: #777777;
   --bg: #f5f6f8;
   --card: #ffffff;
   --text: #1a1d23;
@@ -1267,3 +1269,35 @@ a.assignment-task:hover { border-color: var(--text); }
 .ex-band-rows { margin: .4rem 0 .2rem; overflow-x: auto; }
 .ex-deeper { margin: 1rem 0; }
 .ex-deeper > summary { font-weight: 700; }
+
+/* Exam Mode: "Practise my weak spots", paper practice and "Something wrong with this question?" */
+.em-weak-btn { display: inline-block; padding: .45rem .9rem; border: 2px solid var(--exam-ink); border-radius: 8px; color: var(--exam-ink); font-weight: 700; text-decoration: none; }
+.em-paper-say { font-weight: 700; }
+.em-paper-again { margin: .5rem 0; }
+.em-slips li { margin: .35rem 0; }
+.em-check.em-inline { display: inline-block; margin-right: 1.5rem; }
+.em-lines { display: none; }
+.em-report { margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: .5rem; }
+.em-report-link { font: inherit; font-size: .9rem; background: none; border: 0; padding: .2rem 0; color: var(--link); text-decoration: underline; cursor: pointer; }
+.em-report textarea { display: block; width: 100%; max-width: 32rem; font: inherit; }
+.ex-report-done > * { opacity: .6; }
+.ex-report-note { overflow-wrap: anywhere; min-width: 12rem; }
+/* On a phone each report is a block, labelled, so the note and the Done tick are never off to the side. */
+@media (max-width: 600px) {
+  .ex-report-table, .ex-report-table tbody, .ex-report-table tr, .ex-report-table tbody th, .ex-report-table td { display: block; width: auto; }
+  .ex-report-table thead { display: none; }
+  .ex-report-table tbody tr { border-top: 1px solid var(--border); padding: .35rem 0 .5rem; }
+  .ex-report-table tbody th, .ex-report-table td { border: 0; padding: .15rem .7rem; min-width: 0; }
+  .ex-report-table td::before { content: attr(data-label) ": "; font-weight: 700; }
+}
+/* Printing a paper practice question: the question and lines to write on, black on white. Nothing else. */
+@media print {
+  body.em-paper-print, body.em-paper-print * { color: var(--print-ink) !important; background: var(--print-paper) !important; box-shadow: none !important; }
+  body.em-paper-print .site-header, body.em-paper-print .skip-link, body.em-paper-print .em-nudges, body.em-paper-print .py-status,
+  body.em-paper-print .privacy, body.em-paper-print .em-count, body.em-paper-print .em-noprint, body.em-paper-print .backend-status { display: none !important; }
+  body.em-paper-print .exam-main { max-width: none; margin: 0; padding: 0; }
+  body.em-paper-print .exam-card { border: 0 !important; margin: 0; padding: 0; }
+  body.em-paper-print .exam-paper { border: 0; padding: 0; }
+  body.em-paper-print .em-lines { display: block; margin-top: 1rem; }
+  body.em-paper-print .em-lines div { height: 8.5mm; border-bottom: 1px solid var(--print-rule); break-inside: avoid; }
+}

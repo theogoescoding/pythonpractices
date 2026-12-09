@@ -1,5 +1,6 @@
-// Exam Mode on the server (prompt EM2, migration 0021). Used by student-api (add_exam_attempts, get_exam_progress, the
-// exam_mode flag in get_progress) and teacher-api (set_exam_mode, exam_overview, exam_student_detail).
+// Exam Mode on the server (prompt EM2, migration 0021). Used by student-api (add_exam_attempts, get_exam_progress,
+// report_problem, the exam_mode flag in get_progress) and teacher-api (set_exam_mode, exam_overview,
+// exam_student_detail, exam_reports, exam_report_done).
 // A plain script, like homework-server.js, so the Deno functions and the Node tests (tests/backend-client.js) run the
 // same code. Every function takes the database client (the service role, or a fake in the tests) and, where it needs
 // them, deps = { Sharing (class-sharing.js), ExamMode (exam.js: the switch rule, packProgress, the row conversions),
@@ -19,6 +20,11 @@
   const ID = /^[A-Za-z0-9-]{1,40}$/;
   const NOTE = /^[a-z0-9-]{1,40}$/;
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const PAPER_NOTE = "paper-practice"; // exam.js PAPER_NOTE
+  const REPORT_KINDS = ["wording", "mark", "unclear", "other"]; // exam.js REPORT_KINDS
+  const REPORT_NOTE_MAX = 300;
+  const REPORTS_A_DAY = 5;
+  const VERSION = /^[A-Za-z0-9]{1,4}$/;
   const MODEL_SEEN = "exam_model_seen";
   const TUTORIAL_SEEN = "exam_tutorial_seen";
   const EVENT_TYPES = [MODEL_SEEN, TUTORIAL_SEEN];
@@ -37,6 +43,8 @@
   const SET_KINDS = ["mixed"];
   const MESSAGES = {
     setting: "Choose On, Off or the stage's default.",
+    reportLimit: "You've sent 5 reports today. You can send more tomorrow. If it can't wait, tell your teacher.",
+    reportsOld: "Reporting a problem isn't ready on this site yet. Tell your teacher instead.",
     oldServer: "Exam Mode's class switch needs the newest version of the server (migration 0021). It will work once the server has been updated.",
   };
 
@@ -103,6 +111,9 @@
     if (r.visit_id != null && (typeof r.visit_id !== "string" || !VISIT_ID.test(r.visit_id))) return "bad visit_id";
     // A mixed set's answer is always a full question (EM5: mixed sets use the rung 5 pools).
     if (r.set_kind != null && (!SET_KINDS.includes(r.set_kind) || r.rung !== 5)) return "bad set_kind";
+    // Paper practice: a full question, every mark chosen by the student (nothing was typed or auto-marked).
+    if ((r.notes || []).includes(PAPER_NOTE) &&
+      (r.rung !== 5 || r.set_kind != null || r.student_code != null || pts.some((p) => p.status !== "self" || p.awarded === null))) return "bad paper practice";
     return null;
   }
 
@@ -317,11 +328,78 @@
     const cols = ownColumns(await newColumns(sb)) + ", student_code, code_deleted_at";
     const rows = probe.error && noExam(probe.error) ? [] : await all(() => sb.from("exam_attempts").select(cols).eq("student_id", s.id).order("id"), "exam attempts");
     rows.sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
-    return { class_name: cls.name, nickname: s.nickname, attempts: rows.map((r) => ({ at: new Date(r.timestamp).toISOString(), pack_id: r.pack_id, question_id: r.question_id, mixed: r.set_kind === "mixed",
+    return { class_name: cls.name, nickname: s.nickname, attempts: rows.map((r) => ({ at: new Date(r.timestamp).toISOString(), pack_id: r.pack_id, question_id: r.question_id, mixed: r.set_kind === "mixed", paper: (r.notes || []).includes(PAPER_NOTE),
       rung: r.rung, step: r.step == null ? null : r.step, attempt_number: r.attempt_number, first: !!r.first, total: r.total, max: r.max, points: r.points || [],
       notes: r.notes || [], help_used: !!r.help_used, paste_flag: !!r.paste_flag, code: r.student_code == null ? null : r.student_code, code_cleared: r.code_deleted_at != null })) };
   }
 
-  return { MESSAGES, MODEL_SEEN, TUTORIAL_SEEN, EVENT_TYPES, MAX_ROWS_PER_BATCH, noExam, noEm5, newColumns, rowProblem, checkRows, addAttempts, forStudent, classSetting,
+  // ---------- "Something wrong with this question?" (migration 0023) ----------
+  const noReports = (e) => !!e && (e.code === "42P01" || e.code === "PGRST205" || /exam_reports/.test(e.message || ""));
+  // The UK day a time falls on, as the database's limit counts it: "2026-03-29".
+  const ukDay = (t) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" })
+    .format(new Date(t)).split("/").reverse().join("-");
+
+  // Saves one report. report = { question_id, rung, step, version, attempt_id, kind, note }: nothing else is taken (no
+  // code), and no mark changes. -> { ok: true, left } (reports left today), { ok: false, reason: "limit" | "old-server",
+  // message }, or null for a bad request.
+  async function addReport(sb, sid, report, now) {
+    const r = report;
+    if (!r || typeof r !== "object" || Array.isArray(r)) return null;
+    const keys = ["question_id", "rung", "step", "version", "attempt_id", "kind", "note"];
+    if (Object.keys(r).some((k) => !keys.includes(k))) return null;
+    if (typeof r.question_id !== "string" || !ID.test(r.question_id) || !isInt(r.rung, 1, 5)) return null;
+    if (r.step != null && !isInt(r.step, 1, 20)) return null;
+    if (r.version != null && (typeof r.version !== "string" || !VERSION.test(r.version))) return null;
+    if (r.attempt_id != null && (typeof r.attempt_id !== "string" || !RECORD_ID.test(r.attempt_id))) return null;
+    if (!REPORT_KINDS.includes(r.kind)) return null;
+    if (r.note != null && (typeof r.note !== "string" || r.note.length > REPORT_NOTE_MAX)) return null;
+    const at = new Date(now || Date.now());
+    const since = new Date(at.getTime() - 2 * 86400000).toISOString();
+    const old = await sb.from("exam_reports").select("created_at").eq("student_id", sid).gte("created_at", since);
+    const oldServer = { ok: false, reason: "old-server", message: MESSAGES.reportsOld };
+    if (old.error && noReports(old.error)) return oldServer;
+    const today = (data(old, "reports today") || []).filter((x) => ukDay(x.created_at) === ukDay(at)).length;
+    const limit = { ok: false, reason: "limit", message: MESSAGES.reportLimit };
+    if (today >= REPORTS_A_DAY) return limit;
+    const saved = await sb.from("exam_reports").insert({ student_id: sid, question_id: r.question_id, rung: r.rung, step: r.step == null ? null : r.step,
+      version: r.version || null, attempt_id: r.attempt_id || null, kind: r.kind, note: (r.note || "").trim() || null, created_at: at.toISOString() });
+    if (saved.error && saved.error.code === "23514") return limit; // two at once: the database's own check
+    data(saved, "save report");
+    return { ok: true, left: REPORTS_A_DAY - today - 1 };
+  }
+
+  // One class's reports, newest first. -> { class_name, ready, reports: [{ id, nickname, question_id, rung, step,
+  // version, kind, note, done, at }] } (ready false: the server has no exam_reports table yet). No student id or code.
+  async function classReports(sb, deps, tid, classId) {
+    const cls = await deps.Sharing.requireClass(sb, tid, classId, false);
+    const students = await studentsOf(sb, cls.id);
+    const ids = students.map((s) => s.id);
+    const out = { class_name: cls.name, ready: true, reports: [] };
+    if (!ids.length) return out;
+    const probe = await sb.from("exam_reports").select("id").in("student_id", ids).range(0, 0);
+    if (probe.error && noReports(probe.error)) return Object.assign(out, { ready: false });
+    const rows = await all(() => sb.from("exam_reports").select("id, student_id, question_id, rung, step, version, kind, note, done, created_at")
+      .in("student_id", ids).order("id"), "reports");
+    const name = new Map(students.map((s) => [s.id, s.nickname]));
+    out.reports = rows.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id)
+      .map((r) => ({ id: r.id, nickname: name.get(r.student_id), question_id: r.question_id, rung: r.rung, step: r.step == null ? null : r.step,
+        version: r.version, kind: r.kind, note: r.note, done: !!r.done, at: new Date(r.created_at).toISOString() }));
+    return out;
+  }
+
+  // The Done tick. The report must be one of this class's (404 otherwise). -> { id, done }
+  async function setReportDone(sb, deps, tid, classId, reportId, done) {
+    const cls = await deps.Sharing.requireClass(sb, tid, classId, false);
+    const gone = () => new deps.Sharing.Problem(404, deps.Sharing.MESSAGES.notFound);
+    if (!isInt(reportId, 1, Number.MAX_SAFE_INTEGER) || typeof done !== "boolean") throw gone();
+    const ids = (await studentsOf(sb, cls.id)).map((s) => s.id);
+    if (!ids.length) throw gone();
+    const found = data(await sb.from("exam_reports").select("id").eq("id", reportId).in("student_id", ids).maybeSingle(), "report");
+    if (!found) throw gone();
+    data(await sb.from("exam_reports").update({ done, done_at: done ? new Date().toISOString() : null }).eq("id", reportId), "tick report");
+    return { id: reportId, done };
+  }
+
+  return { addReport, classReports, setReportDone, ukDay, REPORTS_A_DAY, MESSAGES, MODEL_SEEN, TUTORIAL_SEEN, EVENT_TYPES, MAX_ROWS_PER_BATCH, noExam, noEm5, newColumns, rowProblem, checkRows, addAttempts, forStudent, classSetting,
     examModeForStudent, setExamMode, overview, studentBoards, classRecords, studentDetail, withExamDone };
 });

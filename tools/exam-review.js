@@ -245,7 +245,7 @@ function reviewDoc(data, packId, opts, marked) {
   opts = opts || {};
   const pack = data.packs.find((p) => p.id === packId);
   const R = Exam.rungsOf(pack);
-  const keep = (q) => !opts.variants || (q.rung <= 4 ? q.variant !== "A" : (opts.newQuestions || ["C1-Q3"]).includes(q.id));
+  const keep = (q) => !opts.variants || (q.rung <= 4 ? q.variant !== "A" : (opts.newQuestions || ["C1-Q3", "C1-Q4"]).includes(q.id));
   const qs = pack.questions.filter(keep);
   marked = marked || markAll(pack, qs);
   const title = (pack.display && pack.display.title) || pack.title;

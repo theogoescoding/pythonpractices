@@ -4017,7 +4017,23 @@
       "MP3",
       "MP4",
       "MP5"
-     ]
+     ],
+     "ownTotals": {
+      "counting": [
+       "MP2",
+       "MP3",
+       "MP4",
+       "MP5"
+      ],
+      "lose": "MP4",
+      "sensible": {
+       "rule": "shows_totals",
+       "of": "total",
+       "after": true,
+       "message": true,
+       "count": 2
+      }
+     }
     }
    ],
    "guidance": [
@@ -4157,6 +4173,20 @@
      "total": 5,
      "what": "The total also printed inside the loop, every day",
      "mistake": "printed-in-loop"
+    },
+    {
+     "id": "FT",
+     "code": "days = int(input(\"How many days was the shop open? \"))\ntotal = 0\nfor day in range(days):\n    takings = float(input(\"Takings: \"))\n    total = total + takings + 1\naverage = total / days\nprint(\"Total:\", total, \"Average per day:\", average)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "The counting is wrong but the comparison or output of the student's own result is right: it loses MP4 only (decision 21)"
     }
    ],
    "extraChecks": [],
@@ -4275,10 +4305,10 @@
      "id": "MP5",
      "block": "B11",
      "text": "Both output",
-     "feedback": "After the loop, show both: print(\"Total:\", total, \"Best:\", best).",
+     "feedback": "Show both: print(\"Total:\", total, \"Best:\", best). Below the loop is best.",
      "check": {
       "kind": "test",
-      "rule": "prints_expected_once_after_loop",
+      "rule": "prints_result",
       "tests": [
        "t1",
        "t2"
@@ -4288,13 +4318,27 @@
       "MP2",
       "MP3",
       "MP4"
-     ]
+     ],
+     "ownTotals": {
+      "counting": [
+       "MP2",
+       "MP3",
+       "MP4"
+      ],
+      "lose": "MP3",
+      "sensible": {
+       "rule": "shows_totals",
+       "of": "total",
+       "count": 2
+      }
+     }
     }
    ],
    "guidance": [
     "This adds B16 (the running best) to C2's blocks, as the brief says.",
     "max() isn't expected; a running best is.",
-    "Ignore a missing float()."
+    "Ignore a missing float().",
+    "The question doesn't say \"after the loop\", so MP5 is also earned by an output inside the loop, as long as the last value shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -4385,11 +4429,23 @@
       "MP2": 1,
       "MP3": 1,
       "MP4": 1,
-      "MP5": 0
+      "MP5": 1
+     },
+     "total": 5,
+     "what": "Output inside the loop: accepted, as the question doesn't say after the loop"
+    },
+    {
+     "id": "FT",
+     "code": "total = 0\nbest = 0\nfor jump in range(3):\n    distance = float(input(\"Jump distance: \"))\n    total = total + distance + 1\n    if distance > best:\n        best = distance\nprint(\"Total:\", total, \"Best:\", best)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
      },
      "total": 4,
-     "what": "Output inside the loop, after every jump",
-     "mistake": "printed-in-loop"
+     "what": "The counting is wrong but the comparison or output of the student's own result is right: it loses MP3 only (decision 21)"
     }
    ],
    "extraChecks": [],
@@ -4574,7 +4630,28 @@
      },
      "followThroughOn": [
       "MP4"
-     ]
+     ],
+     "ownTotals": {
+      "counting": [
+       "MP2",
+       "MP3",
+       "MP4"
+      ],
+      "lose": "MP3",
+      "sensible": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "compares_bound",
+         "atLeast": 20
+        },
+        {
+         "rule": "shows_text",
+         "text": "Target met"
+        }
+       ]
+      }
+     }
     }
    ],
    "guidance": [
@@ -4660,6 +4737,19 @@
      },
      "total": 4,
      "what": "Divides by 6, not 7 (MP5 follows through)"
+    },
+    {
+     "id": "FT",
+     "code": "total = 0\nfor day in range(7):\n    pages = int(input(\"Pages read: \"))\n    total = total + pages + 7\naverage = total / 7\nprint(\"Average:\", average)\nif average >= 20:\n    print(\"Target met\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The counting is wrong but the comparison or output of the student's own result is right: it loses MP3 only (decision 21)"
     }
    ],
    "extraChecks": [],
@@ -4687,6 +4777,9 @@
   },
   {
    "text": "Context names: Long jump (rung 5, from the brief) shares its sport with B12-R3B (also Long jump). Kept as written."
+  },
+  {
+   "text": "2026 (decision 42): Long jump accepts the total and best output inside the loop or after it. Shop takings (\"after all the days\") keeps its rule; Reading log (an average) was left alone."
   }
  ]
 }

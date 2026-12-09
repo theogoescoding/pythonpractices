@@ -60,6 +60,15 @@ const MIN_VARIANTS = 5;
 //   wrongOutputs: a predict task's extra wrong options, as text with {{…}} placeholders (templates.js), for a program
 //              whose common mistakes mostly end in an error
 const OVERRIDES = {
+  // Times table target (it replaced the Times grid): its three numbers per test are changed as whole sets.
+  "for-L10e": { noNumbers: true, testSets: [
+    [["3","4","6"], ["5","6","20"], ["7","3","50"], ["4","0","10"]],
+    [["4","5","12"], ["6","4","12"], ["8","3","40"], ["4","0","10"]],
+    [["6","4","12"], ["3","6","9"], ["9","4","60"], ["4","0","10"]],
+    [["5","5","15"], ["7","5","21"], ["4","3","30"], ["4","0","10"]],
+    [["8","4","16"], ["4","6","16"], ["6","3","25"], ["4","0","10"]],
+    [["7","4","14"], ["9","5","27"], ["3","5","20"], ["4","0","10"]],
+    [["9","5","18"], ["2","6","8"], ["5","4","45"], ["4","0","10"]]] },
   // Data types and casting.
   "types-L1b": { swaps: [[["42"], ["17"], ["8"], ["63"], ["25"], ["31"]]] },
   "types-L9f": { swaps: [[["trip slip", "Slip signed?"], ["consent form", "Form signed?"], ["museum letter", "Letter signed?"],
@@ -605,13 +614,44 @@ function markExampleOutputs(text, tests) {
   return out;
 }
 
+// Descriptions in the task style guide's layout (prompt 31: numbered steps, `code spans`, "Example:" lines). Only these
+// get the two rules below, so every older description is derived exactly as before.
+const NEW_STYLE = (text) => String(text).includes("`");
+// An "Example:" line made from the example test (test 0): its typed values become [[in:0]] and its printed lines
+// [[outs:0]] (all of them: a variant's example test can read more values or take another branch),
+// so each variant shows its own example test. Any other example line (one made by running the solution on new inputs,
+// for a second branch) is left out: a variant's values change, so it would no longer be right.
+function markExampleLines(text, tests, type) {
+  const t0 = tests[0] || { inputs: [], expected: "" };
+  const out = Checker.normalise(t0.expected).split("\n");
+  const { parseExamples } = require("./make-examples.js");
+  return String(text).split("\n").filter((line) => {
+    if (!/^\s*Examples?\b/.test(line) || !line.includes("`")) return true;
+    if (!t0.inputs.length && ["write", "scratch"].includes(type)) return false; // decision 2 (prompt 33): no example line for a write task with no input
+    const e = parseExamples(line)[0];
+    return e.ok && e.typed.join("\u0000") === t0.inputs.join("\u0000") && e.printed.join("\n") === out.join("\n");
+  }).map((line) => {
+    if (!/^\s*Examples?\b/.test(line) || !line.includes("`")) return line;
+    // All of the example test's inputs and printed lines (prompt 32): a variant can have a different number of each
+    // (a loop that reads one value per pupil, a branch that prints one line or two).
+    // ([[typed:0]] when an input is empty or only spaces: it writes "nothing (just Enter)" or "a space" itself.)
+    const typed = t0.inputs.some((v) => /^ *$/.test(v)) ? "[[typed:0]]" : "`[[in:0]]`";
+    return "Example: " + (t0.inputs.length ? "you type " + typed + ". It prints " : "It prints ") + "`[[outs:0]]`.";
+  }).join("\n");
+}
+// The text rules, line by line, leaving a step's number ("3. ") alone.
+const keepStepNumbers = (fn) => (x) => String(x).split("\n").map((l) => {
+  const m = l.match(/^(\s*\d+\.\s)([\s\S]*)$/);
+  return m ? m[1] + fn(m[2]) : fn(l);
+}).join("\n");
+
 // Numbers in a variant's description or hints that appear nowhere in its code, tests or outputs: probably left
 // over from the bank task (a warning for a person to check, not an error).
 function staleNumbers(v) {
   const evidence = [v.solution, v.starter, ...(v.answers || []), ...(v.distractors || []), ...(v.options || []),
     ...v.tests.flatMap((x) => x.inputs.concat([x.expected]))].join("\n");
   const have = new Set((evidence.match(NUM) || []).map(Number));
-  const text = [v.description, ...v.hints].join("\n");
+  const text = [String(v.description).replace(/^\s*\d+\.\s/gm, ""), ...v.hints].join("\n"); // not a step's number ("3. ")
   return [...new Set((text.match(NUM) || []).map(Number))].filter((n) => !have.has(n) && !FIXED.has(Math.abs(n)) && n > 2);
 }
 
@@ -785,7 +825,10 @@ function derive(t, fixedExtra, opts) {
     level: t.level,
     type: t.type,
     title: st(t.title),
-    description: st(markExampleOutputs(description, t.tests)),
+    // (New-style text: only example lines become markers. A fixed message in a step stays as text, changed like the
+    // code, so it always matches the variant's program; the old "for example" marking could point a step at a hidden
+    // test's output, which in some variants takes another branch: prompt 35.)
+    description: NEW_STYLE(description) ? keepStepNumbers(st)(markExampleLines(description, t.tests, t.type)) : st(markExampleOutputs(description, t.tests)),
     starter: s(t.starter || ""),
   };
   if (t.type === "fill") tpl.answers = t.answers.map(s);
@@ -887,9 +930,11 @@ function main() {
   if (args.includes("--report")) return;
   const keepTypes = new Set(typesArg);
   const kept = templates.filter((tpl) => !(tpl.derived && keepTypes.has(tpl.type) && (!unitsArg || unitsArg.includes(tpl.units[0]))));
-  fs.writeFileSync(file, JSON.stringify(kept.concat(derived), null, 2) + "\n");
-  console.log("templates.json now has " + (kept.length + derived.length) + " templates.");
+  // --out <file>: write the result there instead (tools/make-examples.js takes only the descriptions from it).
+  const outFile = args.includes("--out") ? path.resolve(args[args.indexOf("--out") + 1]) : file;
+  fs.writeFileSync(outFile, JSON.stringify(kept.concat(derived), null, 2) + "\n");
+  console.log(path.basename(outFile) + " now has " + (kept.length + derived.length) + " templates.");
 }
 
 if (require.main === module) main();
-module.exports = { derive, codeNumbers, substituteNumbers, markExampleOutputs };
+module.exports = { derive, codeNumbers, substituteNumbers, markExampleOutputs, markExampleLinesForTest: markExampleLines };

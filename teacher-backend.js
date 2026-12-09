@@ -11,7 +11,8 @@
   const enabled = !!(config.BACKEND_ENABLED && config.SUPABASE_URL && config.SUPABASE_ANON_KEY);
   if (!enabled) { self.TeacherBackend = { enabled: false }; return; }
 
-  const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js";
+  // The sign-in code (supabase-js 2.49.4): this site's copy first, then the CDN. The same file, so the same hash.
+  const SUPABASE_JS = ["vendor/supabase/supabase.min.js", "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"];
   const SUPABASE_JS_SRI = "sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil";
   const CLASS_KEY = "pyPractice.teacherClass.v1"; // the class last chosen (this browser only)
   const ENDING_SOON_DAYS = 30;
@@ -48,13 +49,20 @@
   function loadSupabase() {
     return new Promise((resolve, reject) => {
       if (self.supabase) return resolve(self.supabase);
-      const s = document.createElement("script");
-      s.src = SUPABASE_JS;
-      s.integrity = SUPABASE_JS_SRI;
-      s.crossOrigin = "anonymous";
-      s.onload = () => resolve(self.supabase);
-      s.onerror = () => reject(new Error("Couldn't load the sign-in code. Check your internet connection."));
-      document.head.appendChild(s);
+      const from = (i) => {
+        const s = document.createElement("script");
+        s.src = SUPABASE_JS[i];
+        s.integrity = SUPABASE_JS_SRI;
+        s.crossOrigin = "anonymous";
+        s.onload = () => resolve(self.supabase);
+        s.onerror = () => {
+          s.remove();
+          if (i + 1 < SUPABASE_JS.length) from(i + 1);
+          else reject(new Error("Couldn't load the sign-in code. Check your internet connection."));
+        };
+        document.head.appendChild(s);
+      };
+      from(0);
     });
   }
 
@@ -727,8 +735,8 @@
     return r.body;
   }
 
-  // Exam Mode (teacher-api set_exam_mode, exam_overview and exam_student_detail, migration 0021; exam-server.js on the
-  // server). Each returns the reply's body, or { error, problem }.
+  // Exam Mode (teacher-api set_exam_mode, exam_overview and exam_student_detail, migration 0021; exam_reports and
+  // exam_report_done, migration 0023; exam-server.js on the server). Each returns the reply's body, or { error, problem }.
   const OLD_SERVER_EXAM = "Exam Mode's class page needs the newest version of the server. It will work once the server has been updated.";
   async function examCall(action, body) {
     const r = await teacherApi(action, body);
@@ -744,6 +752,8 @@
   }
   const examOverview = (classId) => examCall("exam_overview", { class_id: classId });
   const examStudentDetail = (classId, studentId) => examCall("exam_student_detail", { class_id: classId, student_id: studentId });
+  const examReports = (classId) => examCall("exam_reports", { class_id: classId });
+  const examReportDone = (classId, reportId, done) => examCall("exam_report_done", { class_id: classId, report_id: reportId, done });
 
   const leaderboards = () => (current ? boardsCall("leaderboards", { class_id: current.id }) : Promise.resolve({ error: "Choose a class first." }));
   const leaderboardsAll = () => boardsCall("leaderboards_all", {});
@@ -814,7 +824,7 @@
     teacherName: () => myName,
     certificatesForClass, certificatesForStudent, progressSummary,
     listHomework, createHomework, deleteHomework, homeworkReport, pasteFlagsForClass, reviewCandidates,
-    setExamMode, examOverview, examStudentDetail,
+    setExamMode, examOverview, examStudentDetail, examReports, examReportDone,
     copy, resetPin, removeStudent, renameStudent, changePassword, compareClasses, leaderboards, leaderboardsAll,
   };
 })();

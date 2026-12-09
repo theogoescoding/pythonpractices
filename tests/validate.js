@@ -401,6 +401,42 @@ for (let i = 0; i + 1 < UNIT_IDS.length; i++) {
 for (const t of practiceTasks) check(templates.some((tpl) => tpl.derived && tpl.source === t.id), `${t.id}: needs a template derived from it (run node tools/derive-templates.js)`);
 check(!templates.some((tpl) => tpl.derived && taskById[tpl.source] && (taskById[tpl.source].tags || []).includes("placement")), "Placement tasks have no templates");
 
+// ---------- Task descriptions in the style guide's layout (prompt 31) ----------
+// For the units and tasks already rewritten (tools/audit-task-style.js CONVERTED), every bank task and every template
+// variant made above: the style rules pass (less the listed exceptions); no hidden test's output or inputs are shown;
+// no code span ends with a space (a label is written `Total:`, not `Total: `); every "Example:" line is the example
+// test (its typed values are that test's inputs, in order, and it prints that test's output) or an example made by
+// running the task's own solution on new inputs (D1), checked here by running it again; every placeholder and
+// example marker is filled in.
+{
+  const Style = require(path.join(ROOT, "tools", "audit-task-style.js"));
+  const Examples = require(path.join(ROOT, "tools", "make-examples.js"));
+  const sameList = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+  const items = tasks.filter((t) => Style.converted(t)).concat(variants.filter((v) => Style.converted(v)));
+  // The examples that need a run: those whose inputs are not the example test's.
+  const runs = [];
+  for (const t of items) for (const e of Examples.parseExamples(t.description)) {
+    if (e.ok && !sameList(e.typed, (t.tests[0] || { inputs: [] }).inputs)) runs.push({ code: t.solution, inputs: e.typed });
+  }
+  const got = new Map();
+  runPython(runs).forEach((r, k) => got.set(JSON.stringify([runs[k].code, runs[k].inputs]), r.error || r.inputsLeft ? null : r.output));
+  const ran = (code, inputs) => (got.has(JSON.stringify([code, inputs])) ? got.get(JSON.stringify([code, inputs])) : null);
+  // Examples that name the calls the program makes (prompt 33, the Functions units): run each again to check them.
+  const callJobs = [];
+  for (const t of items) for (const e of Examples.parseExamples(t.description)) if (e.ok && e.calls) callJobs.push({ code: t.solution, inputs: e.typed });
+  const callGot = new Map();
+  if (callJobs.length) Examples.callsOf(callJobs).forEach((r, k) => callGot.set(JSON.stringify([callJobs[k].code, callJobs[k].inputs]), r.error ? null : Examples.callsText(r.calls)));
+  const callsRan = (code, inputs) => (callGot.has(JSON.stringify([code, inputs])) ? callGot.get(JSON.stringify([code, inputs])) : null);
+  let bad = 0;
+  for (const t of items) {
+    const name = t.generated ? "variant " + t.id : t.id;
+    const problems = Examples.descriptionProblems(t, ran, callsRan).concat(Style.unexpectedFails(t).map((f) => "breaks style rule " + f + " (" + Style.RULES.find((r) => r.id === f).label + ")"));
+    for (const p of problems) { bad++; check(false, `${name}: description: ${p}`); }
+  }
+  check(items.length >= 41 + 48 * MIN_DIFFERENT_VARIANTS && !bad,
+    `Task descriptions in the style guide's layout (${Style.CONVERTED.units.join(", ")} and ${Style.CONVERTED.tasks.join(", ")}): ${items.length} bank tasks and variants checked, ${runs.length} examples made by running the solution`);
+}
+
 // ---------- Run every reference solution against its own tests ----------
 const jobs = [];
 const meta = [];
@@ -697,6 +733,7 @@ const TEXT_PAIRS = [
   ["link", "bg"], ["link", "card"], ["primary-text", "primary"],
   ["pass", "pass-bg"], ["pass", "card"], ["fail", "fail-bg"], ["fail", "card"], ["on-danger", "fail"],
   ["on-type", "fill"], ["on-type", "parsons"], ["on-type", "predict"], ["on-type", "write"], ["on-type", "trace"],
+  ["on-exam", "exam"], ["exam-ink", "card"], ["exam-ink", "bg"], // Exam Mode (EM1)
   ["tok-k", "code-bg"], ["tok-s", "code-bg"], ["tok-n", "code-bg"], ["tok-c", "code-bg"], ["tok-f", "code-bg"],
 ];
 function luminance(hex) {

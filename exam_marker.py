@@ -42,6 +42,12 @@
 # Content batch 3 (B7, B9): calls_given with args / argFromInput, assigns_call, computes_with_params, prints_param and
 # no_input_in_function; any call written the wrong way round (vat(40) = tax); repairs for a space in a def name and a
 # given function called without brackets (vat 40).
+# 2026 paper (decision 42): a total can be output inside the loop or after it where the question doesn't demand after
+# (prints_result); a loop one item too far or too short over an array is marked as the right loop, with a note
+# (offByOne); closing a file is never a mark (closeNote); a file name with one quote missing is read as unquoted; the
+# three outcomes of a comparison follow through on the student's own counts (outcomes_follow); and the rules for the
+# three new questions (counts_filled, prints_counts, compares_counts, adds_only_valid, multiplies_inputs,
+# opens_before_write, writes_result).
 # Marks a student's Python answer against one question from exam-mode.json, one mark point at a time.
 # Runs in local Python next to harness.py (import harness) and in Pyodide too (worker.js loads it after harness.py).
 #
@@ -215,6 +221,17 @@ def _repair_wrong_way(src):
             names.append(m.group(3))
         out.append(line)
     return "\n".join(out), names
+
+
+# open("guests.txt, "r") or open(guests.txt", "r") (decision 42): one quote of the file name missing. Python can't read
+# it, so the lone quote is taken off: the name is then unquoted, which loses the mark for opening the file (once) and
+# nothing else.
+_HALF_QUOTE = re.compile(r"""(\bopen\(\s*)(?:["']([A-Za-z_]\w*\.[A-Za-z]\w*)(?=\s*[,)])|([A-Za-z_]\w*\.[A-Za-z]\w*)["'](?=\s*[,)]))""")
+
+
+def _repair_half_quote(src):
+    out = _HALF_QUOTE.sub(lambda m: m.group(1) + (m.group(2) or m.group(3)), src)
+    return out, out != src
 
 
 def _wrong_way_lines(code):
@@ -532,6 +549,10 @@ def _program(src, question, test, tree):
         parts.append("__exam_dump('ret', " + call["name"] + "(" + args + "))\n")
     for name in (test.get("expectVars") or {}):
         parts.append("if " + repr(name) + " in globals():\n    __exam_dump(" + repr("var:" + name) + ", globals()[" + repr(name) + "])\n")
+    if test.get("expectFiles"):
+        # Decision 42: closing isn't marked, so what was written to a file left open still counts.
+        parts.append("for __exam_v in list(globals().values()):\n    if type(__exam_v).__name__ == 'TextIOWrapper' and not __exam_v.closed:\n"
+                     "        __exam_v.flush()\n")
     for fname in (test.get("expectFiles") or {}):
         parts.append("try:\n    with open(" + repr(fname) + ") as __exam_f:\n        __exam_dump(" + repr("file:" + fname) +
                      ", __exam_f.read())\nexcept OSError:\n    pass\n")
@@ -769,6 +790,131 @@ def _range_count(call):
         return None
 
 
+def _loop_set_names(loop):
+    """Names given a new value inside a loop (a total, a count, a highest and the name with it)."""
+    out = set()
+    for n in ast.walk(loop):
+        if isinstance(n, ast.Assign):
+            out |= {t.id for t in n.targets if isinstance(t, ast.Name) and not _contains_input(n.value)}
+        elif isinstance(n, ast.AugAssign) and isinstance(n.target, ast.Name):
+            out.add(n.target.id)
+    return out
+
+
+def _counters(tree):
+    """Names that count: added to inside a loop, or set to 0 at the top of the program."""
+    names = {n for s in tree.body for n, v in _constant_assigns(s) if _same_value(v, 0)}
+    for loop in _loops(tree):
+        names |= {_update_target(u) for u in ast.walk(loop) if _is_add_update(u)}
+    return names
+
+
+def _last_lines_ok(test, r):
+    """The expected numbers and text are in the last lines output, so a total shown every time round the loop is judged on
+    its final value. A print inside an if shows nothing when nothing matches: that is right when every number is 0."""
+    lines = [x for x in (r["output"] or "").split("\n") if x.strip()]
+    want = [float(e) for e in test.get("expectNumbers", [])]
+    if not lines:
+        return bool(want) and all(e == 0 for e in want) and not test.get("expectText")
+    tail = "\n".join(lines[-max(1, len(want), len(test.get("expectText", []))):])
+    nums = _numbers(tail)
+    if any(e not in nums for e in want):
+        return False
+    return _text_ok(test, dict(r, output=tail))
+
+
+def _item_test(test, item):
+    """Which branch of `if test:` runs for a filled slot: "body", "orelse" or None (the test isn't about "")."""
+    if item(test):
+        return "body"
+    if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not) and item(test.operand):
+        return "orelse"
+    if not (isinstance(test, ast.Compare) and len(test.ops) == 1):
+        return None
+    a, b, op = test.left, test.comparators[0], test.ops[0]
+    for x, y in ((a, b), (b, a)):
+        if item(x) and isinstance(y, ast.Constant) and y.value == "":
+            return "body" if isinstance(op, ast.NotEq) else "orelse" if isinstance(op, ast.Eq) else None
+    if isinstance(a, ast.Call) and isinstance(a.func, ast.Name) and a.func.id == "len" and a.args and item(a.args[0]) and _is_constant(b):
+        k = ast.literal_eval(b)
+        if (isinstance(op, ast.Gt) and k == 0) or (isinstance(op, ast.GtE) and k == 1) or (isinstance(op, ast.NotEq) and k == 0):
+            return "body"
+        if isinstance(op, ast.Eq) and k == 0:
+            return "orelse"
+    return None
+
+
+def _filled_counters(tree, name):
+    """The counters that go up only for the filled slots ("" skipped) of the array `name`."""
+    each = {t for loop in _loops(tree) if isinstance(loop, ast.For) and isinstance(loop.iter, ast.Name) and loop.iter.id == name
+            for t in _names_in(loop.target)}
+
+    def item(e):
+        if isinstance(e, ast.Subscript):
+            return isinstance(e.value, ast.Name) and e.value.id == name
+        return isinstance(e, ast.Name) and e.id in each
+    found = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.If) and _inside_loop(tree, n):
+            branch = _item_test(n.test, item)
+            if branch:
+                found |= {_update_target(u) for s in getattr(n, branch) for u in ast.walk(s) if _is_add_update(u)}
+    return found
+
+
+def _input_products(tree, ops=(ast.Mult,)):
+    """(the calculations that use two inputs, the names that hold one)."""
+    ivars = set(_input_vars(tree))
+
+    def values(e):
+        return (_names_in(e) & ivars) | ({"input()"} if _contains_input(e) else set())
+    calcs = [b for b in ast.walk(tree) if isinstance(b, ast.BinOp) and isinstance(b.op, ops) and values(b.left) and values(b.right)
+             and len(values(b.left) | values(b.right)) >= (1 if _contains_input(b) else 2)]
+    held = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and any(x is c for c in calcs for x in ast.walk(n.value))
+            for t in n.targets if isinstance(t, ast.Name)}
+    return calcs, held
+
+
+def _write_calls(tree):
+    return [c for c in ast.walk(tree) if isinstance(c, ast.Call) and (
+        (isinstance(c.func, ast.Attribute) and c.func.attr in ("write", "writelines")) or
+        (isinstance(c.func, ast.Name) and c.func.id == "print" and any(k.arg == "file" for k in c.keywords)))]
+
+
+def _outcomes_follow(tree, messages):
+    """The if (after the loop) comparing two of the student's own counts or totals, run on its own with made-up values:
+    first bigger, second bigger, equal must each show their own message. So a right comparison keeps the mark when the
+    counting before it is wrong (decision 21's follow-through). "First" is the one given a value first in the program."""
+    counters = _counters(tree)
+    order = []
+    for n in sorted((x for x in ast.walk(tree) if isinstance(x, (ast.Assign, ast.AugAssign))), key=lambda x: (x.lineno, x.col_offset)):
+        for t in (n.targets if isinstance(n, ast.Assign) else [n.target]):
+            for x in ast.walk(t):
+                if isinstance(x, ast.Name) and x.id not in order:
+                    order.append(x.id)
+    for n in tree.body:
+        if not isinstance(n, ast.If):
+            continue
+        used = set()
+        for sub in ast.walk(n):
+            if isinstance(sub, ast.If):
+                used |= _names_in(sub.test)
+        pair = [v for v in order if v in used and v in counters]
+        if len(pair) != 2 or used != set(pair):
+            continue
+        ok = True
+        for k, (x, y) in enumerate(((7, 3), (3, 7), (5, 5))):
+            prog = "%s = %d\n%s = %d\n%s\n" % (pair[0], x, pair[1], y, ast.unparse(n))
+            r = _run_limited(prog, [], MAX_LINES)
+            out = _norm(r.get("output"))
+            if r.get("error") or _norm(messages[k]) not in out or any(_norm(m) in out for j, m in enumerate(messages) if j != k):
+                ok = False
+                break
+        if ok:
+            return True
+    return False
+
+
 def _rule(rule, chk, ctx):
     tree = ctx["tree"]
     runs = ctx["runs"]
@@ -815,6 +961,32 @@ def _rule(rule, chk, ctx):
                     if isinstance(c, ast.Compare) and any(isinstance(x, ast.Name) and x.id in ivars for x in ast.walk(c)):
                         return True
         return False
+    if rule == "compares_input_with_picked":
+        # An input compared with the thing picked at random (or something made from it), not with words[i].
+        def _random(node):
+            return any(_calls_named(node, f) for f in ("randint", "randrange", "choice"))
+        picked, grew = set(), True
+        while grew:
+            grew = False
+            for n in ast.walk(tree):
+                if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) \
+                        and n.targets[0].id not in picked \
+                        and (_random(n.value) or any(isinstance(x, ast.Name) and x.id in picked for x in ast.walk(n.value))):
+                    picked.add(n.targets[0].id)
+                    grew = True
+        ivars = set(_input_vars(tree))
+
+        def _typed(node):
+            return any(isinstance(x, ast.Name) and x.id in ivars for x in ast.walk(node))
+
+        def _shown(node):
+            return _random(node) or any(isinstance(x, ast.Name) and x.id in picked - ivars for x in ast.walk(node))
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Compare) and len(n.comparators) == 1 and isinstance(n.ops[0], (ast.Eq, ast.NotEq)):
+                a, b = n.left, n.comparators[0]
+                if (_typed(a) and _shown(b)) or (_typed(b) and _shown(a)):
+                    return True
+        return False
     if rule == "loop_contains_input_and_work":
         for loop in _loops(tree):
             if _contains_input(loop) and len(loop.body) >= 2:
@@ -845,6 +1017,117 @@ def _rule(rule, chk, ctx):
                 if nums.count(float(e)) != 1:
                     return False
         return True
+    # ----- 2026 paper (decision 42) -----
+    if rule == "prints_result":
+        # The result is output after the loop, or inside it (the question doesn't say after): the last value shown is
+        # the right one.
+        inside = any(_names_in(a) & _loop_set_names(loop) for loop in _loops(tree) for p in _print_calls(loop) for a in p.args)
+        if not (inside or _print_after_loop(tree) or (chk.get("text") and any(_print_calls(s) for s in tree.body))):
+            return False
+        if ctx.get("structure_only"):
+            return True
+        return all((not runs[t][0]["error"] or runs[t][0]["error"]["type"] in _LOOSE_ERRORS) and
+                   _last_lines_ok(ctx["test_by_id"][t], runs[t][0]) for t in tests)
+    if rule == "counts_filled":
+        # A separate count of the filled slots of each array, set to 0 before the loop and not reset inside it.
+        zero = {n for s in tree.body for n, v in _constant_assigns(s) if _same_value(v, 0)}
+        used = []
+        for name in chk["names"]:
+            good = [c for c in _filled_counters(tree, name) if c in zero and c not in used and
+                    not any(_reset_in(loop, c) for loop in _loops(tree))]
+            if not good:
+                return False
+            used.append(sorted(good)[0])
+        return True
+    if rule == "prints_counts":
+        # Two different counts are each output with words.
+        shown = set()
+        for p in _print_calls(tree):
+            if any(isinstance(x, ast.Constant) and isinstance(x.value, str) and x.value.strip() for a in p.args for x in ast.walk(a)):
+                shown |= {x for a in p.args for x in _names_in(a)}
+        return len(shown & _counters(tree)) >= 2
+    if rule == "compares_counts":
+        counters = _counters(tree)
+        for t in _tests_of_conditions(tree):
+            for c in (x for x in ast.walk(t) if isinstance(x, ast.Compare)):
+                if len({s.id for s in [c.left] + list(c.comparators) if isinstance(s, ast.Name)} & counters) >= 2:
+                    return True
+        return False
+    if rule == "outcomes_follow":
+        return _outcomes_follow(tree, chk["messages"])
+    if rule == "shows_totals":
+        # One print() shows the student's own result(s): at least `count` values set in a loop (or worked out from one),
+        # one of them a count (`of` "count": goes up by a number) or a total (`of` "total": goes up by a value). With
+        # `after`, that print isn't inside a loop; with `message`, it shows words too.
+        updates = [u for loop in _loops(tree) for u in ast.walk(loop)
+                   if (isinstance(u, ast.AugAssign) and isinstance(u.target, ast.Name)) or
+                   (isinstance(u, ast.Assign) and len(u.targets) == 1 and isinstance(u.targets[0], ast.Name) and
+                    _update_target(u) in _accumulated(u))]
+        by_number = lambda u: not (_names_in(u.value) - {_update_target(u)}) and not _contains_input(u.value)
+        mine = {_update_target(u) for u in updates if by_number(u) == (chk.get("of") == "count")}
+        shown = {n for loop in _loops(tree) for n in _loop_set_names(loop)}
+        for n in (x for x in ast.walk(tree) if isinstance(x, ast.Assign)):
+            if _names_in(n.value) & mine:
+                made = {t.id for t in n.targets if isinstance(t, ast.Name)}
+                shown |= made
+                mine |= made
+        for p in _print_calls(tree):
+            used = {x for a in p.args for x in _names_in(a)}
+            if chk.get("after") and _inside_loop(tree, p):
+                continue
+            if chk.get("message") and not any(isinstance(x, ast.Constant) and isinstance(x.value, str) for a in p.args for x in ast.walk(a)):
+                continue
+            if used & mine and len(used & shown) >= chk.get("count", 1):
+                return True
+        return False
+    if rule == "adds_only_valid":
+        # Something is added to a total in a loop, and a value just typed in is never added before it has been checked
+        # (by the loop's condition coming round again, or by an if).
+        ivars = set(_input_vars(tree))
+        unchecked = False
+
+        def uses_input(u):
+            return bool(_names_in(u.value) & ivars)
+        for s in tree.body:
+            if isinstance(s, (ast.For, ast.While)):
+                break
+            if any(_is_add_update(u) and uses_input(u) for u in [s]) or \
+                    (isinstance(s, ast.Assign) and not _contains_input(s) and _names_in(s.value) & ivars):
+                return False
+        added = False
+        for loop in _loops(tree):
+            unchecked = False
+            for s in loop.body:
+                if isinstance(s, ast.Assign) and _contains_input(s.value):
+                    unchecked = True
+                elif isinstance(s, ast.If) and _has_break(s) and _names_in(s.test) & ivars:
+                    unchecked = False
+                    added = added or any(_is_add_update(u) for u in ast.walk(s))
+                elif isinstance(s, ast.If):
+                    added = added or any(_is_add_update(u) for u in ast.walk(s))
+                elif _is_add_update(s):
+                    if unchecked and uses_input(s):
+                        return False
+                    added = True
+        return added
+    if rule == "multiplies_inputs":
+        return bool(_input_products(tree)[0])
+    if rule == "opens_before_write":
+        # The named file, in quote marks, is opened for writing on a line before anything is written.
+        writes = _write_calls(tree)
+        first = min((c.lineno for c in writes), default=None)
+        for c in _calls_named(tree, "open"):
+            if not (isinstance(c.func, ast.Name) and c.args and _is_constant(c.args[0]) and ast.literal_eval(c.args[0]) == chk["file"]):
+                continue
+            mode = c.args[1] if len(c.args) > 1 else next((k.value for k in c.keywords if k.arg == "mode"), None)
+            m = ast.literal_eval(mode) if mode is not None and _is_constant(mode) else None
+            if m is not None and m.replace("t", "").replace("+", "") in ("w", "a") and (first is None or c.lineno <= first):
+                return True
+        return False
+    if rule == "writes_result":
+        # What is written is something worked out from both inputs (any operator: the wrong one loses its own mark).
+        calcs, held = _input_products(tree, (ast.Mult, ast.Add, ast.Sub, ast.Div, ast.FloorDiv, ast.Pow, ast.Mod))
+        return any(_names_in(a) & held or any(x is b for b in calcs for x in ast.walk(a)) for c in _write_calls(tree) for a in c.args)
     # ----- EM4 -----
     if rule == "passes_tests":
         return all(_test_ok(ctx["test_by_id"][t], runs[t][0], runs[t][1]) for t in tests)
@@ -1620,7 +1903,8 @@ def _prepare(code, question):
     except SyntaxError:
         fixed, mv = _repair_missing_variable(src)
         fixed, ww = _repair_wrong_way(fixed)
-        named = (["missing-variable"] if mv else []) + (["wrong-way-round"] if ww else [])
+        fixed, hq = _repair_half_quote(fixed)
+        named = (["missing-variable"] if mv else []) + (["wrong-way-round"] if ww else []) + (["filename-quotes"] if hq else [])
         tree = None
         if named:
             try:
@@ -1823,6 +2107,15 @@ class _AddToConcat(ast.NodeTransformer):
         return node
 
 
+class _WriteStr(ast.NodeTransformer):
+    """f.write(x) -> f.write(str(x))."""
+    def visit_Call(self, node):
+        self.generic_visit(node)
+        if isinstance(node.func, ast.Attribute) and node.func.attr == "write" and len(node.args) == 1:
+            node.args = [ast.Call(func=ast.Name(id="str", ctx=ast.Load()), args=node.args, keywords=[])]
+        return node
+
+
 def _compares_uncast_input(tree):
     """A variable read straight from input() (no int()) is compared (== or !=) with a calculation (a + b), or with a
     variable assigned from one."""
@@ -1873,6 +2166,14 @@ def _runs_with_int_fallback(src, question, notes, tree=None):
         if _errors(s_runs) < _errors(runs):
             runs = s_runs
             notes.append("str-added")
+    # 3a2. Decision 42: a number written to a file with no str() (ERL's writeLine takes a number). Casting is ignored.
+    if tree is not None and any("write() argument must be str" in ((r[0].get("error") or {}).get("message") or "") for r in runs.values()):
+        t2 = ast.fix_missing_locations(_WriteStr().visit(copy.deepcopy(tree)))
+        wsrc = ast.unparse(t2)
+        w_runs = _run_all(wsrc, question, t2, int_mode="int" in notes)
+        if _errors(w_runs) < _errors(runs):
+            runs = w_runs
+            notes.append("str-added")
     # 3b. A cast that breaks on a text stop value: rerun without it (decision 34). Kept when it gets past every such
     #     crash without adding an error; any crash of that kind still left makes its points "check yourself" (3c).
     if tree is None:
@@ -1907,8 +2208,95 @@ def _check_tests(chk):
     return out
 
 
+class _OffByOne(ast.NodeTransformer):
+    """A loop over one of the question's arrays that runs one item too far or one short (range(len(x) + 1),
+    range(len(x) - 1), range(1, len(x)), while i <= len(x)) is rewritten to go over every item (decision 42)."""
+    def __init__(self, arrays):
+        self.arrays, self.far, self.short = arrays, False, False
+
+    def _end(self, e, name):
+        """e as the array's length plus k (len(name), or the number of items), else None."""
+        k = 0
+        if isinstance(e, ast.BinOp) and isinstance(e.op, (ast.Add, ast.Sub)) and _is_constant(e.right):
+            k = ast.literal_eval(e.right) * (1 if isinstance(e.op, ast.Add) else -1)
+            e = e.left
+        if isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "len" and e.args and \
+                isinstance(e.args[0], ast.Name) and e.args[0].id == name:
+            return k
+        if _is_constant(e) and isinstance(ast.literal_eval(e), int):
+            return ast.literal_eval(e) + k - self.arrays[name]
+        return None
+
+    def _indexed(self, loop, counters):
+        return [s.value.id for s in ast.walk(loop) if isinstance(s, ast.Subscript) and isinstance(s.value, ast.Name) and
+                s.value.id in self.arrays and isinstance(s.slice, ast.Name) and s.slice.id in counters]
+
+    def _len(self, name):
+        return ast.Call(func=ast.Name(id="len", ctx=ast.Load()), args=[ast.Name(id=name, ctx=ast.Load())], keywords=[])
+
+    def visit_For(self, node):
+        self.generic_visit(node)
+        it = node.iter
+        names = self._indexed(node, _names_in(node.target))
+        if not (names and isinstance(it, ast.Call) and isinstance(it.func, ast.Name) and it.func.id == "range" and 1 <= len(it.args) <= 2):
+            return node
+        start = it.args[0] if len(it.args) == 2 else ast.Constant(0)
+        k = self._end(it.args[-1], names[0])
+        if k is None or not _is_constant(start):
+            return node
+        lo = ast.literal_eval(start)
+        count = self.arrays[names[0]] + k - lo
+        # The last index used is one past the end (too far), or one item is never reached (short).
+        if (lo, k) in ((0, 1), (1, 1)):
+            self.far = True
+        elif (lo, k) in ((0, -1), (1, 0)) and count == self.arrays[names[0]] - 1:
+            self.short = True
+        else:
+            return node
+        node.iter = ast.Call(func=ast.Name(id="range", ctx=ast.Load()), args=[self._len(names[0])], keywords=[])
+        return node
+
+    def visit_While(self, node):
+        self.generic_visit(node)
+        t = node.test
+        if not (isinstance(t, ast.Compare) and len(t.ops) == 1 and isinstance(t.left, ast.Name)):
+            return node
+        names = self._indexed(node, {t.left.id})
+        if not names:
+            return node
+        k = self._end(t.comparators[0], names[0])
+        if k is None:
+            return node
+        last = k + (0 if isinstance(t.ops[0], ast.LtE) else -1 if isinstance(t.ops[0], ast.Lt) else -99)
+        if last == 0:
+            self.far = True
+        elif last == -2:
+            self.short = True
+        else:
+            return node
+        node.test = ast.Compare(left=t.left, ops=[ast.Lt()], comparators=[self._len(names[0])])
+        return node
+
+
+def _array_lengths(question):
+    """The lists the question's given code sets up, with how many items each has."""
+    ns = {}
+    try:
+        exec(question.get("given") or "", {}, ns)  # the question's own code, never the student's
+    except Exception:
+        return {}
+    return {k: len(v) for k, v in ns.items() if isinstance(v, list)}
+
+
 def mark_answer(code, question):
     src, tree, notes = _prepare(code, question)
+    if tree is not None and question.get("offByOne"):
+        fix = _OffByOne(_array_lengths(question))
+        fixed = fix.visit(copy.deepcopy(tree))
+        if fix.far or fix.short:
+            tree = ast.fix_missing_locations(fixed)
+            src = ast.unparse(tree)
+            notes += (["off-end"] if fix.far else []) + (["one-short"] if fix.short else [])
     if tree is None:
         points = [{"id": m["id"], "awarded": None, "status": "unsure", "reason": "does-not-parse",
                    "feedback": m["feedback"]} for m in question["markPoints"]]
@@ -1933,6 +2321,22 @@ def mark_answer(code, question):
         points.append({"id": m["id"], "awarded": results[m["id"]], "status": "auto", "reason": reason,
                        "feedback": m["feedback"]})
 
+    # 3b2. Decision 42 (A3): a comparison or output of the student's own totals keeps its mark when it is only wrong
+    #      because the totals are: `ownTotals` says how to tell (sensible). The mistake is then in the counting, so it is
+    #      the counting mark (`lose`) that goes, unless one of the `counting` marks is lost already.
+    by_id = {p["id"]: p for p in points}
+    for p, m in zip(points, question["markPoints"]):
+        own = m.get("ownTotals")
+        if not own or p["awarded"] != 0:
+            continue
+        ctx["structure_only"] = False
+        # Only when a test's expected result really is missing: right totals shown in the wrong place aren't this.
+        wrong = any(not _test_ok(ctx["test_by_id"][t], runs[t][0], runs[t][1]) for t in _check_tests(m["check"]))
+        if not wrong or not _check(own["sensible"], ctx):
+            continue
+        p.update({"awarded": 1, "reason": "own-totals"})
+        if all(by_id[i]["awarded"] == 1 for i in own["counting"]):
+            by_id[own["lose"]].update({"awarded": 0, "reason": "wrong-total"})
     # 3c. A cast on a text stop value that the rerun couldn't get past: a point lost on a test that crashed that way is
     #     "check yourself", not a lost mark (decision 34).
     if "cast-unsure" in notes:
@@ -1960,6 +2364,9 @@ def mark_answer(code, question):
     #    question asks for it (newlineNote), the answer gets a note to add "\n" in Python.
     if question.get("newlineNote") and _write_without_newline(tree):
         notes.append("write-newline")
+    # 7. Decision 42 (2026 scheme: no marks for closing a file): a file opened and never closed gets a note, no more.
+    if question.get("closeNote") and _calls_named(tree, "open") and not _rule("closes_file", {}, ctx):
+        notes.append("no-close")
     total = sum(p["awarded"] or 0 for p in points)
     return {"points": points, "total": total, "max": question["marks"], "notes": notes}
 

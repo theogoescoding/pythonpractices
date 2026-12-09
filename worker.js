@@ -2,7 +2,16 @@
 // The main page terminates this worker if a run takes too long
 // (e.g. an infinite loop), then starts a fresh one.
 
-const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+// Python (Pyodide v0.26.4) is served by this site, from pyodide/, so a school filter that blocks the CDN doesn't stop
+// it. The path is worked out from the worker's own address, so it works at any address the site is served from. If our
+// copy can't be loaded, the same version is fetched from the CDN. To change version, see README ("Hosted files").
+const PYODIDE_URL = new URL("pyodide/", self.location.href).href;
+const PYODIDE_CDN_URL = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+
+async function loadPython(from) {
+  importScripts(from + "pyodide.js");
+  return loadPyodide({ indexURL: from });
+}
 
 let runCodeJson = null;
 let runCodeLimitedJson = null;
@@ -11,8 +20,12 @@ let markAnswerJson = null; // Exam Mode (exam_marker.py), loaded after harness.p
 let checkStepJson = null;
 
 async function init() {
-  importScripts(PYODIDE_URL + "pyodide.js");
-  const pyodide = await loadPyodide({ indexURL: PYODIDE_URL });
+  let pyodide;
+  try {
+    pyodide = await loadPython(PYODIDE_URL);
+  } catch (e) {
+    pyodide = await loadPython(PYODIDE_CDN_URL);
+  }
   const response = await fetch("harness.py");
   if (!response.ok) throw new Error("Could not load harness.py");
   pyodide.runPython(await response.text());

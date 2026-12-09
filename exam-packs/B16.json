@@ -1888,19 +1888,17 @@
     {
      "id": "MP5",
      "block": "B11",
-     "text": "Outputs the name after the loop",
-     "feedback": "Show the name once, after the loop: print(best).",
+     "text": "Outputs the name",
+     "feedback": "Show the name of the top seller: print(best). Below the loop is best, so it shows once.",
      "check": {
       "kind": "test",
-      "rule": "prints_text",
+      "rule": "prints_result",
       "tests": [
        "a",
        "b",
        "c"
       ],
-      "structure": {
-       "rule": "prints_after_loop"
-      }
+      "text": true
      },
      "followThroughOn": [
       "MP2",
@@ -1912,7 +1910,8 @@
    "guidance": [
     ">= is fine as well as > (the question doesn't say what happens in a tie, and the tests have none).",
     "Starting highest at 0 is fine: sales can't be negative.",
-    "The tests swap in other arrays, with the top seller first, in the middle and last."
+    "The tests swap in other arrays, with the top seller first, in the middle and last.",
+    "The question doesn't say \"after the loop\", so an output inside the loop earns MP5 when the last name shown is the top seller's (decision 42)."
    ],
    "testAnswers": [
     {
@@ -1976,10 +1975,10 @@
       "MP2": 1,
       "MP3": 1,
       "MP4": 1,
-      "MP5": 0
+      "MP5": 1
      },
-     "total": 4,
-     "what": "Outputs inside the loop, every time round"
+     "total": 5,
+     "what": "Output inside the loop: accepted, as the question doesn't say after the loop"
     },
     {
      "id": "T",
@@ -2084,11 +2083,11 @@
     {
      "id": "MP3",
      "block": "B16",
-     "text": "Outputs once after the loop",
-     "feedback": "Show the lowest once, after the loop: print(lowest).",
+     "text": "Outputs the lowest",
+     "feedback": "Show the lowest: print(lowest). Below the loop is best, so it shows once.",
      "check": {
       "kind": "test",
-      "rule": "prints_expected_once_after_loop",
+      "rule": "prints_result",
       "tests": [
        "a",
        "b",
@@ -2102,7 +2101,8 @@
     }
    ],
    "guidance": [
-    "Starting at 0 is wrong: when every day is above 0 (one test is 9 to 15), 0 is never beaten. It loses MP1; MP3 follows through."
+    "Starting at 0 is wrong: when every day is above 0 (one test is 9 to 15), 0 is never beaten. It loses MP1; MP3 follows through.",
+    "The question doesn't say \"after the loop\", so MP3 is also earned by an output inside the loop, as long as the last value shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -2156,10 +2156,10 @@
      "expected": {
       "MP1": 1,
       "MP2": 1,
-      "MP3": 0
+      "MP3": 1
      },
-     "total": 2,
-     "what": "Outputs inside the loop, 7 times"
+     "total": 3,
+     "what": "Output inside the loop: accepted, as the question doesn't say after the loop"
     }
    ],
    "extraChecks": [],
@@ -2180,7 +2180,7 @@
    "text": "> and >= are both accepted unless the question says which of the tied values wins (Spelling champion and Science fair do: the first)."
   },
   {
-   "text": "Top seller: the name updated outside the if loses MP4 only; MP5 follows through on the code (a print after the loop). Outputting inside the loop loses MP5."
+   "text": "Top seller: the name updated outside the if loses MP4 only; MP5 follows through on the code (a print after the loop). Outputting inside the loop keeps MP5 when the last name shown is right (decision 42; Coldest day is the same)."
   },
   {
    "text": "Outputs \"after the loop\" (Fastest lap MP4) is marked on the code: a print after the loop and none inside it."

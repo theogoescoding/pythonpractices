@@ -1,0 +1,3 @@
+Pyodide 0.26.4, unmodified, from https://cdn.jsdelivr.net/pyodide/v0.26.4/full/ (the same files as the npm package pyodide@0.26.4).
+Licence: Mozilla Public License 2.0. Source: https://github.com/pyodide/pyodide/tree/0.26.4
+It includes CPython and other software under their own licences.

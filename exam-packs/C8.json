@@ -4394,13 +4394,13 @@
      "id": "MP6",
      "block": "B11",
      "text": "Output in a message",
-     "feedback": "After the loop, show the total with words: print(\"People on that date:\", total).",
+     "feedback": "Show the total with words: print(\"People on that date:\", total). Below the loop is best.",
      "check": {
       "kind": "test",
       "rule": "all",
       "checks": [
        {
-        "rule": "prints_expected_once_after_loop",
+        "rule": "prints_result",
         "tests": [
          "a",
          "b",
@@ -4416,7 +4416,7 @@
        "rule": "all",
        "checks": [
         {
-         "rule": "prints_expected_once_after_loop"
+         "rule": "prints_result"
         },
         {
          "rule": "prints_message"
@@ -4430,13 +4430,28 @@
       "MP3",
       "MP4",
       "MP5"
-     ]
+     ],
+     "ownTotals": {
+      "counting": [
+       "MP2",
+       "MP3",
+       "MP4",
+       "MP5"
+      ],
+      "lose": "MP4",
+      "sensible": {
+       "rule": "shows_totals",
+       "of": "total",
+       "message": true
+      }
+     }
     }
    ],
    "guidance": [
     "The tests swap in other tables: a match in the first and last row, three matches, and a date that isn't there (total 0).",
     "for row in sessions: with row[0] and row[1] is fine.",
-    "int() is needed: the table holds text (2023 6(f)(ii)). A missing int() on the date input doesn't matter: it is text."
+    "int() is needed: the table holds text (2023 6(f)(ii)). A missing int() on the date input doesn't matter: it is text.",
+    "The question doesn't say \"after the loop\", so MP6 is also earned by an output inside the loop, as long as the last value shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -4580,11 +4595,24 @@
       "MP3": 1,
       "MP4": 1,
       "MP5": 1,
-      "MP6": 0
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Output inside the loop: accepted, as the question doesn't say after the loop"
+    },
+    {
+     "id": "FT",
+     "code": "date = input(\"Enter a date: \")\ntotal = 0\nfor i in range(7):\n    if sessions[i][0] == date:\n        total = total + int(sessions[i][1]) + 1\nprint(\"People on that date:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1,
+      "MP6": 1
      },
      "total": 5,
-     "what": "The total shown inside the loop, every row",
-     "mistake": "printed-in-loop"
+     "what": "The counting is wrong but the comparison or output of the student's own result is right: it loses MP4 only (decision 21)"
     }
    ],
    "extraChecks": [],
@@ -4763,10 +4791,10 @@
      "id": "MP5",
      "block": "B11",
      "text": "Output",
-     "feedback": "After the loop, show the total: print(\"Total sales:\", total).",
+     "feedback": "Show the total: print(\"Total sales:\", total). Below the loop is best.",
      "check": {
       "kind": "test",
-      "rule": "prints_expected_once_after_loop",
+      "rule": "prints_result",
       "tests": [
        "a",
        "b",
@@ -4784,7 +4812,8 @@
    "guidance": [
     "The table here holds numbers (the brief's mark points have no int() mark), so no casting is needed.",
     "for s in sales[shop]: is fine for MP1, MP2 and MP3.",
-    "Ignore a missing int() on the shop number."
+    "Ignore a missing int() on the shop number.",
+    "The question doesn't say \"after the loop\", so MP5 is also earned by an output inside the loop, as long as the last value shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -4890,11 +4919,10 @@
       "MP2": 1,
       "MP3": 1,
       "MP4": 1,
-      "MP5": 0
+      "MP5": 1
      },
-     "total": 4,
-     "what": "The total shown inside the loop, every day",
-     "mistake": "printed-in-loop"
+     "total": 5,
+     "what": "Output inside the loop: accepted, as the question doesn't say after the loop"
     }
    ],
    "extraChecks": [],
@@ -5082,7 +5110,19 @@
       "MP2",
       "MP4",
       "MP5"
-     ]
+     ],
+     "ownTotals": {
+      "counting": [
+       "MP4",
+       "MP5"
+      ],
+      "lose": "MP5",
+      "sensible": {
+       "rule": "shows_totals",
+       "of": "count",
+       "after": true
+      }
+     }
     }
    ],
    "guidance": [
@@ -5222,6 +5262,20 @@
      "total": 5,
      "what": "The count shown inside the loop, with every free room",
      "mistake": "printed-in-loop"
+    },
+    {
+     "id": "FT",
+     "code": "free = 0\nfor i in range(10):\n    if rooms[i][1] == \"no\":\n        print(rooms[i][0])\n        free = free + 2\nprint(\"Free rooms:\", free)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "The counting is wrong but the comparison or output of the student's own result is right: it loses MP5 only (decision 21)"
     }
    ],
    "extraChecks": [],
@@ -5246,6 +5300,9 @@
   },
   {
    "text": "\"Loops over every row\" is judged on the code: range(n rows), len(table), or a for-each over the table. range(2) (the number of columns) loses it."
+  },
+  {
+   "text": "2026 (decision 42): Club sessions and Sales table accept the total output inside the loop or after it. Bookings (\"then outputs\") keeps its rule."
   }
  ]
 }

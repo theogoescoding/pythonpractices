@@ -1791,7 +1791,20 @@
      "followThroughOn": [
       "MP1",
       "MP3"
-     ]
+     ],
+     "ownTotals": {
+      "counting": [
+       "MP1",
+       "MP2",
+       "MP3"
+      ],
+      "lose": "MP3",
+      "sensible": {
+       "rule": "shows_totals",
+       "of": "total",
+       "after": true
+      }
+     }
     }
    ],
    "guidance": [
@@ -1886,6 +1899,18 @@
      },
      "total": 3,
      "what": "The total shown inside the loop, every day, not once after it"
+    },
+    {
+     "id": "FT",
+     "code": "total = 0\nfor day in range(7):\n    steps = int(input(\"Steps today: \"))\n    total = total + steps + 1\nprint(\"Total steps:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The counting is wrong but the comparison or output of the student's own result is right: it loses MP3 only (decision 21)"
     }
    ],
    "extraChecks": [],
@@ -2017,11 +2042,11 @@
     {
      "id": "MP4",
      "block": "B6",
-     "text": "Outputs the count, once, after the loop",
-     "feedback": "Show the count once, after the loop: print(count).",
+     "text": "Outputs the count",
+     "feedback": "Show the count: print(count). Below the loop is best, so it shows once.",
      "check": {
       "kind": "test+code",
-      "rule": "prints_expected_once_after_loop",
+      "rule": "prints_result",
       "tests": [
        "main",
        "ends",
@@ -2032,13 +2057,26 @@
       "MP1",
       "MP2",
       "MP3"
-     ]
+     ],
+     "ownTotals": {
+      "counting": [
+       "MP1",
+       "MP2",
+       "MP3"
+      ],
+      "lose": "MP3",
+      "sensible": {
+       "rule": "shows_totals",
+       "of": "count"
+      }
+     }
     }
    ],
    "guidance": [
     "The marks are given: the tests swap in other arrays (passes only at both ends; 49, 50 and 51), so the first and last items and the 50 boundary all count.",
     "for mark in marks, range(len(marks)), range(30) and while i < len(marks) are all fine.",
-    "count += 1 is fine."
+    "count += 1 is fine.",
+    "The question doesn't say \"after the loop\", so MP4 is also earned by an output inside the loop, as long as the last value shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -2145,12 +2183,13 @@
      "code": "count = 0\nfor i in range(1, 30):\n    if marks[i] >= 50:\n        count = count + 1\nprint(count)\n",
      "expected": {
       "MP1": 1,
-      "MP2": 0,
+      "MP2": 1,
       "MP3": 1,
       "MP4": 1
      },
-     "total": 3,
-     "what": "range(1, 30) misses the first mark (MP4 follows through)"
+     "total": 4,
+     "what": "range(1, 30) misses the first mark: one item short, accepted with a note",
+     "note": "one-short"
     },
     {
      "id": "X",
@@ -2175,10 +2214,35 @@
      },
      "total": 2,
      "what": "Never outputs the count, and > 50 leaves out 50: MP3 (judged on the code) and MP4 lost"
+    },
+    {
+     "id": "IL",
+     "code": "count = 0\nfor mark in marks:\n    if mark >= 50:\n        count = count + 1\n    print(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Output inside the loop: accepted, as the question doesn't say after the loop"
+    },
+    {
+     "id": "FT",
+     "code": "count = 0\nfor mark in marks:\n    if mark >= 50:\n        count = count + 2\nprint(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The counting is wrong but the comparison or output of the student's own result is right: it loses MP3 only (decision 21)"
     }
    ],
    "extraChecks": [],
-   "rung": 5
+   "rung": 5,
+   "offByOne": true
   },
   {
    "id": "B6-Q3",
@@ -2432,6 +2496,9 @@
   },
   {
    "text": "Read the ERL, Complete and Fix work as in B3. Complete, Cycling week: >= 0 is tagged update-always, because it counts a day with 0 km as a ride."
+  },
+  {
+   "text": "2026 (decision 42): Passes accepts the count output inside the loop or after it, and a loop one item too far or short is marked as correct with a note."
   }
  ]
 }

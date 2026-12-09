@@ -803,7 +803,7 @@
     if (!tb || !on) return;
     const chosen = (currentClass() || {}).id || null;
     if (chosen !== exClassId) { exClassId = chosen; exOverview = null; exBandOpen = null; closeExamDetail(); }
-    if (!exClassId) { $("ex-load").innerHTML = $("ex-rungs").innerHTML = $("ex-bands").innerHTML = ""; $("ex-packs").innerHTML = '<p class="small">Make a class first (Classes page).</p>'; $("ex-missed").innerHTML = ""; $("ex-help").innerHTML = ""; return; }
+    if (!exClassId) { $("ex-load").innerHTML = $("ex-rungs").innerHTML = $("ex-bands").innerHTML = $("ex-reports").innerHTML = ""; $("ex-packs").innerHTML = '<p class="small">Make a class first (Classes page).</p>'; $("ex-missed").innerHTML = ""; $("ex-help").innerHTML = ""; return; }
     if (fresh || exLoadedFor !== exClassId) loadExamOverview();
     else drawExamBands(); // the class's records may have arrived (or changed) since the list was drawn
   }
@@ -816,7 +816,9 @@
     $("ex-packs").innerHTML = '<p class="small">Loading…</p>';
     $("ex-missed").innerHTML = "";
     $("ex-help").innerHTML = "";
+    $("ex-reports").innerHTML = '<p class="small">Loading…</p>';
     await loadExamData();
+    loadExamReports(id);
     drawExamBands(); // the band list needs only the class's records (collect()) and the questions, not the server's overview
     const r = await tb.examOverview(id);
     if (exClassId !== id) return; // another class was chosen meanwhile
@@ -825,6 +827,37 @@
     exOverview = r;
     drawExamOverview();
   }
+  // Reported problems (teacher-api exam_reports, migration 0023): the chosen class's, newest first, with a Done tick.
+  const REPORT_KIND_TEXT = Object.fromEntries(EX.REPORT_KINDS);
+  async function loadExamReports(id) {
+    const r = await tb.examReports(id);
+    if (exClassId !== id) return;
+    const box = $("ex-reports");
+    if (r.error || r.ready === false) { box.innerHTML = '<p class="small">Reported problems need the newest version of the server. They will show once it has been updated.</p>'; return; }
+    if (!r.reports.length) { box.innerHTML = '<p class="small">No problems reported.</p>'; return; }
+    const where = (x) => "Exam level " + x.rung + (x.step != null ? (x.rung === 1 ? ", part " : ", step ") + x.step : "") + (x.version ? ", version " + x.version : "");
+    box.innerHTML = '<div class="table-wrap"><table class="ex-table ex-report-table"><thead><tr><th scope="col">Nickname</th><th scope="col">Question</th><th scope="col">Type</th><th scope="col">Note</th><th scope="col">Date</th><th scope="col">Done</th></tr></thead><tbody>' +
+      r.reports.map((x) => '<tr class="' + (x.done ? "ex-report-done" : "") + '"><th scope="row">' + esc(x.nickname) + '</th><td data-label="Question">' + esc(exQuestionName(x.question_id)) +
+        ' <span class="small">(' + esc(where(x)) + ')</span></td><td data-label="Type">' + esc(REPORT_KIND_TEXT[x.kind] || x.kind) + '</td><td data-label="Note" class="ex-report-note">' + (x.note ? esc(x.note) : "–") +
+        '</td><td data-label="Date">' + esc(when(x.at)) + '</td><td data-label="Done"><input type="checkbox" data-ex-report="' + x.id + '"' + (x.done ? " checked" : "") +
+        ' aria-label="' + esc("Done: " + x.nickname + ", " + exQuestionName(x.question_id)) + '"></td></tr>').join("") + "</tbody></table></div>" +
+      '<p id="ex-report-status" class="small problem" role="alert" hidden></p>';
+  }
+  $("ex-reports").addEventListener("change", async (e) => {
+    const box = e.target.closest("input[data-ex-report]");
+    if (!box) return;
+    box.disabled = true;
+    const r = await tb.examReportDone(exClassId, Number(box.dataset.exReport), box.checked);
+    box.disabled = false;
+    if (r.error) {
+      box.checked = !box.checked;
+      const s = $("ex-report-status");
+      s.textContent = r.error;
+      s.hidden = false;
+      return;
+    }
+    box.closest("tr").classList.toggle("ex-report-done", r.done);
+  });
   // How the class is doing: one line per band (teacher-data.js EXAM_BANDS, from EXAM_CUTS), from each student's latest score on each live exam set.
   // The Students page's tiles count the same rows (TD.examBandRows), so a band's count is the number of rows in its list.
   function drawExamBands() {
@@ -906,21 +939,22 @@
     const rank = (c) => (c.passed ? 6 : c.reached) * 1000 + (c.secured == null ? 0 : c.secured) * 2 + (c.best_pct == null ? -1 : c.best_pct) / 100;
     const cols = [{ key: "name", label: "Student", cmp: (a, b) => a.nickname.localeCompare(b.nickname) }].concat(packs.map((id) => ({ key: "pack:" + id, label: exPackName(id),
       cmp: (a, b) => rank(a.packs[id]) - rank(b.packs[id]) })),
-      [{ key: "mixed", label: "Mixed sets", cmp: (a, b) => (a.mixed_pct == null ? -1 : a.mixed_pct) - (b.mixed_pct == null ? -1 : b.mixed_pct) }]);
+      [{ key: "mixed", label: "Mixed sets", cmp: (a, b) => (a.mixed_pct == null ? -1 : a.mixed_pct) - (b.mixed_pct == null ? -1 : b.mixed_pct) },
+        { key: "paper", label: "Paper questions (self-marked)", cmp: (a, b) => (a.paper_count || 0) - (b.paper_count || 0) }]);
     const col = cols.find((c) => c.key === exSort.key) || cols[0];
     const rows = r.students.slice().sort((a, b) => exSort.dir * col.cmp(a, b) || a.nickname.localeCompare(b.nickname));
     const head = cols.map((c) => '<th scope="col"' + (c.key === exSort.key ? ' aria-sort="' + (exSort.dir === 1 ? "ascending" : "descending") + '"' : "") +
       '><button type="button" data-ex-sort="' + esc(c.key) + '">' + esc(c.label) + "</button></th>").join("");
     const group = '<tr class="ex-group"><td></td>' + (g.blocks.length ? '<th scope="colgroup" colspan="' + g.blocks.length + '">Building blocks</th>' : "") +
-      (g.together.length ? '<th scope="colgroup" colspan="' + g.together.length + '">Combinations</th>' : "") + "<td></td></tr>";
+      (g.together.length ? '<th scope="colgroup" colspan="' + g.together.length + '">Combinations</th>' : "") + "<td></td><td></td></tr>";
     $("ex-packs").innerHTML = !rows.length ? '<p class="small">No students in this class yet.</p>' :
       '<p class="small">Exam levels 1 to 4 are passed with 100% on an attempt (a student moves on after 3 attempts without it); exam level 5 is passed at 80% or more first time across 3 attempts, and an exam set is passed when exam level 5 is. The band is the exam set\'s secured score (two full questions at 80% or more first time), as on the student\'s card. Scroll sideways to see every exam set.</p>' +
       '<div class="table-wrap"><table class="ex-table ex-grid"><thead>' + group + "<tr>" + head + "</tr></thead><tbody>" + rows.map((s) =>
         '<tr><th scope="row"><button type="button" class="ex-name" data-ex-student="' + esc(s.nickname) + '">' + esc(s.nickname) + "</button></th>" +
         packs.map((id) => '<td data-label="' + esc(exPackName(id)) + '">' + exCell(s.packs[id], id) + "</td>").join("") +
-        '<td data-label="Mixed sets">' + exMixedCell(s) + "</td></tr>").join("") + "</tbody>" +
+        '<td data-label="Mixed sets">' + exMixedCell(s) + '</td><td class="num" data-label="Paper questions (self-marked)">' + (s.paper_count == null ? "–" : s.paper_count) + "</td></tr>").join("") + "</tbody>" +
       '<tfoot><tr><th scope="row">Class average</th>' + packs.map((id) => '<td data-label="' + esc(exPackName(id)) + '">' + exAverageCell(r.average[id]) + "</td>").join("") +
-      '<td data-label="Mixed sets">' + (r.mixed_average == null ? "–" : r.mixed_average + "%") + "</td></tr></tfoot></table></div>";
+      '<td data-label="Mixed sets">' + (r.mixed_average == null ? "–" : r.mixed_average + "%") + '</td><td data-label="Paper questions (self-marked)">–</td></tr></tfoot></table></div>';
 
     // The Exam leaderboard (EM3): what the class's students see in Exam Mode.
     $("ex-board").innerHTML = r.leaderboard ? examBoardsHtml(r.leaderboard) : '<p class="small">The Exam leaderboard needs the newest version of the server.</p>';
@@ -968,7 +1002,16 @@
     const mark = (p) => (p.awarded === 1 ? '<span class="em-mark em-yes" aria-hidden="true">✓</span><span class="visually-hidden">got: </span>'
       : p.awarded === 0 ? '<span class="em-mark em-no" aria-hidden="true">✗</span><span class="visually-hidden">missed: </span>'
         : '<span class="em-mark em-unsure" aria-hidden="true">?</span><span class="visually-hidden">not checked: </span>');
-    $("ex-detail").innerHTML = !r.attempts.length ? '<p class="small">No Exam Mode attempts yet.</p>' : '<ol class="ex-attempts">' + r.attempts.map((a) => {
+    const typed = r.attempts.filter((a) => !a.paper), paper = r.attempts.filter((a) => a.paper);
+    const paperHtml = !paper.length ? "" : "<h4>Paper practice (self-marked)</h4>" +
+      '<p class="small">Written on paper and marked by the student, so these aren\'t checked. They count towards homework, and nothing else on this page. ' + paper.length + " question" + (paper.length === 1 ? "" : "s") + ' done.</p><ol class="ex-attempts ex-paper">' +
+      paper.map((a) => {
+        const q = exQuestion(a.question_id);
+        const label = (pid) => { const mp = q && q.markPoints.find((x) => x.id === pid); return mp ? pid + ": " + mp.text : pid; };
+        return '<li class="ex-attempt"><p><strong>' + esc(exQuestionName(a.question_id)) + "</strong> · <strong>" + a.total + "/" + a.max + '</strong> · <span class="small">' + esc(when(a.at)) + "</span></p>" +
+          '<ul class="ex-points">' + a.points.map((p) => "<li>" + mark(p) + esc(label(p.id)) + "</li>").join("") + "</ul></li>";
+      }).join("") + "</ol>" + (typed.length ? "<h4>Answers typed on the site</h4>" : "");
+    $("ex-detail").innerHTML = !r.attempts.length ? '<p class="small">No Exam Mode attempts yet.</p>' : paperHtml + '<ol class="ex-attempts">' + typed.map((a) => {
       const q = exQuestion(a.question_id);
       const label = (pid) => { const mp = a.rung === 5 && q && q.markPoints.find((x) => x.id === pid); return mp ? pid + ": " + mp.text : pid; };
       return '<li class="ex-attempt"><p><strong>' + esc(exQuestionName(a.question_id)) + "</strong> · Exam level " + a.rung + ": " + esc(exRungName(a.pack_id, a.rung)) +

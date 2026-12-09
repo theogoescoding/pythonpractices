@@ -58,6 +58,22 @@
   {
    "id": "parallel-index",
    "text": "a parallel array read at the wrong index"
+  },
+  {
+   "id": "count-all-slots",
+   "text": "counting every slot, without skipping the empty ones (OCR 2026 7(f))"
+  },
+  {
+   "id": "one-array-only",
+   "text": "counting only one of the two arrays"
+  },
+  {
+   "id": "no-equal-case",
+   "text": "if and else only, so there is no message for equal counts"
+  },
+  {
+   "id": "wrong-compare",
+   "text": "comparing the wrong things (the arrays or their lengths) instead of the two counts"
   }
  ],
  "questions": [
@@ -424,7 +440,8 @@
        {
         "code": "    count = count + 1",
         "erl": "    count = count + 1",
-        "why": "Not inside the if, so every item is counted. Indent it under the if."
+        "why": "This isn't inside the if, so every item is counted, not only the ones that match.",
+        "mistake": "count-all-slots"
        }
       ]
      },
@@ -443,9 +460,10 @@
         "why": "Indented, it shows the count every time round. Show it once, after the loop."
        },
        {
-        "code": "print(count)",
-        "erl": "print(count)",
-        "why": "This shows the number with no words. Put it in a message."
+        "code": "if count > 3:\n    print(\"Mostly tall\")\nelse:\n    print(\"Mostly short\")",
+        "erl": "if count > 3 then\n    print(\"Mostly tall\")\nelse\n    print(\"Mostly short\")\nendif",
+        "mistake": "no-equal-case",
+        "why": "This doesn't show the count. As a comparison it also has no message for exactly 3."
        }
       ]
      }
@@ -471,21 +489,21 @@
       ]
      },
      {
-      "point": "MP2",
-      "a": "M",
-      "b": "S",
+      "point": "MP3",
+      "a": "G2",
+      "b": "I",
       "right": "a",
-      "mistake": "start-at-one",
+      "mistake": "item-as-index",
       "reasons": [
        {
-        "text": "A starts at index 0, the first item. B starts at 1, so the first item is never checked.",
+        "text": "A uses each height, x, directly. B uses a height (such as 8) as a position, heights[x], which is the wrong item or past the end.",
         "right": true
        },
        {
-        "text": "B, because the first item is item 1."
+        "text": "B, because you always need square brackets to read an array."
        },
        {
-        "text": "Both earn it: they both end at the last item."
+        "text": "Both earn it: they both loop over heights."
        }
       ]
      }
@@ -874,9 +892,10 @@
         "why": "Indented, it shows the count every time round. Show it once, after the loop."
        },
        {
-        "code": "print(count)",
-        "erl": "print(count)",
-        "why": "This shows the number with no words. Put it in a message."
+        "code": "if len(minutes) > count:\n    print(\"More\")",
+        "erl": "if minutes.length > count then\n    print(\"More\")\nendif",
+        "mistake": "wrong-compare",
+        "why": "This compares how many items the array has. The bullet asks you to show the count."
        }
       ]
      }
@@ -902,21 +921,21 @@
       ]
      },
      {
-      "point": "MP2",
+      "point": "MP1",
       "a": "M",
-      "b": "S",
+      "b": "R",
       "right": "a",
-      "mistake": "start-at-one",
+      "mistake": "count-reset",
       "reasons": [
        {
-        "text": "A starts at index 0, the first item. B starts at 1, so the first item is never checked.",
+        "text": "A sets the count to 0 once, before the loop. B sets it to 0 every time round, so the count is wiped.",
         "right": true
        },
        {
-        "text": "B, because the first item is item 1."
+        "text": "B, because the count must start at 0 for each day."
        },
        {
-        "text": "Both earn it: they both end at the last item."
+        "text": "Both earn it: they both set count to 0."
        }
       ]
      }
@@ -1242,9 +1261,9 @@
         "why": "Starting at 1 misses the first item, at index 0."
        },
        {
-        "code": "for i in range(len(sun) - 1):",
-        "erl": "for i = 0 to sun.length - 1 - 1",
-        "why": "This stops before the last item. range(len(sun)) already ends at the last index."
+        "code": "for i in range(len(rain)):",
+        "mistake": "one-array-only",
+        "why": "This goes through a different array. When a question gives two arrays, count each one you are asked about."
        }
       ]
      },
@@ -1333,21 +1352,21 @@
       ]
      },
      {
-      "point": "MP2",
-      "a": "M",
-      "b": "S",
-      "right": "a",
-      "mistake": "start-at-one",
+      "point": "MP5",
+      "a": "P",
+      "b": "M",
+      "right": "b",
+      "mistake": "printed-in-loop",
       "reasons": [
        {
-        "text": "A starts at index 0, the first item. B starts at 1, so the first item is never checked.",
+        "text": "The question says to output the count after the loop. B does it once; A outputs it every time round.",
         "right": true
        },
        {
-        "text": "B, because the first item is item 1."
+        "text": "A, because it shows the count more often."
        },
        {
-        "text": "Both earn it: they both end at the last item."
+        "text": "Both earn it: they both print the count."
        }
       ]
      }
@@ -3908,14 +3927,14 @@
     {
      "id": "MP5",
      "block": "B11",
-     "text": "Output in a message after the loop",
-     "feedback": "After the loop, show it with words: print(\"Late:\", count).",
+     "text": "Output in a message",
+     "feedback": "Show the count with words: print(\"Late:\", count). Below the loop is best.",
      "check": {
       "kind": "test",
       "rule": "all",
       "checks": [
        {
-        "rule": "prints_expected_once_after_loop",
+        "rule": "prints_result",
         "tests": [
          "a",
          "b",
@@ -3930,7 +3949,7 @@
        "rule": "all",
        "checks": [
         {
-         "rule": "prints_expected_once_after_loop"
+         "rule": "prints_result"
         },
         {
          "rule": "prints_message"
@@ -3943,12 +3962,27 @@
       "MP2",
       "MP3",
       "MP4"
-     ]
+     ],
+     "ownTotals": {
+      "counting": [
+       "MP1",
+       "MP2",
+       "MP3",
+       "MP4"
+      ],
+      "lose": "MP4",
+      "sensible": {
+       "rule": "shows_totals",
+       "of": "count",
+       "message": true
+      }
+     }
     }
    ],
    "guidance": [
     "The tests swap in other arrays: late pupils at the first and last index, and nobody late.",
-    ">= 1 is the same as > 0 here (whole minutes)."
+    ">= 1 is the same as > 0 here (whole minutes).",
+    "The question doesn't say \"after the loop\", so MP5 is also earned by an output inside the loop, as long as the last value shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -4023,14 +4057,15 @@
      "code": "count = 0\nfor i in range(1, 25):\n    if arrive[i] > 0:\n        count = count + 1\nprint(\"Late:\", count)\n",
      "expected": {
       "MP1": 1,
-      "MP2": 0,
+      "MP2": 1,
       "MP3": 1,
       "MP4": 1,
       "MP5": 1
      },
-     "total": 4,
-     "what": "Starts at index 1 (MP5 follows through)",
-     "mistake": "start-at-one"
+     "total": 5,
+     "what": "Starts at index 1: one item short, accepted with a note",
+     "mistake": "start-at-one",
+     "note": "one-short"
     },
     {
      "id": "R",
@@ -4054,11 +4089,10 @@
       "MP2": 1,
       "MP3": 1,
       "MP4": 1,
-      "MP5": 0
+      "MP5": 1
      },
-     "total": 4,
-     "what": "The count printed inside the loop",
-     "mistake": "printed-in-loop"
+     "total": 5,
+     "what": "Output inside the loop: accepted, as the question doesn't say after the loop"
     },
     {
      "id": "B",
@@ -4072,10 +4106,24 @@
      },
      "total": 4,
      "what": ">= 0 counts the pupils who were on time too (MP5 follows through)"
+    },
+    {
+     "id": "FT",
+     "code": "count = 0\nfor i in range(25):\n    if arrive[i] > 0:\n        count = count + 2\nprint(\"Late:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The counting is wrong but the comparison or output of the student's own result is right: it loses MP4 only (decision 21)"
     }
    ],
    "extraChecks": [],
-   "rung": 5
+   "rung": 5,
+   "offByOne": true
   },
   {
    "id": "C3-Q2",
@@ -4234,7 +4282,19 @@
      "followThroughOn": [
       "MP2",
       "MP4"
-     ]
+     ],
+     "ownTotals": {
+      "counting": [
+       "MP2",
+       "MP4"
+      ],
+      "lose": "MP4",
+      "sensible": {
+       "rule": "shows_totals",
+       "of": "count",
+       "after": true
+      }
+     }
     }
    ],
    "guidance": [
@@ -4336,10 +4396,24 @@
      "total": 4,
      "what": "The count printed inside the loop, with each item: loses MP5 only (decision 40)",
      "mistake": "printed-in-loop"
+    },
+    {
+     "id": "FT",
+     "code": "count = 0\nfor i in range(8):\n    if stock[i] < 5:\n        print(items[i])\n        count = count + 2\nprint(\"To order:\", count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1
+     },
+     "total": 4,
+     "what": "The counting is wrong but the comparison or output of the student's own result is right: it loses MP4 only (decision 21)"
     }
    ],
    "extraChecks": [],
-   "rung": 5
+   "rung": 5,
+   "offByOne": true
   },
   {
    "id": "C3-Q3",
@@ -4450,11 +4524,11 @@
     {
      "id": "MP6",
      "block": "B11",
-     "text": "Output after the loop",
-     "feedback": "Show the count once, after the loop: print(count).",
+     "text": "Outputs the count",
+     "feedback": "Show the count: print(count). Below the loop is best.",
      "check": {
       "kind": "test",
-      "rule": "prints_expected_once_after_loop",
+      "rule": "prints_result",
       "tests": [
        "a",
        "b"
@@ -4471,7 +4545,8 @@
    ],
    "guidance": [
     "11 and 16 both count (one test has an 11 first and a 16 last).",
-    "11 <= ages[i] <= 16 is fine."
+    "11 <= ages[i] <= 16 is fine.",
+    "The question doesn't say \"after the loop\", so MP6 is also earned by an output inside the loop, as long as the last value shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -4562,6 +4637,391 @@
      "total": 5,
      "what": "ages[0] every time (MP6 follows through)",
      "mistake": "counter-not-index"
+    },
+    {
+     "id": "IL",
+     "code": "count = 0\nfor i in range(30):\n    if ages[i] >= 11 and ages[i] <= 16:\n        count = count + 1\n    print(count)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Output inside the loop: accepted, as the question doesn't say after the loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5,
+   "offByOne": true
+  },
+  {
+   "id": "C3-Q4",
+   "title": "Club sign-ups",
+   "marks": 6,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write program code that:",
+   "stem": "The arrays chess and drama each have 40 spaces for the names of pupils who sign up to a club. A space that hasn't been used holds an empty string \"\".",
+   "bullets": [
+    "uses iteration to go through every space in both arrays",
+    "counts how many names are in each array",
+    "outputs both counts with suitable messages",
+    "outputs Chess has more, Drama has more or Same number."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B5",
+    "B2",
+    "B6",
+    "B11"
+   ],
+   "given": "chess = [\"Ava\", \"Ben\", \"\", \"Dee\", \"\", \"Fin\", \"\", \"Ben\", \"\", \"Dee\", \"\", \"Fin\", \"\", \"Ben\", \"\", \"Dee\", \"\", \"Fin\", \"\", \"Ben\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"Dee\"]\ndrama = [\"Ava\", \"Ben\", \"\", \"Dee\", \"\", \"Fin\", \"\", \"Ben\", \"\", \"Dee\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"Dee\"]\n",
+   "modelPython": "chessCount = 0\ndramaCount = 0\nfor i in range(40):\n    if chess[i] != \"\":\n        chessCount = chessCount + 1\n    if drama[i] != \"\":\n        dramaCount = dramaCount + 1\nprint(\"Chess:\", chessCount)\nprint(\"Drama:\", dramaCount)\nif chessCount > dramaCount:\n    print(\"Chess has more\")\nelif dramaCount > chessCount:\n    print(\"Drama has more\")\nelse:\n    print(\"Same number\")\n",
+   "modelERL": "chessCount = 0\ndramaCount = 0\nfor i = 0 to 39\n    if chess[i] != \"\" then\n        chessCount = chessCount + 1\n    endif\n    if drama[i] != \"\" then\n        dramaCount = dramaCount + 1\n    endif\nnext i\nprint(\"Chess: \" + str(chessCount))\nprint(\"Drama: \" + str(dramaCount))\nif chessCount > dramaCount then\n    print(\"Chess has more\")\nelseif dramaCount > chessCount then\n    print(\"Drama has more\")\nelse\n    print(\"Same number\")\nendif",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      12,
+      7
+     ],
+     "expectText": [
+      "Chess has more"
+     ],
+     "expectNotText": [
+      "Drama has more",
+      "Same number"
+     ]
+    },
+    {
+     "id": "b",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      4,
+      9
+     ],
+     "expectText": [
+      "Drama has more"
+     ],
+     "expectNotText": [
+      "Chess has more",
+      "Same number"
+     ],
+     "given": "chess = [\"Ava\", \"Ben\", \"\", \"Dee\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"Dee\"]\ndrama = [\"Ava\", \"Ben\", \"\", \"Dee\", \"\", \"Fin\", \"\", \"Ben\", \"\", \"Dee\", \"\", \"Fin\", \"\", \"Ben\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"Dee\"]\n"
+    },
+    {
+     "id": "c",
+     "inputs": [],
+     "spare": [],
+     "expectNumbers": [
+      5,
+      5
+     ],
+     "expectText": [
+      "Same number"
+     ],
+     "expectNotText": [
+      "Chess has more",
+      "Drama has more"
+     ],
+     "given": "chess = [\"Ava\", \"Ben\", \"\", \"Dee\", \"\", \"Fin\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"Dee\"]\ndrama = [\"Ava\", \"Ben\", \"\", \"Dee\", \"\", \"Fin\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"Dee\"]\n"
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B4",
+     "text": "Uses a loop",
+     "feedback": "Use a loop to go through the spaces: for i in range(40):.",
+     "check": {
+      "kind": "code",
+      "rule": "has_loop"
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B5",
+     "text": "Accesses every space of at least one array",
+     "feedback": "Go through all 40 spaces: for i in range(40): then chess[i].",
+     "check": {
+      "kind": "code",
+      "rule": "any",
+      "checks": [
+       {
+        "rule": "loops_over",
+        "name": "chess",
+        "length": 40
+       },
+       {
+        "rule": "loops_over",
+        "name": "drama",
+        "length": 40
+       }
+      ]
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B6",
+     "text": "Counts the used spaces of both arrays correctly (skipping \"\")",
+     "feedback": "Set two counts to 0 before the loop, and add 1 only when the space isn't empty: if chess[i] != \"\":. Do the same for drama.",
+     "check": {
+      "kind": "code",
+      "rule": "counts_filled",
+      "names": [
+       "chess",
+       "drama"
+      ]
+     },
+     "misconceptions": {
+      "count-reset": "Set each count to 0 once, before the loop, so it isn't wiped each time."
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B11",
+     "text": "Outputs both counts with messages",
+     "feedback": "Show both counts with words: print(\"Chess:\", chessCount) and print(\"Drama:\", dramaCount).",
+     "check": {
+      "kind": "code",
+      "rule": "prints_counts"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B2",
+     "text": "Compares the two counts",
+     "feedback": "Compare one count with the other: if chessCount > dramaCount:.",
+     "check": {
+      "kind": "code",
+      "rule": "compares_counts"
+     }
+    },
+    {
+     "id": "MP6",
+     "block": "B2",
+     "text": "The right message for all three outcomes",
+     "feedback": "Give all three outcomes with if, elif and else: more in chess, more in drama, and the same number.",
+     "check": {
+      "rule": "prints_text",
+      "tests": [
+       "a",
+       "b",
+       "c"
+      ]
+     },
+     "followThroughOn": [
+      "MP5"
+     ],
+     "ownTotals": {
+      "counting": [
+       "MP3",
+       "MP5"
+      ],
+      "lose": "MP3",
+      "sensible": {
+       "rule": "outcomes_follow",
+       "messages": [
+        "Chess has more",
+        "Drama has more",
+        "Same number"
+       ]
+      }
+     }
+    }
+   ],
+   "penaliseOnceOn": "MP6",
+   "offByOne": true,
+   "guidance": [
+    "One loop or two, range(40), range(len(chess)) or for name in chess: are all fine.",
+    "A loop one item too far or too short is accepted, with a note.",
+    "MP6 is still earned when the counts are wrong, as long as the student's own counts are compared correctly.",
+    "if chessCount > dramaCount … elif chessCount < dramaCount … else is fine."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "chessCount = 0\ndramaCount = 0\nfor i in range(40):\n    if chess[i] != \"\":\n        chessCount = chessCount + 1\n    if drama[i] != \"\":\n        dramaCount = dramaCount + 1\nprint(\"Chess:\", chessCount)\nprint(\"Drama:\", dramaCount)\nif chessCount > dramaCount:\n    print(\"Chess has more\")\nelif dramaCount > chessCount:\n    print(\"Drama has more\")\nelse:\n    print(\"Same number\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0,
+      "MP6": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "c = 0\nd = 0\nfor name in chess:\n    if name != \"\":\n        c += 1\nfor name in drama:\n    if name == \"\":\n        pass\n    else:\n        d += 1\nprint(\"Chess:\", c)\nprint(\"Drama:\", d)\nif c == d:\n    print(\"Same number\")\nelif c < d:\n    print(\"Drama has more\")\nelse:\n    print(\"Chess has more\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Correct, written differently: two for-each loops, equal checked first"
+    },
+    {
+     "id": "S",
+     "code": "c = 0\nd = 0\nfor i in range(40):\n    c = c + 1\n    d = d + 1\n    x = chess[i] + drama[i]\nprint(\"Chess:\", c)\nprint(\"Drama:\", d)\nif c > d:\n    print(\"Chess has more\")\nelif d > c:\n    print(\"Drama has more\")\nelse:\n    print(\"Same number\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Counts every space, empty or not (MP6 follows through)",
+     "mistake": "count-all-slots"
+    },
+    {
+     "id": "R",
+     "code": "for i in range(40):\n    c = 0\n    d = 0\n    if chess[i] != \"\":\n        c = c + 1\n    if drama[i] != \"\":\n        d = d + 1\nprint(\"Chess:\", c)\nprint(\"Drama:\", d)\nif c > d:\n    print(\"Chess has more\")\nelif d > c:\n    print(\"Drama has more\")\nelse:\n    print(\"Same number\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "The counts set to 0 inside the loop",
+     "mistake": "count-reset",
+     "misconception": {
+      "MP3": "count-reset"
+     }
+    },
+    {
+     "id": "O",
+     "code": "c = 0\nd = 0\nfor i in range(40):\n    if chess[i] != \"\":\n        c = c + 1\nprint(\"Chess:\", c)\nprint(\"Drama:\", d)\nif c > d:\n    print(\"Chess has more\")\nelif d > c:\n    print(\"Drama has more\")\nelse:\n    print(\"Same number\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Counts only one array",
+     "mistake": "one-array-only"
+    },
+    {
+     "id": "N",
+     "code": "c = 0\nd = 0\nfor i in range(40):\n    if chess[i] != \"\":\n        c = c + 1\n    if drama[i] != \"\":\n        d = d + 1\nprint(\"Chess:\", c)\nprint(\"Drama:\", d)\nif c > d:\n    print(\"Chess has more\")\nelse:\n    print(\"Drama has more\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 0
+     },
+     "total": 5,
+     "what": "No equal case",
+     "mistake": "no-equal-case"
+    },
+    {
+     "id": "W",
+     "code": "c = 0\nd = 0\nfor i in range(40):\n    if chess[i] != \"\":\n        c = c + 1\n    if drama[i] != \"\":\n        d = d + 1\nprint(\"Chess:\", c)\nprint(\"Drama:\", d)\nif len(chess) > len(drama):\n    print(\"Chess has more\")\nelif len(drama) > len(chess):\n    print(\"Drama has more\")\nelse:\n    print(\"Same number\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Compares the arrays' lengths, not the counts (MP6 follows through)",
+     "mistake": "wrong-compare"
+    },
+    {
+     "id": "P",
+     "code": "c = 0\nd = 0\nfor i in range(40):\n    if chess[i] != \"\":\n        c = c + 1\n    if drama[i] != \"\":\n        d = d + 1\nprint(c, d)\nif c > d:\n    print(\"Chess has more\")\nelif d > c:\n    print(\"Drama has more\")\nelse:\n    print(\"Same number\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Counts shown with no messages"
+    },
+    {
+     "id": "F",
+     "code": "c = 0\nd = 0\nfor i in range(41):\n    if chess[i] != \"\":\n        c = c + 1\n    if drama[i] != \"\":\n        d = d + 1\nprint(\"Chess:\", c)\nprint(\"Drama:\", d)\nif c > d:\n    print(\"Chess has more\")\nelif d > c:\n    print(\"Drama has more\")\nelse:\n    print(\"Same number\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "One past the end: accepted with a note",
+     "note": "off-end"
+    },
+    {
+     "id": "T",
+     "code": "c = 0\nd = 0\nfor i in range(39):\n    if chess[i] != \"\":\n        c = c + 1\n    if drama[i] != \"\":\n        d = d + 1\nprint(\"Chess:\", c)\nprint(\"Drama:\", d)\nif c > d:\n    print(\"Chess has more\")\nelif d > c:\n    print(\"Drama has more\")\nelse:\n    print(\"Same number\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "One short: accepted with a note",
+     "note": "one-short"
+    },
+    {
+     "id": "FT",
+     "code": "chessCount = 0\ndramaCount = 0\nfor i in range(40):\n    if chess[i] != \"\":\n        chessCount = chessCount + 2\n    if drama[i] != \"\":\n        dramaCount = dramaCount + 1\nprint(\"Chess:\", chessCount)\nprint(\"Drama:\", dramaCount)\nif chessCount > dramaCount:\n    print(\"Chess has more\")\nelif dramaCount > chessCount:\n    print(\"Drama has more\")\nelse:\n    print(\"Same number\")\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "The counting is wrong but the comparison or output of the student's own result is right: it loses MP3 only (decision 21)"
     }
    ],
    "extraChecks": [],
@@ -4583,6 +5043,15 @@
   },
   {
    "text": "Age groups: the variable not repeated after and (ages[i] >= 11 and <= 16) is repaired for marking and loses MP5 only, with its own feedback line (as B3)."
+  },
+  {
+   "text": "2026 (decision 42): in rung 5, a loop one item too far or short is accepted with a note; Late arrivals and Age groups accept the count inside or after the loop (Stock check says \"then outputs\", so it keeps its rule)."
+  },
+  {
+   "text": "2026 question, Club sign-ups (6 marks), proposed split: loop; every space of at least one array; both counts correct, skipping \"\"; both counts output with messages; the counts compared; all three messages. Each mistake loses one mark. Counting only one array loses MP3 only when the second count is still set to 0, shown and compared."
+  },
+  {
+   "text": "The new two-array mistakes had to go into rung 1 options of one-array programs (Park trees, Screen time, Sunny days). The three Spot it pairs that marked a loop from index 1 as losing the loop mark now test other mistakes; starting at 1 stays as a wrong option, because the program is still wrong. Club sign-ups asks for the messages in set words, so an answer with its own wording loses MP6."
   }
  ]
 }

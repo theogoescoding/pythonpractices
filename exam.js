@@ -18,7 +18,7 @@
   // that changes the packs is a new address and no browser keeps serving the old pack list from its cache. They fetch it
   // with cache: "no-cache" as well: GitHub Pages lets browsers keep this file (with its version) for 10 minutes, so the
   // browser checks with the server each time (a small "not changed" reply when it hasn't).
-  const DATA_VERSION = "7f2d4861db";
+  const DATA_VERSION = "61dd5363aa";
   const DATA_URL = "exam-mode.json?v=" + DATA_VERSION;
 
   // The mark-point rules exam_marker.py knows (its _rule). A rule not in this list is an error in exam-mode.json.
@@ -35,7 +35,9 @@
       "indexes_2d", "loops_over_row", "uses_row", "casts", "adds_names", "opens_file", "closes_file", "writes_value", "reads_file_loop", "running_extreme", "stores_random", "random_index", "shows_random", "compares_product",
       // Content batch 5 (C2–C4).
       "loops_input_times", "average_after_loop", "prints_message", "sets_constant", "range_count", "counter_used_in_loop", "init_before_loop", "loops_over",
-      "compares_len", "compares_all", "compares_expr", "compares_cell", "compares_after_loop"];
+      "compares_len", "compares_all", "compares_expr", "compares_cell", "compares_after_loop",
+      // 2026 paper (decision 42).
+      "prints_result", "shows_totals", "counts_filled", "prints_counts", "compares_counts", "outcomes_follow", "adds_only_valid", "multiplies_inputs", "compares_input_with_picked", "opens_before_write", "writes_result"];
   // The mistakes the marker can name (exam_marker.py _MISCONCEPTIONS), for a mark point's misconceptions and a check's failIf.
   const MARKER_MISTAKES = ["always-true-or", "or-constant", "missing-variable", "wrong-way-round", "stop-zero-gt", "and-or-swapped", "count-reset"];
 
@@ -57,6 +59,11 @@
     "import-added": "Your answer would get the marks in the exam. In real Python, put import random at the top of the program.",
     // Decision 39 (B15): ERL's writeLine adds the new line; Python's write() doesn't.
     "write-newline": "In Python, write(name + \"\\n\") so each name goes on its own line.",
+    // Decision 42 (2026 paper).
+    "no-close": "You don't need to close the file to get the marks in the exam, but it is good practice.",
+    "off-end": "In real Python this would crash with an index error. In the exam this still earns the mark.",
+    "one-short": "Your loop misses one item of the array. In the exam this still earns the mark, but check your range.",
+    "filename-quotes": "The file name needs a quote mark at both ends: open(\"data.txt\", \"r\").",
   };
 
   // Numbers in a program's output, as the marker matches them: 7, 7.0, 7.00 and £7 are all 7.
@@ -340,7 +347,7 @@
   function scoreSummary(attempts) {
     const groups = new Map();
     for (const a of attempts || []) {
-      if (a.recorded === false) continue;
+      if (a.recorded === false || isPaper(a)) continue;
       const key = a.questionId + "|" + a.rung;
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(a);
@@ -503,7 +510,7 @@
   // page); packStatus has EM5's Continue (the first rung not passed, or Revisit). Mixed sets (EM5) aren't a rung, so
   // they never count here.
   function packProgress(pack, attempts) {
-    const rec = (attempts || []).filter((a) => a.recorded !== false && !isMixed(a));
+    const rec = (attempts || []).filter((a) => a.recorded !== false && !isMixed(a) && !isPaper(a));
     const full = fullQuestionsOf(pack);
     const tried = (rung) => rec.some((a) => a.rung === rung && questionsAt(pack, rung).some((q) => q.id === a.questionId));
     let triedTo = 0;
@@ -538,6 +545,12 @@
   const MIXED_SET = "mixed";          // rec.set for a mixed-set answer (EM5, decision 11)
   const CORE_PACK = "C1";             // the core combination: at least one in every mixed set (decision 19)
   const isMixed = (r) => !!r && r.set === MIXED_SET;
+  // Paper practice (self-marked on paper): rec.set "paper" here, and the note PAPER_NOTE on the server's row (the
+  // existing notes column, so no new one). It counts as "done" (least-done picking) and towards homework, and nothing
+  // else: not exam levels, scores, the leaderboard, secured scores, grade bands or the weak-spots ranking.
+  const PAPER_SET = "paper";
+  const PAPER_NOTE = "paper-practice";
+  const isPaper = (r) => !!r && r.set === PAPER_SET;
   const byTime = (a, b) => Date.parse(a.at) - Date.parse(b.at) || (a.attempt || 0) - (b.attempt || 0);
   // The parts one time through a question needs: rung 1 its two parts, a combination pack's rung 4 its steps, else one.
   const partsOfQuestion = (q) => (q.rung === 1 ? [1, 2] : q.rung === 4 && q.activity && q.activity.steps ? q.activity.steps.map((s) => s.n) : [null]);
@@ -548,7 +561,7 @@
     const byQ = new Map(qs.map((q) => [q.id, q]));
     const groups = new Map();
     for (const r of recs || []) {
-      if (!r || r.recorded === false || !byQ.has(r.questionId) || r.rung !== byQ.get(r.questionId).rung) continue;
+      if (!r || r.recorded === false || isPaper(r) || !byQ.has(r.questionId) || r.rung !== byQ.get(r.questionId).rung) continue;
       if (isMixed(r) ? !(o.mixed || o.onlyMixed) : o.onlyMixed) continue;
       const key = r.visit ? r.questionId + "|" + r.visit : r.first ? r.questionId + "|first" : null;
       if (!key) continue; // a retry from before EM5: not a time through of its own
@@ -666,7 +679,7 @@
     const rung5 = "#q/" + ((poolShown(pack, recs, o.visits)[0] || fullQuestionsOf(pack)[0]) || { id: "" }).id;
     const next = revisit ? rung5 : firstOpen && firstOpen < 5 ? "#pack/" + pack.id + "/" + rungsOf(pack)[firstOpen - 1].key
       : firstOpen === 5 || !secured.secured ? rung5 : "#pack/" + pack.id;
-    const started = (recs || []).some((r) => r.recorded !== false && !isMixed(r) && pack.questions.some((q) => q.id === r.questionId));
+    const started = (recs || []).some((r) => r.recorded !== false && !isMixed(r) && !isPaper(r) && pack.questions.some((q) => q.id === r.questionId));
     // completed: the pack's top-level rung (5) is passed (the same rule as passed); completedAt: when it was last passed.
     return { rungs, reached, passed: rungs[4].passed, completed: rungs[4].passed, completedAt: rungs[4].passedAt, firstUnpassed, firstOpen, secured, revisit, started, next };
   }
@@ -735,15 +748,20 @@
   // by tier (a block pack its block's tier, a combination pack its blocks' lowest). At least one core-combination (C1)
   // question every time: added (and said so, addedCore) when the chosen blocks don't cover C1. rand: () => 0-1.
   // -> { questions: [question ids], addedCore, short (fewer questions than asked for) }
-  function pickMixed(data, chosen, size, recs, visits, rand) {
+  // opts (paper practice): seen: { question id: true } of the model answers already opened, picked only when nothing
+  // else is left (marks for them can't be recorded, decision 9); forceCore false: no core combination is forced (a set
+  // of one question, which would otherwise always be the core combination whatever blocks were chosen).
+  function pickMixed(data, chosen, size, recs, visits, rand, opts) {
+    const o = opts || {};
+    const forceCore = o.forceCore !== false;
     const rnd = rand || Math.random;
     const tierOfBlock = (id) => ((data.blocks || []).find((b) => b.id === id) || {}).tier || 3;
     const weight = (c) => TIER_WEIGHT[kindOf(c.pack) === "block" ? tierOfBlock(c.pack.blocks[0]) : Math.min(...c.pack.blocks.map(tierOfBlock))] || 1;
     let pool = mixedCandidates(data, chosen);
-    const core = livePacks(data.packs).find((p) => p.id === CORE_PACK) || null;
+    const core = forceCore ? livePacks(data.packs).find((p) => p.id === CORE_PACK) || null : null;
     const coverCore = pool.some((c) => c.pack.id === CORE_PACK);
     if (core && !coverCore) pool = pool.concat(fullQuestionsOf(core).map((q) => ({ q, pack: core })));
-    const done = (c) => doneCount(c.q, recs, visits);
+    const done = (c) => doneCount(c.q, recs, visits) + (o.seen && o.seen[c.q.id] ? 100000 : 0);
     const picked = [];
     const left = pool.slice();
     while (picked.length < size && left.length) {
@@ -761,6 +779,87 @@
     }
     return { questions: picked.map((c) => c.q.id), addedCore: !!core && !coverCore && picked.some((c) => c.pack.id === CORE_PACK), short: picked.length < size };
   }
+  // ---------- "Practise my weak spots" ----------
+  // A block's score: the leaderboard's own rule (countedFirsts: the first attempt at each question, auto-marked points
+  // only, paste-flagged left out, "Say it simply" at half; paper practice never) over the full questions of the block's
+  // own exam set. It qualifies with 2 or more such questions. Lowest first; a tie goes to the one done longest ago.
+  // -> [{ block, packId, pct, scored, possible, questions, last }]
+  const WEAK_MIN_QUESTIONS = 2;
+  const WEAK_MIN_BLOCKS = 3;
+  const WEAK_SIZE = 5;
+  function weakRanking(data, recs) {
+    const order = data.teachingOrder || [];
+    const out = [];
+    for (const p of livePacks(data.packs)) {
+      if (kindOf(p) !== "block") continue;
+      const ids = new Set(fullQuestionsOf(p).map((q) => q.id));
+      const mine = (recs || []).filter((r) => r && r.recorded !== false && !isPaper(r) && r.rung === 5 && ids.has(r.questionId));
+      const counted = countedFirsts(mine);
+      if (counted.length < WEAK_MIN_QUESTIONS) continue;
+      const scored = counted.reduce((s, x) => s + x.scored, 0), possible = counted.reduce((s, x) => s + x.possible, 0);
+      out.push({ block: p.blocks[0], packId: p.id, pct: (100 * scored) / possible, scored, possible, questions: counted.length,
+        last: Math.max(...mine.map((r) => Date.parse(r.at))) });
+    }
+    return out.sort((a, b) => a.pct - b.pct || a.last - b.last || order.indexOf(a.block) - order.indexOf(b.block));
+  }
+  // A set of 5: one core-combination question, and four from the three weakest blocks in turn (so each of the three has
+  // one and the weakest two), each block's least-done first. null while fewer than 3 blocks qualify.
+  // -> { questions: [question ids], blocks: [the three], short }
+  function pickWeak(data, recs, visits, rand) {
+    const rnd = rand || Math.random;
+    const ranked = weakRanking(data, recs);
+    if (ranked.length < WEAK_MIN_BLOCKS) return null;
+    const live = livePacks(data.packs);
+    const leastFirst = (list) => list.map((q) => ({ q, done: doneCount(q, recs, visits), r: rnd() })).sort((a, b) => a.done - b.done || a.r - b.r).map((x) => x.q.id);
+    const core = live.find((p) => p.id === CORE_PACK);
+    const coreIds = core ? leastFirst(fullQuestionsOf(core)).slice(0, 1) : [];
+    const weakest = ranked.slice(0, WEAK_MIN_BLOCKS);
+    const queues = weakest.map((x) => leastFirst(fullQuestionsOf(live.find((p) => p.id === x.packId))));
+    const picked = [];
+    while (picked.length < WEAK_SIZE - coreIds.length && queues.some((q) => q.length)) {
+      for (const q of queues) if (q.length && picked.length < WEAK_SIZE - coreIds.length) picked.push(q.shift());
+    }
+    // Shuffled, so the order doesn't say which block is weakest.
+    const questions = picked.concat(coreIds).map((id) => ({ id, r: rnd() })).sort((a, b) => a.r - b.r).map((x) => x.id);
+    return { questions, blocks: weakest.map((x) => x.block), short: questions.length < WEAK_SIZE };
+  }
+
+  // ---------- Paper practice: what the student marks their own answer by ----------
+  // The question's marking guidance, in words for a student: notes about how the marker or its tests work are left out,
+  // references (decisions, examiners' reports) removed, and a mark point's code (MP2) becomes "mark 2".
+  // A bracket (one more inside it allowed) that only cites where a rule came from.
+  const bracket = (words) => new RegExp("\\s*\\((?:[^()]|\\([^()]*\\))*?(?:" + words + ")(?:[^()]|\\([^()]*\\))*\\)", "gi");
+  const REFERENCES = bracket("decision|\\bOCR\\b|\\bER\\b|\\b20[12]\\d\\b|\\bbatch\\b|mark scheme");
+  const SLIP_ASIDES = bracket("\\b[MB]P\\d|follows? through|decision|\\bOCR\\b|\\bER\\b|\\b20[12]\\d\\b");
+  const MARKER_TALK = /\btests?\b|\bby running\b|\bjudged\b|\bmarker\b|\bswaps?\b|\bstructure\b|\bthe brief\b/i;
+  const markNames = (q, s) => s.replace(/\b[MB]P(\d+)\b/g, (m, n) => { const i = (q.markPoints || []).findIndex((p) => p.id === m); return "mark " + (i >= 0 ? i + 1 : n); })
+    .replace(/^mark /, "Mark ");
+  function studentGuidance(q) {
+    return (q.guidance || []).map((g) => String(g).replace(REFERENCES, "").split(/(?<=[.!?])\s+(?=[A-Za-z"(])/)
+      .filter((s) => !MARKER_TALK.test(s)).map((s) => markNames(q, s)).join(" ").trim()).filter(Boolean);
+  }
+  // "Check yourself for these slips": each named mistake that loses a mark on this question (its test answers name
+  // them), with the feedback line the marker would give. -> [{ id, what, feedback }]
+  function slipsFor(q) {
+    const seen = new Set();
+    const out = [];
+    for (const t of q.testAnswers || []) {
+      if (!t.mistake || seen.has(t.mistake)) continue;
+      const lost = (q.markPoints || []).find((m) => t.expected && t.expected[m.id] === 0);
+      if (!lost) continue;
+      seen.add(t.mistake);
+      const named = t.misconception && t.misconception[lost.id];
+      const what = String(t.what || "").replace(SLIP_ASIDES, "").trim();
+      out.push({ id: t.mistake, what: markNames(q, what), feedback: (named && lost.misconceptions && lost.misconceptions[named]) || lost.feedback });
+    }
+    return out;
+  }
+
+  // ---------- "Something wrong with this question?" ----------
+  const REPORT_KINDS = [["wording", "Wording or a character looks wrong"], ["mark", "The mark or feedback looks wrong"],
+    ["unclear", "The question doesn't make sense"], ["other", "Something else"]];
+  const REPORT_NOTE_MAX = 300;
+
   // A mixed set's score at the end: each question's first try in the set, added up. -> { total, max }
   function mixedScore(recs, setId) {
     const firsts = new Map();
@@ -792,7 +891,10 @@
   // mixed_count (their mixed-set questions' first tries). now: for the secured score (default now).
   function classOverview(packs, students, now) {
     const byTime = (a, b) => Date.parse(a.at) - Date.parse(b.at);
-    const out = students.map((s) => {
+    // Paper practice is self-marked: counted per student here, and left out of every other number on the page.
+    const paperCounts = students.map((s) => (s.recs || []).filter((r) => r.recorded !== false && isPaper(r)).length);
+    students = students.map((s) => Object.assign({}, s, { recs: (s.recs || []).filter((r) => !isPaper(r)) }));
+    const out = students.map((s, i) => {
       const packsOut = {};
       for (const p of packs) {
         const g = packProgress(p, s.recs);
@@ -802,7 +904,7 @@
           secured: sec.secured ? sec.score : null, band: sec.band };
       }
       const mx = mixedAverage(packs, s.recs);
-      return { nickname: s.nickname, packs: packsOut, mixed_pct: mx.pct, mixed_count: mx.count };
+      return { nickname: s.nickname, packs: packsOut, mixed_pct: mx.pct, mixed_count: mx.count, paper_count: paperCounts[i] };
     });
     const mean = (list) => (list.length ? Math.round((10 * list.reduce((a, b) => a + b, 0)) / list.length) / 10 : null);
     const average = {};
@@ -855,7 +957,7 @@
   function countedFirsts(recs) {
     const groups = new Map();
     for (const r of recs || []) {
-      if (r.recorded === false) continue;
+      if (r.recorded === false || isPaper(r)) continue;
       const k = r.questionId + "|" + r.rung + "|" + (r.step == null ? "" : r.step);
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(r);
@@ -986,6 +1088,7 @@
     // EM5 (migration 0022): which time through it was (rung passing counts a visit's first checks), and a mixed set's.
     if (typeof rec.visit === "string" && /^v-[a-z0-9-]{1,40}$/.test(rec.visit)) row.visit_id = rec.visit;
     if (isMixed(rec)) row.set_kind = MIXED_SET;
+    if (isPaper(rec)) row.notes = [PAPER_NOTE];
     return row;
   }
   // A row from student-api get_exam_progress -> a record as this page keeps it (rung 4: stepsTotal, the steps it has).
@@ -999,6 +1102,7 @@
     if (r.assignment_id) rec.assignmentId = r.assignment_id;
     if (r.visit_id) rec.visit = r.visit_id;
     if (r.set_kind === MIXED_SET) rec.set = MIXED_SET;
+    if ((r.notes || []).includes(PAPER_NOTE)) rec.set = PAPER_SET;
     return rec;
   }
   // Every Exam Mode question an assignment can hold, in the picker's order: for each live pack (a draft pack is for the
@@ -1070,6 +1174,7 @@
     itemParts, assignmentItemDone, assignmentItems, examDoneIds,
     // EM5
     PASS_PCT, PASS_COMPLETIONS, HELP_WEIGHT, LOW_PCT, MIXED_SET, CORE_PACK, TIER_WEIGHT, isMixed, completionsOf, rungStatus, rungStatusText, packSecured, topPassTimes,
+    PAPER_SET, PAPER_NOTE, isPaper, weakRanking, pickWeak, WEAK_MIN_QUESTIONS, WEAK_MIN_BLOCKS, WEAK_SIZE, studentGuidance, slipsFor, REPORT_KINDS, REPORT_NOTE_MAX,
     packStatus, packStatusText, levelFinish, startHighNudge, lowNudge, pnlWarnings, TIER_NAMES, landingSections, mixedCandidates, pickMixed, mixedScore, mixedAverage };
 });
 
@@ -1108,6 +1213,7 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     !(typeof hw.due_on === "string" && new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }) > hw.due_on));
   const examOff = !!(BE && Store.examMode(student.id) === false && !examHomework);
   if ($("exam-board-link")) $("exam-board-link").hidden = !BE; // the Exam leaderboard needs the class's server
+  if ($("exam-paper-link")) $("exam-paper-link").hidden = preview; // paper practice records, so not in a preview
   // An assignment being done (#asg/<assignment id>/<question>): its tries are saved with its id, and Next goes back to
   // the assignment's page (practice.html?assignment=, EM3b: one page lists all its items and counts them).
   let asgCtx = null;
@@ -1139,7 +1245,8 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
   }
   // code: the program the attempt was marked on (sent to the server only when marks were lost, never kept here).
   function record(entry, code) {
-    const prior = saved.attempts.filter((a) => a.questionId === entry.questionId && a.rung === entry.rung && (entry.step == null || a.step === entry.step));
+    // Paper practice is kept apart: a self-marked answer never makes a later typed one a second attempt (or the other way).
+    const prior = saved.attempts.filter((a) => a.questionId === entry.questionId && a.rung === entry.rung && (entry.step == null || a.step === entry.step) && X.isPaper(a) === X.isPaper(entry));
     const owner = packOf(entry.questionId);
     const r = Object.assign({ id: newId(), at: new Date().toISOString(), attempt: prior.length + 1, first: prior.length === 0, recorded: true, packId: owner ? owner.id : pack.id },
       typeof thisVisit[entry.questionId] === "string" ? { visit: thisVisit[entry.questionId] } : {}, asgCtx ? { assignmentId: asgCtx.id } : {}, entry);
@@ -1204,9 +1311,10 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
   function releaseHeld() { if (held) { const h = held; held = null; send(h.rec, h.code); } }
   addEventListener("pagehide", releaseHeld); // into the outbox (kept in this browser), sent now or next time
   const event = (type, extra) => Object.assign({ record_id: newId(), record_type: type, timestamp: new Date().toISOString() }, extra || {});
-  function sendModelSeen(qid) {
+  // at: when it was opened, if not now (paper practice: the same moment as its attempt, which the server then accepts).
+  function sendModelSeen(qid, at) {
     if (!BE || saved.modelSeenSent[qid]) return;
-    if (BE.queueExamEvent(student.id, event("exam_model_seen", { task_id: qid }))) { saved.modelSeenSent[qid] = true; persist(); }
+    if (BE.queueExamEvent(student.id, event("exam_model_seen", Object.assign({ task_id: qid }, at ? { timestamp: at } : {})))) { saved.modelSeenSent[qid] = true; persist(); }
   }
   function sendTutorialSeen() {
     if (!BE || saved.tutorialSent) return;
@@ -1469,12 +1577,12 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
   let viewStarted = Date.now();
 
   function setView(html, title) {
-    app.innerHTML = html;
+    app.innerHTML = html + (BE && reportCtx ? reportHtml() : "");
     document.title = (title ? title + " – " : "") + "Exam Mode – Pythons and Ladders";
     // The navigation shows where the student is: Blocks, My exam scores, or Packs (the landing page, a pack's rungs and
     // its full questions). The tutorial is none of them.
     const section = /^#blocks/.test(location.hash) ? "blocks" : /^#scores/.test(location.hash) ? "scores" : /^#leaderboard/.test(location.hash) ? "leaderboard"
-      : /^#mixed/.test(location.hash) ? "mixed"
+      : /^#(mixed|weak)/.test(location.hash) ? "mixed" : /^#paper/.test(location.hash) ? "paper"
       : /^#(tutorial|asg\/)/.test(location.hash) ? "" : "pack";
     document.querySelectorAll(".exam-nav a").forEach((a) => {
       if (a.dataset.section === section) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -1496,6 +1604,8 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     if (!keepVisit) thisVisit = {}; // EM5: Retry on a full question is the same visit (the same time through)
     keepVisit = false;
     mixedCtx = null;
+    reportCtx = null;
+    document.body.classList.remove("em-paper-print");
     if (nudgeBox()) nudgeBox().innerHTML = "";
     decodeState = parsons = fillAnswers = stepsState = readState = fixState = null; // each visit to a rung starts afresh (EM4)
     stepsCode = "";
@@ -1519,6 +1629,9 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     else if (h === "#scores") showScores();
     else if (!preview && h === "#mixed") showMixedSetup();
     else if (!preview && (m = /^#mixed\/(\d+|end)$/.exec(h))) showMixed(m[1]);
+    else if (!preview && h === "#weak") showWeak();
+    else if (!preview && h === "#paper") showPaperSetup();
+    else if (!preview && (m = /^#paper\/(\d+)$/.exec(h))) showPaper(+m[1]);
     else if ((m = /^#pack\/([\w-]+)\/([a-z]+)(?:\/([A-Z]))?$/.exec(h)) && visiblePack(m[1])) showRungKey(visiblePack(m[1]), m[2], m[3]);
     else if (q5 && q5.rung === 5 && visiblePack(packOf(q5.id).id)) { pack = packOf(q5.id); showQuestion(q5); startHighNudgeFor(pack, 5); }
     else if ((m = /^#pack\/([\w-]+)$/.exec(h)) && visiblePack(m[1])) { pack = visiblePack(m[1]); showPack(); }
@@ -1538,6 +1651,8 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
   // A rung 1-4 question, drawn by its rung's page (EM4: a block pack's rungs use the same pages where they can).
   function showRung(q) {
     pack = packOf(q.id);
+    // The report link's step: exam level 1's part, or exam level 4's step, as it is when the form is sent.
+    reportCtx = { q, rung: q.rung, step: () => (decodeState && q.rung === 1 ? (decodeState.part2Open ? 2 : 1) : stepsState && !stepsState.finished ? q.activity.steps[stepsState.idx].n : null) };
     ({ decode: showDecode, skeleton: showSkeleton, fill: showFill, steps: showSteps, read: showRead, fix: showFix })[X.rungsOf(pack)[q.rung - 1].ui](q);
   }
 
@@ -1604,7 +1719,9 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
         '<ul class="em-packs">' + g.packs.map(card).join("") + "</ul></details>";
     };
     setView('<h2>Exam Mode</h2><p>Practise OCR J277 Paper 2 programming questions, marked point by point like the real exam.</p>' +
-      '<p class="small"><a href="#tutorial">How Exam Mode works</a> · <a href="#mixed">Mixed sets</a>: questions from the building blocks you choose, as in the exam.</p>' +
+      '<p class="small"><a href="#tutorial">How Exam Mode works</a> · <a href="#mixed">Mixed sets</a>: questions from the building blocks you choose, as in the exam.' +
+      (preview ? "" : ' · <a href="#paper">Paper practice</a>: write full answers on paper, then mark them yourself.') + "</p>" +
+      (preview ? "" : '<p><a class="em-weak-btn" href="#weak">Practise my weak spots</a></p>') +
       '<p class="small">Exam levels 1 to 4: score 100% on an attempt to pass, or move on after 3 attempts. Exam level 5: score 80% or more first time across 3 attempts. An exam set is completed when you pass exam level 5.</p>' +
       (sec.groups.length ? sec.groups.map(section).join("") : '<p class="small">No exam sets yet.</p>'), "");
     app.querySelectorAll("details.em-section").forEach((d) => { d.dataset.shown = d.open ? "1" : "0"; d.addEventListener("toggle", () => {
@@ -2344,7 +2461,10 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
   function showQuestion(q) {
     const seen = !!saved.modelSeen[q.id];
     const mx = mixedCtx;
+    reportCtx = { q, rung: 5, step: () => null };
     setView((mx ? '<p class="small em-count">Mixed set: question ' + mx.n + " of " + mx.set.questions.length + "</p>" : "") + '<h2>' + esc(q.title) + "</h2>" +
+      // "Practise my weak spots": one line, and no building block named until the question is marked.
+      (mx && mx.set.weak ? '<p class="em-note">Picked from the building blocks you have scored lowest on.</p>' : "") +
       (mx && mx.n === 1 && mx.set.addedCore ? '<p class="em-note">The building blocks you chose don\'t cover the core combination (input, a loop, a check, a total and an output), so a core-combination question has been added: every set has at least one.</p>' : "") +
       (mx && mx.n === 1 && mx.set.short ? '<p class="em-note">There aren\'t ' + mx.set.size + " questions for those building blocks yet, so this set has " + mx.set.questions.length + ".</p>" : "") +
       paperHtml(q) +
@@ -2446,23 +2566,22 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
   // answer and Move on as for any full question. Counts for the leaderboard, homework and the pack's secured score, but
   // not rung progress. The set in progress is kept in this browser (saved.mixed), so it carries on after a reload.
   const MIXED_SIZES = [3, 5, 8];
-  function showMixedSetup() {
+  // The building blocks and how many questions: the same picker for Mixed sets and Paper practice.
+  function pickerHtml(chosen, sizes, size) {
     const live = X.livePacks(data.packs);
     const hasQuestions = (b) => live.some((p) => X.kindOf(p) === "block" && p.blocks[0] === b);
-    const cur = saved.mixed && !saved.mixed.done ? saved.mixed : null;
-    const last = (saved.mixed && saved.mixed.chosen) || data.teachingOrder.filter((b) => (blockById[b] || {}).tier === 1);
-    setView("<h2>Mixed sets</h2><p>Exam-style questions from the building blocks you choose, mixed up as in the exam. The building blocks aren't named until each question is marked. There's no Run button and no timer.</p>" +
-      (cur ? '<p class="notice">You have a set in progress: <a href="#mixed/' + Math.min(cur.questions.length, cur.reached || 1) + '">carry on (question ' + Math.min(cur.questions.length, cur.reached || 1) + " of " + cur.questions.length + ")</a>, or start a new one below.</p>" : "") +
-      '<form id="mixed-form" novalidate><fieldset><legend>Building blocks</legend>' +
+    return '<fieldset><legend>Building blocks</legend>' +
       '<p class="em-mixed-shortcuts"><button type="button" class="secondary" id="mx-tier1">All Core</button> <button type="button" class="secondary" id="mx-all">All</button> <button type="button" class="secondary" id="mx-none">None</button></p>' +
       '<ul class="em-mixed-blocks">' + data.teachingOrder.map((id) => {
         const b = blockById[id];
-        return '<li><label class="em-check"><input type="checkbox" name="block" value="' + esc(id) + '" data-tier="' + b.tier + '"' + (last.includes(id) ? " checked" : "") + "> " +
-          esc(b.display.title) + ' <span class="small">(' + TIER_NAMES[b.tier] + (hasQuestions(id) ? "" : ", no questions of its own yet") + ")</span></label></li>";
+        return '<li><label class="em-check"><input type="checkbox" name="block" value="' + esc(id) + '" data-tier="' + b.tier + '"' + (chosen.includes(id) ? " checked" : "") + "> " +
+          esc(b.display.title) + ' <span class="small">(' + X.TIER_NAMES[b.tier] + (hasQuestions(id) ? "" : ", no questions of its own yet") + ")</span></label></li>";
       }).join("") + "</ul></fieldset>" +
-      '<fieldset><legend>How many questions?</legend>' + MIXED_SIZES.map((n) => '<label class="em-check"><input type="radio" name="size" value="' + n + '"' + (n === ((saved.mixed && saved.mixed.size) || 5) ? " checked" : "") + "> " + n + "</label>").join(" ") + "</fieldset>" +
-      '<p><button type="submit" class="primary">Start the set</button></p><p id="mixed-msg" role="alert" class="problem" hidden></p></form>' +
-      '<p class="small">Every set has at least one core-combination question (input, a loop, a check, a total and an output), as in the last question of every Paper 2. Core building blocks come up more often, and questions you\'ve done least come first. A mixed set counts for the leaderboard, homework and each exam set\'s secured score, but not for passing exam levels.</p>', "Mixed sets");
+      '<fieldset><legend>How many questions?</legend>' + sizes.map((n) => '<label class="em-check"><input type="radio" name="size" value="' + n + '"' + (n === size ? " checked" : "") + "> " + n + "</label>").join(" ") + "</fieldset>";
+  }
+  const coreTierBlocks = () => data.teachingOrder.filter((b) => (blockById[b] || {}).tier === 1);
+  // start(chosen, size) once at least one block is ticked.
+  function wirePicker(start) {
     const boxes = () => [...app.querySelectorAll('input[name="block"]')];
     $("mx-tier1").addEventListener("click", () => boxes().forEach((c) => { c.checked = c.dataset.tier === "1"; }));
     $("mx-all").addEventListener("click", () => boxes().forEach((c) => { c.checked = true; }));
@@ -2470,17 +2589,205 @@ if (typeof document !== "undefined" && document.getElementById("exam-app")) Stor
     $("mixed-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const chosen = boxes().filter((c) => c.checked).map((c) => c.value);
-      const size = Number((app.querySelector('input[name="size"]:checked') || {}).value) || 5;
-      const msg = $("mixed-msg");
-      if (!chosen.length) { msg.textContent = "Tick at least one building block."; msg.hidden = false; return; }
+      const size = Number((app.querySelector('input[name="size"]:checked') || {}).value);
+      if (!chosen.length) { pickerProblem("Tick at least one building block."); return; }
+      start(chosen, size);
+    });
+  }
+  function pickerProblem(text) { const msg = $("mixed-msg"); msg.textContent = text; msg.hidden = false; }
+  const newSetId = (letter) => letter + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+  function showMixedSetup() {
+    const cur = saved.mixed && !saved.mixed.done ? saved.mixed : null;
+    const last = (saved.mixed && saved.mixed.chosen) || coreTierBlocks();
+    setView("<h2>Mixed sets</h2><p>Exam-style questions from the building blocks you choose, mixed up as in the exam. The building blocks aren't named until each question is marked. There's no Run button and no timer.</p>" +
+      (cur ? '<p class="notice">You have a set in progress: <a href="#mixed/' + Math.min(cur.questions.length, cur.reached || 1) + '">carry on (question ' + Math.min(cur.questions.length, cur.reached || 1) + " of " + cur.questions.length + ")</a>, or start a new one below.</p>" : "") +
+      '<form id="mixed-form" novalidate>' + pickerHtml(last, MIXED_SIZES, (saved.mixed && saved.mixed.size) || 5) +
+      '<p><button type="submit" class="primary">Start the set</button></p><p id="mixed-msg" role="alert" class="problem" hidden></p></form>' +
+      '<p class="small">Every set has at least one core-combination question (input, a loop, a check, a total and an output), as in the last question of every Paper 2. Core building blocks come up more often, and questions you\'ve done least come first. A mixed set counts for the leaderboard, homework and each exam set\'s secured score, but not for passing exam levels.</p>', "Mixed sets");
+    wirePicker((chosen, picked) => {
+      const size = picked || 5;
       const pick = X.pickMixed(data, chosen, size, saved.attempts, saved.visits);
-      if (!pick.questions.length) { msg.textContent = "There are no questions for those building blocks yet. Tick some more."; msg.hidden = false; return; }
-      saved.mixed = { id: "m-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), chosen, size,
+      if (!pick.questions.length) { pickerProblem("There are no questions for those building blocks yet. Tick some more."); return; }
+      saved.mixed = { id: newSetId("m"), at: new Date().toISOString(), chosen, size,
         questions: pick.questions, addedCore: pick.addedCore, short: pick.short, reached: 1, done: false };
       persist();
       location.hash = "#mixed/1";
     });
   }
+
+  // "Practise my weak spots": a mixed set of 5 from the building blocks with the lowest first-attempt scores (X.pickWeak).
+  // It is a mixed set in every other way, so its records count as one.
+  function showWeak() {
+    const pick = X.pickWeak(data, saved.attempts, saved.visits);
+    if (!pick) {
+      setView("<h2>Practise my weak spots</h2><p>Answer a few more questions first, then this will pick your weakest building blocks.</p>" +
+        '<p class="small">It needs at least ' + X.WEAK_MIN_QUESTIONS + " full questions (exam level 5) answered in each of " + X.WEAK_MIN_BLOCKS + " building blocks' exam sets.</p>" +
+        '<p><a class="em-continue" href="#mixed">Start a mixed set</a> <a href="#home">Back to the exam sets</a></p>', "Practise my weak spots");
+      return;
+    }
+    const before = saved.mixed || {};
+    // chosen and size stay as the student last set them on Mixed sets, so the ticks there don't give the blocks away.
+    saved.mixed = { id: newSetId("m"), at: new Date().toISOString(), chosen: before.chosen, size: before.weak ? before.size : before.size || X.WEAK_SIZE,
+      questions: pick.questions, addedCore: false, short: false, weak: true, reached: 1, done: false };
+    persist();
+    location.replace("#mixed/1");
+  }
+
+  // ---------- Paper practice: write on paper, then mark it yourself ----------
+  // A set of 1, 3 or 5 full questions (the Mixed sets picker). Each question has two stages: the question alone, then,
+  // after "I've finished writing", the model answer and a Got it / Not got it for every mark. Recorded as an attempt
+  // with every mark self-marked and no code (X.PAPER_SET), which counts for homework and nothing else. Opening the
+  // answer is the same as "See the model answer" (decision 9): from then on that question's tries aren't recorded.
+  const PAPER_SIZES = [1, 3, 5];
+  const paperLines = (marks) => Math.min(22, 2 * marks + 8); // ruled lines on the printout: most questions fit one sheet
+  function showPaperSetup() {
+    const cur = saved.paper && !saved.paper.done ? saved.paper : null;
+    const at = cur ? Math.min(cur.questions.length, cur.reached || 1) : 0;
+    setView("<h2>Paper practice</h2><p>The exam is written on paper. Answer full questions on paper, then see the model answer and mark your own work.</p>" +
+      (cur ? '<p class="notice">You have paper practice in progress: <a href="#paper/' + at + '">carry on (question ' + at + " of " + cur.questions.length + ")</a>, or start again below.</p>" : "") +
+      '<form id="mixed-form" novalidate>' + pickerHtml((saved.paper && saved.paper.chosen) || coreTierBlocks(), PAPER_SIZES, (saved.paper && saved.paper.size) || 1) +
+      '<p><button type="submit" class="primary">Start paper practice</button></p><p id="mixed-msg" role="alert" class="problem" hidden></p></form>' +
+      '<p class="small">A set of 3 or 5 has at least one core-combination question, and questions you\'ve done least come first. Paper practice counts for homework. You mark it yourself, so it doesn\'t count for the leaderboard, exam levels or secured scores. Once you have seen a question\'s model answer, typed attempts at that question are practice only.</p>', "Paper practice");
+    wirePicker((chosen, picked) => {
+      const size = picked || 1;
+      const pick = X.pickMixed(data, chosen, size, saved.attempts, saved.visits, null, { seen: saved.modelSeen, forceCore: size > 1 });
+      if (!pick.questions.length) { pickerProblem("There are no questions for those building blocks yet. Tick some more."); return; }
+      saved.paper = { id: newSetId("p"), chosen, size, questions: pick.questions, short: pick.short, reached: 1, items: {}, done: false };
+      persist();
+      location.hash = "#paper/1";
+    });
+  }
+  function showPaper(which) {
+    const set = saved.paper;
+    const n = set && set.questions ? Math.max(1, Math.min(set.questions.length, which)) : 0;
+    const q = n ? questionById(set.questions[n - 1]) : null;
+    if (!q) { showPaperSetup(); return; }
+    set.reached = Math.max(set.reached || 1, n);
+    persist();
+    pack = packOf(q.id);
+    reportCtx = { q, rung: 5, step: () => null, attemptId: () => (set.items[q.id] || {}).recordId };
+    const head = '<p class="small em-count">Paper practice: question ' + n + " of " + set.questions.length + "</p><h2>" + esc(q.title) + "</h2>";
+    const item = set.items[q.id];
+    if (!item) showPaperQuestion(q, set, head);
+    else if (!item.submitted) showPaperMarking(q, set, item, head);
+    else showPaperResult(q, set, n, item, head);
+  }
+  function showPaperQuestion(q, set, head) {
+    setView(head +
+      (saved.modelSeen[q.id] ? '<p class="notice em-noprint">You have seen this question\'s model answer before, so your marks for it won\'t be recorded. It is still good practice.</p>' : "") +
+      (set.short && set.questions[0] === q.id ? '<p class="em-note em-noprint">There aren\'t ' + set.size + " questions for those building blocks yet, so this set has " + set.questions.length + ".</p>" : "") +
+      '<p class="em-paper-say em-noprint">Write your answer on paper. Don\'t open the answer until you\'ve finished.</p>' +
+      paperHtml(q) +
+      '<div class="em-lines" aria-hidden="true">' + "<div></div>".repeat(paperLines(q.marks)) + "</div>" +
+      '<p class="em-after em-noprint"><button type="button" class="secondary" id="print-btn">Print this question</button> <button type="button" class="primary" id="finished-btn">I\'ve finished writing</button></p>', q.title);
+    document.body.classList.add("em-paper-print"); // styles.css: the printed sheet is the question and lines
+    $("print-btn").addEventListener("click", () => print());
+    $("finished-btn").addEventListener("click", () => {
+      const at = new Date().toISOString();
+      const recordable = !saved.modelSeen[q.id];
+      visit(q);
+      set.items[q.id] = { finishedAt: at, recordable, choices: {}, submitted: false };
+      saved.modelSeen[q.id] = true;
+      persist();
+      sendModelSeen(q.id, recordable ? at : undefined);
+      route();
+    });
+  }
+  function showPaperMarking(q, set, item, head) {
+    const guidance = X.studentGuidance(q);
+    const slips = X.slipsFor(q);
+    setView(head + '<details class="em-paper-again"><summary>See the question again</summary>' + paperHtml(q) + "</details>" +
+      '<h3 id="paper-model-h" tabindex="-1">Model answer</h3><pre class="code" tabindex="0">' + highlight(q.modelPython.trim()) + "</pre>" +
+      '<p><button type="button" class="secondary em-erl-btn" aria-expanded="false" aria-controls="paper-erl">Show ERL</button></p>' +
+      '<div id="paper-erl" class="em-erl" hidden><p class="em-block-label">In OCR Exam Reference Language:</p>' + erlNote(q.modelERL, false) + '<pre class="code" tabindex="0">' + highlight(q.modelERL.trim()) + "</pre></div>" +
+      (slips.length ? "<h3>Check yourself for these slips</h3><ul class=\"em-slips\">" + slips.map((s) => "<li><strong>" + esc(s.what) + '</strong><br><span class="small">' + esc(s.feedback) + "</span></li>").join("") + "</ul>" : "") +
+      "<h3>Mark your answer</h3><p>Only tick a mark if your answer earned it. In the exam, an examiner will mark it.</p>" +
+      (guidance.length ? '<h4>What is allowed and what is ignored</h4><ul class="em-guidance">' + guidance.map((g) => "<li>" + esc(g) + "</li>").join("") + "</ul>" : "") +
+      '<form id="paper-form" novalidate>' + q.markPoints.map((m, i) => '<fieldset class="em-q"><legend>Mark ' + (i + 1) + ": " + esc(m.text) + "</legend>" +
+        [["1", "Got it"], ["0", "Not got it"]].map(([v, label]) => '<label class="em-check em-inline"><input type="radio" name="m' + i + '" value="' + v + '"' + (String(item.choices[m.id]) === v ? " checked" : "") + "> " + label + "</label>").join("") +
+        "</fieldset>").join("") +
+      '<p class="em-after"><button type="submit" class="primary">Submit my marks</button></p><p id="paper-msg" class="problem" role="alert" hidden></p></form>', q.title);
+    app.querySelectorAll('#paper-form input[type="radio"]').forEach((el) => el.addEventListener("change", () => {
+      item.choices[q.markPoints[+el.name.slice(1)].id] = +el.value;
+      persist();
+    }));
+    $("paper-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const missing = q.markPoints.findIndex((m) => item.choices[m.id] !== 0 && item.choices[m.id] !== 1);
+      if (missing >= 0) {
+        $("paper-msg").textContent = "Choose Got it or Not got it for every mark first.";
+        $("paper-msg").hidden = false;
+        app.querySelector('input[name="m' + missing + '"]').focus();
+        return;
+      }
+      const points = q.markPoints.map((m) => ({ id: m.id, awarded: item.choices[m.id], how: "self" }));
+      item.total = points.reduce((s, p) => s + p.awarded, 0);
+      item.submitted = true;
+      if (item.recordable) {
+        item.recordId = record({ questionId: q.id, rung: 5, set: X.PAPER_SET, at: item.finishedAt, total: item.total, autoTotal: 0, max: q.marks, points, help: false, notes: [], pasteFlag: false,
+          seconds: Math.round((Date.parse(item.finishedAt) - viewStarted) / 1000) }).id;
+      }
+      if (set.questions.every((id) => (set.items[id] || {}).submitted)) set.done = true;
+      persist();
+      route();
+      const h = $("paper-total");
+      if (h) h.focus();
+    });
+  }
+  function showPaperResult(q, set, n, item, head) {
+    const lost = q.markPoints.filter((m) => item.choices[m.id] === 0);
+    setView(head + '<h3 id="paper-total" tabindex="-1">Your mark: ' + item.total + " of " + q.marks + "</h3>" +
+      (lost.length ? '<ul class="em-points">' + lost.map((m) => "<li>" + markIcon(false) + '<span class="visually-hidden">missed: </span><strong>' + esc(m.text) + '</strong><p class="em-feedback">' + esc(m.feedback) + "</p></li>").join("") + "</ul>"
+        : "<p>You gave yourself every mark.</p>") +
+      '<p class="small">' + (item.recordable ? "Saved as paper practice, marked by you." : "Not recorded: you had already seen this model answer.") + "</p>" +
+      '<p class="em-after"><a class="em-continue" href="' + (n < set.questions.length ? "#paper/" + (n + 1) : "#paper") + '">Another question</a> <a href="#home">Back to Exam Mode</a></p>', q.title);
+  }
+
+  // ---------- "Something wrong with this question?" (backend mode) ----------
+  // On every question page and result, below it: setView adds it while reportCtx is set ({ q, rung, step(), attemptId() }).
+  // It sends which question and which attempt, a type and a note. Never the student's code, and no mark changes.
+  let reportCtx = null;
+  const reportHtml = () => '<div class="em-report em-noprint"><p><button type="button" class="em-report-link" id="report-link" aria-expanded="false" aria-controls="report-form">Something wrong with this question?</button></p>' +
+    '<form id="report-form" novalidate hidden><fieldset><legend>What is wrong?</legend>' + X.REPORT_KINDS.map(([v, label]) => '<label class="em-check"><input type="radio" name="report-kind" value="' + v + '"> ' + esc(label) + "</label>").join("") + "</fieldset>" +
+    '<p><label for="report-note">Note (optional, up to ' + X.REPORT_NOTE_MAX + ' characters)</label><textarea id="report-note" rows="3" maxlength="' + X.REPORT_NOTE_MAX + '"></textarea></p>' +
+    '<p class="small">This does not change your mark. Your teacher will read it.</p>' +
+    '<p><button type="submit" class="secondary">Send</button></p></form><p id="report-msg" role="status"></p></div>';
+  // The latest attempt this time through the question, if there is one.
+  function reportAttemptId(ctx, step) {
+    if (ctx.attemptId) return ctx.attemptId() || null;
+    const mine = saved.attempts.filter((a) => a.questionId === ctx.q.id && a.rung === ctx.rung && !X.isPaper(a) && (step == null || a.step === step) &&
+      a.visit && a.visit === thisVisit[ctx.q.id]);
+    return mine.length ? mine[mine.length - 1].id : null;
+  }
+  app.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("#report-link");
+    if (!b) return;
+    const form = $("report-form");
+    form.hidden = !form.hidden;
+    b.setAttribute("aria-expanded", String(!form.hidden));
+    $("report-msg").textContent = "";
+  });
+  app.addEventListener("submit", async (e) => {
+    if (e.target.id !== "report-form") return;
+    e.preventDefault();
+    const form = e.target, msg = $("report-msg"), ctx = reportCtx;
+    const kind = (form.querySelector('input[name="report-kind"]:checked') || {}).value;
+    if (!kind) { msg.textContent = "Choose what is wrong first."; return; }
+    const step = ctx.step();
+    const send = form.querySelector('button[type="submit"]');
+    send.disabled = true;
+    msg.textContent = "Sending…";
+    const r = await BE.reportProblem({ question_id: ctx.q.id, rung: ctx.rung, step, version: ctx.q.variant || null, attempt_id: reportAttemptId(ctx, step), kind,
+      note: $("report-note").value.slice(0, X.REPORT_NOTE_MAX) });
+    send.disabled = false;
+    const ok = r.status === 200 && r.body && r.body.ok;
+    msg.textContent = ok ? "Sent. Your teacher will read it."
+      : r.status === 200 && r.body && r.body.message ? r.body.message
+        : r.status === 401 ? "You've been signed out, so this wasn't sent. Sign in again, then try once more."
+          : r.status === 400 ? "Reporting a problem isn't ready on this site yet. Tell your teacher instead."
+            : "This didn't send. Check your connection and try again.";
+    if (ok) { form.reset(); form.hidden = true; const b = $("report-link"); if (b) { b.setAttribute("aria-expanded", "false"); b.focus(); } }
+  });
   function showMixed(which) {
     const set = saved.mixed;
     if (!set || !set.questions || !set.questions.length) { showMixedSetup(); return; }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pythons and Ladders</title>
   <link rel="icon" type="image/png" href="assets/logo/icon-light.png">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css">
+  <link rel="stylesheet" href="vendor/codemirror/codemirror.min.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css'">
   <link rel="stylesheet" href="styles.css">
   <script src="store.js"></script>
   <script src="config.js"></script>
@@ -58,10 +58,11 @@
     </aside>
   </main>
 
-  <!-- Code editor. If the CDN can't be reached, the plain text editor is used instead. -->
-  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <!-- Code editor, served by this site (the CDN if that fails; the plain text editor if both do). -->
+  <script src="vendor/codemirror/codemirror.min.js"></script>
+  <script src="vendor/codemirror/python.min.js"></script>
+  <script src="vendor/codemirror/matchbrackets.min.js"></script>
+  <script src="editor-fallback.js"></script>
   <script src="checker.js"></script>
   <script src="curriculum.js"></script>
   <script src="templates.js"></script>

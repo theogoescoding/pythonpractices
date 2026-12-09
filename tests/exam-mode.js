@@ -328,6 +328,20 @@ const allA = Object.values(tally).reduce((s, x) => s + x[0], 0), allN = Object.v
 console.log("  Overall: " + allA + "/" + allN + " (" + (100 * allA / allN).toFixed(1) + "%)");
 check(allA === allN, "the overall agreement is 100% (every disagreement is fixed, not only kept under 5%)");
 
+console.log("2026 paper (decision 42)");
+{
+  const rulesAll = questions.flatMap((q) => (q.markPoints || []).flatMap((m) => rulesOf(m.check)));
+  check(!rulesAll.includes("closes_file") && !data.packs.some((p) => (p.mistakes || []).some((m) => m.id === "not-closed")) && !/close/i.test(data.blocks.find((b) => b.id === "B15").display.commonMistake),
+    "closing a file is never a mark point, a named mistake or a block's common mistake");
+  const b15 = data.packs.find((p) => p.id === "B15");
+  check(["B15-Q1", "B15-Q2"].every((id) => b15.questions.find((q) => q.id === id).marks === 3) && b15.questions.every((q) => !(q.activity && (q.activity.gaps || []).some((g) => g.accept.includes("close"))) && !(q.activity && (q.activity.errors || []).some((e) => /close/.test(e.fix[0])))),
+    "B15: Save a score and Read the list are 3 marks; no Complete gap or Fix error is about closing");
+  check(/"no-close": "You don't need to close the file to get the marks in the exam, but it is good practice\."/.test(fs.readFileSync(path.join(ROOT, "exam.js"), "utf8")) &&
+    /"off-end": "In real Python this would crash with an index error\. In the exam this still earns the mark\."/.test(fs.readFileSync(path.join(ROOT, "exam.js"), "utf8")),
+    "exam.js shows the close and off-by-one notes as worded");
+  check(["B5-Q1", "B5-Q2", "B5-Q3", "B6-Q2", "C3-Q1", "C3-Q2", "C3-Q3", "C3-Q4"].every((id) => questions.find((q) => q.id === id).offByOne), "rung 5 array loops in B5, B6 and C3 accept one item too far or short");
+}
+
 console.log("Extra checks (sanity checks, not part of the 95% gate)");
 jobs.forEach((j, i) => {
   if (j.kind !== "extra") return;
@@ -1022,7 +1036,7 @@ const all = Exam.packProgress(C1, [
   { questionId: "C1-Q1", rung: 5, first: false, total: 6, max: 6, recorded: true },
   { questionId: "C1-Q2", rung: 5, first: true, total: 5, max: 6, recorded: false },
 ]);
-check(all.tried === 5 && all.first.total === 3 && all.first.max === 6 && all.best.total === 6 && all.fullTried === 1 && all.fullCount === 3 && all.next === "#q/C1-Q2",
+check(all.tried === 5 && all.first.total === 3 && all.first.max === 6 && all.best.total === 6 && all.fullTried === 1 && all.fullCount === 4 && all.next === "#q/C1-Q2",
   "landing: rung 5 reached, first 3/6 and best 6/6 on the one full question recorded; Continue goes to the first not tried");
 const B3 = data.packs.find((p) => p.id === "B3");
 check(Exam.packProgress(B3, []).next === "#pack/B3/spot" && Exam.packProgress(B3, [{ questionId: "B3-R1A", rung: 1, step: 1, total: 3, max: 3, recorded: true }]).next === "#pack/B3/read",
@@ -1039,9 +1053,9 @@ check(Exam.rungName(B3, 2) === "Read the ERL" && Exam.rungName(C1, 2) === "Put i
     "variants: an existing C1 record (variant A, from before EM4) counts as done, so redoing the rung gives variant B; the least done wins");
   check(Exam.pickVariant(C1, 1, [{ questionId: "C1-R1", rung: 1, recorded: false }], {}).id === "C1-R1", "variants: a try that wasn't recorded (after Show answer) doesn't count, but this browser's visit does");
   const pool = (recs, vis) => Exam.poolShown(C1, recs, vis).map((q) => q.id).join();
-  check(pool([], {}) === "C1-Q1,C1-Q2,C1-Q3" && pool([{ questionId: "C1-Q1", rung: 5, recorded: true }, { questionId: "C1-Q2", rung: 5, recorded: true }], {}) === "C1-Q3" &&
-    pool([], { "C1-Q1": 2, "C1-Q2": 1, "C1-Q3": 1 }) === "C1-Q2,C1-Q3" && pool([], { "C1-Q1": 1, "C1-Q2": 1, "C1-Q3": 1 }) === "C1-Q1,C1-Q2,C1-Q3",
-    "rung 5 pool: each visit shows the questions done least (Concert tickets first for a student who has done the other two)");
+  check(pool([], {}) === "C1-Q1,C1-Q2,C1-Q3,C1-Q4" && pool([{ questionId: "C1-Q1", rung: 5, recorded: true }, { questionId: "C1-Q2", rung: 5, recorded: true }], {}) === "C1-Q3,C1-Q4" &&
+    pool([], { "C1-Q1": 2, "C1-Q2": 1, "C1-Q3": 1, "C1-Q4": 1 }) === "C1-Q2,C1-Q3,C1-Q4" && pool([], { "C1-Q1": 1, "C1-Q2": 1, "C1-Q3": 1, "C1-Q4": 1 }) === "C1-Q1,C1-Q2,C1-Q3,C1-Q4",
+    "rung 5 pool: each visit shows the questions done least (Concert tickets and Mini golf for a student who has done the other two)");
   check(Exam.doneCount(C1.questions.find((q) => q.id === "C1-R1"), [{ questionId: "C1-R1", rung: 2, recorded: true }], {}) === 0, "variants: a record on another rung doesn't count");
 }
 // Pack status (decision 32): drafts hidden from students and from everything that counts; shown in the teacher's Preview.
@@ -1056,7 +1070,7 @@ check(Exam.rungName(B3, 2) === "Read the ERL" && Exam.rungName(C1, 2) === "Put i
     Exam.itemParts(withDraft, "B3-R1A").length === 0 && Exam.rungOfQuestion(withDraft, "B3-Q1") === 0,
     "a draft pack's questions can't be set as assignments or counted as homework");
   const asg = Exam.assignableQuestions(data.packs);
-  check(asg.filter((x) => x.packId === "C1").length === 15 && asg.filter((x) => x.packId === "B3").length === 16 && asg.find((x) => x.id === "C1-R1B").label === "Exam level 1: Decode – Car park (version B)" &&
+  check(asg.filter((x) => x.packId === "C1").length === 16 && asg.filter((x) => x.packId === "B3").length === 16 && asg.find((x) => x.id === "C1-R1B").label === "Exam level 1: Decode – Car park (version B)" &&
     asg.find((x) => x.id === "B3-R4C").label === "Exam level 4: Fix – Parcel delivery (version C)" && asg.find((x) => x.id === "B3-Q1").label === "Write – Ride height" && Exam.itemParts(data.packs, "B3-R4C").length === 1,
     "assignments: every variant of a live pack can be set, labelled with its version and its exam level name");
   const examSrc0 = fs.readFileSync(path.join(ROOT, "exam.js"), "utf8");
@@ -1390,14 +1404,16 @@ console.log("EM5: progress, revisiting, mixed sets and warnings");
     const ids = (g) => g.packs.map((p) => p.id).join();
     check(seq.length === 28 && seq[0] === "output" && seq[7] === "strings" && pos("variables") === 2 && pos("selection") === 5 && pos("lists") === 10,
       "unit order: the main site's menu order (fundamentals, then advanced, then validation, then searching and sorting)");
-    check(ids(ordered.groups[0]) === "B1,B2,B3,B6,B4,B5,B7" && ids(ordered.groups[1]) === "B11,B12,B8,B10,B9" && ids(ordered.groups[2]) === "B14,B17,B16,B15,B13" && ids(ordered.groups[3]) === "C1,C5,C3,C2,C6,C7,C4,C8",
-      "order: Core B1 B2 B3 B6 B4 B5 B7; Common B11 B12 B8 B10 B9; Curveball B14 B17 B16 B15 B13; Combinations C1 C5 C3 C2 C6 C7 C4 C8");
+    check(ids(ordered.groups[0]) === "B1,B2,B3,B6,B4,B5,B7" && ids(ordered.groups[1]) === "B11,B14,B12,B8,B10,B9,B15" && ids(ordered.groups[2]) === "B17,B16,B13" && ids(ordered.groups[3]) === "C1,C5,C3,C2,C6,C7,C4,C8",
+      "order: Core B1 B2 B3 B6 B4 B5 B7; Common B11 B14 B12 B8 B10 B9 B15; Curveball B17 B16 B13; Combinations C1 C5 C3 C2 C6 C7 C4 C8");
     check([1, 2, 3].every((t, i) => ids(ordered.groups[i]) === derived(t).join()) && ids(ordered.groups[3]) === combosDerived.join(),
       "order: the data's order is what the main site's unit order gives (first unit that teaches each block; a combination by its latest block)");
     check(["B1:variables", "B2:selection", "B3:selection", "B6:loops-condition", "B4:loops-count", "B5:lists", "B7:functions-basic", "B11:variables", "B12:maths", "B8:loops-condition", "B10:strings", "B9:functions-return",
+      // Decision 42: casting (B14) and files (B15) moved from Curveball to Common, because both appeared in the 2026
+      // paper (7(b) and 7(d), 7 marks). B13, B16 and B17 stay in Curveball.
       "B14:data-types", "B17:random", "B16:lists", "B15:file-handling", "B13:arrays-2d"].every((s) => { const [b, u] = s.split(":"); return seq[bk[b].first - 1] === u; }) &&
-      ordered.groups.slice(0, 3).every((g, i) => g.packs.every((p) => bk[p.blocks[0]].tier === i + 1)) && data.blocks.filter((b) => b.tier === 1).length === 7 && data.blocks.filter((b) => b.tier === 2).length === 5 && data.blocks.filter((b) => b.tier === 3).length === 5,
-      "order: each block's matched unit as reported, and no block changed tier (7 Core, 5 Common, 5 Curveball)");
+      ordered.groups.slice(0, 3).every((g, i) => g.packs.every((p) => bk[p.blocks[0]].tier === i + 1)) && data.blocks.filter((b) => b.tier === 1).length === 7 && data.blocks.filter((b) => b.tier === 2).length === 7 && data.blocks.filter((b) => b.tier === 3).length === 3 && ["B14", "B15"].every((id) => data.blocks.find((b) => b.id === id).tier === 2),
+      "order: each block's matched unit as reported; casting (B14) and files (B15) are Common (7 Core, 7 Common, 3 Curveball)");
     check(ordered.groups.map((g) => g.title).join() === "Core,Common,Curveball,Combinations" && ordered.groups.map((g) => g.id).join() === "tier1,tier2,tier3,together" && Exam.TIER_NAMES[1] === "Core" &&
       data.teachingOrder.join() === ordered.blocks.map((p) => p.blocks[0]).join() && data.packOrder === undefined && data.packs.map((p) => p.id).slice(0, 1).join() === "C1",
       "headings: Core, Common, Curveball and Combinations (the ids stay tier1, tier2, tier3, together); the Blocks page and the landing page share the order");
@@ -1542,9 +1558,9 @@ console.log("EM5: progress, revisiting, mixed sets and warnings");
   const draftData = Object.assign({}, data, { packs: data.packs.map((p) => (p.id === "B4" ? Object.assign({}, p, { status: "draft" }) : p)) });
   check(!Exam.pickMixed(draftData, all17, 8, [], {}).questions.some((q) => /^B4-/.test(q)) && !Exam.mixedCandidates(draftData, ["B4"]).length, "mixed: draft packs are left out");
   const doneB1 = { "B1-Q1": 1, "B1-Q2": 1, "B2-Q1": 2 };
-  // B1, B2 and the added C1: six questions not done yet, then B1-Q1 and B1-Q2 (done once), then B2-Q1 (twice).
+  // B1, B2 and the added C1: seven questions not done yet, then B1-Q1 and B1-Q2 (done once), then B2-Q1 (twice).
   const least = Exam.pickMixed(data, ["B1", "B2"], 5, [], doneB1, () => 0.5), least8 = Exam.pickMixed(data, ["B1", "B2"], 8, [], doneB1, () => 0.5);
-  check(!least.questions.some((q) => doneB1[q]) && least8.questions.slice(0, 6).every((q) => !doneB1[q]) && least8.questions.slice(6).sort().join() === "B1-Q1,B1-Q2" && !least8.questions.includes("B2-Q1"),
+  check(!least.questions.some((q) => doneB1[q]) && least8.questions.slice(0, 7).every((q) => !doneB1[q]) && ["B1-Q1", "B1-Q2"].includes(least8.questions[7]) && !least8.questions.includes("B2-Q1"),
     "mixed: the least-done questions come first (questions done before come only after every one not done yet, the least done of them first)");
   // Tier weighting: three made-up block packs, one of each tier, one question each; the first pick over 3000 sets.
   const mk = (id, tier) => ({ id, kind: "block", status: "live", blocks: [id], questions: [{ id: id + "-Q1", rung: 5 }] });
@@ -1582,6 +1598,121 @@ console.log("EM5: progress, revisiting, mixed sets and warnings");
     /keepVisit = true; route\(\); \}\); \/\/ EM5: the same time through/.test(ej) && /Building blocks this question used: /.test(ej) && /title: "Combinations"/.test(ej) && /em-next-label">Next up/.test(ej) &&
     /\(st\.completed \? "Try again" : st\.revisit \? "Revisit" : st\.started \? "Continue" : "Start"\)/.test(ej),
     "pages: Mixed sets in the navigation, the nudge area, secured.js before exam.js; Retry keeps the visit; building blocks named after marking; two landing sections, Next up and Revisit");
+}
+
+// "Practise my weak spots", paper practice and "Something wrong with this question?".
+console.log("Weak spots, paper practice and reported problems");
+{
+  const HW = require(path.join(ROOT, "homework.js"));
+  const ES = require(path.join(ROOT, "supabase", "functions", "_shared", "exam-server.js"));
+  const TD = require(path.join(ROOT, "teacher-data.js"));
+  const live = Exam.livePacks(data.packs);
+  const P = (id) => data.packs.find((p) => p.id === id);
+  const t0 = Date.parse("2026-12-01T10:00:00Z");
+  let n = 0;
+  // A full question's record: `got` of the question's marks, auto-marked, on day `day`.
+  const full = (qid, got, day, extra) => {
+    const q = Exam.questionOf(data.packs, qid);
+    return Object.assign({ id: "x-w" + (++n), at: new Date(t0 + day * 86400000 + n).toISOString(), questionId: qid, rung: 5, total: got, autoTotal: got, max: q.marks, first: true, recorded: true, help: false, pasteFlag: false,
+      visit: "v-w" + n, points: q.markPoints.map((m, i) => ({ id: m.id, awarded: i < got ? 1 : 0, how: "auto" })), notes: [] }, extra || {});
+  };
+  const marks = (qid) => Exam.questionOf(data.packs, qid).marks;
+  const two = (block, fraction, day) => [block + "-Q1", block + "-Q2"].map((id) => full(id, Math.round(marks(id) * fraction), day));
+
+  // ----- Weak spots: the ranking -----
+  const recs = two("B1", 1, 1).concat(two("B2", 0, 2), two("B3", 0.5, 3), two("B4", 0.75, 4));
+  const rank = Exam.weakRanking(data, recs);
+  check(rank.map((r) => r.block).join() === "B2,B3,B4,B1" && rank[0].pct === 0 && rank[3].pct === 100 && rank.every((r) => r.questions === 2),
+    "weak spots: building blocks are ranked by their first-attempt score on their own full questions, lowest first (" + rank.map((r) => r.block + " " + Math.round(r.pct)).join(", ") + ")");
+  const later = recs.concat([full("B2-Q1", marks("B2-Q1"), 9, { first: false })]);
+  check(Exam.weakRanking(data, later)[0].pct === 0, "weak spots: only the first attempt at each question counts");
+  const pasted = two("B1", 1, 1).concat([full("B1-Q3", 0, 2, { pasteFlag: true })]);
+  check(Exam.weakRanking(data, pasted)[0].pct === 100 && Exam.weakRanking(data, pasted)[0].questions === 2, "weak spots: a paste-flagged answer is left out");
+  const helped = two("B1", 1, 1).map((r) => Object.assign(r, { help: true }));
+  check(Exam.weakRanking(data, helped)[0].pct === 50, "weak spots: a \"Say it simply\" attempt counts at 50%");
+  const selfy = two("B1", 1, 1).map((r) => Object.assign(r, { autoTotal: 0, points: r.points.map((p) => Object.assign({}, p, { how: "self" })) }));
+  check(Exam.weakRanking(data, selfy).length === 0, "weak spots: only auto-marked marks count");
+  // ----- The minimum -----
+  check(Exam.weakRanking(data, [full("B1-Q1", 0, 1)]).length === 0, "weak spots: a building block needs 2 full questions answered");
+  check(Exam.pickWeak(data, two("B1", 0, 1).concat(two("B2", 0, 1)), {}) === null && Exam.pickWeak(data, recs, {}) !== null && Exam.pickWeak(data, [], {}) === null,
+    "weak spots: no set until 3 building blocks qualify");
+  // ----- Ties -----
+  const tied = two("B1", 0, 8).concat(two("B3", 0, 2), two("B2", 0, 5));
+  check(Exam.weakRanking(data, tied).map((r) => r.block).join() === "B3,B2,B1", "weak spots: a tie goes to the building block done least recently");
+  // ----- The set -----
+  let shape = true;
+  for (let i = 0; i < 100; i++) {
+    const pk = Exam.pickWeak(data, recs, {});
+    const from = pk.questions.map((id) => Exam.packOfQuestion(data.packs, id).id);
+    const core = from.filter((p) => p === "C1").length;
+    shape = shape && pk.questions.length === 5 && new Set(pk.questions).size === 5 && core === 1 && ["B2", "B3", "B4"].every((b) => from.includes(b)) && from.filter((p) => p === "B2").length === 2 && !from.includes("B1");
+  }
+  check(shape, "weak spots: 5 different questions: one core combination, two from the weakest building block and one each from the next two (100 sets)");
+  const pk = Exam.pickWeak(data, recs, {});
+  const doneOf = (id) => recs.some((r) => r.questionId === id);
+  check(pk.questions.filter((id) => /^B[34]-/.test(id)).every((id) => !doneOf(id)), "weak spots: the least-done questions come first");
+
+  // ----- Paper practice: recorded as self-marked, and counted nowhere else -----
+  const q = Exam.questionOf(data.packs, "B2-Q3");
+  const paper = { id: "x-paper1", at: new Date(t0).toISOString(), questionId: q.id, rung: 5, set: Exam.PAPER_SET, total: q.marks, autoTotal: 0, max: q.marks, attempt: 1, first: true, recorded: true,
+    help: false, pasteFlag: false, notes: [], points: q.markPoints.map((m) => ({ id: m.id, awarded: 1, how: "self" })) };
+  const row = Exam.toServerRow(paper, "B2", "print('never sent')");
+  check(row.points.every((p) => p.status === "self" && p.awarded === 1) && row.notes.join() === "paper-practice" && row.auto_total === 0 && row.auto_max === 0 && !("set_kind" in row),
+    "paper practice: every mark is sent as self-marked, with the paper-practice note (no new column)");
+  check(ES.rowProblem(Object.assign({}, row, { student_code: undefined })) === null || !("student_code" in row), "paper practice: the server takes the row");
+  const noCode = Exam.toServerRow(Object.assign({}, paper, { total: 0, points: paper.points.map((p) => Object.assign({}, p, { awarded: 0 })) }), "B2");
+  check(ES.rowProblem(noCode) === null && !("student_code" in noCode), "paper practice: no code, even when marks are lost");
+  check(ES.rowProblem(Object.assign({}, noCode, { student_code: "x = 1" })) === "bad paper practice" && ES.rowProblem(Object.assign({}, noCode, { rung: 3 })) === "bad paper practice" &&
+    ES.rowProblem(Object.assign({}, noCode, { set_kind: "mixed" })) === "bad paper practice" &&
+    ES.rowProblem(Object.assign({}, row, { points: row.points.map((p) => Object.assign({}, p, { status: "auto" })), auto_total: q.marks, auto_max: q.marks })) === "bad paper practice",
+    "paper practice: the server refuses code, another level, a mixed set or an auto-marked mark on a paper row");
+  const back = Exam.fromServerRow(row);
+  check(Exam.isPaper(back) && back.set === "paper", "paper practice: another computer gets it back as paper practice");
+  const three = [paper, Object.assign({}, paper, { id: "x-paper2", at: new Date(t0 + 86400000).toISOString() }), Object.assign({}, paper, { id: "x-paper3", at: new Date(t0 + 2 * 86400000).toISOString() })];
+  const B2 = P("B2");
+  check(Exam.countedFirsts(three).length === 0 && Exam.examBoards([{ nickname: "A", recs: three }]).average.length === 0, "paper practice: not on the leaderboard");
+  const ps = Exam.packStatus(B2, three, { now: t0 + 3 * 86400000 });
+  check(Exam.rungStatus(B2, 5, three).completions === 0 && !ps.passed && !ps.started && ps.reached === 0 && Exam.packProgress(B2, three).first === null && Exam.scoreSummary(three).length === 0,
+    "paper practice: not exam level progress or My exam scores");
+  check(!Exam.packSecured(B2, three, t0 + 3 * 86400000).secured && Exam.topPassTimes(B2, three).length === 0, "paper practice: not the secured score");
+  check(TD.examLatestPct(B2, three, Exam) === null && Object.values(TD.examTileCounts([{ nickname: "A", recs: three }], live, Exam)).every((c) => c === 0), "paper practice: not the grade-band tiles");
+  const paperOn = (block) => [block + "-Q1", block + "-Q2"].map((id) => Object.assign({}, paper, { id: "x-p" + id, questionId: id, max: marks(id), total: 0, points: [] }));
+  check(Exam.weakRanking(data, paperOn("B1").concat(paperOn("B2"), paperOn("B3"))).length === 0, "paper practice: not the weak-spots ranking");
+  const hw = { units: ["exam-mode"], created_at: new Date(t0 - 86400000).toISOString(), due_on: "2099-01-01", task_count: 3 };
+  check(HW.examTasks(hw, [paper], () => 1).counted.length === 1, "paper practice: counts as a homework task");
+  check(Exam.doneCount(q, [paper], {}) > 0, "paper practice: a question done on paper counts as done, so others come first");
+  const ov = Exam.classOverview([B2], [{ nickname: "A", recs: three }, { nickname: "B", recs: [] }], t0);
+  check(ov.students[0].paper_count === 3 && ov.students[1].paper_count === 0 && ov.missed.every((m) => m.students === 0) && ov.help.length === 0 && !ov.students[0].packs.B2.started,
+    "paper practice: the teacher gets a count per student; the most-missed mark points and help rates leave it out");
+  // ----- The picker -----
+  const one = [];
+  for (let i = 0; i < 100; i++) one.push(Exam.pickMixed(data, ["B1"], 1, [], {}, null, { seen: {}, forceCore: false }).questions[0]);
+  check(one.every((id) => /^B1-/.test(id)), "paper practice: a set of 1 comes from the chosen building blocks (no core combination is forced)");
+  let core3 = true;
+  for (let i = 0; i < 100; i++) core3 = core3 && Exam.pickMixed(data, ["B1"], 3, [], {}, null, { seen: {}, forceCore: true }).questions.some((id) => /^C1-/.test(id));
+  check(core3, "paper practice: a set of 3 has a core-combination question, as Mixed sets do");
+  const b1 = Exam.fullQuestionsOf(P("B1")).map((x) => x.id);
+  const seen = Object.fromEntries(b1.slice(1).map((id) => [id, true]));
+  check(Exam.pickMixed(data, ["B1"], 1, [], {}, null, { seen, forceCore: false }).questions[0] === b1[0], "paper practice: a question whose answer hasn't been seen comes first");
+  // ----- What the student marks by -----
+  const all5 = data.packs.flatMap((p) => p.questions.filter((x) => x.rung === 5));
+  const texts = all5.flatMap((x) => Exam.studentGuidance(x).concat(Exam.slipsFor(x).flatMap((s) => [s.what, s.feedback])));
+  const jargon = texts.filter((t) => /\b[MB]P\d|\bdecision \d|\brung\b|\bvariant\b|mark point|follow-through|\bthe brief\b/i.test(t));
+  check(jargon.length === 0, "paper practice: the guidance and slips shown to students have no internal codes or references" + (jargon.length ? " — " + jargon.slice(0, 3).join(" | ") : ""));
+  check(all5.every((x) => Exam.slipsFor(x).every((s) => s.what && s.feedback)) && Exam.slipsFor(Exam.questionOf(data.packs, "B1-Q1")).length > 1, "paper practice: each slip has its short feedback line");
+  // ----- The pages and the migration -----
+  const ej = fs.readFileSync(path.join(ROOT, "exam.js"), "utf8"), eh = fs.readFileSync(path.join(ROOT, "exam.html"), "utf8");
+  check(/<a href="#paper" data-section="paper" id="exam-paper-link">Paper practice<\/a>/.test(eh) && /href="#weak">Practise my weak spots<\/a>/.test(ej) && /Picked from the building blocks you have scored lowest on\./.test(ej) &&
+    /Write your answer on paper\. Don\\'t open the answer until you\\'ve finished\./.test(ej) && /Only tick a mark if your answer earned it\. In the exam, an examiner will mark it\./.test(ej) &&
+    /Answer a few more questions first, then this will pick your weakest building blocks\./.test(ej) && /This does not change your mark\. Your teacher will read it\./.test(ej),
+    "pages: the new links and the agreed lines");
+  check(/app\.innerHTML = html \+ \(BE && reportCtx \? reportHtml\(\) : ""\);/.test(ej) && /const BE = !preview && self\.Backend && self\.Backend\.enabled/.test(ej), "pages: the report link is only added in backend mode, never in local mode or a preview");
+  check(Exam.REPORT_KINDS.map((k) => k[1]).join("; ") === "Wording or a character looks wrong; The mark or feedback looks wrong; The question doesn't make sense; Something else" && Exam.REPORT_NOTE_MAX === 300,
+    "report: the four types and the 300 characters");
+  check(!/(?<![\w.])TIER_NAMES\b/.test(ej.slice(ej.indexOf("// ===================== Browser page"))), "pages: the building block picker reads the tier names from the library (X.TIER_NAMES); a bare name stopped Mixed sets opening");
+  const mig = fs.readFileSync(path.join(ROOT, "supabase", "migrations", "0023_exam_reports.sql"), "utf8").replace(/--.*$/gm, "");
+  check(/create table public\.exam_reports/.test(mig) && /enable row level security/.test(mig) && /private\.my_student_ids\(\)/.test(mig) && /references public\.students \(id\) on delete cascade/.test(mig) &&
+    />= 5 then/.test(mig) && !/\b(drop|rename|update)\b|alter table public\.(?!exam_reports)/i.test(mig.replace(/grant [^;]+;/gi, "")), "migration 0023 only adds the reports table, with row-level security, the cascade and the 5-a-day backstop");
 }
 
 // The review docs (EM4 section 5) are made from the pack files, so they never drift from the data.

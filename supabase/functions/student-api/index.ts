@@ -24,6 +24,9 @@
 //                                           student opened that question's model answer is refused; a resent row saves nothing.
 //   get_exam_progress                  -> { attempts (their own, no code), model_seen: [{ question_id, at }], tutorial_seen }
 //   exam_leaderboard                   -> { average, improved, min }  their class's Exam leaderboard (EM3): [{ place, nickname, score, me }]
+//   report_problem { report: { question_id, rung, step, version, attempt_id, kind, note } } -> { ok, left } or
+//                                         { ok: false, reason, message }  "Something wrong with this question?" (migration
+//                                         0023): no code is sent, no mark changes, 5 a day
 //   add_exam_attempts also sends back homework (EM3: the Exam Mode section) after saving anything
 //   add_events also takes exam_model_seen (task_id = the question) and exam_tutorial_seen, with x- ids and no unit.
 
@@ -135,6 +138,13 @@ const actions: Record<string, (sid: string, body: Record<string, unknown>) => Pr
       const homework = await myHomework(sid);
       if (homework) return { ...r, homework };
     }
+    return r;
+  },
+
+  // "Something wrong with this question?" (migration 0023). It changes no mark.
+  async report_problem(sid, body) {
+    const r = await G.ExamServer.addReport(db(), sid, body.report);
+    if (!r) throw bad();
     return r;
   },
 

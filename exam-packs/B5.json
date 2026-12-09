@@ -227,7 +227,7 @@
       "MP3": 1
      },
      "total": 2,
-     "what": "Spot it pair 1: range(len(waits) + 1) goes one past the end, so Python stops with an error (MP3 follows through)",
+     "what": "range(len(waits) + 1) goes one past the end, so Python stops with an error (MP3 follows through)",
      "mistake": "off-end"
     },
     {
@@ -263,6 +263,18 @@
      },
      "total": 3,
      "what": "Correct, written differently: for each"
+    },
+    {
+     "id": "P3",
+     "code": "for w in waits:\n    if waits[w] > 10:\n        print(w)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: waits[w] uses a wait as a position (MP3 follows through)",
+     "mistake": "item-as-index"
     }
    ],
    "extraChecks": [],
@@ -329,21 +341,21 @@
     ],
     "examiner": [
      {
-      "point": "MP1",
-      "a": "P1",
-      "b": "G1",
+      "point": "MP2",
+      "a": "P3",
+      "b": "F",
       "right": "b",
-      "mistake": "off-end",
+      "mistake": "item-as-index",
       "reasons": [
        {
-        "text": "B goes from index 0 to the last one. A goes one past the end, so Python stops with an error.",
+        "text": "B uses each wait, w, directly. A uses a wait (such as 12) as a position, waits[w], so Python stops with an error.",
         "right": true
        },
        {
-        "text": "A, because adding 1 makes sure the last pupil is checked."
+        "text": "A, because you always need square brackets to read an array."
        },
        {
-        "text": "Both earn it: they both use len(waits)."
+        "text": "Both earn it: they both loop over waits."
        }
       ]
      },
@@ -544,7 +556,7 @@
       "MP3": 1
      },
      "total": 2,
-     "what": "Spot it pair 1: range(1, …) starts at index 1, so the first runner is never checked (MP3 follows through)",
+     "what": "range(1, …) starts at index 1, so the first runner is never checked (MP3 follows through)",
      "mistake": "start-at-one"
     },
     {
@@ -569,6 +581,18 @@
      "total": 2,
      "what": "Spot it pair 2: times[t] uses a time as a position, so Python stops with an error (MP3 follows through)",
      "mistake": "item-as-index"
+    },
+    {
+     "id": "P3",
+     "code": "for i in range(len(times)):\n    if times < 15:\n        print(times[i])\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "Spot it pair 1: compares the whole array with 15 (MP3 follows through)",
+     "mistake": "counter-not-index"
     }
    ],
    "extraChecks": [],
@@ -633,21 +657,21 @@
     ],
     "examiner": [
      {
-      "point": "MP1",
+      "point": "MP2",
       "a": "G1",
-      "b": "P1",
+      "b": "P3",
       "right": "a",
-      "mistake": "start-at-one",
+      "mistake": "counter-not-index",
       "reasons": [
        {
-        "text": "A starts at index 0, the first runner. B starts at 1, so the first runner is never checked.",
+        "text": "A checks one time at a time, times[i]. B compares the whole array with 15, which Python can't do.",
         "right": true
        },
        {
-        "text": "B, because runner 1 is the first runner."
+        "text": "B, because it checks every runner at once."
        },
        {
-        "text": "Both earn it: they both end at len(times)."
+        "text": "Both earn it: they both compare with 15."
        }
       ]
      },
@@ -1822,7 +1846,8 @@
    "guidance": [
     "The array is given: the tests swap in other arrays (hot days at both ends; 20 and 21), so the first and last days and the 20 boundary all count.",
     "for t in temps: with t is fine for MP1 and MP2.",
-    "temps[i] >= 21 is the same as > 20 for whole numbers."
+    "temps[i] >= 21 is the same as > 20 for whole numbers.",
+    "A loop one item too far or too short is marked as the right loop, with a note (2026 7(f), decision 42)."
    ],
    "testAnswers": [
     {
@@ -1903,27 +1928,29 @@
      "id": "S",
      "code": "for i in range(1, 7):\n    if temps[i] > 20:\n        print(temps[i])\n",
      "expected": {
-      "MP1": 0,
+      "MP1": 1,
       "MP2": 1,
       "MP3": 1,
       "MP4": 1
      },
-     "total": 3,
-     "what": "Starts at index 1, so the first day is never checked (MP4 follows through)",
-     "mistake": "start-at-one"
+     "total": 4,
+     "what": "Starts at index 1: one item short, accepted with a note",
+     "mistake": "start-at-one",
+     "note": "one-short"
     },
     {
      "id": "O",
      "code": "for i in range(len(temps) + 1):\n    if temps[i] > 20:\n        print(temps[i])\n",
      "expected": {
-      "MP1": 0,
+      "MP1": 1,
       "MP2": 1,
       "MP3": 1,
       "MP4": 1
      },
-     "total": 3,
-     "what": "Goes one past the end, so Python stops with an error (MP4 follows through)",
-     "mistake": "off-end"
+     "total": 4,
+     "what": "Goes one past the end: accepted with a note (Python would stop)",
+     "mistake": "off-end",
+     "note": "off-end"
     },
     {
      "id": "D",
@@ -1964,7 +1991,8 @@
     }
    ],
    "extraChecks": [],
-   "rung": 5
+   "rung": 5,
+   "offByOne": true
   },
   {
    "id": "B5-Q2",
@@ -2133,7 +2161,8 @@
    ],
    "guidance": [
     "Found or Not found must be shown once: Not found inside the loop (for every other player) loses MP4.",
-    "for player in team: is fine; break after Found is fine."
+    "for player in team: is fine; break after Found is fine.",
+    "A loop one item too far or too short is marked as the right loop, with a note (2026 7(f), decision 42)."
    ],
    "testAnswers": [
     {
@@ -2189,13 +2218,14 @@
      "code": "name = input(\"Name: \")\nfound = False\nfor i in range(1, len(team)):\n    if team[i] == name:\n        found = True\nif found:\n    print(\"Found\")\nelse:\n    print(\"Not found\")\n",
      "expected": {
       "MP1": 1,
-      "MP2": 0,
+      "MP2": 1,
       "MP3": 1,
       "MP4": 1
      },
-     "total": 3,
-     "what": "Starts at index 1, so the first player is never checked (MP4 follows through)",
-     "mistake": "start-at-one"
+     "total": 4,
+     "what": "Starts at index 1: one item short, accepted with a note",
+     "mistake": "start-at-one",
+     "note": "one-short"
     },
     {
      "id": "C",
@@ -2212,7 +2242,8 @@
     }
    ],
    "extraChecks": [],
-   "rung": 5
+   "rung": 5,
+   "offByOne": true
   },
   {
    "id": "B5-Q3",
@@ -2320,7 +2351,8 @@
    ],
    "guidance": [
     "The new prices must be stored in the array: printing them, or changing a copy (for p in prices: p = p + 1), loses MP3.",
-    "prices[i] += 1 is fine."
+    "prices[i] += 1 is fine.",
+    "A loop one item too far or too short is marked as the right loop, with a note (2026 7(f), decision 42)."
    ],
    "testAnswers": [
     {
@@ -2383,22 +2415,24 @@
      "id": "O",
      "code": "for i in range(len(prices) + 1):\n    prices[i] = prices[i] + 1\n",
      "expected": {
-      "MP1": 0,
+      "MP1": 1,
       "MP2": 1,
       "MP3": 1
      },
-     "total": 2,
-     "what": "Goes one past the end, so Python stops (MP3 follows through, judged on the code)",
-     "mistake": "off-end"
+     "total": 3,
+     "what": "Goes one past the end: accepted with a note (Python would stop)",
+     "mistake": "off-end",
+     "note": "off-end"
     }
    ],
    "extraChecks": [],
-   "rung": 5
+   "rung": 5,
+   "offByOne": true
   }
  ],
  "judgementCalls": [
   {
-   "text": "\"Loops from the first item to the last\" is marked on the code: for x in temps, range(len(temps)) or range(7) from 0, or while i < len(temps) or 7. The tests swap in other arrays (hot days at both ends; 20 and 21), so a loop that misses the first or last item loses MP1, and the output mark follows through."
+   "text": "\"Loops from the first item to the last\" is marked on the code: for x in temps, range(len(temps)) or range(7) from 0, or while i < len(temps) or 7. The tests swap in other arrays (hot days at both ends; 20 and 21), so a loop that misses the first or last item loses MP1, and the output mark follows through. Changed by decision 42: in rung 5, a loop that is exactly one item too far or too short is accepted with a note."
   },
   {
    "text": "\"Uses the counter as the index (or a for-each item)\" is marked on the code (indexes_with_counter): temps[i] with the loop's counter, or for t in temps with t. for t in temps: temps[t] (the item used as a position, ER 2024) doesn't count, and neither does temps[1] every time."
@@ -2410,7 +2444,7 @@
    "text": "A 2D index on a 1D array (temps[i][0]) makes Python stop, so it loses the output mark only (the loop, the index and the comparison are right as written)."
   },
   {
-   "text": "Find a player: Found or Not found must be shown once. Not found inside the loop (for every other player) loses MP4 only. Starting at index 1 loses MP2, and team[0] every time loses MP3; MP4 follows through on both, judged on the code (Found or Not found shown after the loop)."
+   "text": "Find a player: Found or Not found must be shown once. Not found inside the loop (for every other player) loses MP4 only. Starting at index 1 is accepted with a note (decision 42). team[0] every time loses MP3; MP4 follows through, judged on the code (Found or Not found shown after the loop)."
   },
   {
    "text": "Price list: the new prices must be stored in the array (checked after the run). Changing a copy (for p in prices: p = p + 1) or printing the new prices loses MP3; the loop marks are kept."
@@ -2420,6 +2454,9 @@
   },
   {
    "text": "Read the ERL, Complete and Fix work as in B3."
+  },
+  {
+   "text": "2026 (decision 42): the two Spot it pairs that marked a loop one item out as losing the loop mark (Lunch queue, Sports day sprint) now test the index instead. Starting at 1 and range(len(x) + 1) stay as wrong options and Fix errors, because the program is still wrong."
   }
  ]
 }

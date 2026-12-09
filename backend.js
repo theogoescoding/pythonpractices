@@ -375,8 +375,17 @@
     return api("student-api", { token: s.token, action: "exam_leaderboard" });
   }
 
+  // "Something wrong with this question?" (student-api report_problem). The waiting attempts go first, so the attempt
+  // the report names is on the server for the teacher. Sent once, not queued: the page says whether it arrived.
+  async function reportProblem(report) {
+    const s = session();
+    if (!s) return { status: 401, body: {} };
+    try { await flush(); } catch (e) { /* the report still goes */ }
+    return api("student-api", { token: s.token, action: "report_problem", report });
+  }
+
   return {
     enabled: true, session, join, resume, signOut, renameMe, leaderboard, deleteMyProgress, flush, pending, ready,
-    onStatus: (f) => listeners.push(f), isSignedOut: () => signedOut, queueExam, queueExamEvent, examProgress, examLeaderboard,
+    onStatus: (f) => listeners.push(f), isSignedOut: () => signedOut, queueExam, queueExamEvent, examProgress, examLeaderboard, reportProblem,
   };
 });

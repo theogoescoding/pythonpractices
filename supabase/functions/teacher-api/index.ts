@@ -30,6 +30,8 @@
 //                                              (exam-server.js overview: nicknames, numbers and question and mark-point ids only)
 //   exam_student_detail { class_id, student_id } -> { class_name, nickname, attempts: [...] }  one student of that class, newest
 //                                              first, with the code of attempts that lost marks while it is kept (30 days)
+//   exam_reports { class_id }               -> { class_name, ready, reports: [...] }  the class's question reports, newest first
+//   exam_report_done { class_id, report_id, done } -> { id, done }  the Done tick (migration 0023)
 //   reveal_codes { class_id }               -> { codes: [{ student_id, nickname, code }] }  (each reveal is logged)
 //   reset_pin { student_id }                -> { pin }  (shown once; also clears a PIN lock)
 //   reset_placement { student_id, unit }    -> { reset }  (false: the student hasn't started that unit)
@@ -273,6 +275,15 @@ const actions: Record<string, (tid: string, body: Record<string, unknown>) => Pr
 
   async exam_student_detail(tid, body) {
     return await G.ExamServer.studentDetail(db(), examDeps(), tid, body.class_id, body.student_id);
+  },
+
+  // "Something wrong with this question?" reports (migration 0023): the class's list, and the Done tick.
+  async exam_reports(tid, body) {
+    return await G.ExamServer.classReports(db(), examDeps(), tid, body.class_id);
+  },
+
+  async exam_report_done(tid, body) {
+    return await G.ExamServer.setReportDone(db(), examDeps(), tid, body.class_id, body.report_id, body.done);
   },
 
   // Sharing a class (class-sharing.js). Any teacher on the class can list its teachers; only its owner can add one

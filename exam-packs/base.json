@@ -14,14 +14,14 @@
   "B5",
   "B7",
   "B11",
+  "B14",
   "B12",
   "B8",
   "B10",
   "B9",
-  "B14",
+  "B15",
   "B17",
   "B16",
-  "B15",
   "B13"
  ],
  "packOrder": [
@@ -34,14 +34,14 @@
   "B5",
   "B7",
   "B11",
+  "B14",
   "B12",
   "B8",
   "B10",
   "B9",
-  "B14",
+  "B15",
   "B17",
   "B16",
-  "B15",
   "B13",
   "C5",
   "C3",
@@ -679,7 +679,7 @@
    "id": "B14",
    "name": "Casting",
    "cue": "converted to … / as a string",
-   "tier": 3,
+   "tier": 2,
    "papers": [
     2023,
     2025
@@ -719,7 +719,7 @@
    "id": "B15",
    "name": "Reading and writing files",
    "cue": "… the text file …",
-   "tier": 3,
+   "tier": 2,
    "papers": [
     2023,
     2025
@@ -751,7 +751,7 @@
     "python": "f = open(\"data.txt\", \"r\")\nline = f.readline()\nf.close()",
     "erl": "myFile = open(\"data.txt\")\nline = myFile.readLine()\nmyFile.close()",
     "examTerm": "file handling",
-    "commonMistake": "Forgetting to close the file"
+    "commonMistake": "Typing the file name instead of using the parameter"
    }
   },
   {

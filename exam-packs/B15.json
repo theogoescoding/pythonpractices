@@ -33,12 +33,24 @@
    "text": "overwriting the parameters with input()"
   },
   {
-   "id": "not-closed",
-   "text": "never closing the file"
-  },
-  {
    "id": "wrong-mode",
    "text": "opening the file in the wrong mode (reading when writing, writing when reading, or \"w\" when adding)"
+  },
+  {
+   "id": "filename-no-quotes",
+   "text": "the file name without quote marks (open(takings.txt, \"w\")) (OCR 2026 7(b))"
+  },
+  {
+   "id": "write-before-open",
+   "text": "writing to the file before it has been opened"
+  },
+  {
+   "id": "writes-inputs",
+   "text": "writing the values that were input instead of the result worked out from them"
+  },
+  {
+   "id": "x-for-times",
+   "text": "x for multiply (tickets x price)"
   }
  ],
  "questions": [
@@ -53,9 +65,9 @@
    "bullets": [
     "defines a procedure saveRecipe() with the parameters dish and filename",
     "opens the file named by filename for writing",
-    "writes dish to the file and closes it."
+    "writes dish to the file."
    ],
-   "sayItSimply": "Write def saveRecipe(dish, filename):. Open filename (the parameter, not a name you type) with \"w\". Write dish, then close the file.",
+   "sayItSimply": "Write def saveRecipe(dish, filename):. Open filename (the parameter, not a name you type) with \"w\". Write dish to it.",
    "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
    "blocks": [
     "B15",
@@ -133,8 +145,8 @@
     {
      "id": "MP3",
      "block": "B15",
-     "text": "Writes dish to the file and closes it",
-     "feedback": "Write the parameter, then close the file: f.write(dish) and f.close().",
+     "text": "Writes dish to the file",
+     "feedback": "Write the parameter to the file: f.write(dish).",
      "check": {
       "kind": "test",
       "rule": "all",
@@ -142,9 +154,6 @@
        {
         "rule": "writes_value",
         "paramOf": "saveRecipe"
-       },
-       {
-        "rule": "closes_file"
        },
        {
         "rule": "file_contains",
@@ -160,9 +169,6 @@
         {
          "rule": "writes_value",
          "paramOf": "saveRecipe"
-        },
-        {
-         "rule": "closes_file"
         }
        ]
       }
@@ -174,7 +180,7 @@
    ],
    "guidance": [
     "\"a\" (adding to the file) is fine as well as \"w\".",
-    "with open(filename, \"w\") as f: closes the file for you, so it counts as closing it."
+    "Closing the file is never a mark (decision 42). An answer with no close() gets a note."
    ],
    "testAnswers": [
     {
@@ -231,19 +237,19 @@
       "MP3": 1
      },
      "total": 3,
-     "what": "Spot it pair 2, the answer that earns MP3 (with closes the file)"
+     "what": "Spot it pair 2, the answer that earns MP3 (a with block)"
     },
     {
      "id": "P2",
-     "code": "def saveRecipe(dish, filename):\n    f = open(filename, \"w\")\n    f.write(dish)\n",
+     "code": "def saveRecipe(dish, filename):\n    dish = input(\"Dish: \")\n    f = open(filename, \"w\")\n    f.write(dish)\n    f.close()\n",
      "expected": {
       "MP1": 1,
       "MP2": 1,
       "MP3": 0
      },
      "total": 2,
-     "what": "Spot it pair 2: the file is never closed",
-     "mistake": "not-closed"
+     "what": "Spot it pair 2: input() overwrites the dish parameter",
+     "mistake": "input-overwrites"
     }
    ],
    "extraChecks": [],
@@ -296,10 +302,10 @@
         "right": true
        },
        {
-        "code": "    f.write(dish)",
-        "erl": "    recipeFile.writeLine(dish)",
-        "mistake": "not-closed",
-        "why": "The file is never closed, so it may not be saved. Add f.close()."
+        "code": "    dish = input()\n    f.write(dish)",
+        "erl": "    dish = input()\n    recipeFile.writeLine(dish)",
+        "mistake": "input-overwrites",
+        "why": "The dish is passed in as a parameter. Asking for it again throws that value away."
        },
        {
         "code": "    f.write(\"dish\")\n    f.close()",
@@ -334,14 +340,14 @@
       "a": "G2",
       "b": "P2",
       "right": "a",
-      "mistake": "not-closed",
+      "mistake": "input-overwrites",
       "reasons": [
        {
-        "text": "A writes the dish and the with block closes the file. B never closes it, so it may not be saved.",
+        "text": "A writes the dish it was given. B asks for a dish again with input(), so the parameter is thrown away.",
         "right": true
        },
        {
-        "text": "B, because Python closes files by itself."
+        "text": "B, because it checks the dish with the user first."
        },
        {
         "text": "Both earn it: they both write dish."
@@ -349,7 +355,8 @@
       ]
      }
     ]
-   }
+   },
+   "closeNote": true
   },
   {
    "id": "B15-R1B",
@@ -617,7 +624,8 @@
       ]
      }
     ]
-   }
+   },
+   "closeNote": true
   },
   {
    "id": "B15-R1C",
@@ -630,9 +638,9 @@
    "bullets": [
     "takes a piece of homework as input",
     "opens diary.txt to add to the end of it",
-    "writes the homework as a new line and closes the file."
+    "writes the homework as a new line."
    ],
-   "sayItSimply": "Ask for the homework. Open diary.txt with \"a\" (add to the end). Write it with \"\\n\" after it, then close the file.",
+   "sayItSimply": "Ask for the homework. Open diary.txt with \"a\" (add to the end). Write it with \"\\n\" after it.",
    "answerFormat": "Write a program: on paper, code in OCR Exam Reference Language or a high-level language gets the marks. In Exam Mode you answer in Python.",
    "blocks": [
     "B15",
@@ -699,8 +707,8 @@
     {
      "id": "MP3",
      "block": "B15",
-     "text": "Writes the homework as a new line and closes the file",
-     "feedback": "Write it, then close the file: f.write(homework + \"\\n\") and f.close().",
+     "text": "Writes the homework as a new line",
+     "feedback": "Write what was typed in: f.write(homework + \"\\n\").",
      "check": {
       "kind": "test",
       "rule": "all",
@@ -711,9 +719,6 @@
          "a",
          "b"
         ]
-       },
-       {
-        "rule": "closes_file"
        }
       ],
       "structure": {
@@ -722,9 +727,6 @@
         {
          "rule": "writes_value",
          "input": true
-        },
-        {
-         "rule": "closes_file"
         }
        ]
       }
@@ -736,8 +738,8 @@
    ],
    "guidance": [
     "print(homework, file=f) is fine.",
-    "with open(\"diary.txt\", \"a\") as f: closes the file for you.",
-    "f.write(homework) with no \"\\n\" keeps MP3 (ERL's writeLine adds the new line), with a note to write homework + \"\\n\" in Python (decision 39)."
+    "f.write(homework) with no \"\\n\" keeps MP3 (ERL's writeLine adds the new line), with a note to write homework + \"\\n\" in Python (decision 39).",
+    "Closing the file is never a mark (decision 42). An answer with no close() gets a note."
    ],
    "testAnswers": [
     {
@@ -798,15 +800,14 @@
     },
     {
      "id": "P2",
-     "code": "task = input(\"Homework: \")\ndiary = open(\"diary.txt\", \"a\")\ndiary.write(task + \"\\n\")\n",
+     "code": "task = input(\"Homework: \")\ndiary = open(\"diary.txt\", \"a\")\ndiary.write(\"task\" + \"\\n\")\ndiary.close()\n",
      "expected": {
       "MP1": 1,
       "MP2": 1,
       "MP3": 0
      },
      "total": 2,
-     "what": "Spot it pair 2: the file is never closed, so the line isn't saved",
-     "mistake": "not-closed"
+     "what": "Spot it pair 2: writes the word task, not the homework"
     },
     {
      "id": "L",
@@ -856,9 +857,10 @@
         "why": "\"w\" empties the file first, so the old homework is lost. \"a\" adds to the end."
        },
        {
-        "code": "f = open(\"diary.txt\", \"r\")",
-        "mistake": "wrong-mode",
-        "why": "\"r\" is for reading, so nothing can be written. Use \"a\"."
+        "code": "f.write(homework + \"\\n\")\nf = open(\"diary.txt\", \"a\")",
+        "erl": "diaryFile.writeLine(homework)\ndiaryFile = open(\"diary.txt\")",
+        "mistake": "write-before-open",
+        "why": "This writes to the file before it has been opened. Open it first, then write."
        }
       ]
      },
@@ -871,10 +873,9 @@
         "right": true
        },
        {
-        "code": "f.write(homework + \"\\n\")",
-        "erl": "diaryFile.writeLine(homework)",
-        "mistake": "not-closed",
-        "why": "The file isn't closed, so the new line may not be saved. Add f.close()."
+        "code": "f.write(\"homework\" + \"\\n\")\nf.close()",
+        "erl": "diaryFile.writeLine(\"homework\")\ndiaryFile.close()",
+        "why": "In quote marks this writes the word homework, not what was typed."
        },
        {
         "code": "print(homework)\nf.close()",
@@ -909,23 +910,23 @@
       "a": "G2",
       "b": "P2",
       "right": "a",
-      "mistake": "not-closed",
       "reasons": [
        {
-        "text": "A's with block closes the file, so the line is saved. B never closes it.",
+        "text": "A writes what was typed. B has quote marks round task, so it writes the word task.",
         "right": true
        },
        {
-        "text": "B, because the program ends anyway."
+        "text": "B, because text in a file needs quote marks."
        },
        {
-        "text": "Both earn it: they both write the homework."
+        "text": "Both earn it: they both write to the diary."
        }
       ]
      }
     ]
    },
-   "newlineNote": true
+   "newlineNote": true,
+   "closeNote": true
   },
   {
    "id": "B15-R2A",
@@ -1054,24 +1055,24 @@
      },
      {
       "type": "choice",
-      "prompt": "A pupil leaves out meritFile.close() in a program that writes to a file. What can happen?",
+      "prompt": "The program should now save the total to a new file, open for writing as outFile. Which line does that?",
       "options": [
        {
-        "text": "The lines written may not be saved",
-        "right": true,
-        "mistake": "not-closed"
+        "text": "outFile.writeLine(total)",
+        "right": true
        },
        {
-        "text": "Nothing: Python always saves files",
-        "why": "A file that isn't closed may not have everything written to it. Always close it."
+        "text": "outFile.writeLine(meritFile.readLine())",
+        "mistake": "writes-inputs",
+        "why": "That writes a value read from the file, not the total worked out from them."
        },
        {
-        "text": "The program won't run",
-        "why": "It runs, but what was written may not be saved."
+        "text": "print(total)",
+        "why": "print shows it on the screen, not in the file."
        },
        {
-        "text": "The file is deleted",
-        "why": "It isn't deleted, but the new lines may be missing."
+        "text": "outFile.writeLine(\"total\")",
+        "why": "In quote marks this writes the word total, not its value."
        }
       ]
      }
@@ -1157,16 +1158,16 @@
   {
    "id": "B15-R3A",
    "title": "Note saver",
-   "marks": 4,
+   "marks": 3,
    "context": "familiar",
    "rider": null,
    "opening": "Complete the algorithm so that it:",
    "stem": "A notes app saves a note to the file it is given.",
    "bullets": [
     "defines a procedure saveNote() that takes a note and a file name as parameters",
-    "writes the note to that file, then closes it."
+    "writes the note to that file."
    ],
-   "sayItSimply": "Fill each gap: the file-name parameter, the mode for writing, the note parameter, and closing the file.",
+   "sayItSimply": "Fill each gap: the file-name parameter, the mode for writing and the note parameter.",
    "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
    "blocks": [
     "B15",
@@ -1195,7 +1196,7 @@
    "variant": "A",
    "activity": {
     "type": "complete",
-    "code": "def saveNote(note, filename):\n    f = open(____, \"____\")\n    f.write(____)\n    f.____()",
+    "code": "def saveNote(note, filename):\n    f = open(____, \"____\")\n    f.write(____)\n    f.close()",
     "gaps": [
      {
       "accept": [
@@ -1240,18 +1241,6 @@
         "why": "The note is passed in as a parameter. Don't ask for it again."
        }
       ]
-     },
-     {
-      "accept": [
-       "close"
-      ],
-      "why": "close() finishes with the file, so the note is saved.",
-      "wrong": [
-       {
-        "answer": "open",
-        "why": "The file is already open. Close it: f.close()."
-       }
-      ]
      }
     ],
     "tests": [
@@ -1269,10 +1258,9 @@
    "stem": "A joke book app shows every joke in the file jokes.txt, one per line.",
    "bullets": [
     "opens jokes.txt for reading",
-    "outputs each line",
-    "closes the file."
+    "outputs each line."
    ],
-   "sayItSimply": "Fill each gap: the mode for reading, the file to loop through, and closing it.",
+   "sayItSimply": "Fill each gap: the mode for reading, the file to loop through and what to output.",
    "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
    "blocks": [
     "B15"
@@ -1297,7 +1285,7 @@
    "variant": "B",
    "activity": {
     "type": "complete",
-    "code": "f = open(\"jokes.txt\", \"____\")\nfor line in ____:\n    print(line.strip())\nf.____()",
+    "code": "f = open(\"jokes.txt\", \"____\")\nfor line in ____:\n    print(____.strip())\nf.close()",
     "gaps": [
      {
       "accept": [
@@ -1326,13 +1314,13 @@
      },
      {
       "accept": [
-       "close"
+       "line"
       ],
-      "why": "close() finishes with the file.",
+      "why": "Each time round, line holds the next line of the file.",
       "wrong": [
        {
-        "answer": "readline",
-        "why": "The lines have all been read. Close the file: f.close()."
+        "answer": "f",
+        "why": "f is the file itself. The line just read is in line."
        }
       ]
      }
@@ -1352,10 +1340,9 @@
    "stem": "A chess club adds each new member to the end of register.txt.",
    "bullets": [
     "takes a name as input",
-    "adds it as a new line at the end of register.txt",
-    "closes the file."
+    "adds it as a new line at the end of register.txt."
    ],
-   "sayItSimply": "Fill each gap: the mode that adds to the end, what to write, and closing the file.",
+   "sayItSimply": "Fill each gap: the file name, the mode that adds to the end and what to write.",
    "answerFormat": "Complete the algorithm: write what goes in each gap. In Exam Mode you can type each gap in Python or in OCR Exam Reference Language.",
    "blocks": [
     "B15",
@@ -1384,8 +1371,22 @@
    "variant": "C",
    "activity": {
     "type": "complete",
-    "code": "name = input(\"Name: \")\nf = open(\"register.txt\", \"____\")\nf.write(____ + \"\\n\")\nf.____()",
+    "code": "name = input(\"Name: \")\nf = open(____, \"____\")\nf.write(____ + \"\\n\")\nf.close()",
     "gaps": [
+     {
+      "accept": [
+       "\"register.txt\"",
+       "'register.txt'"
+      ],
+      "why": "The file name goes in quote marks.",
+      "wrong": [
+       {
+        "answer": "register.txt",
+        "mistake": "filename-no-quotes",
+        "why": "Without quote marks Python looks for a variable called register. Write \"register.txt\"."
+       }
+      ]
+     },
      {
       "accept": [
        "a"
@@ -1408,18 +1409,6 @@
        {
         "answer": "\"name\"",
         "why": "In quote marks this writes the word name. Write name."
-       }
-      ]
-     },
-     {
-      "accept": [
-       "close"
-      ],
-      "why": "close() saves and finishes with the file.",
-      "wrong": [
-       {
-        "answer": "open",
-        "why": "It's already open. Close it: f.close()."
        }
       ]
      }
@@ -1547,56 +1536,58 @@
    "title": "Stationery stock",
    "marks": 4,
    "context": "exam",
-   "stem": "This program should add a new item to the end of stock.txt. There are two errors in the program.",
+   "stem": "This program should work out how many pens have arrived and add the number to the end of stock.txt. There are two errors in the program.",
    "blocks": [
     "B15",
-    "B1"
+    "B1",
+    "B12"
    ],
    "rung": 4,
    "variant": "C",
-   "modelPython": "item = input(\"New item: \")\nf = open(\"stock.txt\", \"a\")\nf.write(item + \"\\n\")\nf.close()\n",
+   "modelPython": "boxes = int(input(\"Boxes: \"))\neach = int(input(\"Pens in each box: \"))\npens = boxes * each\nf = open(\"stock.txt\", \"a\")\nf.write(str(pens) + \"\\n\")\nf.close()\n",
    "tests": [
     {
      "id": "a",
      "inputs": [
-      "rulers"
+      "3",
+      "10"
      ],
      "spare": [
       "99"
      ],
      "files": {
-      "stock.txt": "pens\n"
+      "stock.txt": "50\n"
      },
      "expectFiles": {
-      "stock.txt": "pens\nrulers\n"
+      "stock.txt": "50\n30\n"
      }
     }
    ],
    "activity": {
-    "code": "item = input(\"New item: \")\nf = open(\"stock.txt\", \"r\")\nf.write(item + \"\\n\")\nf.close",
+    "code": "boxes = int(input(\"Boxes: \"))\neach = int(input(\"Pens in each box: \"))\npens = boxes x each\nf = open(\"stock.txt\", \"r\")\nf.write(str(pens) + \"\\n\")\nf.close()",
     "errors": [
      {
-      "line": 2,
+      "line": 3,
+      "fix": [
+       "pens = boxes * each"
+      ],
+      "mistake": "x-for-times",
+      "why": "x isn't multiply. Use *: boxes * each."
+     },
+     {
+      "line": 4,
       "fix": [
        "f = open(\"stock.txt\", \"a\")"
       ],
       "mistake": "wrong-mode",
       "why": "\"r\" opens the file for reading, so nothing can be written. \"a\" adds to the end."
-     },
-     {
-      "line": 4,
-      "fix": [
-       "f.close()"
-      ],
-      "mistake": "not-closed",
-      "why": "Without the brackets, close isn't run, so the file isn't closed and the new line may not be saved. Write f.close()."
      }
     ],
     "wrongFixes": [
      {
-      "line": 2,
+      "line": 4,
       "code": "f = open(\"stock.txt\", \"w\")",
-      "why": "\"w\" empties the file first, so pens would be lost. Use \"a\"."
+      "why": "\"w\" empties the file first, so the old numbers would be lost. Use \"a\"."
      }
     ],
     "tests": [
@@ -1607,7 +1598,7 @@
   {
    "id": "B15-Q1",
    "title": "Save a score",
-   "marks": 4,
+   "marks": 3,
    "context": "exam",
    "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
    "opening": "Write a procedure that:",
@@ -1733,23 +1724,13 @@
      "followThroughOn": [
       "MP2"
      ]
-    },
-    {
-     "id": "MP4",
-     "block": "B15",
-     "text": "Closes the file",
-     "feedback": "Close the file at the end: f.close().",
-     "check": {
-      "kind": "code",
-      "rule": "closes_file"
-     }
     }
    ],
    "guidance": [
     "The tests call saveScore(\"Ava\", \"scores.txt\") and saveScore(\"Raj\", \"best.txt\") and look in the file.",
     "\"a\" is fine as well as \"w\".",
-    "with open(filename, \"w\") as f: counts as closing the file.",
-    "Typing a file name (open(\"scores.txt\", \"w\")) loses MP2; MP3 follows through, judged on the code."
+    "Typing a file name (open(\"scores.txt\", \"w\")) loses MP2; MP3 follows through, judged on the code.",
+    "Closing the file is never a mark (decision 42): the question is 3 marks, not 4."
    ],
    "testAnswers": [
     {
@@ -1758,10 +1739,9 @@
      "expected": {
       "MP1": 1,
       "MP2": 1,
-      "MP3": 1,
-      "MP4": 1
+      "MP3": 1
      },
-     "total": 4,
+     "total": 3,
      "what": "Model answer"
     },
     {
@@ -1770,8 +1750,7 @@
      "expected": {
       "MP1": 0,
       "MP2": 0,
-      "MP3": 0,
-      "MP4": 0
+      "MP3": 0
      },
      "total": 0,
      "what": "Blank"
@@ -1782,10 +1761,9 @@
      "expected": {
       "MP1": 1,
       "MP2": 1,
-      "MP3": 1,
-      "MP4": 1
+      "MP3": 1
      },
-     "total": 4,
+     "total": 3,
      "what": "Correct, written differently: with and \"a\""
     },
     {
@@ -1794,10 +1772,9 @@
      "expected": {
       "MP1": 1,
       "MP2": 0,
-      "MP3": 1,
-      "MP4": 1
+      "MP3": 1
      },
-     "total": 3,
+     "total": 2,
      "what": "Types a file name instead of using the parameter (MP3 follows through)",
      "mistake": "filename-not-param"
     },
@@ -1807,10 +1784,9 @@
      "expected": {
       "MP1": 1,
       "MP2": 1,
-      "MP3": 0,
-      "MP4": 1
+      "MP3": 0
      },
-     "total": 3,
+     "total": 2,
      "what": "input() overwrites the name parameter",
      "mistake": "input-overwrites"
     },
@@ -1820,12 +1796,11 @@
      "expected": {
       "MP1": 1,
       "MP2": 1,
-      "MP3": 1,
-      "MP4": 0
+      "MP3": 1
      },
      "total": 3,
-     "what": "Never closes the file",
-     "mistake": "not-closed"
+     "what": "Never closes the file: closing is not a mark (2026 scheme), so full marks with a note",
+     "note": "no-close"
     },
     {
      "id": "R",
@@ -1833,21 +1808,21 @@
      "expected": {
       "MP1": 1,
       "MP2": 0,
-      "MP3": 1,
-      "MP4": 1
+      "MP3": 1
      },
-     "total": 3,
+     "total": 2,
      "what": "Opens the file for reading (MP3 follows through)",
      "mistake": "wrong-mode"
     }
    ],
    "extraChecks": [],
-   "rung": 5
+   "rung": 5,
+   "closeNote": true
   },
   {
    "id": "B15-Q2",
    "title": "Read the list",
-   "marks": 4,
+   "marks": 3,
    "context": "exam",
    "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
    "opening": "Write a program that:",
@@ -1933,22 +1908,13 @@
       "MP1",
       "MP2"
      ]
-    },
-    {
-     "id": "MP4",
-     "block": "B15",
-     "text": "Closes the file",
-     "feedback": "Close it at the end: f.close().",
-     "check": {
-      "kind": "code",
-      "rule": "closes_file"
-     }
     }
    ],
    "guidance": [
     "for line in f:, a while loop with readline(), or a loop over f.readlines() are all fine.",
-    "with open(\"guests.txt\") as f: counts as closing the file.",
-    "Blank lines between the names (print(line) without strip()) are fine."
+    "Blank lines between the names (print(line) without strip()) are fine.",
+    "Closing the file is never a mark (decision 42): the question is 3 marks, not 4.",
+    "guests.txt must be in quote marks. A missing quote loses MP1 once; MP2 and MP3 follow through."
    ],
    "testAnswers": [
     {
@@ -1957,10 +1923,9 @@
      "expected": {
       "MP1": 1,
       "MP2": 1,
-      "MP3": 1,
-      "MP4": 1
+      "MP3": 1
      },
-     "total": 4,
+     "total": 3,
      "what": "Model answer"
     },
     {
@@ -1969,8 +1934,7 @@
      "expected": {
       "MP1": 0,
       "MP2": 0,
-      "MP3": 0,
-      "MP4": 0
+      "MP3": 0
      },
      "total": 0,
      "what": "Blank"
@@ -1981,10 +1945,9 @@
      "expected": {
       "MP1": 1,
       "MP2": 1,
-      "MP3": 1,
-      "MP4": 1
+      "MP3": 1
      },
-     "total": 4,
+     "total": 3,
      "what": "Correct, written differently: a while loop with readline()"
     },
     {
@@ -1993,10 +1956,9 @@
      "expected": {
       "MP1": 1,
       "MP2": 0,
-      "MP3": 1,
-      "MP4": 1
+      "MP3": 1
      },
-     "total": 3,
+     "total": 2,
      "what": "Reads only the first line (MP3 follows through)"
     },
     {
@@ -2005,12 +1967,11 @@
      "expected": {
       "MP1": 1,
       "MP2": 1,
-      "MP3": 1,
-      "MP4": 0
+      "MP3": 1
      },
      "total": 3,
-     "what": "Never closes the file",
-     "mistake": "not-closed"
+     "what": "Never closes the file: closing is not a mark (2026 scheme), so full marks with a note",
+     "note": "no-close"
     },
     {
      "id": "W",
@@ -2018,16 +1979,40 @@
      "expected": {
       "MP1": 0,
       "MP2": 1,
-      "MP3": 1,
-      "MP4": 1
+      "MP3": 1
      },
-     "total": 3,
+     "total": 2,
      "what": "\"w\" opens it for writing, which empties it (MP3 follows through)",
      "mistake": "wrong-mode"
+    },
+    {
+     "id": "Qn",
+     "code": "f = open(guests.txt, \"r\")\nfor line in f:\n    print(line.strip())\nf.close()\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "The file name with no quote marks: loses MP1 only",
+     "mistake": "filename-no-quotes"
+    },
+    {
+     "id": "Qh",
+     "code": "f = open(\"guests.txt, \"r\")\nfor line in f:\n    print(line.strip())\nf.close()\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 1,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "One quote mark missing from the file name: loses MP1 only",
+     "note": "filename-quotes"
     }
    ],
    "extraChecks": [],
-   "rung": 5
+   "rung": 5,
+   "closeNote": true
   },
   {
    "id": "B15-Q3",
@@ -2107,8 +2092,8 @@
     {
      "id": "MP3",
      "block": "B15",
-     "text": "Name written as a new line (and the file closed)",
-     "feedback": "Write the name with a new line, then close the file: f.write(name + \"\\n\") and f.close().",
+     "text": "Name written as a new line",
+     "feedback": "Write the name with a new line: f.write(name + \"\\n\").",
      "check": {
       "kind": "test",
       "rule": "all",
@@ -2119,9 +2104,6 @@
          "a",
          "b"
         ]
-       },
-       {
-        "rule": "closes_file"
        }
       ],
       "structure": {
@@ -2130,9 +2112,6 @@
         {
          "rule": "writes_value",
          "input": true
-        },
-        {
-         "rule": "closes_file"
         }
        ]
       }
@@ -2145,8 +2124,9 @@
    "guidance": [
     "print(name, file=f) is fine.",
     "\"w\" empties the file first: it loses MP2, and MP3 follows through.",
-    "with open(\"visits.txt\", \"a\") as f: counts as closing the file.",
-    "f.write(name) with no \"\\n\" keeps MP3: ERL's writeLine adds the new line. The answer gets a note: in Python, write(name + \"\\n\") so each name goes on its own line (decision 39)."
+    "f.write(name) with no \"\\n\" keeps MP3: ERL's writeLine adds the new line. The answer gets a note: in Python, write(name + \"\\n\") so each name goes on its own line (decision 39).",
+    "Closing the file is never a mark (decision 42).",
+    "visits.txt must be in quote marks. A missing quote loses MP2 once; MP3 follows through."
    ],
    "testAnswers": [
     {
@@ -2200,11 +2180,11 @@
      "expected": {
       "MP1": 1,
       "MP2": 1,
-      "MP3": 0
+      "MP3": 1
      },
-     "total": 2,
-     "what": "Never closes the file, so the name isn't saved",
-     "mistake": "not-closed"
+     "total": 3,
+     "what": "Never closes the file: closing is not a mark (2026 scheme), so full marks with a note",
+     "note": "no-close"
     },
     {
      "id": "L",
@@ -2217,11 +2197,264 @@
      "total": 3,
      "what": "No \"\\n\": keeps MP3 (ERL's writeLine adds the new line), with the note to add \"\\n\" in Python",
      "note": "write-newline"
+    },
+    {
+     "id": "Qn",
+     "code": "name = input(\"Name: \")\nf = open(visits.txt, \"a\")\nf.write(name + \"\\n\")\nf.close()\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1
+     },
+     "total": 2,
+     "what": "The file name with no quote marks: loses MP2 only",
+     "mistake": "filename-no-quotes"
     }
    ],
    "extraChecks": [],
    "rung": 5,
-   "newlineNote": true
+   "newlineNote": true,
+   "closeNote": true
+  },
+  {
+   "id": "B15-Q4",
+   "title": "Cinema takings",
+   "marks": 4,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A cinema saves the takings from a film showing to the text file takings.txt.",
+   "bullets": [
+    "takes as input the number of tickets sold and the price of one ticket in whole pounds",
+    "multiplies the two numbers to work out the takings",
+    "writes the takings to the text file takings.txt."
+   ],
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B15",
+    "B1",
+    "B12"
+   ],
+   "modelPython": "tickets = int(input(\"Tickets sold: \"))\nprice = int(input(\"Price of one ticket: \"))\ntakings = tickets * price\nf = open(\"takings.txt\", \"w\")\nf.write(str(takings))\nf.close()\n",
+   "modelERL": "tickets = input(\"Tickets sold: \")\nprice = input(\"Price of one ticket: \")\ntakings = tickets * price\ntakingsFile = open(\"takings.txt\")\ntakingsFile.writeLine(takings)\ntakingsFile.close()",
+   "tests": [
+    {
+     "id": "a",
+     "inputs": [
+      "30",
+      "7"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectFiles": {
+      "takings.txt": "210"
+     }
+    },
+    {
+     "id": "b",
+     "inputs": [
+      "12",
+      "9"
+     ],
+     "spare": [
+      "99"
+     ],
+     "expectFiles": {
+      "takings.txt": "108"
+     }
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes both numbers as input and stores them",
+     "feedback": "Store each number in its own variable: tickets = int(input()) and price = int(input()).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 2,
+      "distinctVars": true
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B12",
+     "text": "Multiplies the two numbers (* , not x)",
+     "feedback": "Multiply the two inputs with *: takings = tickets * price.",
+     "check": {
+      "kind": "code",
+      "rule": "multiplies_inputs"
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B15",
+     "text": "Opens takings.txt, with the name in quote marks, before writing",
+     "feedback": "Open the file before you write to it, with its name in quote marks: f = open(\"takings.txt\", \"w\").",
+     "check": {
+      "kind": "code",
+      "rule": "opens_before_write",
+      "file": "takings.txt"
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B15",
+     "text": "Writes the result (not the inputs) to the file",
+     "feedback": "Write the answer you worked out, not the numbers typed in: f.write(str(takings)).",
+     "check": {
+      "kind": "test",
+      "rule": "all",
+      "checks": [
+       {
+        "rule": "writes_result"
+       },
+       {
+        "rule": "file_contains",
+        "tests": [
+         "a",
+         "b"
+        ]
+       }
+      ],
+      "structure": {
+       "rule": "writes_result"
+      }
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP2",
+   "closeNote": true,
+   "guidance": [
+    "\"w\" or \"a\" is fine. print(takings, file=f) and a with block are fine.",
+    "x for multiply is not accepted: it loses MP2 only.",
+    "The file name without quote marks, or writing before opening, loses MP3 only: MP4 follows through.",
+    "Closing the file is not a mark. Missing int() or str() is ignored."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "tickets = int(input(\"Tickets sold: \"))\nprice = int(input(\"Price of one ticket: \"))\ntakings = tickets * price\nf = open(\"takings.txt\", \"w\")\nf.write(str(takings))\nf.close()\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "t = int(input())\np = int(input())\nwith open(\"takings.txt\", \"a\") as f:\n    f.write(str(p * t))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Correct, written differently: with, \"a\" and the sum inside write()"
+    },
+    {
+     "id": "Qn",
+     "code": "tickets = int(input(\"Tickets: \"))\nprice = int(input(\"Price: \"))\ntotal = tickets * price\nf = open(takings.txt, \"w\")\nf.write(str(total))\nf.close()\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The file name without quote marks",
+     "mistake": "filename-no-quotes"
+    },
+    {
+     "id": "B",
+     "code": "tickets = int(input(\"Tickets: \"))\nprice = int(input(\"Price: \"))\ntotal = tickets * price\nf.write(str(total))\nf = open(\"takings.txt\", \"w\")\nf.close()\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "Writes before opening the file",
+     "mistake": "write-before-open"
+    },
+    {
+     "id": "I",
+     "code": "tickets = int(input(\"Tickets: \"))\nprice = int(input(\"Price: \"))\ntotal = tickets * price\nf = open(\"takings.txt\", \"w\")\nf.write(str(tickets) + str(price))\nf.close()\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0
+     },
+     "total": 3,
+     "what": "Writes the two inputs instead of the result",
+     "mistake": "writes-inputs"
+    },
+    {
+     "id": "X",
+     "code": "tickets = int(input(\"Tickets: \"))\nprice = int(input(\"Price: \"))\ntotal = tickets x price\nf = open(\"takings.txt\", \"w\")\nf.write(str(total))\nf.close()\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "x for multiply",
+     "mistake": "x-for-times"
+    },
+    {
+     "id": "C",
+     "code": "tickets = int(input(\"Tickets: \"))\nprice = int(input(\"Price: \"))\ntotal = tickets * price\nf = open(\"takings.txt\", \"w\")\nf.write(str(total))\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Never closes the file: full marks with a note",
+     "note": "no-close"
+    },
+    {
+     "id": "S",
+     "code": "tickets = int(input(\"Tickets: \"))\nprice = int(input(\"Price: \"))\ntotal = tickets * price\nf = open(\"takings.txt\", \"w\")\nf.write(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "No str() round the number: casting is ignored",
+     "note": "str-added"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
   }
  ],
  "judgementCalls": [
@@ -2232,7 +2465,7 @@
    "text": "\"For writing\" accepts \"w\" or \"a\" (Save a score); \"to add\" needs \"a\" (Log a visit), because \"w\" empties the file first. open(\"guests.txt\") with no mode counts as reading."
   },
   {
-   "text": "\"Closes the file\" is marked on the code: f.close(), or a with block (which closes it). f.close without brackets doesn't close it."
+   "text": "Closing a file is never a mark and a missing close never loses one (2026 mark scheme, decision 42). Save a score and Read the list are now 3 marks. Model answers still close the file, and an answer that doesn't gets the note \"You don't need to close the file to get the marks in the exam, but it is good practice.\""
   },
   {
    "text": "Save a score: typing a file name loses MP2 only (MP3 follows through, judged on the code); input() overwriting the name loses MP3 only."
@@ -2242,6 +2475,12 @@
   },
   {
    "text": "Python's file code looks different in ERL (open, readLine, writeLine, endOfFile, close), so Python file code is shown in Python with a note, and the model answers and the Read the ERL programs are written in ERL by hand. The brief's fifth mistake, not knowing ERL's file statements, is practised in Read the ERL (what endOfFile() and readLine() do) rather than as a named mistake, since it can't have a rung 5 test answer."
+  },
+  {
+   "text": "2026 question, Cinema takings (4 marks): MP1 both inputs stored, MP2 multiplies (x loses it), MP3 takings.txt opened with quote marks before writing, MP4 the result written. Writing before opening loses MP3 only (Python would stop; MP4 follows through, judged on the code). Closing is not a mark."
+  },
+  {
+   "text": "Complete and Fix: the \"close\" gaps and the close() Fix error were replaced (Joke book gap: what to output; Club register gap: the file name in quotes; Stationery stock: now boxes x pens, with x for multiply and the wrong mode)."
   }
  ]
 }

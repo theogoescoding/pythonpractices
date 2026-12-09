@@ -2135,11 +2135,11 @@
     {
      "id": "MP4",
      "block": "B6",
-     "text": "Total output after the loop",
-     "feedback": "Convert each value (the table holds text) and show the total once, after the loop: total = total + float(rain[2][day]), then print(total).",
+     "text": "Total output",
+     "feedback": "Convert each value (the table holds text) and show the total: total = total + float(rain[2][day]), then print(total).",
      "check": {
       "kind": "test",
-      "rule": "prints_expected_once_after_loop",
+      "rule": "prints_result",
       "tests": [
        "a",
        "b"
@@ -2154,7 +2154,8 @@
    "guidance": [
     "The brief's question, with \"as text\" added to the stem (as OCR 2023 6(f)(ii)): the values must be converted before adding. Adding the text without float() makes Python stop: MP4 is lost.",
     "for mm in rain[2]: (for each) is fine for MP1–MP3.",
-    "int() would lose the halves: float() is needed here (the tests have 0.5 values)."
+    "int() would lose the halves: float() is needed here (the tests have 0.5 values).",
+    "The question doesn't say \"after the loop\", so MP4 is also earned by an output inside the loop, as long as the last value shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -2244,6 +2245,18 @@
      "total": 2,
      "what": "One index: float() is given a whole week (MP4 follows through)",
      "mistake": "single-index"
+    },
+    {
+     "id": "IL",
+     "code": "total = 0\nfor day in range(7):\n    total = total + float(rain[2][day])\n    print(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 4,
+     "what": "Output inside the loop: accepted, as the question doesn't say after the loop"
     }
    ],
    "extraChecks": [],
@@ -2268,6 +2281,9 @@
   },
   {
    "text": "Cinema seat: \"correct output\" is checked by running with five row and seat pairs (and another table): what's stored there, or a message with free or taken in it."
+  },
+  {
+   "text": "2026 (decision 42): Rainfall accepts the total output inside the loop or after it."
   }
  ]
 }

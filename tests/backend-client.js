@@ -108,7 +108,7 @@ function fakeServer() {
 // reads and writes, and the two server functions of migration 0016 (written to match their SQL).
 function fakeDb() {
   const t = { users: [], teachers: [], classes: [], class_teachers: [], students: [], assignments: [], attempts: [], progress: [], certificates: [],
-    events: [], homework: [], homework_progress: [], exam_attempts: [] };
+    events: [], homework: [], homework_progress: [], exam_attempts: [], exam_reports: [] };
   class Query {
     constructor(name) { this.name = name; this.filters = []; this.op = "select"; this.one = false; this.returning = false; this.from = 0; this.to = Infinity; }
     select() { if (this.op !== "select") this.returning = true; return this; }
@@ -149,6 +149,8 @@ function fakeDb() {
       if (this.op === "insert") {
         if (this.name === "class_teachers" && rows.some((r) => r.class_id === this.row.class_id && r.teacher_id === this.row.teacher_id))
           return { data: null, error: { code: "23505", message: "duplicate key value violates unique constraint" } };
+        // exam_reports: its id and done come from the table's defaults.
+        if (this.name === "exam_reports") { rows.push(Object.assign({ id: rows.length + 1, done: false }, this.row)); return { data: null, error: null }; }
         // homework: its id and created_at come from the table's defaults.
         rows.push(Object.assign(this.name === "homework" ? { id: require("crypto").randomUUID(), created_at: new Date().toISOString() } : { added_at: new Date().toISOString() }, this.row));
         return { data: null, error: null };
@@ -1444,6 +1446,77 @@ const attempt = (Store, sid, extra) => Store.logAttempt(sid, Object.assign({ kin
     p.storage.setItem(p.Store.EXAM_PREFIX + gus, JSON.stringify({ attempts: [] }));
     await p.Backend.deleteMyProgress();
     check(p.storage.getItem(p.Store.EXAM_PREFIX + gus) === null, "Delete everything saved for me also removes this browser's Exam Mode records");
+  }
+
+  // ---------- "Something wrong with this question?" and paper practice on the server (exam-server.js, migration 0023) ----------
+  {
+    const Sharing = require(path.join(ROOT, "supabase", "functions", "_shared", "class-sharing.js"));
+    const ES = require(path.join(ROOT, "supabase", "functions", "_shared", "exam-server.js"));
+    const ExamMode = require(path.join(ROOT, "exam.js"));
+    const data = require(path.join(ROOT, "exam-mode.json"));
+    const deps = { Sharing, ExamMode, data };
+    const sb = fakeDb();
+    const T = sb.t;
+    const [O, X] = ["0000000a-0000-0000-0000-000000000001", "0000000c-0000-0000-0000-000000000001"];
+    const CLA = "0000000a-0000-0000-0000-00000000c1a5", CLB = "0000000a-0000-0000-0000-00000000c1a7", CLX = "0000000c-0000-0000-0000-00000000c1a5";
+    const ADA = "0000000a-0000-0000-0000-0000000057d1", BEN = "0000000a-0000-0000-0000-0000000057d2", BEA = "0000000a-0000-0000-0000-0000000057d4";
+    T.teachers.push({ id: O, name: "Owner O" }, { id: X, name: "Stranger X" });
+    T.classes.push({ id: CLA, name: "10A", teacher_id: O, stage: "gcse", exam_mode: null }, { id: CLB, name: "10B", teacher_id: O, stage: "gcse", exam_mode: null },
+      { id: CLX, name: "11X", teacher_id: X, stage: "gcse", exam_mode: null });
+    T.class_teachers.push({ class_id: CLA, teacher_id: O }, { class_id: CLB, teacher_id: O }, { class_id: CLX, teacher_id: X });
+    T.students.push({ id: ADA, class_id: CLA, nickname: "Ada" }, { id: BEN, class_id: CLA, nickname: "Ben" }, { id: BEA, class_id: CLB, nickname: "Bea" });
+    const problem = async (f) => { try { await f(); return null; } catch (e) { return e instanceof Sharing.Problem ? e.status : String(e); } };
+    const rep = (extra) => Object.assign({ question_id: "B1-R2B", rung: 2, step: null, version: "B", attempt_id: "x-abc-123", kind: "wording", note: "  a strange character  " }, extra || {});
+    const now = Date.parse("2026-12-08T10:00:00Z");
+    const first = await ES.addReport(sb, ADA, rep(), now);
+    const r1 = T.exam_reports[0];
+    check(first.ok && first.left === 4 && r1.question_id === "B1-R2B" && r1.rung === 2 && r1.version === "B" && r1.attempt_id === "x-abc-123" && r1.note === "a strange character" && !("student_code" in r1) && !("code" in r1),
+      "report: the question, exam level, step, version, attempt, type and note are saved, and no code");
+    const bad = [rep({ student_code: "print(1)" }), rep({ kind: "dispute" }), rep({ note: "x".repeat(301) }), rep({ rung: 6 }), rep({ question_id: "a b" }), rep({ attempt_id: "nope" }), rep({ done: true }), null];
+    const refused = [];
+    for (const b of bad) refused.push(await ES.addReport(sb, ADA, b, now));
+    check(refused.every((r) => r === null) && T.exam_reports.length === 1, "report: code, another type, a note over 300 characters or any other field is a bad request");
+    const more = [];
+    for (let i = 1; i <= 5; i++) more.push(await ES.addReport(sb, ADA, rep({ kind: "mark", note: "n" + i }), now + i * 60000));
+    check(more.slice(0, 4).every((r) => r.ok) && !more[4].ok && more[4].reason === "limit" && T.exam_reports.length === 5, "report: 5 a day for each student; the sixth is refused with a message");
+    check((await ES.addReport(sb, BEN, rep({ kind: "other", note: "" }), now + 600000)).ok && T.exam_reports[5].note === null, "report: another student has their own 5; an empty note is no note");
+    check((await ES.addReport(sb, ADA, rep(), Date.parse("2026-12-09T00:30:00Z"))).ok && ES.ukDay("2026-06-30T23:30:00Z") === "2026-07-01", "report: the limit is for a UK day, so it starts again at UK midnight");
+    await ES.addReport(sb, BEA, rep({ kind: "unclear" }), now);
+    const list = await ES.classReports(sb, deps, O, CLA);
+    check(list.ready && list.reports.length === 7 && list.reports.every((r, i) => i === 0 || Date.parse(list.reports[i - 1].at) >= Date.parse(r.at)) && list.reports.some((r) => r.nickname === "Ben") &&
+      !list.reports.some((r) => r.nickname === "Bea") && !JSON.stringify(list).includes(ADA), "teacher list: the chosen class's reports only, newest first, by nickname, with no student id");
+    check((await problem(() => ES.classReports(sb, deps, X, CLA))) === 404, "teacher list: a teacher who isn't on the class gets a 404");
+    const target = list.reports[0];
+    const ticked = await ES.setReportDone(sb, deps, O, CLA, target.id, true);
+    check(ticked.done && (await ES.classReports(sb, deps, O, CLA)).reports.find((r) => r.id === target.id).done, "teacher list: the Done tick is saved");
+    const beaId = T.exam_reports.find((r) => r.student_id === BEA).id;
+    check((await problem(() => ES.setReportDone(sb, deps, O, CLA, beaId, true))) === 404 && (await problem(() => ES.setReportDone(sb, deps, X, CLA, target.id, false))) === 404 &&
+      (await problem(() => ES.setReportDone(sb, deps, O, CLA, target.id, "yes"))) === 404, "teacher list: only a report of that class can be ticked, by a teacher on it");
+    const missing = { error: { code: "42P01", message: "relation \"exam_reports\" does not exist" }, data: null };
+    const none = { from: (name) => { const query = sb.from(name); if (name === "exam_reports") query.run = () => missing; return query; }, rpc: sb.rpc };
+    check((await ES.addReport(none, ADA, rep(), now)).reason === "old-server" && (await ES.classReports(none, deps, O, CLA)).ready === false, "report: before migration 0023 the student is told, and the teacher's list says so");
+    check(T.exam_attempts.length === 0, "report: no attempt or mark is written or changed");
+
+    // Paper practice: saved after its model-answer event, because they carry the same moment.
+    const q = ExamMode.questionOf(data.packs, "B2-Q3");
+    const at = "2026-12-08T11:00:00.123Z";
+    T.events.push({ student_id: ADA, record_type: "exam_model_seen", task_id: "B2-Q3", timestamp: at });
+    const row = ExamMode.toServerRow({ id: "x-paper-1", at, questionId: q.id, rung: 5, set: "paper", max: q.marks, attempt: 1, first: true, points: q.markPoints.map((m, i) => ({ id: m.id, awarded: i ? 1 : 0, how: "self" })), notes: [] }, "B2");
+    const saved = await ES.addAttempts(sb, ADA, [row], {});
+    const typed = await ES.addAttempts(sb, ADA, [ExamMode.toServerRow({ id: "x-typed-1", at: "2026-12-08T11:05:00.000Z", questionId: q.id, rung: 5, max: q.marks, attempt: 1, first: true,
+      points: q.markPoints.map((m) => ({ id: m.id, awarded: 1, how: "auto" })), notes: [] }, "B2")], {});
+    const stored = T.exam_attempts.find((r) => r.record_id === "x-paper-1");
+    check(saved.saved === 1 && stored.student_code === undefined && stored.code_hash === null && stored.auto_max === 0 && typed.saved === 0 && typed.rejected[0].reason === "after the model answer",
+      "paper practice: saved with no code, and a typed try at that question afterwards is refused (decision 9)");
+    const detail = await ES.studentDetail(sb, deps, O, CLA, ADA);
+    const overview = await ES.overview(sb, deps, O, CLA);
+    check(detail.attempts.length === 1 && detail.attempts[0].paper === true && overview.students.find((s) => s.nickname === "Ada").paper_count === 1 && overview.missed.every((m) => m.students === 0) &&
+      overview.leaderboard.average.length === 0, "paper practice: marked as paper in the student's detail and counted per student, outside the class's most-missed marks and leaderboard");
+    check((await ES.studentBoards(sb, deps, ADA)).average.length === 0, "paper practice: not on the student's leaderboard");
+    const fs = require("fs");
+    const sa = fs.readFileSync(path.join(ROOT, "supabase", "functions", "student-api", "index.ts"), "utf8"), ta = fs.readFileSync(path.join(ROOT, "supabase", "functions", "teacher-api", "index.ts"), "utf8");
+    check(/async report_problem\(sid, body\) \{\s*const r = await G\.ExamServer\.addReport\(db\(\), sid, body\.report\);/.test(sa) && /async exam_reports\(tid, body\)/.test(ta) && /async exam_report_done\(tid, body\)/.test(ta),
+      "the functions: student-api report_problem; teacher-api exam_reports and exam_report_done");
   }
 
   // ---------- The Edge Functions' allowed origins (the move to pythonsandladders.uk, 2026-11) ----------

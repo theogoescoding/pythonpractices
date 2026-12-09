@@ -163,7 +163,7 @@
    "python": "f = open(\"data.txt\", \"r\")\nline = f.readline()\nf.close()",
    "erl": "myFile = open(\"data.txt\")\nline = myFile.readLine()\nmyFile.close()",
    "examTerm": "file handling",
-   "commonMistake": "Forgetting to close the file"
+   "commonMistake": "Typing the file name instead of using the parameter"
   },
   "B16": {
    "title": "Find the biggest or smallest",

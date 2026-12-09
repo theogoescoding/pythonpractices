@@ -2365,7 +2365,20 @@
       "MP1",
       "MP2",
       "MP3"
-     ]
+     ],
+     "ownTotals": {
+      "counting": [
+       "MP1",
+       "MP2",
+       "MP3"
+      ],
+      "lose": "MP2",
+      "sensible": {
+       "rule": "shows_totals",
+       "of": "count",
+       "after": true
+      }
+     }
     }
    ],
    "guidance": [
@@ -2460,6 +2473,18 @@
      "total": 3,
      "what": "while total >= 100: the condition the wrong way round, so the loop never runs (MP4 follows through)",
      "mistake": "condition-wrong-way"
+    },
+    {
+     "id": "FT",
+     "code": "total = 0\nweeks = 0\nwhile total < 100:\n    saved = float(input(\"Saved this week: \"))\n    total = total + saved\n    weeks = weeks + 2\nprint(\"Weeks:\", weeks)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1
+     },
+     "total": 3,
+     "what": "The counting is wrong but the comparison or output of the student's own result is right: it loses MP2 only (decision 21)"
     }
    ],
    "extraChecks": [],

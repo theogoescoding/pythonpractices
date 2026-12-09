@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Exam Mode – Pythons and Ladders</title>
   <link rel="icon" type="image/png" href="assets/logo/icon-light.png">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css">
+  <link rel="stylesheet" href="vendor/codemirror/codemirror.min.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css'">
   <link rel="stylesheet" href="styles.css">
   <!-- As the other student pages: in backend mode (config.js) Exam Mode work is saved to the class's server (EM2), and
        the page only opens when the class has Exam Mode switched on. Local mode keeps everything in this browser. -->
@@ -31,6 +31,7 @@
       <a href="#home" data-section="pack">Exam sets</a>
       <a href="#blocks" data-section="blocks">Building blocks</a>
       <a href="#mixed" data-section="mixed">Mixed sets</a>
+      <a href="#paper" data-section="paper" id="exam-paper-link">Paper practice</a>
       <a href="#scores" data-section="scores">My exam scores</a>
       <!-- Backend mode only (EM3): the class's Exam leaderboard. exam.js shows it. -->
       <a href="#leaderboard" data-section="leaderboard" id="exam-board-link" hidden>Exam leaderboard</a>
@@ -47,10 +48,11 @@
     <p class="privacy">Your Exam Mode work is saved in this browser only. Nothing is sent anywhere.</p>
   </main>
 
-  <!-- Code editor (the same as the practice page). If the CDN can't be reached, a plain text box is used instead. -->
-  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <!-- Code editor (the same as the practice page): from this site, else the CDN, else a plain text box. -->
+  <script src="vendor/codemirror/codemirror.min.js"></script>
+  <script src="vendor/codemirror/python.min.js"></script>
+  <script src="vendor/codemirror/matchbrackets.min.js"></script>
+  <script src="editor-fallback.js"></script>
   <script src="checker.js"></script>
   <script src="curriculum.js"></script>
   <!-- EM5: a pack's secured score uses the main site's rule (exam.js packSecured). -->

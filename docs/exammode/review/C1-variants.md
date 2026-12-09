@@ -2,11 +2,11 @@
 
 _Made by `node tools/exam-review.js` from `exam-packs/C1.json`, with the marker run on every test answer. Don't edit by hand: change the pack file, rebuild, and run the script again._
 
-Pack fingerprint: `5b660695fe7c`
+Pack fingerprint: `8d4e1bac91c4`
 
 **Status:** live (students see it). **Kind:** combination pack, rungs 1 Decode, 2 Put in order, 3 Fill the gaps, 4 One bullet at a time, 5 Full question.
 
-**In this doc:** Decode: B, C · Put in order: B, C · Fill the gaps: B, C · One bullet at a time: B, C · Full question: Concert tickets.
+**In this doc:** Decode: B, C · Put in order: B, C · Fill the gaps: B, C · One bullet at a time: B, C · Full question: Concert tickets, Mini golf round.
 
 ## Judgement calls for you to check
 
@@ -20,6 +20,20 @@ Pack fingerprint: `5b660695fe7c`
 8. Text stop values with int() or float() round the input (decision 34): Python stops when the stop word is typed, but the exam ignores casting, so the marker reruns the answer without those casts and gives full marks with a note telling the student to check for the stop word before converting. If it still can't run the answer, the points its tests decide are "check yourself", never a lost mark.
 9. Concert tickets, asking only once before the loop (decision 34): 5/6, losing MP1. MP2, MP4 and MP6 follow through on MP1, judged on the code (an if that tests the input; a printed total in the loop; a while test against 0), because with no new input the tests can't finish.
 10. Concert tickets, while tickets >= 0 (decision 34): 5/6, losing MP6. The exact test's spare input is 0, so a loop that runs on at 0 tickets asks once more without changing what MP2 sees.
+11. 2026 (decision 42): in rung 1-4 BP4 (all 12 variants) the total can be output inside the loop or after it, because the bullet says only "outputs the total". Playlist and Car park examiner pair 3 now compares with showing the last value instead.
+12. 2026 question, Mini golf round (6 marks): input; loop with input inside; loops while 1 to 7 inclusive; adds only valid numbers; total 0 first; outputs the total. Each named mistake loses one mark. Input only before the loop: the condition and output follow through, judged on the code.
+13. The new named mistakes had to go into rung 1 options about stop values (Playlist, Car park, Charity collection), since no C1 rung 1-4 program loops over a range. Please check those wrong lines read sensibly.
+
+## The block's named mistakes (from the brief) and where each is used
+
+| Mistake | What it is | Used in |
+| --- | --- | --- |
+| `reset-in-loop` | the starting value set again inside the loop (OCR 2025 6(e)) | C1-Q3, C1-Q4 |
+| `one-bound` | only one end of the range checked in the loop condition | C1-Q4 |
+| `adds-before-check` | adding a value to the total before it has been checked | C1-R1C, C1-Q4 |
+| `and-or-swapped` | and and or swapped in the loop condition | C1-R1B, C1-Q4 |
+| `input-before-loop` | input only before the loop, so it never asks again | C1-R1C, C1-Q4 |
+| `bounds-exclusive` | > or < shutting out a value at the end of the range | C1-Q4 |
 
 ## Rung 1: Decode
 
@@ -68,7 +82,7 @@ Answer-format line: _Write an algorithm: code, pseudocode or a flowchart all get
 | --- | --- | --- | --- |
 | `for i = 1 to 10` | `for i in range(1, 11):` |  | This repeats 10 times. The question says repeat until 0 is entered. |
 | `while hours != 0` | `while hours != 0:` | **right** |  |
-| `while hours == 0` | `while hours == 0:` |  | This is the wrong way round: the loop would only run while 0 is entered. |
+| `while hours < 0 AND hours > 0` | `while hours < 0 and hours > 0:` |  | No number is below 0 and above 0 at once, so the loop never runs. Test hours != 0. _(named mistake: and-or-swapped)_ |
 | `while hours > 0` | `while hours > 0:` |  | This stops on a negative number too. The question says until 0 is entered, so test != 0. |
 
 **Bullet 4:** outputs the total number of hours. (mark point BP4)
@@ -143,7 +157,7 @@ The answer that earns it: **B**. Reasons offered:
 - **(right)** B adds each car's hours to the total. A's total = h replaces the total, so it only keeps the last car.
 - Neither: you need total += h to get the mark.
 
-**Pair 3** (mark point BP4: Outputs the total once, after the loop)
+**Pair 3** (mark point BP4: Outputs the total)
 
 Answer A (test answer P3), as shown in ERL:
 
@@ -152,9 +166,9 @@ total = 0
 hours = input("Enter hours: ")
 while hours != 0
     total = total + hours
-    print("Total hours: " + str(total))
     hours = input("Enter hours: ")
 endwhile
+print("Total hours: " + str(hours))
 ```
 
 Answer B (test answer G3):
@@ -170,9 +184,9 @@ print("Total hours: " + str(total))
 ```
 
 The answer that earns it: **B**. Reasons offered:
-- A, because showing the total more often is more helpful.
+- A, because the message says Total hours.
 - B needs str() round total to get the mark.
-- **(right)** B shows the total once, after the loop. A shows a running total after every car.
+- **(right)** B shows total. A shows hours, which is 0 by the time the loop ends.
 
 #### The rung question's mark scheme (the examiner pairs are its test answers)
 
@@ -183,14 +197,15 @@ The answer that earns it: **B**. Reasons offered:
 - **BP3** (B8): Repeats the input and the adding until 0 is entered
   - Feedback when missed: "Your program does not keep asking until 0. Put the input and the adding inside while hours != 0:, and ask for the hours again at the end of the loop."
   - Feedback for the mistake always-true-or: "Your loop never stops. A test like hours != 0 or hours != -1 is always true, because hours can't be both at once. Write while hours != 0:."
-- **BP4** (B11): Outputs the total once, after the loop _(follows through on BP2, BP3)_
-  - Feedback when missed: "Show the total once, after the loop. Write print(total) with no indent, below the loop."
+- **BP4** (B11): Outputs the total _(follows through on BP2, BP3)_
+  - Feedback when missed: "Show the total: print(total). Below the loop is best, so it shows once."
 
 A repaired slip (missing quotes, a missing colon, = for ==, => for >=) is penalised once, on BP2.
 
 **Marking guidance (shown with the model answer):**
 - Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.
 - Ignore a missing int().
+- The bullet says "outputs the total", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42).
 
 **Model answer (Python):**
 
@@ -230,7 +245,7 @@ print("Total hours parked: " + str(total))
 | **G2** | Rung 1 pair 2, the answer that earns BP2 | 1 1 1 1 = 4 | 1 1 1 1 = 4 | ✓ |
 | **P2** | Rung 1 pair 2: total = h replaces the total instead of adding | 1 0 1 1 = 3 | 1 0 1 1 = 3 | ✓ |
 | **G3** | Rung 1 pair 3, the answer that earns BP4 | 1 1 1 1 = 4 | 1 1 1 1 = 4 | ✓ |
-| **P3** | Rung 1 pair 3: shows the total inside the loop, after every car | 1 1 1 0 = 3 | 1 1 1 0 = 3 | ✓ |
+| **P3** | Rung 1 pair 3: shows the last number entered (0), not the total | 1 1 1 0 = 3 | 1 1 1 0 = 3 | ✓ |
 
 <details><summary>The test answers' code</summary>
 
@@ -300,15 +315,15 @@ while hours != 0:
 print("Total hours:", total)
 ```
 
-**P3**: Rung 1 pair 3: shows the total inside the loop, after every car
+**P3**: Rung 1 pair 3: shows the last number entered (0), not the total
 
 ```python
 total = 0
 hours = int(input("Enter hours: "))
 while hours != 0:
     total = total + hours
-    print("Total hours:", total)
     hours = int(input("Enter hours: "))
+print("Total hours:", hours)
 ```
 
 </details>
@@ -344,7 +359,7 @@ Answer-format line: _Write an algorithm: code, pseudocode or a flowchart all get
 
 | Option, as shown (ERL) | Python (Show in Python) |  | Why it doesn't earn the mark |
 | --- | --- | --- | --- |
-| `amount = amount + total` | `amount = amount + total` |  | This changes amount, not total. The bullet asks you to add the amount to the total. |
+| <code>amount = input("Amount: ")<br>total = total + float(amount)</code> | <code>amount = input("Amount: ")<br>total = total + float(amount)</code> |  | Inside the loop this adds the new amount before it has been checked, so when end is typed it tries to add end. _(named mistake: adds-before-check)_ |
 | `total + float(amount)` | `total + float(amount)` |  | This works out a sum but doesn't store it anywhere, so total never changes. |
 | `total = float(amount)` | `total = float(amount)` |  | This replaces the total with the last bucket instead of adding to it. |
 | `total = total + float(amount)` | `total = total + float(amount)` | **right** |  |
@@ -355,8 +370,8 @@ Answer-format line: _Write an algorithm: code, pseudocode or a flowchart all get
 | --- | --- | --- | --- |
 | `while amount != "end" OR amount != ""` | `while amount != "end" or amount != "":` |  | This is always true, because amount can't be "end" and "" at once. The loop never stops. |
 | `while amount != "end"` | `while amount != "end":` | **right** |  |
+| <code>while amount != "end"<br>&nbsp; &nbsp; total = total + float(amount)<br>endwhile</code> | <code>while amount != "end":<br>&nbsp; &nbsp; total = total + float(amount)</code> |  | There's no input() inside the loop, so amount never changes and the loop never ends. _(named mistake: input-before-loop)_ |
 | `while amount != end` | `while amount != end:` |  | Without quote marks, Python looks for a variable called end. Text needs quotes: "end". |
-| `while amount == "end"` | `while amount == "end":` |  | This is the wrong way round: the loop would only run while end is typed. |
 
 **Bullet 4:** outputs the total amount collected. (mark point BP4)
 
@@ -430,7 +445,7 @@ The answer that earns it: **A**. Reasons offered:
 - B, because it doesn't need total = written twice.
 - Neither: float() isn't allowed in the exam.
 
-**Pair 3** (mark point BP4: Outputs the total once, after the loop)
+**Pair 3** (mark point BP4: Outputs the total)
 
 Answer A (test answer G3), as shown in ERL:
 
@@ -470,14 +485,15 @@ The answer that earns it: **A**. Reasons offered:
 - **BP3** (B8): Repeats the input and the adding until end is entered
   - Feedback when missed: "Your program does not keep asking until end. Put the input and the adding inside while amount != "end":, and ask for the amount again at the end of the loop."
   - Feedback for the mistake always-true-or: "Your loop never stops. A test like amount != "end" or amount != "" is always true, because amount can't be both at once. Write while amount != "end":."
-- **BP4** (B11): Outputs the total once, after the loop _(follows through on BP2, BP3)_
-  - Feedback when missed: "Show the total once, after the loop. Write print(total) with no indent, below the loop."
+- **BP4** (B11): Outputs the total _(follows through on BP2, BP3)_
+  - Feedback when missed: "Show the total: print(total). Below the loop is best, so it shows once."
 
 A repaired slip (missing quotes, a missing colon, = for ==, => for >=) is penalised once, on BP2.
 
 **Marking guidance (shown with the model answer):**
 - Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.
 - Ignore a missing int().
+- The bullet says "outputs the total", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42).
 
 **Model answer (Python):**
 
@@ -1060,7 +1076,7 @@ while km != 0:
     km = float(input("Enter the distance run in km (0 to stop): "))
 ```
 
-**Step 4: Show the total after the loop** (checked by `prints_expected_once_after_loop` on t1)
+**Step 4: Show the total after the loop** (checked by `prints_result` on t1)
 
 ```python
 total = 0
@@ -1080,14 +1096,15 @@ print("Total distance in km:", total)
 - **BP3** (B8): Repeats the input and the adding until 0 is entered
   - Feedback when missed: "Your program does not keep asking until 0. Put the input and the adding inside while km != 0:, and ask for the distance again at the end of the loop."
   - Feedback for the mistake always-true-or: "Your loop never stops. A test like km != 0 or km != -1 is always true, because km can't be both at once. Write while km != 0:."
-- **BP4** (B11): Outputs the total once, after the loop _(follows through on BP2, BP3)_
-  - Feedback when missed: "Show the total once, after the loop. Write print(total) with no indent, below the loop."
+- **BP4** (B11): Outputs the total _(follows through on BP2, BP3)_
+  - Feedback when missed: "Show the total: print(total). Below the loop is best, so it shows once."
 
 A repaired slip (missing quotes, a missing colon, = for ==, => for >=) is penalised once, on BP2.
 
 **Marking guidance (shown with the model answer):**
 - Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.
 - Ignore a missing int().
+- The bullet says "outputs the total", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42).
 
 **Model answer (Python):**
 
@@ -1192,7 +1209,7 @@ while books != "done":
     books = input("Enter the books returned (done to stop): ")
 ```
 
-**Step 4: Show the total after the loop** (checked by `prints_expected_once_after_loop` on t1)
+**Step 4: Show the total after the loop** (checked by `prints_result` on t1)
 
 ```python
 total = 0
@@ -1212,14 +1229,15 @@ print("Books returned:", total)
 - **BP3** (B8): Repeats the input and the adding until done is entered
   - Feedback when missed: "Your program does not keep asking until done. Put the input and the adding inside while books != "done":, and ask for the books returned again at the end of the loop."
   - Feedback for the mistake always-true-or: "Your loop never stops. A test like books != "done" or books != "" is always true, because books can't be both at once. Write while books != "done":."
-- **BP4** (B11): Outputs the total once, after the loop _(follows through on BP2, BP3)_
-  - Feedback when missed: "Show the total once, after the loop. Write print(total) with no indent, below the loop."
+- **BP4** (B11): Outputs the total _(follows through on BP2, BP3)_
+  - Feedback when missed: "Show the total: print(total). Below the loop is best, so it shows once."
 
 A repaired slip (missing quotes, a missing colon, = for ==, => for >=) is penalised once, on BP2.
 
 **Marking guidance (shown with the model answer):**
 - Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.
 - Ignore a missing int().
+- The bullet says "outputs the total", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42).
 
 **Model answer (Python):**
 
@@ -1505,3 +1523,212 @@ while tickets >= 0:
 **Extra checks** (Claude's sanity checks, not the 95% gate):
 - concert while != 0 and tickets >= wanted: expected 6/6, marked 6/6 ✓
 - concert no int(): expected 6/6, marked 6/6 (int) ✓
+
+### Mini golf round (`C1-Q4`)
+
+> A mini golf app adds up a player's strokes. The strokes for a hole are valid if they are from 1 to 7 inclusive. Any other number ends the round.
+>
+> Write a program that:
+>
+> - takes the number of strokes for a hole as input
+> - while the number is valid, adds it to a total and takes the next number as input
+> - does not add the number that is not valid
+> - outputs the total number of strokes.
+>
+> _You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied._
+>
+> [6]
+
+Answer-format line: _Code only: pseudocode in English or a flowchart gets no marks here._
+
+**Say it simply:** Keep asking for strokes. Add each number from 1 to 7 to a total. Stop at any other number, without adding it. Show the total.
+
+#### Mark scheme
+
+- **MP1** (B1): Takes the number as input and stores it
+  - Feedback when missed: "Store the number typed in: strokes = int(input("Strokes: "))."
+- **MP2** (B8): A loop with the input inside it
+  - Feedback when missed: "Ask for the next number inside the loop, so the loop can end."
+- **MP3** (B3): Loops while the number is from 1 to 7 inclusive, with the variable written both times _(follows through on MP2; lost for the named mistake missing-variable)_
+  - Feedback when missed: "Keep going while the number is in range, both ends included: while strokes >= 1 and strokes <= 7:."
+  - Feedback for the mistake missing-variable: "Write the variable on both sides of and: strokes >= 1 and strokes <= 7."
+  - Feedback for the mistake and-or-swapped: "With or here, every number passes, so the loop never ends. Use and: both tests must be true."
+- **MP4** (B6): Adds to the total only when the number is valid
+  - Feedback when missed: "Add the number before asking for the next one, so a number that isn't valid is never added."
+- **MP5** (B6): Sets the total to 0 before the loop
+  - Feedback when missed: "Set total = 0 once, before the loop."
+- **MP6** (B11): Outputs the total _(follows through on MP2, MP3, MP4, MP5)_
+  - Feedback when missed: "Show the total: print("Total strokes:", total)."
+
+A repaired slip (missing quotes, a missing colon, = for ==, => for >=) is penalised once, on MP3.
+
+**Marking guidance (shown with the model answer):**
+- while 1 <= strokes <= 7:, and while True with if strokes < 1 or strokes > 7: break, are fine.
+- The total shown inside the loop is accepted (the bullet only says outputs).
+- Missing int(): no marks lost; add the note.
+
+**Model answer (Python):**
+
+```python
+total = 0
+strokes = int(input("Strokes: "))
+while strokes >= 1 and strokes <= 7:
+    total = total + strokes
+    strokes = int(input("Strokes: "))
+print("Total strokes:", total)
+```
+
+**Model answer (OCR Exam Reference Language):**
+
+```
+total = 0
+strokes = input("Strokes: ")
+while strokes >= 1 AND strokes <= 7
+    total = total + strokes
+    strokes = input("Strokes: ")
+endwhile
+print("Total strokes: " + str(total))
+```
+
+**Tests the marker runs:**
+- **low**: types `1`, `7`, `4`, `0` (then a spare `3` that mustn't be used) → prints 12. _1 and 7 count; 0 ends the round_
+- **high**: types `7`, `1`, `8` (then a spare `3` that mustn't be used) → prints 8. _8 ends the round and isn't added_
+- **first**: types `9` (then a spare `3` that mustn't be used) → prints 0. _the first number isn't valid_
+
+**Test answers** (marks in the order MP1, MP2, MP3, MP4, MP5, MP6). Marker agreement: 66/66 mark points.
+
+| Answer | What it is | Examiner's marks | Marker's marks | Same? |
+| --- | --- | --- | --- | --- |
+| **M** | Model answer | 1 1 1 1 1 1 = 6 | 1 1 1 1 1 1 = 6 | ✓ |
+| **E** | Blank | 0 0 0 0 0 0 = 0 | 0 0 0 0 0 0 = 0 | ✓ |
+| **A** | Correct, written differently: while True with break | 1 1 1 1 1 1 = 6 | 1 1 1 1 1 1 = 6 | ✓ |
+| **C** | Correct: a chained comparison | 1 1 1 1 1 1 = 6 | 1 1 1 1 1 1 = 6 | ✓ |
+| **L** | Only the bottom of the range checked _(mistake: one-bound)_ | 1 1 0 1 1 1 = 5 | 1 1 0 1 1 1 = 5 | ✓ |
+| **H** | Only the top of the range checked _(mistake: one-bound)_ | 1 1 0 1 1 1 = 5 | 1 1 0 1 1 1 = 5 | ✓ |
+| **B** | Adds the number before checking it _(mistake: adds-before-check)_ | 1 1 1 0 1 1 = 5 | 1 1 1 0 1 1 = 5 | ✓ |
+| **O** | or instead of and: the loop never ends _(mistake: and-or-swapped)_ | 1 1 0 1 1 1 = 5 | 1 1 0 1 1 1 = 5 | ✓ |
+| **I** | Input only before the loop _(mistake: input-before-loop)_ | 1 0 1 1 1 1 = 5 | 1 0 1 1 1 1 = 5 | ✓ |
+| **X** | 1 and 7 shut out _(mistake: bounds-exclusive)_ | 1 1 0 1 1 1 = 5 | 1 1 0 1 1 1 = 5 | ✓ |
+| **Z** | total set to 0 again inside the loop _(mistake: reset-in-loop)_ | 1 1 1 1 0 1 = 5 | 1 1 1 1 0 1 = 5 | ✓ |
+
+<details><summary>The test answers' code</summary>
+
+**M**: Model answer
+
+```python
+total = 0
+strokes = int(input("Strokes: "))
+while strokes >= 1 and strokes <= 7:
+    total = total + strokes
+    strokes = int(input("Strokes: "))
+print("Total strokes:", total)
+```
+
+**E**: Blank
+
+```python
+
+```
+
+**A**: Correct, written differently: while True with break
+
+```python
+total = 0
+while True:
+    s = int(input())
+    if s < 1 or s > 7:
+        break
+    total += s
+print("Total:", total)
+```
+
+**C**: Correct: a chained comparison
+
+```python
+total = 0
+s = int(input())
+while 1 <= s <= 7:
+    total = total + s
+    s = int(input())
+print(total)
+```
+
+**L**: Only the bottom of the range checked
+
+```python
+total = 0
+s = int(input())
+while s >= 1:
+    total = total + s
+    s = int(input())
+print(total)
+```
+
+**H**: Only the top of the range checked
+
+```python
+total = 0
+s = int(input())
+while s <= 7:
+    total = total + s
+    s = int(input())
+print(total)
+```
+
+**B**: Adds the number before checking it
+
+```python
+total = 0
+while True:
+    s = int(input())
+    total = total + s
+    if s < 1 or s > 7:
+        break
+print(total)
+```
+
+**O**: or instead of and: the loop never ends
+
+```python
+total = 0
+s = int(input())
+while s >= 1 or s <= 7:
+    total = total + s
+    s = int(input())
+print(total)
+```
+
+**I**: Input only before the loop
+
+```python
+total = 0
+s = int(input())
+while s >= 1 and s <= 7:
+    total = total + s
+print(total)
+```
+
+**X**: 1 and 7 shut out
+
+```python
+total = 0
+s = int(input())
+while s > 1 and s < 7:
+    total = total + s
+    s = int(input())
+print(total)
+```
+
+**Z**: total set to 0 again inside the loop
+
+```python
+total = 0
+s = int(input())
+while s >= 1 and s <= 7:
+    total = 0
+    total = total + s
+    s = int(input())
+print(total)
+```
+
+</details>

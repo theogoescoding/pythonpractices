@@ -5014,11 +5014,11 @@
     {
      "id": "MP5",
      "block": "B11",
-     "text": "Output after",
-     "feedback": "Show the cheapest once, after the loop: print(\"Cheapest quote:\", cheapest).",
+     "text": "Outputs the cheapest",
+     "feedback": "Show the cheapest: print(\"Cheapest quote:\", cheapest). Below the loop is best.",
      "check": {
       "kind": "test",
-      "rule": "prints_expected_once_after_loop",
+      "rule": "prints_result",
       "tests": [
        "a",
        "b",
@@ -5035,7 +5035,8 @@
    "guidance": [
     "The tests put the cheapest in the middle, first and last.",
     "cheapest starting at the first quote (asked before a loop of 4) is fine.",
-    "min() of a list isn't a running lowest; it isn't expected."
+    "min() of a list isn't a running lowest; it isn't expected.",
+    "The question doesn't say \"after the loop\", so MP5 is also earned by an output inside the loop, as long as the last value shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -5114,11 +5115,10 @@
       "MP2": 1,
       "MP3": 1,
       "MP4": 1,
-      "MP5": 0
+      "MP5": 1
      },
-     "total": 4,
-     "what": "Output inside the loop, after every quote",
-     "mistake": "printed-in-loop"
+     "total": 5,
+     "what": "Output inside the loop: accepted, as the question doesn't say after the loop"
     },
     {
      "id": "R",
@@ -5426,6 +5426,9 @@
   },
   {
    "text": "Hottest day: the brief lists four mark points for 5 marks, so \"-99 not counted\" is its own mark (MP4), checked on the count alone. Quiz teams: \"output after the loop\" (MP5) is judged on the code, and \"in a message with both\" (MP6) by running, following through."
+  },
+  {
+   "text": "2026 (decision 42): Cheapest quote accepts the output inside the loop or after it. Quiz teams and Hottest day (\"then outputs\") keep their rule."
   }
  ]
 }

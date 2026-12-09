@@ -151,14 +151,14 @@
     {
      "id": "BP4",
      "block": "B11",
-     "text": "Outputs the total once, after the loop",
-     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "text": "Outputs the total",
+     "feedback": "Show the total: print(total). Below the loop is best, so it shows once.",
      "check": {
       "kind": "test+code",
       "tests": [
        "t1"
       ],
-      "rule": "prints_expected_once_after_loop"
+      "rule": "prints_result"
      },
      "followThroughOn": [
       "BP2",
@@ -169,7 +169,8 @@
    "penaliseOnceOn": "BP2",
    "guidance": [
     "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
-    "Ignore a missing int()."
+    "Ignore a missing int().",
+    "The bullet says \"outputs the total\", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -246,7 +247,7 @@
     },
     {
      "id": "P3",
-     "code": "total = 0\nlength = int(input(\"Length in seconds: \"))\nwhile length != 0:\n    total = total + length\n    print(\"Playlist so far:\", total)\n    length = int(input(\"Length in seconds: \"))\n",
+     "code": "total = 0\nlength = int(input(\"Length in seconds: \"))\nwhile length != 0:\n    total = total + length\n    length = int(input(\"Length in seconds: \"))\nprint(\"Playlist length:\", length)\n",
      "expected": {
       "BP1": 1,
       "BP2": 1,
@@ -254,7 +255,7 @@
       "BP4": 0
      },
      "total": 3,
-     "what": "Rung 1 pair 3: prints the total inside the loop"
+     "what": "Rung 1 pair 3: shows the last length entered (0), not the total"
     }
    ],
    "extraChecks": [],
@@ -316,12 +317,14 @@
         "why": "This stops on a negative number too. The question says until 0 is entered, so test != 0."
        },
        {
-        "code": "for i in range(10):",
-        "why": "This repeats 10 times. The question says repeat until 0 is entered."
+        "code": "while length <= 600:",
+        "mistake": "one-bound",
+        "why": "This only checks one end. 0 is under 600, so the loop doesn't stop on 0."
        },
        {
-        "code": "if length != 0:",
-        "why": "An if checks once. It doesn't repeat."
+        "code": "while length > 0 and length < 600:",
+        "mistake": "bounds-exclusive",
+        "why": "This also stops for a song of 600 seconds or more. The question only says until 0 is entered."
        }
       ]
      },
@@ -387,11 +390,11 @@
       "right": "b",
       "reasons": [
        {
-        "text": "A shows a running total after every song. The question wants the total once, after the loop.",
+        "text": "B shows total. A shows length, which is 0 by the time the loop ends.",
         "right": true
        },
        {
-        "text": "A's message says \"so far\", and the exam wants the exact words \"total length\"."
+        "text": "A, because the bullet asks for the length of the playlist."
        },
        {
         "text": "B needs str() round total to get the mark."
@@ -513,14 +516,14 @@
     {
      "id": "BP4",
      "block": "B11",
-     "text": "Outputs the total once, after the loop",
-     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "text": "Outputs the total",
+     "feedback": "Show the total: print(total). Below the loop is best, so it shows once.",
      "check": {
       "kind": "test+code",
       "tests": [
        "t1"
       ],
-      "rule": "prints_expected_once_after_loop"
+      "rule": "prints_result"
      },
      "followThroughOn": [
       "BP2",
@@ -531,7 +534,8 @@
    "penaliseOnceOn": "BP2",
    "guidance": [
     "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
-    "Ignore a missing int()."
+    "Ignore a missing int().",
+    "The bullet says \"outputs the total\", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -608,7 +612,7 @@
     },
     {
      "id": "P3",
-     "code": "total = 0\nhours = int(input(\"Enter hours: \"))\nwhile hours != 0:\n    total = total + hours\n    print(\"Total hours:\", total)\n    hours = int(input(\"Enter hours: \"))\n",
+     "code": "total = 0\nhours = int(input(\"Enter hours: \"))\nwhile hours != 0:\n    total = total + hours\n    hours = int(input(\"Enter hours: \"))\nprint(\"Total hours:\", hours)\n",
      "expected": {
       "BP1": 1,
       "BP2": 1,
@@ -616,7 +620,7 @@
       "BP4": 0
      },
      "total": 3,
-     "what": "Rung 1 pair 3: shows the total inside the loop, after every car"
+     "what": "Rung 1 pair 3: shows the last number entered (0), not the total"
     }
    ],
    "extraChecks": [],
@@ -678,8 +682,9 @@
         "why": "This stops on a negative number too. The question says until 0 is entered, so test != 0."
        },
        {
-        "code": "while hours == 0:",
-        "why": "This is the wrong way round: the loop would only run while 0 is entered."
+        "code": "while hours < 0 and hours > 0:",
+        "mistake": "and-or-swapped",
+        "why": "No number is below 0 and above 0 at once, so the loop never runs. Test hours != 0."
        },
        {
         "code": "for i in range(1, 11):",
@@ -749,11 +754,11 @@
       "right": "b",
       "reasons": [
        {
-        "text": "B shows the total once, after the loop. A shows a running total after every car.",
+        "text": "B shows total. A shows hours, which is 0 by the time the loop ends.",
         "right": true
        },
        {
-        "text": "A, because showing the total more often is more helpful."
+        "text": "A, because the message says Total hours."
        },
        {
         "text": "B needs str() round total to get the mark."
@@ -878,14 +883,14 @@
     {
      "id": "BP4",
      "block": "B11",
-     "text": "Outputs the total once, after the loop",
-     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "text": "Outputs the total",
+     "feedback": "Show the total: print(total). Below the loop is best, so it shows once.",
      "check": {
       "kind": "test+code",
       "tests": [
        "t1"
       ],
-      "rule": "prints_expected_once_after_loop"
+      "rule": "prints_result"
      },
      "followThroughOn": [
       "BP2",
@@ -896,7 +901,8 @@
    "penaliseOnceOn": "BP2",
    "guidance": [
     "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
-    "Ignore a missing int()."
+    "Ignore a missing int().",
+    "The bullet says \"outputs the total\", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -1045,8 +1051,10 @@
         "why": "This replaces the total with the last bucket instead of adding to it."
        },
        {
-        "code": "amount = amount + total",
-        "why": "This changes amount, not total. The bullet asks you to add the amount to the total."
+        "code": "amount = input(\"Amount: \")\ntotal = total + float(amount)",
+        "erl": "amount = input(\"Amount: \")\ntotal = total + float(amount)",
+        "mistake": "adds-before-check",
+        "why": "Inside the loop this adds the new amount before it has been checked, so when end is typed it tries to add end."
        }
       ]
      },
@@ -1062,8 +1070,10 @@
         "why": "Without quote marks, Python looks for a variable called end. Text needs quotes: \"end\"."
        },
        {
-        "code": "while amount == \"end\":",
-        "why": "This is the wrong way round: the loop would only run while end is typed."
+        "code": "while amount != \"end\":\n    total = total + float(amount)",
+        "erl": "while amount != \"end\"\n    total = total + float(amount)\nendwhile",
+        "mistake": "input-before-loop",
+        "why": "There's no input() inside the loop, so amount never changes and the loop never ends."
        },
        {
         "code": "while amount != \"end\" or amount != \"\":",
@@ -1259,14 +1269,14 @@
     {
      "id": "BP4",
      "block": "B11",
-     "text": "Outputs the total once, after the loop",
-     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "text": "Outputs the total",
+     "feedback": "Show the total: print(total). Below the loop is best, so it shows once.",
      "check": {
       "kind": "test+code",
       "tests": [
        "t1"
       ],
-      "rule": "prints_expected_once_after_loop"
+      "rule": "prints_result"
      },
      "followThroughOn": [
       "BP2",
@@ -1277,7 +1287,8 @@
    "penaliseOnceOn": "BP2",
    "guidance": [
     "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
-    "Ignore a missing int()."
+    "Ignore a missing int().",
+    "The bullet says \"outputs the total\", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -1323,10 +1334,10 @@
       "BP1": 1,
       "BP2": 1,
       "BP3": 1,
-      "BP4": 0
+      "BP4": 1
      },
-     "total": 3,
-     "what": "print(total) inside the loop (judgement call, approved)"
+     "total": 4,
+     "what": "print(total) inside the loop: accepted since decision 42"
     }
    ],
    "extraChecks": [
@@ -1466,14 +1477,14 @@
     {
      "id": "BP4",
      "block": "B11",
-     "text": "Outputs the total once, after the loop",
-     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "text": "Outputs the total",
+     "feedback": "Show the total: print(total). Below the loop is best, so it shows once.",
      "check": {
       "kind": "test+code",
       "tests": [
        "t1"
       ],
-      "rule": "prints_expected_once_after_loop"
+      "rule": "prints_result"
      },
      "followThroughOn": [
       "BP2",
@@ -1484,7 +1495,8 @@
    "penaliseOnceOn": "BP2",
    "guidance": [
     "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
-    "Ignore a missing int()."
+    "Ignore a missing int().",
+    "The bullet says \"outputs the total\", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -1624,14 +1636,14 @@
     {
      "id": "BP4",
      "block": "B11",
-     "text": "Outputs the total once, after the loop",
-     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "text": "Outputs the total",
+     "feedback": "Show the total: print(total). Below the loop is best, so it shows once.",
      "check": {
       "kind": "test+code",
       "tests": [
        "t1"
       ],
-      "rule": "prints_expected_once_after_loop"
+      "rule": "prints_result"
      },
      "followThroughOn": [
       "BP2",
@@ -1642,7 +1654,8 @@
    "penaliseOnceOn": "BP2",
    "guidance": [
     "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
-    "Ignore a missing int()."
+    "Ignore a missing int().",
+    "The bullet says \"outputs the total\", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -1808,14 +1821,14 @@
     {
      "id": "BP4",
      "block": "B11",
-     "text": "Outputs the total once, after the loop",
-     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "text": "Outputs the total",
+     "feedback": "Show the total: print(total). Below the loop is best, so it shows once.",
      "check": {
       "kind": "test+code",
       "tests": [
        "t1"
       ],
-      "rule": "prints_expected_once_after_loop"
+      "rule": "prints_result"
      },
      "followThroughOn": [
       "BP2",
@@ -1826,7 +1839,8 @@
    "penaliseOnceOn": "BP2",
    "guidance": [
     "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
-    "Ignore a missing int()."
+    "Ignore a missing int().",
+    "The bullet says \"outputs the total\", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -2000,14 +2014,14 @@
     {
      "id": "BP4",
      "block": "B11",
-     "text": "Outputs the total once, after the loop",
-     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "text": "Outputs the total",
+     "feedback": "Show the total: print(total). Below the loop is best, so it shows once.",
      "check": {
       "kind": "test+code",
       "tests": [
        "t1"
       ],
-      "rule": "prints_expected_once_after_loop"
+      "rule": "prints_result"
      },
      "followThroughOn": [
       "BP2",
@@ -2018,7 +2032,8 @@
    "penaliseOnceOn": "BP2",
    "guidance": [
     "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
-    "Ignore a missing int()."
+    "Ignore a missing int().",
+    "The bullet says \"outputs the total\", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -2169,14 +2184,14 @@
     {
      "id": "BP4",
      "block": "B11",
-     "text": "Outputs the total once, after the loop",
-     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "text": "Outputs the total",
+     "feedback": "Show the total: print(total). Below the loop is best, so it shows once.",
      "check": {
       "kind": "test+code",
       "tests": [
        "t1"
       ],
-      "rule": "prints_expected_once_after_loop"
+      "rule": "prints_result"
      },
      "followThroughOn": [
       "BP2",
@@ -2187,7 +2202,8 @@
    "penaliseOnceOn": "BP2",
    "guidance": [
     "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
-    "Ignore a missing int()."
+    "Ignore a missing int().",
+    "The bullet says \"outputs the total\", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -2338,14 +2354,14 @@
     {
      "id": "BP4",
      "block": "B11",
-     "text": "Outputs the total once, after the loop",
-     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "text": "Outputs the total",
+     "feedback": "Show the total: print(total). Below the loop is best, so it shows once.",
      "check": {
       "kind": "test+code",
       "tests": [
        "t1"
       ],
-      "rule": "prints_expected_once_after_loop"
+      "rule": "prints_result"
      },
      "followThroughOn": [
       "BP2",
@@ -2356,7 +2372,8 @@
    "penaliseOnceOn": "BP2",
    "guidance": [
     "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
-    "Ignore a missing int()."
+    "Ignore a missing int().",
+    "The bullet says \"outputs the total\", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -2429,7 +2446,7 @@
        "tests": [
         "t1"
        ],
-       "rule": "prints_expected_once_after_loop"
+       "rule": "prints_result"
       },
       "code": "total = 0\ngoals = int(input(\"Enter the goals scored (-1 to stop): \"))\nwhile goals != -1:\n    total = total + goals\n    goals = int(input(\"Enter the goals scored (-1 to stop): \"))\nprint(\"Total goals:\", total)"
      }
@@ -2532,14 +2549,14 @@
     {
      "id": "BP4",
      "block": "B11",
-     "text": "Outputs the total once, after the loop",
-     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "text": "Outputs the total",
+     "feedback": "Show the total: print(total). Below the loop is best, so it shows once.",
      "check": {
       "kind": "test+code",
       "tests": [
        "t1"
       ],
-      "rule": "prints_expected_once_after_loop"
+      "rule": "prints_result"
      },
      "followThroughOn": [
       "BP2",
@@ -2550,7 +2567,8 @@
    "penaliseOnceOn": "BP2",
    "guidance": [
     "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
-    "Ignore a missing int()."
+    "Ignore a missing int().",
+    "The bullet says \"outputs the total\", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -2623,7 +2641,7 @@
        "tests": [
         "t1"
        ],
-       "rule": "prints_expected_once_after_loop"
+       "rule": "prints_result"
       },
       "code": "total = 0\nkm = float(input(\"Enter the distance run in km (0 to stop): \"))\nwhile km != 0:\n    total = total + km\n    km = float(input(\"Enter the distance run in km (0 to stop): \"))\nprint(\"Total distance in km:\", total)"
      }
@@ -2730,14 +2748,14 @@
     {
      "id": "BP4",
      "block": "B11",
-     "text": "Outputs the total once, after the loop",
-     "feedback": "Show the total once, after the loop. Write print(total) with no indent, below the loop.",
+     "text": "Outputs the total",
+     "feedback": "Show the total: print(total). Below the loop is best, so it shows once.",
      "check": {
       "kind": "test+code",
       "tests": [
        "t1"
       ],
-      "rule": "prints_expected_once_after_loop"
+      "rule": "prints_result"
      },
      "followThroughOn": [
       "BP2",
@@ -2748,7 +2766,8 @@
    "penaliseOnceOn": "BP2",
    "guidance": [
     "Don't penalise a missing total = 0 at the start; total = 0 inside the loop loses BP2.",
-    "Ignore a missing int()."
+    "Ignore a missing int().",
+    "The bullet says \"outputs the total\", so BP4 is also earned by an output inside the loop, as long as the last total shown is right (2026 scheme, decision 42)."
    ],
    "testAnswers": [
     {
@@ -2835,7 +2854,7 @@
        "tests": [
         "t1"
        ],
-       "rule": "prints_expected_once_after_loop"
+       "rule": "prints_result"
       },
       "code": "total = 0\nbooks = input(\"Enter the books returned (done to stop): \")\nwhile books != \"done\":\n    total = total + int(books)\n    books = input(\"Enter the books returned (done to stop): \")\nprint(\"Books returned:\", total)"
      }
@@ -3790,6 +3809,362 @@
     }
    ],
    "rung": 5
+  },
+  {
+   "id": "C1-Q4",
+   "title": "Mini golf round",
+   "marks": 6,
+   "context": "exam",
+   "rider": "You must use either: OCR Exam Reference Language, or a high-level programming language that you have studied.",
+   "opening": "Write a program that:",
+   "stem": "A mini golf app adds up a player's strokes. The strokes for a hole are valid if they are from 1 to 7 inclusive. Any other number ends the round.",
+   "bullets": [
+    "takes the number of strokes for a hole as input",
+    "while the number is valid, adds it to a total and takes the next number as input",
+    "does not add the number that is not valid",
+    "outputs the total number of strokes."
+   ],
+   "sayItSimply": "Keep asking for strokes. Add each number from 1 to 7 to a total. Stop at any other number, without adding it. Show the total.",
+   "answerFormat": "Code only: pseudocode in English or a flowchart gets no marks here.",
+   "blocks": [
+    "B8",
+    "B1",
+    "B3",
+    "B6",
+    "B11"
+   ],
+   "modelPython": "total = 0\nstrokes = int(input(\"Strokes: \"))\nwhile strokes >= 1 and strokes <= 7:\n    total = total + strokes\n    strokes = int(input(\"Strokes: \"))\nprint(\"Total strokes:\", total)\n",
+   "modelERL": "total = 0\nstrokes = input(\"Strokes: \")\nwhile strokes >= 1 AND strokes <= 7\n    total = total + strokes\n    strokes = input(\"Strokes: \")\nendwhile\nprint(\"Total strokes: \" + str(total))",
+   "tests": [
+    {
+     "id": "low",
+     "inputs": [
+      "1",
+      "7",
+      "4",
+      "0"
+     ],
+     "spare": [
+      "3"
+     ],
+     "expectNumbers": [
+      12
+     ],
+     "note": "1 and 7 count; 0 ends the round"
+    },
+    {
+     "id": "high",
+     "inputs": [
+      "7",
+      "1",
+      "8"
+     ],
+     "spare": [
+      "3"
+     ],
+     "expectNumbers": [
+      8
+     ],
+     "note": "8 ends the round and isn't added"
+    },
+    {
+     "id": "first",
+     "inputs": [
+      "9"
+     ],
+     "spare": [
+      "3"
+     ],
+     "expectNumbers": [
+      0
+     ],
+     "note": "the first number isn't valid"
+    }
+   ],
+   "markPoints": [
+    {
+     "id": "MP1",
+     "block": "B1",
+     "text": "Takes the number as input and stores it",
+     "feedback": "Store the number typed in: strokes = int(input(\"Strokes: \")).",
+     "check": {
+      "kind": "code",
+      "rule": "input_stored",
+      "min": 1
+     }
+    },
+    {
+     "id": "MP2",
+     "block": "B8",
+     "text": "A loop with the input inside it",
+     "feedback": "Ask for the next number inside the loop, so the loop can end.",
+     "check": {
+      "kind": "code",
+      "rule": "has_loop",
+      "withInput": true
+     }
+    },
+    {
+     "id": "MP3",
+     "block": "B3",
+     "text": "Loops while the number is from 1 to 7 inclusive, with the variable written both times",
+     "feedback": "Keep going while the number is in range, both ends included: while strokes >= 1 and strokes <= 7:.",
+     "check": {
+      "kind": "test",
+      "rule": "finishes_on_stop",
+      "tests": [
+       "low",
+       "high",
+       "first"
+      ],
+      "spareUnused": true,
+      "failIf": [
+       "missing-variable"
+      ],
+      "structure": {
+       "rule": "all",
+       "checks": [
+        {
+         "rule": "compares_bound",
+         "eitherWay": true,
+         "atLeast": 1
+        },
+        {
+         "rule": "compares_bound",
+         "eitherWay": true,
+         "atMost": 7
+        }
+       ],
+       "failIf": [
+        "missing-variable"
+       ]
+      }
+     },
+     "followThroughOn": [
+      "MP2"
+     ],
+     "misconceptions": {
+      "missing-variable": "Write the variable on both sides of and: strokes >= 1 and strokes <= 7.",
+      "and-or-swapped": "With or here, every number passes, so the loop never ends. Use and: both tests must be true."
+     }
+    },
+    {
+     "id": "MP4",
+     "block": "B6",
+     "text": "Adds to the total only when the number is valid",
+     "feedback": "Add the number before asking for the next one, so a number that isn't valid is never added.",
+     "check": {
+      "kind": "code",
+      "rule": "adds_only_valid"
+     }
+    },
+    {
+     "id": "MP5",
+     "block": "B6",
+     "text": "Sets the total to 0 before the loop",
+     "feedback": "Set total = 0 once, before the loop.",
+     "check": {
+      "kind": "code",
+      "rule": "init_before_loop",
+      "value": 0
+     }
+    },
+    {
+     "id": "MP6",
+     "block": "B11",
+     "text": "Outputs the total",
+     "feedback": "Show the total: print(\"Total strokes:\", total).",
+     "check": {
+      "kind": "test",
+      "rule": "prints_result",
+      "tests": [
+       "low",
+       "high",
+       "first"
+      ]
+     },
+     "followThroughOn": [
+      "MP2",
+      "MP3",
+      "MP4",
+      "MP5"
+     ]
+    }
+   ],
+   "penaliseOnceOn": "MP3",
+   "guidance": [
+    "while 1 <= strokes <= 7:, and while True with if strokes < 1 or strokes > 7: break, are fine.",
+    "The total shown inside the loop is accepted (the bullet only says outputs).",
+    "Missing int(): no marks lost; add the note."
+   ],
+   "testAnswers": [
+    {
+     "id": "M",
+     "code": "total = 0\nstrokes = int(input(\"Strokes: \"))\nwhile strokes >= 1 and strokes <= 7:\n    total = total + strokes\n    strokes = int(input(\"Strokes: \"))\nprint(\"Total strokes:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Model answer"
+    },
+    {
+     "id": "E",
+     "code": "\n",
+     "expected": {
+      "MP1": 0,
+      "MP2": 0,
+      "MP3": 0,
+      "MP4": 0,
+      "MP5": 0,
+      "MP6": 0
+     },
+     "total": 0,
+     "what": "Blank"
+    },
+    {
+     "id": "A",
+     "code": "total = 0\nwhile True:\n    s = int(input())\n    if s < 1 or s > 7:\n        break\n    total += s\nprint(\"Total:\", total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Correct, written differently: while True with break"
+    },
+    {
+     "id": "C",
+     "code": "total = 0\ns = int(input())\nwhile 1 <= s <= 7:\n    total = total + s\n    s = int(input())\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 6,
+     "what": "Correct: a chained comparison"
+    },
+    {
+     "id": "L",
+     "code": "total = 0\ns = int(input())\nwhile s >= 1:\n    total = total + s\n    s = int(input())\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Only the bottom of the range checked",
+     "mistake": "one-bound"
+    },
+    {
+     "id": "H",
+     "code": "total = 0\ns = int(input())\nwhile s <= 7:\n    total = total + s\n    s = int(input())\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Only the top of the range checked",
+     "mistake": "one-bound"
+    },
+    {
+     "id": "B",
+     "code": "total = 0\nwhile True:\n    s = int(input())\n    total = total + s\n    if s < 1 or s > 7:\n        break\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 0,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Adds the number before checking it",
+     "mistake": "adds-before-check"
+    },
+    {
+     "id": "O",
+     "code": "total = 0\ns = int(input())\nwhile s >= 1 or s <= 7:\n    total = total + s\n    s = int(input())\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "or instead of and: the loop never ends",
+     "mistake": "and-or-swapped",
+     "misconception": {
+      "MP3": "and-or-swapped"
+     }
+    },
+    {
+     "id": "I",
+     "code": "total = 0\ns = int(input())\nwhile s >= 1 and s <= 7:\n    total = total + s\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 0,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "Input only before the loop",
+     "mistake": "input-before-loop"
+    },
+    {
+     "id": "X",
+     "code": "total = 0\ns = int(input())\nwhile s > 1 and s < 7:\n    total = total + s\n    s = int(input())\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 0,
+      "MP4": 1,
+      "MP5": 1,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "1 and 7 shut out",
+     "mistake": "bounds-exclusive"
+    },
+    {
+     "id": "Z",
+     "code": "total = 0\ns = int(input())\nwhile s >= 1 and s <= 7:\n    total = 0\n    total = total + s\n    s = int(input())\nprint(total)\n",
+     "expected": {
+      "MP1": 1,
+      "MP2": 1,
+      "MP3": 1,
+      "MP4": 1,
+      "MP5": 0,
+      "MP6": 1
+     },
+     "total": 5,
+     "what": "total set to 0 again inside the loop",
+     "mistake": "reset-in-loop"
+    }
+   ],
+   "extraChecks": [],
+   "rung": 5
   }
  ],
  "status": "live",
@@ -3833,6 +4208,44 @@
   {
    "scope": "variants",
    "text": "Concert tickets, while tickets >= 0 (decision 34): 5/6, losing MP6. The exact test's spare input is 0, so a loop that runs on at 0 tickets asks once more without changing what MP2 sees."
+  },
+  {
+   "text": "2026 (decision 42): in rung 1-4 BP4 (all 12 variants) the total can be output inside the loop or after it, because the bullet says only \"outputs the total\". Playlist and Car park examiner pair 3 now compares with showing the last value instead.",
+   "scope": "variants"
+  },
+  {
+   "text": "2026 question, Mini golf round (6 marks): input; loop with input inside; loops while 1 to 7 inclusive; adds only valid numbers; total 0 first; outputs the total. Each named mistake loses one mark. Input only before the loop: the condition and output follow through, judged on the code.",
+   "scope": "variants"
+  },
+  {
+   "text": "The new named mistakes had to go into rung 1 options about stop values (Playlist, Car park, Charity collection), since no C1 rung 1-4 program loops over a range. Please check those wrong lines read sensibly.",
+   "scope": "variants"
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "reset-in-loop",
+   "text": "the starting value set again inside the loop (OCR 2025 6(e))"
+  },
+  {
+   "id": "one-bound",
+   "text": "only one end of the range checked in the loop condition"
+  },
+  {
+   "id": "adds-before-check",
+   "text": "adding a value to the total before it has been checked"
+  },
+  {
+   "id": "and-or-swapped",
+   "text": "and and or swapped in the loop condition"
+  },
+  {
+   "id": "input-before-loop",
+   "text": "input only before the loop, so it never asks again"
+  },
+  {
+   "id": "bounds-exclusive",
+   "text": "> or < shutting out a value at the end of the range"
   }
  ]
 }
